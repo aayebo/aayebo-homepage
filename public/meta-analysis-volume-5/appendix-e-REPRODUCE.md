@@ -1,6 +1,0 @@
-# Appendix E — reproduction starter
-Extract the ZIP and retain the source/ and tools/ structure. Open source/appendix-e-lab.html in a modern browser; it requires no internet connection. Review source/appendix-e-DATA-DICTIONARY.md before using the CSV files. All samples are synthetic.
-
-Base R: change directory to source/ and run Rscript appendix-e.R. Add --simulate for a new independent 400-replicate simulation at n=120. Native R testing remains pending. Python: install NumPy, pandas and Matplotlib in your local environment. From the extracted root run python tools/audit-app-e.py to verify frozen data, then optionally python tools/compute-app-e.py to regenerate the teaching fixtures (overwrites source outputs). To rebuild the laboratory following regeneration, run python tools/make-app-e-lab.py. The original frozen draws are authoritative for the displayed chapter tables. Platform/version differences may affect pseudorandom draws and floating-point rounding. Use the regeneration on a copy if retaining the originals.
-
-The numerical audit uses a unique-entry covariance Jacobian distinct from the generator. The oracle calculations are first-order approximations and not a native MASEM package benchmark.
