@@ -23,7 +23,7 @@ export async function onRequest(context) {
 
   const books = await catalog.json();
   const book = books.find(
-    b => b.slug === slug && b.status === 'published' && b.origin
+    b => b.slug === slug && b.status === 'published' && (b.origin || b.local)
   );
 
   if (!book) {
@@ -36,6 +36,8 @@ export async function onRequest(context) {
     url.pathname += '/';
     return Response.redirect(url, 308);
   }
+
+  if (book.local) return context.next();
 
   const origin = new URL(book.origin);
 
