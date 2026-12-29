@@ -1,0 +1,444 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Estimating Between-Study Variance | Meta-Analysis Made Practical</title><link rel="stylesheet" href="book.css"></head><body><a class="skip" href="#content">Skip to content</a><aside><a class="brand" href="index.html">Meta-Analysis Made Practical<span>Volume II · Fixed and Random Effects</span></a><nav aria-label="Book contents"><section><h2>Start</h2><a href="index.html">Preface</a></section><section><h2>Preparing evidence</h2><a href="chapter-01.html">1. From Individual Studies to Evidence Synthesis</a><a href="chapter-02.html">2. Systematic Review Questions, Protocols and Eligibility</a><a href="chapter-03.html">3. Searching, Screening and Risk of Bias</a><a href="chapter-04.html">4. Data Extraction and Harmonization</a></section><section><h2>Common-effect synthesis</h2><a href="chapter-05.html">5. Inverse-Variance Pooling and Its Mathematical Derivation</a><a href="chapter-06.html">6. Common-Effect versus Fixed-Effects Estimands</a><a href="chapter-07.html">7. Confidence Intervals and Statistical Inference</a></section><section><h2>Random effects and heterogeneity</h2><a href="chapter-08.html">8. Random-Effects Models and Hierarchical Intuition</a><a href="chapter-09.html" aria-current="page">9. Estimating Between-Study Variance</a><a href="chapter-10.html">10. Random-Effects Inference: Wald and Hartung–Knapp Approaches</a><a href="chapter-11.html">11. Prediction Intervals and Generalizability</a><a href="chapter-12.html">12. Cochran&#x27;s Q, I-squared and Heterogeneity Interpretation</a></section><section><h2>Extensions and dependencies</h2><a href="chapter-13.html">13. Rare Events and Sparse Binary Data</a><a href="chapter-14.html">14. Subgroup Analysis and Tests of Interaction</a><a href="chapter-15.html">15. Meta-Regression and Ecological Bias</a><a href="chapter-16.html">16. Multilevel and Multivariate Meta-Analysis</a><a href="chapter-17.html">17. Robust Variance Estimation and Dependent Effects</a></section><section><h2>Reporting and assessment</h2><a href="chapter-18.html">18. Forest Plots and Transparent Reporting</a><a href="chapter-19.html">19. Small-Study Effects and Publication Bias</a><a href="chapter-20.html">20. Sensitivity, Influence and Specification Analysis</a><a href="chapter-21.html">21. Certainty of Evidence and Clinical Interpretation</a></section><section><h2>Software and integrated studies</h2><a href="chapter-22.html">22. Reproducible Meta-Analysis with R</a><a href="chapter-23.html">23. Meta-Analysis with JASP</a><a href="chapter-24.html">Chapter 24 — Individual Participant Data and Integrated Research Case Studies</a></section><section><h2>Capstones and resources</h2><a href="clinical-capstone.html">Clinical capstone: Exercise and systolic blood pressure</a><a href="education-capstone.html">Education capstone: Active learning and achievement</a><a href="public-health-capstone.html">Public health capstone: Prevention, sparse events and absolute benefit</a><a href="activity-gallery.html">Interactive activity gallery</a><a href="appendix-a.html">Mathematical and Statistical Foundations</a><a href="appendix-b.html">Matrix Algebra for Meta-Analysis</a><a href="appendix-c.html">Probability Distributions and Statistical Tables</a><a href="appendix-d.html">Meta-Analysis Formula Reference</a><a href="appendix-e.html">Statistical Decision Trees and Model Selection</a><a href="appendix-f.html">R and JASP Computational Reference</a><a href="appendix-g.html">Research Protocols, Reporting and Reproducibility Templates</a><a href="appendix-h.html">Companion Datasets and Data Dictionaries</a><a href="research-report.html">Reproducible meta-analysis: teaching report</a><a href="references.html">References</a></section></nav></aside><main id="content"><h1 id="estimating-between-study-variance">Estimating Between-Study
+Variance</h1>
+<h2 id="motivating-question-and-objectives">Motivating question and
+objectives</h2>
+<p>In Chapter 8 we assumed a between-study variance of 4 for the
+blood-pressure example. In practice this parameter is unknown. How much
+of the observed dispersion reflects real differences rather than
+sampling error? This chapter develops four estimators, explains boundary
+estimates, compares their performance and provides a reproducible
+computational workflow. All examples are hypothetical.</p>
+<h2 id="the-estimation-problem">9.1 The estimation problem</h2>
+<p>Write
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><msup><mi>τ</mi><mn>2</mn></msup><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">t=\tau^2\geq0</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mi>i</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>1</mn><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>v</mi><mi>i</mi></msub><mo>+</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">w_i(t)=1/(v_i+t)</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>w</mi><mi>i</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">W(t)=\sum_i w_i(t)</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>w</mi><mi>i</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><msub><mi>y</mi><mi>i</mi></msub><mi>/</mi><mi>W</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">m(t)=\sum_i w_i(t)y_i/W(t)</annotation></semantics></math>.
+The residual statistic is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>w</mi><mi>i</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><msup><mrow><mo stretchy="true" form="prefix">[</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mi>m</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow><mn>2</mn></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">Q(t)=\sum_i w_i(t)[y_i-m(t)]^2.</annotation></semantics></math></p>
+<p>The unknown parameter is a variance, not a standard deviation. For
+blood pressure,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
+has units of squared mmHg. The standard deviation
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msqrt><mi>t</mi></msqrt><annotation encoding="application/x-tex">\sqrt t</annotation></semantics></math>
+has units of mmHg. A zero estimate does not establish homogeneity; with
+few studies, sampling noise makes heterogeneity difficult to
+identify.</p>
+<h2 id="dersimonianlaird-method-of-moments">9.2 DerSimonian–Laird:
+method of moments</h2>
+<p>Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mi>i</mi></msub><mo>=</mo><msub><mi>w</mi><mi>i</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">w_i=w_i(0)</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi><mo>=</mo><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>w</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">W=\sum_i w_i</annotation></semantics></math>.
+Expand the residual statistic:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>w</mi><mi>i</mi></msub><msubsup><mi>Y</mi><mi>i</mi><mn>2</mn></msubsup><mo>−</mo><mfrac><msup><mrow><mo stretchy="true" form="prefix">(</mo><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>w</mi><mi>i</mi></msub><msub><mi>Y</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mi>W</mi></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">Q(0)=\sum_i w_iY_i^2-\frac{(\sum_i w_iY_i)^2}{W}.</annotation></semantics></math></p>
+<p>Under the independent random-effects model,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>Y</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>μ</mi></mrow><annotation encoding="application/x-tex">E(Y_i)=\mu</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>Y</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mi>v</mi><mi>i</mi></msub><mo>+</mo><mi>t</mi></mrow><annotation encoding="application/x-tex">\operatorname{Var}(Y_i)=v_i+t</annotation></semantics></math>.
+Taking expectations cancels the terms containing
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>μ</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\mu^2</annotation></semantics></math>
+and gives</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>Q</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>k</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mi>t</mi><mi>C</mi><mo>,</mo></mrow><annotation encoding="application/x-tex">E[Q(0)]=(k-1)+tC,</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>=</mo><mi>W</mi><mo>−</mo><mfrac><mrow><munder><mo>∑</mo><mi>i</mi></munder><msubsup><mi>w</mi><mi>i</mi><mn>2</mn></msubsup></mrow><mi>W</mi></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">C=W-\frac{\sum_i w_i^2}{W}.</annotation></semantics></math></p>
+<p>Equating the observed statistic to its expectation yields</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>t</mi><mo accent="true">̂</mo></mover><mrow><mi>D</mi><mi>L</mi></mrow></msub><mo>=</mo><mo>max</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mfrac><mrow><mi>Q</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>k</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mi>C</mi></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\widehat t_{DL}=\max\left(0,\frac{Q(0)-(k-1)}{C}\right).</annotation></semantics></math></p>
+<p>The untruncated moment estimator is unbiased under the stated model
+with known sampling variances. Truncation introduces upward bias near
+zero. DL is computationally simple but can be unstable with sparse or
+highly unequal studies.</p>
+<h2 id="maximum-likelihood">9.3 Maximum likelihood</h2>
+<p>The marginal normal likelihood, after substituting the maximizing
+mean
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">m(t)</annotation></semantics></math>,
+has profile log likelihood</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>ℓ</mo><mi>p</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>−</mi><mfrac><mn>1</mn><mn>2</mn></mfrac><mrow><mo stretchy="true" form="prefix">[</mo><munder><mo>∑</mo><mi>i</mi></munder><mo>log</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>v</mi><mi>i</mi></msub><mo>+</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mi>Q</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow><mo>+</mo><mi>c</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">\ell_p(t)=-\frac12\left[\sum_i\log(v_i+t)+Q(t)\right]+c.</annotation></semantics></math></p>
+<p>The derivative of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">Q(t)</annotation></semantics></math>
+is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>w</mi><mi>i</mi></msub><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><msup><mrow><mo stretchy="true" form="prefix">[</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mi>m</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">-\sum_i w_i(t)^2[y_i-m(t)]^2</annotation></semantics></math>:
+terms involving
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">m&#39;(t)</annotation></semantics></math>
+cancel because the weighted residuals sum to zero. Hence</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>ℓ</mo><mi>p</mi></msub><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mrow><mo stretchy="true" form="prefix">[</mo><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>w</mi><mi>i</mi></msub><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><msup><mrow><mo stretchy="true" form="prefix">[</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mi>m</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow><mn>2</mn></msup><mo>−</mo><mi>W</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\ell_p&#39;(t)=\frac12\left[\sum_i w_i(t)^2[y_i-m(t)]^2-W(t)\right].</annotation></semantics></math></p>
+<p>Find the maximum over
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">t\geq0</annotation></semantics></math>,
+checking the boundary as well as interior stationary points. ML can
+underestimate heterogeneity in small samples because the mean is fitted
+using the same observations.</p>
+<h2 id="restricted-maximum-likelihood">9.4 Restricted maximum
+likelihood</h2>
+<p>REML uses likelihood information from contrasts that eliminate the
+unknown mean. Equivalently, integrating the normal likelihood over the
+mean with respect to Lebesgue measure produces the restricted likelihood
+up to a constant independent of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>.
+Completing the square gives a factor proportional to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>1</mn><mi>/</mi><mn>2</mn></mrow></msup></mrow><annotation encoding="application/x-tex">W(t)^{-1/2}</annotation></semantics></math>,
+so</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>ℓ</mo><mi>R</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mo>ℓ</mo><mi>p</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mfrac displaystyle="false"><mn>1</mn><mn>2</mn></mfrac><mo>log</mo><mi>W</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mi>c</mi><mi>′</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">\ell_R(t)=\ell_p(t)-\tfrac12\log W(t)+c&#39;.</annotation></semantics></math></p>
+<p>Since
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>−</mi><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>w</mi><mi>i</mi></msub><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">W&#39;(t)=-\sum_i w_i(t)^2</annotation></semantics></math>,
+the restricted score is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>ℓ</mo><mi>R</mi></msub><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mo>ℓ</mo><mi>p</mi></msub><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mfrac><mrow><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>w</mi><mi>i</mi></msub><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mrow><mrow><mn>2</mn><mi>W</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">\ell_R&#39;(t)=\ell_p&#39;(t)+\frac{\sum_i w_i(t)^2}{2W(t)}.</annotation></semantics></math></p>
+<p>The correction accounts for fitting the mean. REML is often a
+reasonable starting point for continuous effect measures, but no
+estimator is universally best. With equal known variances
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math>,
+ML gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>max</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mo>∑</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mover><mi>y</mi><mo accent="true">‾</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mi>/</mi><mi>k</mi><mo>−</mo><mi>v</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\max(0,\sum(y_i-\bar y)^2/k-v)</annotation></semantics></math>,
+while REML gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>max</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mo>∑</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mover><mi>y</mi><mo accent="true">‾</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>k</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mi>v</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\max(0,\sum(y_i-\bar y)^2/(k-1)-v)</annotation></semantics></math>.
+This is the familiar distinction between dividing by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">k-1</annotation></semantics></math>.</p>
+<figure>
+<img src="likelihood-profile.png" style="width:95.0%"
+alt="Relative negative profile log likelihoods; smaller is better." />
+<figcaption aria-hidden="true">Relative negative profile log
+likelihoods; smaller is better.</figcaption>
+</figure>
+<h2 id="paulemandel">9.5 Paule–Mandel</h2>
+<p>At the true variance,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">Q(t)</annotation></semantics></math>
+follows a chi-squared distribution with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">k-1</annotation></semantics></math>
+degrees of freedom under the known-variance normal model. PM solves</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mover><mi>t</mi><mo accent="true">̂</mo></mover><mrow><mi>P</mi><mi>M</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>k</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">Q(\widehat t_{PM})=k-1</annotation></semantics></math></p>
+<p>when
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>&gt;</mo><mi>k</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">Q(0)&gt;k-1</annotation></semantics></math>;
+otherwise it returns zero. Since
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>−</mi><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>w</mi><mi>i</mi></msub><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><msup><mrow><mo stretchy="true" form="prefix">[</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mi>m</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow><mn>2</mn></msup><mo>≤</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">Q&#39;(t)=-\sum_i w_i(t)^2[y_i-m(t)]^2\leq0</annotation></semantics></math>,
+the function decreases strictly for nonidentical observations and tends
+to zero. Bisection is therefore a reliable way to locate the positive
+root. Unlike DL, PM updates weights as heterogeneity changes.</p>
+<figure>
+<img src="pm-profile.png" style="width:95.0%"
+alt="The PM estimating equation." />
+<figcaption aria-hidden="true">The PM estimating equation.</figcaption>
+</figure>
+<h2 id="worked-example-exercise-and-blood-pressure">9.6 Worked example:
+exercise and blood pressure</h2>
+<p>Use the four independent estimates from Chapter 8:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>4</mn><mo>,</mo><mi>−</mi><mn>7</mn><mo>,</mo><mi>−</mi><mn>2</mn><mo>,</mo><mi>−</mi><mn>5</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">y=(-4,-7,-2,-5)</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>4</mn><mo>,</mo><mn>2.25</mn><mo>,</mo><mn>4</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">v=(1,4,2.25,4)</annotation></semantics></math>.
+At zero heterogeneity,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi><mo>=</mo><mn>1.944444</mn></mrow><annotation encoding="application/x-tex">W=1.944444</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mo>=</mo><mn>4.271429</mn></mrow><annotation encoding="application/x-tex">Q=4.271429</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>≈</mo><mn>1.2643</mn></mrow><annotation encoding="application/x-tex">C\approx1.2643</annotation></semantics></math>.
+The DL estimate is approximately 1.006. The other estimates follow by
+numerical optimization or root finding.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Method</th>
+<th style="text-align: right;">Estimated variance</th>
+<th style="text-align: right;">Pooled MD</th>
+<th style="text-align: right;">Plug-in SE</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>DL</td>
+<td style="text-align: right;">1.006</td>
+<td style="text-align: right;">-4.153</td>
+<td style="text-align: right;">0.911</td>
+</tr>
+<tr class="even">
+<td>ML</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">-4.057</td>
+<td style="text-align: right;">0.717</td>
+</tr>
+<tr class="odd">
+<td>REML</td>
+<td style="text-align: right;">0.640</td>
+<td style="text-align: right;">-4.123</td>
+<td style="text-align: right;">0.849</td>
+</tr>
+<tr class="even">
+<td>PM</td>
+<td style="text-align: right;">1.271</td>
+<td style="text-align: right;">-4.173</td>
+<td style="text-align: right;">0.952</td>
+</tr>
+</tbody>
+</table>
+<p>ML reaches the boundary while PM estimates positive heterogeneity.
+This is not a contradiction: the estimating criteria differ. The plug-in
+standard errors do not fully account for estimating heterogeneity.
+Chapter 10 develops alternative inference. Report the estimator
+explicitly rather than simply reporting a random-effects result.</p>
+<h2 id="simulation-what-happens-with-four-studies">9.7 Simulation: what
+happens with four studies?</h2>
+<p>For each true variance 0, 4 and 16, generate 1,000 independent sets
+of four normal observations with mean -4 and variances
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mi>i</mi></msub><mo>+</mo><mi>t</mi></mrow><annotation encoding="application/x-tex">v_i+t</annotation></semantics></math>.
+Fit all four methods to each set. Bias is the mean estimate minus the
+true variance; RMSE is the square root of the mean squared estimation
+error. At true variance 4:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Method</th>
+<th style="text-align: right;">Mean estimate</th>
+<th style="text-align: right;">Bias</th>
+<th style="text-align: right;">RMSE</th>
+<th style="text-align: right;">Zero estimates</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>DL</td>
+<td style="text-align: right;">4.223</td>
+<td style="text-align: right;">0.223</td>
+<td style="text-align: right;">4.947</td>
+<td style="text-align: right;">22.3%</td>
+</tr>
+<tr class="even">
+<td>ML</td>
+<td style="text-align: right;">2.648</td>
+<td style="text-align: right;">-1.352</td>
+<td style="text-align: right;">3.818</td>
+<td style="text-align: right;">38.1%</td>
+</tr>
+<tr class="odd">
+<td>REML</td>
+<td style="text-align: right;">4.282</td>
+<td style="text-align: right;">0.282</td>
+<td style="text-align: right;">4.995</td>
+<td style="text-align: right;">23.3%</td>
+</tr>
+<tr class="even">
+<td>PM</td>
+<td style="text-align: right;">4.331</td>
+<td style="text-align: right;">0.331</td>
+<td style="text-align: right;">5.051</td>
+<td style="text-align: right;">22.3%</td>
+</tr>
+</tbody>
+</table>
+<figure>
+<img src="heterogeneity-simulation.png" style="width:95.0%"
+alt="Mean estimated variance in the simulation with true variance 4." />
+<figcaption aria-hidden="true">Mean estimated variance in the simulation
+with true variance 4.</figcaption>
+</figure>
+<p>ML has lower RMSE in this particular design despite greater downward
+bias. At true variance zero, truncation gives positive mean estimates
+for every method. The results are specific to the simulation, not a
+universal ranking. The complete simulation data and summary are supplied
+with the chapter. The numerical likelihood optimizer uses a bounded
+search with an explicit boundary comparison; more complicated profiles
+can require multiple starting points or a global search.</p>
+<h2 id="uncertainty-in-heterogeneity">9.8 Uncertainty in
+heterogeneity</h2>
+<p>A point estimate is only part of the story. Under the normal
+known-variance model, a Q-profile confidence set can be obtained by
+retaining values
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">t\geq0</annotation></semantics></math>
+satisfying</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>χ</mi><mrow><mi>k</mi><mo>−</mo><mn>1</mn><mo>,</mo><mi>α</mi><mi>/</mi><mn>2</mn></mrow><mn>2</mn></msubsup><mo>≤</mo><mi>Q</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>≤</mo><msubsup><mi>χ</mi><mrow><mi>k</mi><mo>−</mo><mn>1</mn><mo>,</mo><mn>1</mn><mo>−</mo><mi>α</mi><mi>/</mi><mn>2</mn></mrow><mn>2</mn></msubsup><mi>.</mi></mrow><annotation encoding="application/x-tex">\chi^2_{k-1,\alpha/2}\leq Q(t)\leq\chi^2_{k-1,1-\alpha/2}.</annotation></semantics></math></p>
+<p>The endpoints can be found by monotone root finding. The set may be
+empty if even
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">Q(0)</annotation></semantics></math>
+is below the lower quantile. A profile likelihood interval is another
+approach, but ordinary chi-squared likelihood ratio approximations
+require care at the boundary. Do not interpret a wide heterogeneity
+interval as evidence of no heterogeneity. Estimated within-study
+variances introduce additional approximation.</p>
+<h2 id="r-implementation">9.9 R implementation</h2>
+<p>The companion script computes the methods directly and compares them
+with metafor. Run from the project directory.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(metafor)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">&quot;random-effects-data.csv&quot;</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (method <span class="cf">in</span> <span class="fu">c</span>(<span class="st">&quot;DL&quot;</span>, <span class="st">&quot;ML&quot;</span>, <span class="st">&quot;REML&quot;</span>, <span class="st">&quot;PM&quot;</span>)) {</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  fit <span class="ot">&lt;-</span> <span class="fu">rma.uni</span>(<span class="at">yi =</span> yi, <span class="at">vi =</span> vi, <span class="at">data =</span> d,</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>                 <span class="at">method =</span> method)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">print</span>(<span class="fu">c</span>(<span class="at">method =</span> method, <span class="at">tau2 =</span> fit<span class="sc">$</span>tau2,</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>          <span class="at">pooled =</span> <span class="fu">coef</span>(fit), <span class="at">se =</span> fit<span class="sc">$</span>se))</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<p>For reproducibility, record package version, convergence warnings,
+variance estimator and inference method. A package may use different
+numerical tolerances.</p>
+<h2 id="jasp-implementation">9.10 JASP implementation</h2>
+<p>Import random-effects-data.csv. Assign yi as the effect estimate and
+sei as its standard error in the classical generic meta-analysis
+interface. Select random effects and inspect the available heterogeneity
+estimation methods. Fit REML and compare with DL or other methods if
+offered by the installed version. Record the actual method, estimate of
+tau-squared, pooled estimate and interval procedure. Do not assume all
+four estimators are available in every version. The R script provides a
+fallback for unavailable methods.</p>
+<h2 id="interactive-laboratory">9.11 Interactive laboratory</h2>
+<p>Open <a href="heterogeneity-lab.html">the heterogeneity
+laboratory</a>. Change the effect of study B, observe Q at zero, and
+compare the four estimates. Explore when ML or DL reaches zero. The
+browser uses a grid approximation for likelihood maximization, not the
+exact optimizer used in the reference table.</p>
+<h2 id="summary-and-common-mistakes">Summary and common mistakes</h2>
+<p>DL matches an expected residual statistic at zero heterogeneity; PM
+solves a residual equation using updated weights; ML and REML optimize
+different likelihoods. Distinguish tau from tau-squared, check boundary
+solutions, and never interpret zero as proof of identical true effects.
+Avoid choosing an estimator merely because it gives a desirable p-value.
+Use sensitivity analysis and document uncertainty.</p>
+<h2 id="exercises">Exercises</h2>
+<ol type="1">
+<li>Explain the units of tau and tau-squared for a mean difference.</li>
+<li>Derive the expectation of Q(0) using the expansion in Section
+9.2.</li>
+<li>Calculate W, Q and C for the four blood-pressure studies.</li>
+<li>Compute DL by hand.</li>
+<li>Explain why a negative untruncated estimate is set to zero.</li>
+<li>Derive the profile likelihood score.</li>
+<li>Derive the REML correction to the score.</li>
+<li>Prove the monotonicity of Q(t).</li>
+<li>Explain why PM is zero when Q(0) is at most k-1.</li>
+<li>For equal variances v=2 and observations 1, 3, 5, calculate ML and
+REML.</li>
+<li>Compare bias and RMSE at true variance 4 in the simulation.</li>
+<li>Explain why zero estimates occur when true variance is
+positive.</li>
+<li>Calculate the pooled SE for PM.</li>
+<li>Explain why a plug-in interval may be too narrow.</li>
+<li>Repeat the analysis after removing study B and compare methods.</li>
+<li>Propose a simulation varying study count and precision
+imbalance.</li>
+</ol>
+<h2 id="advanced-workshop-exact-equal-variance-benchmark">Advanced
+workshop: exact equal-variance benchmark</h2>
+<p>When all studies have known sampling variance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math>,
+the marginal variance is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>σ</mi><mn>2</mn></msup><mo>=</mo><mi>v</mi><mo>+</mo><mi>t</mi></mrow><annotation encoding="application/x-tex">\sigma^2=v+t</annotation></semantics></math>,
+where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><msup><mi>τ</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">t=\tau^2</annotation></semantics></math>.
+Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>=</mo><msub><mo>∑</mo><mi>i</mi></msub><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mover><mi>y</mi><mo accent="true">‾</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">S=\sum_i(y_i-\bar y)^2</annotation></semantics></math>.
+The profile log likelihood is proportional to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mi>k</mi><mo>log</mo><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>σ</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>2</mn><mo>−</mo><mi>S</mi><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><msup><mi>σ</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">-k\log(\sigma^2)/2-S/(2\sigma^2)</annotation></semantics></math>.
+Differentiating and enforcing the nonnegative boundary yields</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>t</mi><mo accent="true">̂</mo></mover><mrow><mi>M</mi><mi>L</mi></mrow></msub><mo>=</mo><mo>max</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mi>S</mi><mi>/</mi><mi>k</mi><mo>−</mo><mi>v</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\widehat t_{ML}=\max(0,S/k-v).</annotation></semantics></math></p>
+<p>The restricted likelihood instead uses
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">k-1</annotation></semantics></math>
+independent residual contrasts. Hence</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>t</mi><mo accent="true">̂</mo></mover><mrow><mi>R</mi><mi>E</mi><mi>M</mi><mi>L</mi></mrow></msub><mo>=</mo><mo>max</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mi>S</mi><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>k</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mi>v</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\widehat t_{REML}=\max(0,S/(k-1)-v).</annotation></semantics></math></p>
+<p>In this special case DL and Paule–Mandel equal REML: the
+common-effect Q is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mi>/</mi><mi>v</mi></mrow><annotation encoding="application/x-tex">S/v</annotation></semantics></math>,
+and the DL denominator is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>k</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mi>v</mi></mrow><annotation encoding="application/x-tex">(k-1)/v</annotation></semantics></math>.
+The PM equation is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>v</mi><mo>+</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>k</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">S/(v+t)=k-1</annotation></semantics></math>.
+These equalities generally disappear with unequal sampling
+variances.</p>
+<h3 id="boundary-probability-and-uncertainty">Boundary probability and
+uncertainty</h3>
+<p>Since
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>v</mi><mo>+</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>∼</mo><msubsup><mi>χ</mi><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow><mn>2</mn></msubsup></mrow><annotation encoding="application/x-tex">S/(v+t)\sim\chi^2_{k-1}</annotation></semantics></math>,
+the probability of a zero REML estimate is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mover><mi>t</mi><mo accent="true">̂</mo></mover><mo>=</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mi>F</mi><msubsup><mi>χ</mi><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow><mn>2</mn></msubsup></msub><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>k</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>v</mi></mrow><mrow><mi>v</mi><mo>+</mo><mi>t</mi></mrow></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">P(\widehat t=0)=F_{\chi^2_{k-1}}\left(\frac{(k-1)v}{v+t}\right).</annotation></semantics></math></p>
+<p>For ML replace the numerator by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mi>v</mi></mrow><annotation encoding="application/x-tex">kv</annotation></semantics></math>.
+A zero estimate is therefore compatible with positive heterogeneity,
+especially when studies are imprecise or few. Truncation also creates a
+point mass at zero and can produce upward bias near the boundary.</p>
+<figure>
+<img src="part3-boundary.png"
+alt="Probability of a zero REML estimate under equal known variances." />
+<figcaption aria-hidden="true">Probability of a zero REML estimate under
+equal known variances.</figcaption>
+</figure>
+<p>An exact equal-variance confidence set is obtained by inverting the
+chi-square pivot. Before imposing
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">t\geq0</annotation></semantics></math>,
+its endpoints are
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mi>/</mi><msubsup><mi>χ</mi><mrow><mn>.975</mn><mo>,</mo><mi>k</mi><mo>−</mo><mn>1</mn></mrow><mn>2</mn></msubsup><mo>−</mo><mi>v</mi></mrow><annotation encoding="application/x-tex">S/\chi^2_{.975,k-1}-v</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mi>/</mi><msubsup><mi>χ</mi><mrow><mn>.025</mn><mo>,</mo><mi>k</mi><mo>−</mo><mn>1</mn></mrow><mn>2</mn></msubsup><mo>−</mo><mi>v</mi></mrow><annotation encoding="application/x-tex">S/\chi^2_{.025,k-1}-v</annotation></semantics></math>.
+Intersect with the nonnegative parameter space; a very small S can yield
+an empty set. A convention replacing negative endpoints with zero
+changes the boundary behavior and should be stated.</p>
+<h3 id="computational-workshop">Computational workshop</h3>
+<p>The companion simulation uses 4, 10 and 30 studies, sampling variance
+4 and true heterogeneity variance 0, 1 or 4. Each scenario has 3,000
+independent repetitions. Compare the simulated boundary frequencies with
+the exact formula in <code>part3-simulation.csv</code>. The experiment
+is a benchmark, not a ranking of estimators for unequal variances.</p>
+<h3 id="workshop-exercises">Workshop exercises</h3>
+<ol type="1">
+<li>For four studies with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>=</mo><mn>18</mn></mrow><annotation encoding="application/x-tex">S=18</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">v=4</annotation></semantics></math>,
+calculate ML and REML.</li>
+<li>Derive the zero-estimate probability for ML.</li>
+<li>Explain why the untruncated REML estimate is unbiased but its
+truncated version need not be.</li>
+<li>Explain why equal-variance results cannot establish estimator
+equivalence for all meta-analyses.</li>
+</ol>
+<h2
+id="second-pass-workshop-profile-likelihood-and-information">Second-pass
+workshop: profile likelihood and information</h2>
+<p>With equal known sampling variance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math>,
+the restricted log likelihood for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><msup><mi>τ</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">t=\tau^2</annotation></semantics></math>
+is, up to constants,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>ℓ</mo><mi>R</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>−</mi><mfrac><mn>1</mn><mn>2</mn></mfrac><mrow><mo stretchy="true" form="prefix">[</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>k</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>log</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>v</mi><mo>+</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mfrac><mi>S</mi><mrow><mi>v</mi><mo>+</mo><mi>t</mi></mrow></mfrac><mo stretchy="true" form="postfix">]</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mi>S</mi><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>Y</mi><mi>i</mi></msub><mo>−</mo><mover><mi>Y</mi><mo accent="true">‾</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">\ell_R(t)=-\frac12\left[(k-1)\log(v+t)+\frac{S}{v+t}\right],\qquad S=\sum_i(Y_i-\bar Y)^2.</annotation></semantics></math></p>
+<p>Its derivative is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">[</mo><mi>S</mi><mo>−</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>k</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>v</mi><mo>+</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow><mi>/</mi><mrow><mo stretchy="true" form="prefix">[</mo><mn>2</mn><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>v</mi><mo>+</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">[S-(k-1)(v+t)]/[2(v+t)^2]</annotation></semantics></math>.
+The expected negative second derivative at the true parameter is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>k</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mrow><mo stretchy="true" form="prefix">[</mo><mn>2</mn><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>v</mi><mo>+</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">(k-1)/[2(v+t)^2]</annotation></semantics></math>.
+The inverse information suggests an interior asymptotic variance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>v</mi><mo>+</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>k</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">2(v+t)^2/(k-1)</annotation></semantics></math>,
+but this approximation is not reliable near the nonnegative boundary.
+The exact sampling distribution of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>v</mi><mo>+</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">S/(v+t)</annotation></semantics></math>
+is chi-square with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">k-1</annotation></semantics></math>
+degrees of freedom. Thus even genuinely heterogeneous populations can
+produce a zero estimate.</p>
+<figure>
+<img src="depth3-boundary.png"
+alt="Exact boundary probabilities under equal sampling variances." />
+<figcaption aria-hidden="true">Exact boundary probabilities under equal
+sampling variances.</figcaption>
+</figure>
+<p>For
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">v=4</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">t=4</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">k=4</annotation></semantics></math>,
+the zero probability is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><msubsup><mi>χ</mi><mn>3</mn><mn>2</mn></msubsup><mo>≤</mo><mn>1.5</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">P(\chi^2_3\le1.5)</annotation></semantics></math>,
+about 0.318. A zero estimate is not proof of homogeneity. Report
+uncertainty and inspect the scientific context.</p>
+<p><strong>Exercise 9E.</strong> Derive the expected information and
+calculate the interior approximate standard error for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">k=10</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>=</mo><mi>t</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">v=t=4</annotation></semantics></math>.</p>
+<h2 id="suggested-readings">Suggested readings</h2>
+<ul>
+<li>DerSimonian, R., &amp; Laird, N. (1986). Meta-analysis in clinical
+trials. <em>Controlled Clinical Trials</em>, 7, 177–188.
+doi:10.1016/0197-2456(86)90046-2.</li>
+<li>Paule, R. C., &amp; Mandel, J. (1982). Consensus values and
+weighting factors. <em>Journal of Research of the National Bureau of
+Standards</em>, 87, 377–385. doi:10.6028/jres.087.022.</li>
+<li>Veroniki, A. A., et al. (2016). Methods to estimate the
+between-study variance and its uncertainty in meta-analysis.
+<em>Research Synthesis Methods</em>, 7, 55–79.
+doi:10.1002/jrsm.1164.</li>
+<li>Viechtbauer, W. (2010). Conducting meta-analyses in R with the
+metafor package. <em>Journal of Statistical Software</em>, 36(3), 1–48.
+doi:10.18637/jss.v036.i03.</li>
+</ul>
+<p>Explore <a href="part3-lab.html">heterogeneity and shrinkage</a>.</p>
+<div class="page-nav"><a href="chapter-08.html">← Previous</a><a href="chapter-10.html">Next →</a></div><footer>Abraham Ayebo · Meta-Analysis Made Practical, Volume II · Reader review edition</footer></main></body></html>

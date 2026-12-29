@@ -1,0 +1,237 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mathematical Foundations of Network Models | Meta-Analysis Made Practical</title><link rel="stylesheet" href="book.css"></head><body><a class="skip" href="#content">Skip to content</a><aside><a class="brand" href="index.html">Meta-Analysis Made Practical<span>Volume IV · Network Meta-Analysis</span></a><nav aria-label="Book contents"><section><h2>Start</h2><a href="index.html">Preface</a><a href="contents.html">Table of contents</a><a href="copyright.html">Publication information</a></section><section><h2>Foundations and Assumptions</h2><a href="part-1.html">Part introduction</a><a href="chapter-01.html">1. Introduction to Network Meta-Analysis</a><a href="chapter-02.html">2. From Pairwise Meta-Analysis to Networks of Evidence</a><a href="chapter-03.html">3. Network Geometry and Graphical Representation</a><a href="chapter-04.html">4. Direct, Indirect and Mixed Treatment Comparisons</a><a href="chapter-05.html">5. Transitivity, Consistency and Exchangeability</a></section><section><h2>Statistical Models</h2><a href="part-2.html">Part introduction</a><a href="chapter-06.html" aria-current="page">6. Mathematical Foundations of Network Models</a><a href="chapter-07.html">7. Common-Effect Network Meta-Analysis</a><a href="chapter-08.html">8. Random-Effects Network Meta-Analysis</a><a href="chapter-09.html">9. Between-Study Heterogeneity and Prediction</a><a href="chapter-10.html">10. Multi-Arm Trials, Correlated Contrasts and Complex Designs</a><a href="chapter-11.html">11. Binary, Continuous and Survival Outcomes</a></section><section><h2>Model Evaluation and Interpretation</h2><a href="part-3.html">Part introduction</a><a href="chapter-12.html">12. Global Assessment of Inconsistency</a><a href="chapter-13.html">13. Local Inconsistency and Node-Splitting</a><a href="chapter-14.html">14. Treatment Ranking and Its Uncertainty</a><a href="chapter-15.html">15. Network Meta-Regression and Effect Modification</a><a href="chapter-16.html">16. Small-Study Effects, Reporting Bias and Sensitivity Analysis</a><a href="chapter-17.html">17. Certainty of Evidence, Clinical Relevance and Decision-Making</a></section><section><h2>Computational Workflows</h2><a href="part-4.html">Part introduction</a><a href="chapter-18.html">18. Frequentist Network Meta-Analysis in R</a><a href="chapter-19.html">19. Bayesian Network Meta-Analysis</a><a href="chapter-20.html">20. Bayesian Computation, Diagnostics and Reproducible Workflows</a></section><section><h2>Applied Research and Reporting</h2><a href="part-5.html">Part introduction</a><a href="chapter-21.html">21. Planning, Reporting and Presenting a Network Meta-Analysis</a><a href="chapter-22.html">22. Integrated Clinical, Educational and Public Health Capstones</a></section><section><h2>Appendices</h2><a href="appendix-a.html">A. Graph Theory and Matrix Algebra</a><a href="appendix-b.html">B. Effect Sizes, Transformations and Covariance</a><a href="appendix-c.html">C. Software Setup and Reproducible Analysis</a><a href="appendix-d.html">D. Data Dictionaries and Extraction Templates</a><a href="appendix-e.html">E. Worked Numerical Reference Tables</a><a href="appendix-f.html">F. Reporting, Appraisal and Reproducibility Checklist</a><a href="appendix-g.html">G. Interactive Laboratory Guide</a><a href="appendix-h.html">H. Supplementary Exercises and Applied Projects</a></section><section><h2>Resources</h2><a href="laboratories.html">Interactive laboratory directory</a><a href="references.html">Consolidated references</a><a href="glossary.html">Glossary</a><a href="subject-index.html">Subject index</a><a href="about-author.html">About the author</a></section></nav></aside><main id="content"><h1 id="mathematical-foundations-of-network-models">6. Mathematical
+Foundations of Network Models</h1>
+<h2 id="motivating-question-and-learning-objectives">Motivating question
+and learning objectives</h2>
+<p>Eleven hypertension trials compare six interventions. Some have three
+arms, and not all interventions have been compared with placebo. How can
+we estimate all fifteen relative effects without counting the same
+patients twice? This chapter develops a unified linear model for
+continuous study contrasts. Readers will construct design and covariance
+matrices, derive generalized least squares (GLS), identify estimable
+contrasts, and interpret joint uncertainty. The common-effect model is
+used as a mathematical starting point, not as a claim that all clinical
+effects are identical.</p>
+<h2 id="from-treatment-arms-to-contrast-vectors">6.1 From treatment arms
+to contrast vectors</h2>
+<p>Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>
+be the number of treatments and choose A as reference. Define
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>β</mi><mi>j</mi></msub><mo>=</mo><msub><mi>d</mi><mrow><mi>j</mi><mi>A</mi></mrow></msub></mrow><annotation encoding="application/x-tex">\beta_j=d_{jA}</annotation></semantics></math>
+for each nonreference treatment and set
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>β</mi><mi>A</mi></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\beta_A=0</annotation></semantics></math>.
+The expected contrast for treatment j versus h is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mrow><mi>j</mi><mi>h</mi></mrow></msub><mo>=</mo><msub><mi>β</mi><mi>j</mi></msub><mo>−</mo><msub><mi>β</mi><mi>h</mi></msub></mrow><annotation encoding="application/x-tex">d_{jh}=\beta_j-\beta_h</annotation></semantics></math>.
+For a trial with p arms, let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>Z</mi><mi>i</mi></msub><annotation encoding="application/x-tex">Z_i</annotation></semantics></math>
+be the p by (K-1) matrix of treatment indicators, with a zero row for A.
+Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>C</mi><mi>i</mi></msub><annotation encoding="application/x-tex">C_i</annotation></semantics></math>
+subtract the first arm from every other arm. Then</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>i</mi></msub><mo>=</mo><msub><mi>C</mi><mi>i</mi></msub><msub><mover><mi>x</mi><mo accent="true">‾</mo></mover><mi>i</mi></msub><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>X</mi><mi>i</mi></msub><mo>=</mo><msub><mi>C</mi><mi>i</mi></msub><msub><mi>Z</mi><mi>i</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">y_i=C_i\bar x_i,\qquad X_i=C_iZ_i.</annotation></semantics></math></p>
+<p>For example, a trial with A, B and C has</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mi>i</mi></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>X</mi><mi>i</mi></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">C_i=\begin{pmatrix}-1&amp;1&amp;0\\-1&amp;0&amp;1\end{pmatrix},\qquad X_i=\begin{pmatrix}1&amp;0\\0&amp;1\end{pmatrix}.</annotation></semantics></math></p>
+<p>A B versus C trial, oriented as C minus B, has design row
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>1</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(-1,1)</annotation></semantics></math>.
+The trial baseline cancels when contrasts are formed. The reference is a
+coordinate convention, not an assertion that placebo is clinically
+preferable.</p>
+<h2 id="sampling-covariance-and-multi-arm-trials">6.2 Sampling
+covariance and multi-arm trials</h2>
+<p>For independent randomized arms, let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>u</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><msubsup><mi>s</mi><mrow><mi>i</mi><mi>j</mi></mrow><mn>2</mn></msubsup><mi>/</mi><msub><mi>n</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></mrow><annotation encoding="application/x-tex">u_{ij}=s_{ij}^2/n_{ij}</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mi>i</mi></msub><mo>=</mo><mo>diag</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>u</mi><mrow><mi>i</mi><mn>1</mn></mrow></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>u</mi><mrow><mi>i</mi><mi>p</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">D_i=\operatorname{diag}(u_{i1},\ldots,u_{ip})</annotation></semantics></math>.
+The covariance matrix of the contrasts is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mi>i</mi></msub><mo>=</mo><msub><mi>C</mi><mi>i</mi></msub><msub><mi>D</mi><mi>i</mi></msub><msubsup><mi>C</mi><mi>i</mi><mi>T</mi></msubsup><mi>.</mi></mrow><annotation encoding="application/x-tex">S_i=C_iD_iC_i^T.</annotation></semantics></math></p>
+<p>For a three-arm trial with arm variances 1, 2 and 3, the two
+contrasts relative to the first arm have covariance matrix</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mi>i</mi></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>3</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>4</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">S_i=\begin{pmatrix}3&amp;1\\1&amp;4\end{pmatrix}.</annotation></semantics></math></p>
+<p>The off-diagonal entry is the variance of the shared arm. The
+variance of the difference between the two contrasts is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>+</mo><mn>4</mn><mo>−</mo><mn>2</mn><mo>=</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">3+4-2=5</annotation></semantics></math>.
+Treating them as independent would give 7. Including all three contrasts
+as if independent would also double-count information; the full
+three-contrast covariance is singular because one contrast is a linear
+combination of the other two.</p>
+<h2 id="the-joint-normal-likelihood">6.3 The joint normal
+likelihood</h2>
+<p>Stack all study vectors and design matrices vertically. Assuming
+independent studies, construct
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>=</mo><mo>blockdiag</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>S</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>S</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">S=\operatorname{blockdiag}(S_1,\ldots,S_k)</annotation></semantics></math>.
+The model is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mi>X</mi><mi>β</mi><mo>+</mo><mi>ϵ</mi><mo>,</mo><mspace width="2.0em"></mspace><mi>ϵ</mi><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mi>S</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">y=X\beta+\epsilon,\qquad \epsilon\sim N(0,S).</annotation></semantics></math></p>
+<p>With S treated as known, the log likelihood is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>ℓ</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>β</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>−</mi><mfrac displaystyle="false"><mn>1</mn><mn>2</mn></mfrac><mo stretchy="false" form="prefix">{</mo><mi>m</mi><mo>log</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mi>π</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mo>log</mo><mrow><mo stretchy="true" form="prefix">|</mo><mi>S</mi><mo stretchy="true" form="postfix">|</mo></mrow><mo>+</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>y</mi><mo>−</mo><mi>X</mi><mi>β</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>T</mi></msup><msup><mi>S</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>y</mi><mo>−</mo><mi>X</mi><mi>β</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="false" form="postfix">}</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">\ell(\beta)=-\tfrac12\{m\log(2\pi)+\log|S|+(y-X\beta)^TS^{-1}(y-X\beta)\}.</annotation></semantics></math></p>
+<p>Here m is the number of linearly independent within-study contrast
+dimensions, not the number of all displayed pairwise comparisons. In
+practice S is estimated from study summaries; the normal likelihood is
+an approximation. The common-effect model assumes a single consistent
+underlying effect for each treatment pair.</p>
+<h2 id="deriving-generalized-least-squares">6.4 Deriving generalized
+least squares</h2>
+<p>Write
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi><mo>=</mo><msup><mi>S</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup></mrow><annotation encoding="application/x-tex">W=S^{-1}</annotation></semantics></math>
+and expand the quadratic objective:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>β</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mi>y</mi><mi>T</mi></msup><mi>W</mi><mi>y</mi><mo>−</mo><mn>2</mn><msup><mi>β</mi><mi>T</mi></msup><msup><mi>X</mi><mi>T</mi></msup><mi>W</mi><mi>y</mi><mo>+</mo><msup><mi>β</mi><mi>T</mi></msup><msup><mi>X</mi><mi>T</mi></msup><mi>W</mi><mi>X</mi><mi>β</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">Q(\beta)=y^TWy-2\beta^TX^TWy+\beta^TX^TWX\beta.</annotation></semantics></math></p>
+<p>Differentiating gives</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>∇</mi><mi>Q</mi><mo>=</mo><mi>−</mi><mn>2</mn><msup><mi>X</mi><mi>T</mi></msup><mi>W</mi><mi>y</mi><mo>+</mo><mn>2</mn><msup><mi>X</mi><mi>T</mi></msup><mi>W</mi><mi>X</mi><mi>β</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">\nabla Q=-2X^TWy+2X^TWX\beta.</annotation></semantics></math></p>
+<p>Setting the derivative to zero gives the normal equations. When X has
+full column rank and S is positive definite,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><menclose notation="box"><mrow><mover><mi>β</mi><mo accent="true">̂</mo></mover><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>X</mi><mi>T</mi></msup><mi>W</mi><mi>X</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup><msup><mi>X</mi><mi>T</mi></msup><mi>W</mi><mi>y</mi></mrow></menclose><mi>.</mi></mrow><annotation encoding="application/x-tex">\boxed{\hat\beta=(X^TWX)^{-1}X^TWy}.</annotation></semantics></math></p>
+<p>The Hessian
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><msup><mi>X</mi><mi>T</mi></msup><mi>W</mi><mi>X</mi></mrow><annotation encoding="application/x-tex">2X^TWX</annotation></semantics></math>
+is positive definite, so this stationary point is the unique minimum.
+Because the estimator is linear in y, its expectation is beta and its
+covariance is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>X</mi><mi>T</mi></msup><mi>W</mi><mi>X</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">V=(X^TWX)^{-1}.</annotation></semantics></math></p>
+<p>To see the latter, substitute
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Cov</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>S</mi></mrow><annotation encoding="application/x-tex">\operatorname{Cov}(y)=S</annotation></semantics></math>
+into the covariance of the linear estimator and use
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi><mi>S</mi><mi>W</mi><mo>=</mo><mi>W</mi></mrow><annotation encoding="application/x-tex">WSW=W</annotation></semantics></math>.
+For computation, solving linear systems is generally preferable to
+explicitly forming inverses. If
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>=</mo><mi>L</mi><msup><mi>L</mi><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">S=LL^T</annotation></semantics></math>
+is a Cholesky factorization, the equivalent ordinary least-squares
+problem uses
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>L</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>y</mi></mrow><annotation encoding="application/x-tex">L^{-1}y</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>L</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>X</mi></mrow><annotation encoding="application/x-tex">L^{-1}X</annotation></semantics></math>.</p>
+<h2 id="identifiability-and-contrasts">6.5 Identifiability and
+contrasts</h2>
+<p>The full treatment incidence matrix has rank K-c, where c is the
+number of connected components. In a connected network, removing the
+reference column gives rank K-1. If the network is disconnected, setting
+only one reference does not identify effects across components. A
+generalized inverse cannot create missing comparative evidence.</p>
+<p>For any estimable contrast vector a,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>d</mi><mo accent="true">̂</mo></mover><mo>=</mo><msup><mi>a</mi><mi>T</mi></msup><mover><mi>β</mi><mo accent="true">̂</mo></mover><mo>,</mo><mspace width="2.0em"></mspace><mi>S</mi><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><mover><mi>d</mi><mo accent="true">̂</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msqrt><mrow><msup><mi>a</mi><mi>T</mi></msup><mi>V</mi><mi>a</mi></mrow></msqrt><mi>.</mi></mrow><annotation encoding="application/x-tex">\hat d=a^T\hat\beta,\qquad SE(\hat d)=\sqrt{a^TVa}.</annotation></semantics></math></p>
+<p>An approximate 95% interval is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>d</mi><mo accent="true">̂</mo></mover><mo>±</mo><mn>1.96</mn><mi>S</mi><mi>E</mi></mrow><annotation encoding="application/x-tex">\hat d\pm1.96SE</annotation></semantics></math>.
+These are marginal intervals, not simultaneous confidence intervals for
+all treatment pairs. For two contrasts a and b, their covariance is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>a</mi><mi>T</mi></msup><mi>V</mi><mi>b</mi></mrow><annotation encoding="application/x-tex">a^TVb</annotation></semantics></math>.
+Changing reference is an invertible linear reparameterization in a
+connected network and leaves fitted study contrasts and pairwise effects
+unchanged.</p>
+<h2 id="worked-clinical-example">6.6 Worked clinical example</h2>
+<p>Use clinical.csv, the synthetic hypertension dataset. The eleven
+studies supply thirteen independent contrast dimensions. There are five
+nonreference parameters. Sorting arms alphabetically within each study
+determines the local reference; placebo remains the global reference.
+The fitted results are:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Treatment versus placebo</th>
+<th style="text-align: right;">Estimate (mmHg)</th>
+<th style="text-align: right;">SE</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>ACE inhibitor</td>
+<td style="text-align: right;">-5.961</td>
+<td style="text-align: right;">0.797</td>
+</tr>
+<tr class="even">
+<td>ARB</td>
+<td style="text-align: right;">-5.174</td>
+<td style="text-align: right;">0.718</td>
+</tr>
+<tr class="odd">
+<td>CCB</td>
+<td style="text-align: right;">-6.951</td>
+<td style="text-align: right;">0.925</td>
+</tr>
+<tr class="even">
+<td>Combination</td>
+<td style="text-align: right;">-9.286</td>
+<td style="text-align: right;">1.065</td>
+</tr>
+<tr class="odd">
+<td>Thiazide</td>
+<td style="text-align: right;">-5.444</td>
+<td style="text-align: right;">0.987</td>
+</tr>
+</tbody>
+</table>
+<figure>
+<img src="matrix-06-forest.png" style="width:95.0%"
+alt="Joint common-effect estimates from the synthetic clinical network." />
+<figcaption aria-hidden="true">Joint common-effect estimates from the
+synthetic clinical network.</figcaption>
+</figure>
+<p>For combination versus thiazide, the estimate is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>9.2862</mn><mo>−</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>5.4445</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>−</mi><mn>3.8417</mn></mrow><annotation encoding="application/x-tex">-9.2862-(-5.4445)=-3.8417</annotation></semantics></math>.
+The variance is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.13467</mn><mo>+</mo><mn>0.97363</mn><mo>−</mo><mn>2</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.69602</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0.71627</mn></mrow><annotation encoding="application/x-tex">1.13467+0.97363-2(0.69602)=0.71627</annotation></semantics></math>,
+giving SE 0.8463 and approximate interval (-5.500, -2.183). The
+covariance is essential: treating the fitted effects as independent
+would give SE 1.452. Negative effects indicate greater blood pressure
+reduction; these synthetic estimates are not clinical
+recommendations.</p>
+<figure>
+<img src="matrix-06-correlation.png" style="width:85.0%"
+alt="Correlation among estimated basic treatment effects." />
+<figcaption aria-hidden="true">Correlation among estimated basic
+treatment effects.</figcaption>
+</figure>
+<h2 id="residuals-and-model-adequacy">6.7 Residuals and model
+adequacy</h2>
+<p>The minimized quadratic is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mo>=</mo><mn>3.4191</mn></mrow><annotation encoding="application/x-tex">Q=3.4191</annotation></semantics></math>
+on
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>13</mn><mo>−</mo><mn>5</mn><mo>=</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">13-5=8</annotation></semantics></math>
+degrees of freedom. Under the exact normal common-effect model with
+known covariance, Q follows a chi-square distribution with eight degrees
+of freedom. With estimated sampling variances this is approximate. Q can
+reflect heterogeneity, inconsistency or other misspecification; a small
+value is not proof of transitivity. Chapter 8 introduces heterogeneity
+and Chapter 15 separates sources of disagreement.</p>
+<h2 id="r-implementation">6.8 R implementation</h2>
+<p>The companion chapter-06.R builds contrast matrices directly from the
+arm data and uses base R linear algebra. Run from the book project
+directory. The Python script compute-06.py independently produces all
+fifteen pairwise estimates and two figures. The file
+matrix-06-results.csv contains the numerical benchmarks. Compare the
+reference treatment results with the table above, then inspect a
+nonreference comparison.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>W_X <span class="ot">&lt;-</span> <span class="fu">solve</span>(S, X)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>V <span class="ot">&lt;-</span> <span class="fu">solve</span>(<span class="fu">crossprod</span>(X, W_X))</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>beta <span class="ot">&lt;-</span> V <span class="sc">%*%</span> <span class="fu">crossprod</span>(X, <span class="fu">solve</span>(S, y))</span></code></pre></div>
+<p><a href="matrix-06-lab.html">Interactive covariance laboratory</a>:
+vary the correlation between two fitted basic effects and examine the
+resulting uncertainty of their difference. This laboratory holds the
+marginal variances fixed and is not a refit of the clinical network.</p>
+<h2 id="summary-and-common-mistakes">Summary and common mistakes</h2>
+<p>GLS combines the network design with the full sampling covariance. Do
+not confuse a study’s local reference with the global reference, treat
+shared-arm contrasts as independent, interpret a generalized inverse as
+evidence for disconnected comparisons, or subtract confidence interval
+endpoints to obtain a new contrast interval. Check the sign convention
+and distinguish marginal from simultaneous inference.</p>
+<h2 id="exercises">Exercises</h2>
+<ol type="1">
+<li>Construct X for B-A, C-A and C-B with A as reference.</li>
+<li>For independent arm variances 2, 3, 4, construct the two-contrast
+covariance matrix and find the variance of C-B.</li>
+<li>Derive the GLS normal equations from the quadratic objective.</li>
+<li>Prove that GLS is unbiased under the stated model.</li>
+<li>For a network with seven treatments and two components, find the
+incidence rank.</li>
+<li>Calculate the combination versus thiazide estimate and interval from
+Section 6.6.</li>
+<li>If two basic estimates have variances 1 and 4 and correlation 0.5,
+calculate the variance of their difference.</li>
+<li>Explain why a small residual Q cannot establish transitivity and why
+reference choice cannot change an estimable contrast.</li>
+</ol>
+<h2 id="suggested-readings">Suggested readings</h2>
+<ul>
+<li>Rücker, G. (2012). Network meta-analysis, electrical networks and
+graph theory. <em>Research Synthesis Methods</em>, 3, 312–324.</li>
+<li>Lu, G., and Ades, A. E. (2004). Combination of direct and indirect
+evidence in mixed treatment comparisons. <em>Statistics in
+Medicine</em>, 23, 3105–3124.</li>
+</ul>
+<div class="page-nav"><a href="part-2.html">← Previous</a><a href="chapter-07.html">Next →</a></div><footer>Abraham Ayebo · Meta-Analysis Made Practical, Volume IV · Reader review edition</footer></main></body></html>

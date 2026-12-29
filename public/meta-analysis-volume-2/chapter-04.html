@@ -1,0 +1,461 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Data Extraction and Harmonization | Meta-Analysis Made Practical</title><link rel="stylesheet" href="book.css"></head><body><a class="skip" href="#content">Skip to content</a><aside><a class="brand" href="index.html">Meta-Analysis Made Practical<span>Volume II · Fixed and Random Effects</span></a><nav aria-label="Book contents"><section><h2>Start</h2><a href="index.html">Preface</a></section><section><h2>Preparing evidence</h2><a href="chapter-01.html">1. From Individual Studies to Evidence Synthesis</a><a href="chapter-02.html">2. Systematic Review Questions, Protocols and Eligibility</a><a href="chapter-03.html">3. Searching, Screening and Risk of Bias</a><a href="chapter-04.html" aria-current="page">4. Data Extraction and Harmonization</a></section><section><h2>Common-effect synthesis</h2><a href="chapter-05.html">5. Inverse-Variance Pooling and Its Mathematical Derivation</a><a href="chapter-06.html">6. Common-Effect versus Fixed-Effects Estimands</a><a href="chapter-07.html">7. Confidence Intervals and Statistical Inference</a></section><section><h2>Random effects and heterogeneity</h2><a href="chapter-08.html">8. Random-Effects Models and Hierarchical Intuition</a><a href="chapter-09.html">9. Estimating Between-Study Variance</a><a href="chapter-10.html">10. Random-Effects Inference: Wald and Hartung–Knapp Approaches</a><a href="chapter-11.html">11. Prediction Intervals and Generalizability</a><a href="chapter-12.html">12. Cochran&#x27;s Q, I-squared and Heterogeneity Interpretation</a></section><section><h2>Extensions and dependencies</h2><a href="chapter-13.html">13. Rare Events and Sparse Binary Data</a><a href="chapter-14.html">14. Subgroup Analysis and Tests of Interaction</a><a href="chapter-15.html">15. Meta-Regression and Ecological Bias</a><a href="chapter-16.html">16. Multilevel and Multivariate Meta-Analysis</a><a href="chapter-17.html">17. Robust Variance Estimation and Dependent Effects</a></section><section><h2>Reporting and assessment</h2><a href="chapter-18.html">18. Forest Plots and Transparent Reporting</a><a href="chapter-19.html">19. Small-Study Effects and Publication Bias</a><a href="chapter-20.html">20. Sensitivity, Influence and Specification Analysis</a><a href="chapter-21.html">21. Certainty of Evidence and Clinical Interpretation</a></section><section><h2>Software and integrated studies</h2><a href="chapter-22.html">22. Reproducible Meta-Analysis with R</a><a href="chapter-23.html">23. Meta-Analysis with JASP</a><a href="chapter-24.html">Chapter 24 — Individual Participant Data and Integrated Research Case Studies</a></section><section><h2>Capstones and resources</h2><a href="clinical-capstone.html">Clinical capstone: Exercise and systolic blood pressure</a><a href="education-capstone.html">Education capstone: Active learning and achievement</a><a href="public-health-capstone.html">Public health capstone: Prevention, sparse events and absolute benefit</a><a href="activity-gallery.html">Interactive activity gallery</a><a href="appendix-a.html">Mathematical and Statistical Foundations</a><a href="appendix-b.html">Matrix Algebra for Meta-Analysis</a><a href="appendix-c.html">Probability Distributions and Statistical Tables</a><a href="appendix-d.html">Meta-Analysis Formula Reference</a><a href="appendix-e.html">Statistical Decision Trees and Model Selection</a><a href="appendix-f.html">R and JASP Computational Reference</a><a href="appendix-g.html">Research Protocols, Reporting and Reproducibility Templates</a><a href="appendix-h.html">Companion Datasets and Data Dictionaries</a><a href="research-report.html">Reproducible meta-analysis: teaching report</a><a href="references.html">References</a></section></nav></aside><main id="content"><h1 id="data-extraction-and-harmonization">Data Extraction and
+Harmonization</h1>
+<h2 id="a-motivating-question">A motivating question</h2>
+<p>Three trials of exercise for hypertension report blood pressure in
+different ways. One reports exercise minus usual care in mmHg, another
+reports usual care minus exercise, and a third uses kPa. A fourth report
+provides a confidence interval but no standard error. Can these results
+be combined? Only after establishing that they estimate a compatible
+contrast, at a compatible time, and after transforming both the estimate
+and its uncertainty. A spreadsheet of numbers is not yet a meta-analysis
+dataset.</p>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>By the end of this chapter, readers should be able to design an
+extraction form, distinguish reports from studies and effects, harmonize
+direction and units, reconstruct uncertainty, recognize dependent
+estimates, validate an analysis dataset, and reproduce transformations
+in R and JASP.</p>
+<h2 id="from-reports-to-analysis-ready-data">4.1 From reports to
+analysis-ready data</h2>
+<p>Preserve three layers: immutable source extraction, documented
+transformations, and the analysis table. Never overwrite the reported
+value with a corrected value. Assign stable study, report and effect
+identifiers. One study may have several reports, and one report may
+contain several outcomes or follow-up times. A unique effect identifier
+does not imply statistical independence.</p>
+<figure>
+<img src="extraction-flow.png" style="width:95.0%"
+alt="Three layers of a reproducible extraction workflow." />
+<figcaption aria-hidden="true">Three layers of a reproducible extraction
+workflow.</figcaption>
+</figure>
+<p>Use two independent extractors for critical fields where feasible,
+resolve discrepancies against the source, and record the adjudicator and
+date. Pilot the form on diverse reports before full extraction. Record
+the exact table, figure, page or supplement; distinguish not reported,
+not applicable and genuinely zero. Never encode missing uncertainty as
+zero.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Field group</th>
+<th>Examples</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Identity</td>
+<td>study_id, report_id, effect_id</td>
+<td>Link reports and effects</td>
+</tr>
+<tr class="even">
+<td>Design</td>
+<td>allocation, arms, clusters</td>
+<td>Identify dependence</td>
+</tr>
+<tr class="odd">
+<td>Scientific target</td>
+<td>population, outcome, time, contrast</td>
+<td>Assess compatibility</td>
+</tr>
+<tr class="even">
+<td>Raw data</td>
+<td>means, SDs, counts, estimate, CI</td>
+<td>Preserve reported evidence</td>
+</tr>
+<tr class="odd">
+<td>Analysis</td>
+<td>yi, sei, vi, scale</td>
+<td>Statistical synthesis</td>
+</tr>
+<tr class="even">
+<td>Provenance</td>
+<td>source location, extractor, rule</td>
+<td>Reproduce decisions</td>
+</tr>
+</tbody>
+</table>
+<h2 id="define-the-target-before-transforming">4.2 Define the target
+before transforming</h2>
+<p>For the recurring hypertension example, define the target as exercise
+minus usual care in systolic blood pressure at 10–14 weeks, measured in
+mmHg. Negative values indicate lower blood pressure with exercise. A
+change-score difference and an endpoint difference can sometimes address
+a compatible randomized-trial contrast, but their variances and
+assumptions differ. Adjusted and unadjusted estimates should not be
+mixed automatically. In observational studies, different adjustment sets
+can target different quantities.</p>
+<p>For mathematics education, align achievement scales so that positive
+effects favor active learning. A standardized mean difference does not
+make fundamentally different constructs equivalent. For cardiovascular
+disease, define the event, reference group, follow-up and ratio type;
+odds ratios, risk ratios and hazard ratios are not interchangeable.</p>
+<h2 id="linear-transformations-and-uncertainty">4.3 Linear
+transformations and uncertainty</h2>
+<p>If an estimate
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Y</mi><annotation encoding="application/x-tex">Y</annotation></semantics></math>
+has variance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math>,
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>Y</mi><mo>*</mo></msup><mo>=</mo><mi>a</mi><mo>+</mo><mi>b</mi><mi>Y</mi></mrow><annotation encoding="application/x-tex">Y^*=a+bY</annotation></semantics></math>
+for fixed constants, then</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mrow><mo stretchy="true" form="prefix">[</mo><msup><mi>Y</mi><mo>*</mo></msup><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><mi>a</mi><mo>+</mo><mi>b</mi><mi>E</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>Y</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>Y</mi><mo>*</mo></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mi>b</mi><mn>2</mn></msup><mi>v</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">E[Y^*]=a+bE[Y],\qquad \operatorname{Var}(Y^*)=b^2v.</annotation></semantics></math></p>
+<p>This follows because subtracting the expectation leaves
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>Y</mi><mo>−</mo><mi>E</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>Y</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">b(Y-E[Y])</annotation></semantics></math>,
+whose squared expectation is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>b</mi><mn>2</mn></msup><mi>v</mi></mrow><annotation encoding="application/x-tex">b^2v</annotation></semantics></math>.
+Consequently,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><msup><mi>E</mi><mo>*</mo></msup><mo>=</mo><mrow><mo stretchy="true" form="prefix">|</mo><mi>b</mi><mo stretchy="true" form="postfix">|</mo></mrow><mi>S</mi><mi>E</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">SE^*=|b|SE.</annotation></semantics></math></p>
+<p>For a negative multiplier, transform both interval endpoints and
+reorder them. Reversing a mean difference changes its sign but not its
+standard error. Converting kPa to mmHg uses approximately 7.50062 mmHg
+per kPa. Both the estimate and standard error must be multiplied by this
+factor.</p>
+<table>
+<colgroup>
+<col style="width: 13%" />
+<col style="width: 17%" />
+<col style="width: 17%" />
+<col style="width: 17%" />
+<col style="width: 17%" />
+<col style="width: 17%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Study</th>
+<th style="text-align: right;">Reported MD</th>
+<th style="text-align: right;">Reported SE</th>
+<th style="text-align: right;">Multiplier</th>
+<th style="text-align: right;">Harmonized MD</th>
+<th style="text-align: right;">Harmonized SE</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A</td>
+<td style="text-align: right;">-4</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">-4</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="even">
+<td>B</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">-1</td>
+<td style="text-align: right;">-7</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr class="odd">
+<td>C</td>
+<td style="text-align: right;">-0.266645</td>
+<td style="text-align: right;">0.199983</td>
+<td style="text-align: right;">7.50062</td>
+<td style="text-align: right;">-2.00</td>
+<td style="text-align: right;">1.50</td>
+</tr>
+</tbody>
+</table>
+<p>The numbers are hypothetical and deliberately reproduce Chapter 1
+approximately. The raw values remain in the companion CSV.</p>
+<figure>
+<img src="direction.png" style="width:90.0%"
+alt="Harmonized contrasts in mmHg. Raw kPa values are not plotted on this axis." />
+<figcaption aria-hidden="true">Harmonized contrasts in mmHg. Raw kPa
+values are not plotted on this axis.</figcaption>
+</figure>
+<h2 id="ratio-effects-and-direction">4.4 Ratio effects and
+direction</h2>
+<p>For a positive ratio
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi><annotation encoding="application/x-tex">R</annotation></semantics></math>,
+use
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mo>log</mo><mi>R</mi></mrow><annotation encoding="application/x-tex">y=\log R</annotation></semantics></math>
+when the chosen model operates on the log scale. Reversing the reference
+groups gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>R</mi><mo>*</mo></msup><mo>=</mo><mn>1</mn><mi>/</mi><mi>R</mi></mrow><annotation encoding="application/x-tex">R^*=1/R</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>y</mi><mo>*</mo></msup><mo>=</mo><mi>−</mi><mi>y</mi></mrow><annotation encoding="application/x-tex">y^*=-y</annotation></semantics></math>.
+A ratio confidence interval
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>L</mi><mo>,</mo><mi>U</mi><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(L,U)</annotation></semantics></math>
+becomes
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mi>/</mi><mi>U</mi><mo>,</mo><mn>1</mn><mi>/</mi><mi>L</mi><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(1/U,1/L)</annotation></semantics></math>.
+For example, RR 1.50 (1.20, 1.875) becomes 0.667 (0.533, 0.833). The
+log-scale SE is unchanged. Reversing the outcome event itself is not
+generally equivalent to reversing the reference groups.</p>
+<h2 id="reconstructing-missing-uncertainty">4.5 Reconstructing missing
+uncertainty</h2>
+<p>For a symmetric two-sided normal Wald interval on the analysis
+scale,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><mi>y</mi><mo>−</mo><msub><mi>z</mi><mrow><mn>1</mn><mo>−</mo><mi>α</mi><mi>/</mi><mn>2</mn></mrow></msub><mi>S</mi><mi>E</mi><mo>,</mo><mspace width="2.0em"></mspace><mi>U</mi><mo>=</mo><mi>y</mi><mo>+</mo><msub><mi>z</mi><mrow><mn>1</mn><mo>−</mo><mi>α</mi><mi>/</mi><mn>2</mn></mrow></msub><mi>S</mi><mi>E</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">L=y-z_{1-\alpha/2}SE,\qquad U=y+z_{1-\alpha/2}SE.</annotation></semantics></math></p>
+<p>Subtracting yields</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mi>E</mi><mo>=</mo><mfrac><mrow><mi>U</mi><mo>−</mo><mi>L</mi></mrow><mrow><mn>2</mn><msub><mi>z</mi><mrow><mn>1</mn><mo>−</mo><mi>α</mi><mi>/</mi><mn>2</mn></mrow></msub></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">SE=\frac{U-L}{2z_{1-\alpha/2}}.</annotation></semantics></math></p>
+<p>For a 95% interval use approximately 1.96. Study D reports MD -5 with
+CI (-8.92,-1.08), giving SE 2 and variance 4. If a t interval was used,
+substitute the appropriate t critical value and degrees of freedom. For
+a ratio Wald interval, take logarithms of both limits first. For RR 0.80
+with CI (0.64,1.00), the log-scale SE is approximately 0.11385. Rounded
+limits may not be perfectly centered; profile-likelihood, exact and
+bootstrap intervals cannot generally be inverted as symmetric Wald
+intervals. Flag reconstructed values and seek original uncertainty where
+possible.</p>
+<p>For independent unadjusted group means,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>=</mo><msubsup><mi>s</mi><mi>T</mi><mn>2</mn></msubsup><mi>/</mi><msub><mi>n</mi><mi>T</mi></msub><mo>+</mo><msubsup><mi>s</mi><mi>C</mi><mn>2</mn></msubsup><mi>/</mi><msub><mi>n</mi><mi>C</mi></msub></mrow><annotation encoding="application/x-tex">v=s_T^2/n_T+s_C^2/n_C</annotation></semantics></math>.
+With SDs 10 and 12 and sample sizes 50 and 60,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>=</mo><mn>4.4</mn></mrow><annotation encoding="application/x-tex">v=4.4</annotation></semantics></math>
+and SE is 2.098. Do not apply this formula to paired observations,
+clustered trials or adjusted regression coefficients without accounting
+for their design.</p>
+<h2 id="multiple-outcomes-and-shared-controls">4.6 Multiple outcomes and
+shared controls</h2>
+<p>Suppose two independent treatment arms share a control arm. Define
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Y</mi><mn>1</mn></msub><mo>=</mo><msub><mover><mi>X</mi><mo accent="true">‾</mo></mover><mn>1</mn></msub><mo>−</mo><msub><mover><mi>X</mi><mo accent="true">‾</mo></mover><mi>C</mi></msub></mrow><annotation encoding="application/x-tex">Y_1=\bar X_1-\bar X_C</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Y</mi><mn>2</mn></msub><mo>=</mo><msub><mover><mi>X</mi><mo accent="true">‾</mo></mover><mn>2</mn></msub><mo>−</mo><msub><mover><mi>X</mi><mo accent="true">‾</mo></mover><mi>C</mi></msub></mrow><annotation encoding="application/x-tex">Y_2=\bar X_2-\bar X_C</annotation></semantics></math>.
+Under independent arm means,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Cov</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>Y</mi><mn>1</mn></msub><mo>,</mo><msub><mi>Y</mi><mn>2</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mover><mi>X</mi><mo accent="true">‾</mo></mover><mi>C</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msubsup><mi>s</mi><mi>C</mi><mn>2</mn></msubsup><mi>/</mi><msub><mi>n</mi><mi>C</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">\operatorname{Cov}(Y_1,Y_2)=\operatorname{Var}(\bar X_C)=s_C^2/n_C.</annotation></semantics></math></p>
+<p>With all three arms having SD 10 and n=50, each contrast has variance
+4 and covariance 2. The variance of their equal-weight average is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>4</mn><mo>+</mo><mn>4</mn><mo>+</mo><mn>2</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>4</mn><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">(4+4+2(2))/4=3</annotation></semantics></math>,
+not 2. Ignoring the covariance understates uncertainty. Prespecify a
+relevant contrast, combine compatible arms, or use a model accounting
+for dependence. Chapters 16–17 develop these methods. Do not select the
+most significant outcome or treat multiple follow-ups as independent
+studies.</p>
+<h2 id="validation-and-an-audit-trail">4.7 Validation and an audit
+trail</h2>
+<p>Check unique effect IDs, report-to-study links, valid sample sizes,
+finite estimates, positive variances,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mi>i</mi><mo>=</mo><mi>s</mi><mi>e</mi><msup><mi>i</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">vi=sei^2</annotation></semantics></math>,
+ordered interval endpoints, compatible scales, time windows and effect
+directions. Investigate unusually precise effects; do not delete them
+merely because they are surprising. Record each exclusion and
+distinguish eligibility from availability for synthesis. A missing SE
+may require author contact or a sensitivity analysis, not automatic
+review exclusion.</p>
+<p>The companion extraction template and dictionary preserve provenance.
+The teaching dataset has four independent hypothetical studies. The
+first three recover Chapter 1; D extends it. With inverse-variance
+weights, the four-study common-effect estimate is approximately -4.06
+mmHg. This is a computational checkpoint, not a clinical conclusion.</p>
+<h2 id="r-implementation">4.8 R implementation</h2>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">&#39;extraction-example.csv&#39;</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>d<span class="sc">$</span>yi <span class="ot">&lt;-</span> d<span class="sc">$</span>reported_md <span class="sc">*</span> d<span class="sc">$</span>multiplier</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>d<span class="sc">$</span>sei <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(<span class="fu">is.na</span>(d<span class="sc">$</span>reported_se),</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  (d<span class="sc">$</span>upper<span class="sc">-</span>d<span class="sc">$</span>lower)<span class="sc">/</span>(<span class="dv">2</span><span class="sc">*</span><span class="fl">1.96</span>), d<span class="sc">$</span>reported_se)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>d<span class="sc">$</span>sei <span class="ot">&lt;-</span> <span class="fu">abs</span>(d<span class="sc">$</span>multiplier)<span class="sc">*</span>d<span class="sc">$</span>sei</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>d<span class="sc">$</span>vi <span class="ot">&lt;-</span> d<span class="sc">$</span>sei<span class="sc">^</span><span class="dv">2</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="sc">!</span><span class="fu">anyDuplicated</span>(d<span class="sc">$</span>effect_id),</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>          <span class="fu">all</span>(<span class="fu">is.finite</span>(d<span class="sc">$</span>yi)), <span class="fu">all</span>(d<span class="sc">$</span>vi <span class="sc">&gt;</span> <span class="dv">0</span>))</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>w <span class="ot">&lt;-</span> <span class="dv">1</span><span class="sc">/</span>d<span class="sc">$</span>vi</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>mu <span class="ot">&lt;-</span> <span class="fu">weighted.mean</span>(d<span class="sc">$</span>yi,w)</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>se <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(<span class="dv">1</span><span class="sc">/</span><span class="fu">sum</span>(w))</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">estimate=</span>mu, <span class="at">lower=</span>mu<span class="fl">-1.96</span><span class="sc">*</span>se, <span class="at">upper=</span>mu<span class="fl">+1.96</span><span class="sc">*</span>se)</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="fu">write.csv</span>(d,<span class="st">&#39;harmonized-output.csv&#39;</span>,<span class="at">row.names=</span><span class="cn">FALSE</span>)</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="co"># Optional: metafor::rma(yi, vi, data=d, method=&#39;FE&#39;)</span></span></code></pre></div>
+<p>The script assumes the missing interval is a normal Wald interval on
+the reported MD scale. General-purpose extraction requires additional
+rules for other effect measures and interval types.</p>
+<h2 id="jasp-implementation">4.9 JASP implementation</h2>
+<p>Open the supplied harmonized CSV. Set yi and sei to scale variables
+and study_id to nominal. In the Meta-Analysis module, select the
+classical generic effect-size analysis if available, assign yi as effect
+size and sei as standard error, and choose common/fixed-effect weighting
+for this checkpoint. Confirm that the input is SE rather than variance.
+Compare the estimate and interval with R. Menu names vary by version;
+consult the installed module documentation. Preserve the original
+extraction file separately. JASP is not a substitute for documenting
+transformations.</p>
+<h2 id="interactive-laboratory">4.10 Interactive laboratory</h2>
+<p>Open <a href="harmonization-lab.html">the harmonization
+laboratory</a>. Change the reported estimate, SE, direction and unit
+conversion. Observe the transformed estimate, variance and confidence
+interval. Try reversing the contrast twice and verify that the original
+result is recovered. Then compare a correct unit conversion with the
+incorrect practice of converting only the estimate.</p>
+<h2 id="common-mistakes">4.11 Common mistakes</h2>
+<p>Do not confuse SD and SE; do not use a raw ratio with a log-scale SE;
+do not reverse the estimate without reversing interval limits; do not
+count reports as independent studies; do not infer an exact variance
+from an incompatible interval; do not silently replace missing values
+with zero. A data dictionary should define the units and meaning of
+every numeric field.</p>
+<h2 id="practice-exercises">Practice exercises</h2>
+<ol type="1">
+<li>Explain why report IDs and study IDs are distinct.</li>
+<li>Reverse MD 6 with SE 2 and CI (2.08,9.92).</li>
+<li>Convert MD -0.4 kPa and SE 0.1 kPa to mmHg.</li>
+<li>Recover SE from MD -3 with normal 95% CI (-5.94,-0.06).</li>
+<li>Reverse RR 2 with CI (1.25,3.2).</li>
+<li>Recover log SE from RR 0.8 with CI (0.64,1).</li>
+<li>Calculate variance for independent means with SDs 8, 10 and n=40,
+50.</li>
+<li>Explain why a missing SE does not automatically imply review
+exclusion.</li>
+<li>Derive shared-control covariance when control SD=12 and n=36.</li>
+<li>For two contrasts each with variance 8 and covariance 4, find
+variance of their average.</li>
+<li>Identify two reasons why adjusted effects may not be
+comparable.</li>
+<li>Reproduce the four-study checkpoint and document all
+transformations.</li>
+</ol>
+<h2 id="summary">Summary</h2>
+<p>Reliable synthesis begins with a traceable extraction process.
+Harmonization changes estimates and uncertainty together, while
+preserving the scientific target. Dependence and missing information
+must be addressed explicitly. The next chapter derives inverse-variance
+pooling in greater detail.</p>
+<h2
+id="extended-extraction-workshop-uncertainty-and-dependent-contrasts">Extended
+extraction workshop: uncertainty and dependent contrasts</h2>
+<h3
+id="recovering-a-standard-deviation-from-a-standard-error">Recovering a
+standard deviation from a standard error</h3>
+<p>For an independent sample mean,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><mover><mi>X</mi><mo accent="true">‾</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>s</mi><mi>/</mi><msqrt><mi>n</mi></msqrt></mrow><annotation encoding="application/x-tex">SE(\bar X)=s/\sqrt n</annotation></semantics></math>.
+Thus
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mi>S</mi><mi>E</mi><msqrt><mi>n</mi></msqrt></mrow><annotation encoding="application/x-tex">s=SE\sqrt n</annotation></semantics></math>.
+This identity applies to the ordinary unadjusted mean, not automatically
+to a regression-adjusted estimate or clustered sample. If a group of 64
+participants has mean SE 1.5, its sample SD is 12. If the reported SE
+instead describes a difference between two groups, the group SDs cannot
+generally be recovered without further assumptions.</p>
+<h3 id="confidence-intervals-on-transformed-scales">Confidence intervals
+on transformed scales</h3>
+<p>For a ratio estimate with a symmetric Wald interval on the log scale,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><mo>log</mo><mi>R</mi><mi>R</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mo>log</mo><mi>U</mi><mo>−</mo><mo>log</mo><mi>L</mi><mo stretchy="true" form="postfix">]</mo></mrow><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><msub><mi>z</mi><mn>.975</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">SE(\log RR)=[\log U-\log L]/(2z_{.975})</annotation></semantics></math>.
+For RR 0.80 with interval (0.64,1.00), the log estimate is −0.22314 and
+the reconstructed SE is about 0.11385. Reversing the comparison changes
+the log estimate’s sign but not its variance; the ratio becomes 1.25
+with interval (1.00,1.5625). Rounded or asymmetric intervals require
+caution. A profile-likelihood interval cannot generally be inverted
+using this formula.</p>
+<h3 id="paired-outcomes-and-unknown-correlations">Paired outcomes and
+unknown correlations</h3>
+<p>For a within-person change
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo>=</mo><msub><mi>X</mi><mrow><mi>p</mi><mi>o</mi><mi>s</mi><mi>t</mi></mrow></msub><mo>−</mo><msub><mi>X</mi><mrow><mi>p</mi><mi>r</mi><mi>e</mi></mrow></msub></mrow><annotation encoding="application/x-tex">D=X_{post}-X_{pre}</annotation></semantics></math>,
+the variance of the mean change is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mi>D</mi></msub><mo>=</mo><mfrac><mrow><msubsup><mi>s</mi><mrow><mi>p</mi><mi>o</mi><mi>s</mi><mi>t</mi></mrow><mn>2</mn></msubsup><mo>+</mo><msubsup><mi>s</mi><mrow><mi>p</mi><mi>r</mi><mi>e</mi></mrow><mn>2</mn></msubsup><mo>−</mo><mn>2</mn><mi>r</mi><msub><mi>s</mi><mrow><mi>p</mi><mi>o</mi><mi>s</mi><mi>t</mi></mrow></msub><msub><mi>s</mi><mrow><mi>p</mi><mi>r</mi><mi>e</mi></mrow></msub></mrow><mi>n</mi></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">v_D=\frac{s_{post}^2+s_{pre}^2-2rs_{post}s_{pre}}{n}.</annotation></semantics></math></p>
+<p>This follows by expanding the variance of a difference. Suppose both
+SDs are 10 and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>50</mn></mrow><annotation encoding="application/x-tex">n=50</annotation></semantics></math>.
+At correlations 0, 0.5 and 0.8, the variance is 4, 2 and 0.8. The point
+estimate is unchanged, but its precision changes substantially. If
+correlation is unavailable, seek it from authors or compatible data, and
+conduct a justified sensitivity analysis rather than silently assume
+independence.</p>
+<figure>
+<img src="part1-paired.png" style="width:95.0%"
+alt="Sampling variance of a paired mean change under alternative correlations." />
+<figcaption aria-hidden="true">Sampling variance of a paired mean change
+under alternative correlations.</figcaption>
+</figure>
+<h3 id="cluster-randomized-studies">Cluster-randomized studies</h3>
+<p>With equal cluster size
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math>
+and intraclass correlation
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ρ</mi><annotation encoding="application/x-tex">\rho</annotation></semantics></math>,
+the variance of a mean of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>
+observations is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>σ</mi><mn>2</mn></msup><mrow><mo stretchy="true" form="prefix">[</mo><mn>1</mn><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>m</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>ρ</mi><mo stretchy="true" form="postfix">]</mo></mrow><mi>/</mi><mi>N</mi></mrow><annotation encoding="application/x-tex">\sigma^2[1+(m-1)\rho]/N</annotation></semantics></math>.
+There are
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>m</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">N(m-1)</annotation></semantics></math>
+ordered within-cluster pairs contributing covariance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ρ</mi><msup><mi>σ</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">\rho\sigma^2</annotation></semantics></math>
+to the variance of the sum. The design effect is therefore
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mi>E</mi><mo>=</mo><mn>1</mn><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>m</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>ρ</mi></mrow><annotation encoding="application/x-tex">DE=1+(m-1)\rho</annotation></semantics></math>.
+For classrooms of 25 students and ICC 0.08,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mi>E</mi><mo>=</mo><mn>2.92</mn></mrow><annotation encoding="application/x-tex">DE=2.92</annotation></semantics></math>.
+A naive SE of 0.10 becomes approximately 0.171 after multiplying by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msqrt><mrow><mi>D</mi><mi>E</mi></mrow></msqrt><annotation encoding="application/x-tex">\sqrt{DE}</annotation></semantics></math>,
+if the simple equal-cluster approximation applies. Prefer correctly
+adjusted reported estimates; unequal cluster sizes, few clusters and
+covariate adjustment require more careful methods.</p>
+<h3 id="extraction-audit-and-research-transfer">Extraction audit and
+research transfer</h3>
+<p>For each effect, retain the raw estimate, raw uncertainty type,
+units, direction, time point, analysis population, transformation
+formula and final variance. Flag rather than silently repair impossible
+values. Compare independent extractions and document decisions. A shared
+control, multiple time points or multiple outcomes requires a dependence
+strategy before pooling.</p>
+<h3 id="extended-practice">Extended practice</h3>
+<ol type="1">
+<li>Recover the SD for a sample of 64 with mean SE 1.5.</li>
+<li>Reverse RR 0.80 and its interval (0.64,1.00).</li>
+<li>Calculate paired-change SE for correlation 0.8 in the example.</li>
+<li>Compute the design effect and adjusted SE for the classroom
+example.</li>
+</ol>
+<h2
+id="research-workshop-extracting-change-scores-and-preserving-uncertainty">Research
+workshop: extracting change scores and preserving uncertainty</h2>
+<p>A hypothetical trial reports baseline and follow-up scores for 50
+students per arm. In the intervention arm the mean increases from 60 to
+72; in the comparison arm it increases from 61 to 67. Both arms have
+baseline SD 10 and follow-up SD 12. The difference in mean changes is 6
+points.</p>
+<p>For paired measurements with correlation
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>s</mi><mi>D</mi><mn>2</mn></msubsup><mo>=</mo><msubsup><mi>s</mi><mi>B</mi><mn>2</mn></msubsup><mo>+</mo><msubsup><mi>s</mi><mi>F</mi><mn>2</mn></msubsup><mo>−</mo><mn>2</mn><mi>r</mi><msub><mi>s</mi><mi>B</mi></msub><msub><mi>s</mi><mi>F</mi></msub><mo>=</mo><mn>244</mn><mo>−</mo><mn>240</mn><mi>r</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">s_D^2=s_B^2+s_F^2-2rs_Bs_F=244-240r.</annotation></semantics></math></p>
+<p>Assuming independent arms and equal correlations, the variance of the
+difference in changes is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>244</mn><mo>−</mo><mn>240</mn><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>25</mn></mrow><annotation encoding="application/x-tex">(244-240r)/25</annotation></semantics></math>.
+At r=0.5 the SE is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mrow><mn>124</mn><mi>/</mi><mn>25</mn></mrow></msqrt><mo>=</mo><mn>2.227</mn></mrow><annotation encoding="application/x-tex">\sqrt{124/25}=2.227</annotation></semantics></math>.
+At r=0 the SE is 3.124; at r=0.8 it is 1.442. The effect estimate stays
+fixed while the uncertainty changes.</p>
+<figure>
+<img src="depth-change.png"
+alt="Sensitivity of the change-score standard error to the assumed correlation." />
+<figcaption aria-hidden="true">Sensitivity of the change-score standard
+error to the assumed correlation.</figcaption>
+</figure>
+<h3 id="extracting-from-a-reported-test-statistic">Extracting from a
+reported test statistic</h3>
+<p>If the report provides a two-sided t statistic for the same contrast,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mi>E</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">|</mo><mover><mi>θ</mi><mo accent="true">̂</mo></mover><mi>/</mi><mi>t</mi><mo stretchy="true" form="postfix">|</mo></mrow></mrow><annotation encoding="application/x-tex">SE=|\hat\theta/t|</annotation></semantics></math>
+when t is nonzero. If a two-sided p-value and degrees of freedom are
+supplied, recover
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">|</mo><mi>t</mi><mo stretchy="true" form="postfix">|</mo></mrow><mo>=</mo><msub><mi>t</mi><mrow><mi>d</mi><mi>f</mi><mo>,</mo><mn>1</mn><mo>−</mo><mi>p</mi><mi>/</mi><mn>2</mn></mrow></msub></mrow><annotation encoding="application/x-tex">|t|=t_{df,1-p/2}</annotation></semantics></math>.
+This reconstruction is invalid when the test concerns a different
+contrast, uses a different adjustment, or reports only a rounded
+inequality such as p &lt; 0.05. Record the source and assumptions rather
+than inventing precision.</p>
+<h3 id="audit-example">Audit example</h3>
+<p>A second report gives a follow-up-only contrast of five points. It is
+not automatically identical to the change-score contrast of six points.
+In a randomized trial both may estimate a common treatment effect in
+expectation under appropriate assumptions, but their sampling variances
+and covariances differ. An adjusted ANCOVA estimate may be more precise;
+extract the reported adjusted SE and verify the covariates and target
+estimand. Do not include all three estimates as independent observations
+from one trial.</p>
+<h3 id="practice-and-research-transfer">Practice and research
+transfer</h3>
+<ol type="1">
+<li>Compute the change-score SE at r=0.3.</li>
+<li>Recover the SE for a contrast of 6 with t=2.5.</li>
+<li>Explain why a rounded p-value cannot always identify a unique
+SE.</li>
+<li>Create an extraction record with fields for contrast, time,
+correlation source, transformation and reviewer verification.</li>
+</ol>
+<h2 id="suggested-readings">Suggested readings</h2>
+<ul>
+<li>Higgins et al. (eds.), <em>Cochrane Handbook for Systematic Reviews
+of Interventions</em>, second edition, 2019.</li>
+<li>Borenstein et al., <em>Introduction to Meta-Analysis</em>,
+2009.</li>
+<li>Viechtbauer, Conducting meta-analyses in R with the metafor package,
+2010.</li>
+</ul>
+<div class="page-nav"><a href="chapter-03.html">← Previous</a><a href="chapter-05.html">Next →</a></div><footer>Abraham Ayebo · Meta-Analysis Made Practical, Volume II · Reader review edition</footer></main></body></html>

@@ -1,0 +1,1544 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Certainty of Evidence, Clinical Relevance and Decision-Making | Meta-Analysis Made Practical</title><link rel="stylesheet" href="book.css"></head><body><a class="skip" href="#content">Skip to content</a><aside><a class="brand" href="index.html">Meta-Analysis Made Practical<span>Volume IV · Network Meta-Analysis</span></a><nav aria-label="Book contents"><section><h2>Start</h2><a href="index.html">Preface</a><a href="contents.html">Table of contents</a><a href="copyright.html">Publication information</a></section><section><h2>Foundations and Assumptions</h2><a href="part-1.html">Part introduction</a><a href="chapter-01.html">1. Introduction to Network Meta-Analysis</a><a href="chapter-02.html">2. From Pairwise Meta-Analysis to Networks of Evidence</a><a href="chapter-03.html">3. Network Geometry and Graphical Representation</a><a href="chapter-04.html">4. Direct, Indirect and Mixed Treatment Comparisons</a><a href="chapter-05.html">5. Transitivity, Consistency and Exchangeability</a></section><section><h2>Statistical Models</h2><a href="part-2.html">Part introduction</a><a href="chapter-06.html">6. Mathematical Foundations of Network Models</a><a href="chapter-07.html">7. Common-Effect Network Meta-Analysis</a><a href="chapter-08.html">8. Random-Effects Network Meta-Analysis</a><a href="chapter-09.html">9. Between-Study Heterogeneity and Prediction</a><a href="chapter-10.html">10. Multi-Arm Trials, Correlated Contrasts and Complex Designs</a><a href="chapter-11.html">11. Binary, Continuous and Survival Outcomes</a></section><section><h2>Model Evaluation and Interpretation</h2><a href="part-3.html">Part introduction</a><a href="chapter-12.html">12. Global Assessment of Inconsistency</a><a href="chapter-13.html">13. Local Inconsistency and Node-Splitting</a><a href="chapter-14.html">14. Treatment Ranking and Its Uncertainty</a><a href="chapter-15.html">15. Network Meta-Regression and Effect Modification</a><a href="chapter-16.html">16. Small-Study Effects, Reporting Bias and Sensitivity Analysis</a><a href="chapter-17.html" aria-current="page">17. Certainty of Evidence, Clinical Relevance and Decision-Making</a></section><section><h2>Computational Workflows</h2><a href="part-4.html">Part introduction</a><a href="chapter-18.html">18. Frequentist Network Meta-Analysis in R</a><a href="chapter-19.html">19. Bayesian Network Meta-Analysis</a><a href="chapter-20.html">20. Bayesian Computation, Diagnostics and Reproducible Workflows</a></section><section><h2>Applied Research and Reporting</h2><a href="part-5.html">Part introduction</a><a href="chapter-21.html">21. Planning, Reporting and Presenting a Network Meta-Analysis</a><a href="chapter-22.html">22. Integrated Clinical, Educational and Public Health Capstones</a></section><section><h2>Appendices</h2><a href="appendix-a.html">A. Graph Theory and Matrix Algebra</a><a href="appendix-b.html">B. Effect Sizes, Transformations and Covariance</a><a href="appendix-c.html">C. Software Setup and Reproducible Analysis</a><a href="appendix-d.html">D. Data Dictionaries and Extraction Templates</a><a href="appendix-e.html">E. Worked Numerical Reference Tables</a><a href="appendix-f.html">F. Reporting, Appraisal and Reproducibility Checklist</a><a href="appendix-g.html">G. Interactive Laboratory Guide</a><a href="appendix-h.html">H. Supplementary Exercises and Applied Projects</a></section><section><h2>Resources</h2><a href="laboratories.html">Interactive laboratory directory</a><a href="references.html">Consolidated references</a><a href="glossary.html">Glossary</a><a href="subject-index.html">Subject index</a><a href="about-author.html">About the author</a></section></nav></aside><main id="content"><h1
+id="certainty-of-evidence-clinical-relevance-and-decision-making">17. Certainty
+of Evidence, Clinical Relevance and Decision-Making</h1>
+<h2 id="a-motivating-question">A motivating question</h2>
+<p>Imagine that a network meta-analysis provides precise estimates for
+four competing approaches to a chronic health condition. Intervention D
+has the most favorable estimated mean outcome compared with usual care
+A. The ranking suggests D is among the strongest options. But D has
+never been directly compared with A, some of the evidence supporting its
+effect comes from trials with serious limitations, and trials of two
+important comparisons disagree. Should a decision maker simply choose
+D?</p>
+<p>The numerical answer from a synthesis is not the whole answer to a
+research or practice question. A narrow interval can quantify sampling
+variability well under a model while saying little about whether the
+underlying studies are unbiased, whether they address the target
+population, or whether their results are sufficiently consistent. A
+statistically detectable effect can also be too small to matter to
+participants. An intervention that improves an efficacy outcome could
+impose adverse effects, inconvenience, resource use or inequity.
+Certainty in evidence and the value of acting on it are different
+concepts.</p>
+<p>In this chapter we connect the statistical tools from Chapters 12–16
+with structured appraisal and decision reasoning. We will work through a
+small four-intervention network with 25 deliberately constructed two-arm
+trials. The interventions are anonymous, the continuous effects are
+measured in invented outcome units, and all study quality assessments
+and decision thresholds are teaching assumptions. A separate
+binary-outcome example illustrates translation of relative estimates
+into absolute effects. These examples must not be used as clinical
+recommendations.</p>
+<h2 id="learning-objectives">Learning objectives</h2>
+<ol type="1">
+<li>Distinguish statistical precision, evidence certainty, clinical
+relevance and strength of a recommendation.</li>
+<li>Describe how GRADE and CINeMA assess individual network contrasts
+and outcomes.</li>
+<li>Derive the signed evidence-flow coefficients for an independent
+two-arm network.</li>
+<li>Calculate proportion contributions using directed paths and
+translate them into study-level summaries.</li>
+<li>Evaluate whether mean confidence intervals and prediction intervals
+cross meaningful thresholds.</li>
+<li>Incorporate direct/indirect disagreement, indirectness, within-study
+bias and missing evidence into transparent judgments.</li>
+<li>Translate relative binary effects into absolute benefits and harms
+at different baseline risks.</li>
+<li>Explore how values, uncertainty and heterogeneity influence
+decisions without confusing rankings with recommendations.</li>
+<li>Reproduce the calculations with R and Python, and prepare a
+comparison-specific evidence summary.</li>
+</ol>
+<h2 id="four-questions-that-must-be-separated">17.1 Four questions that
+must be separated</h2>
+<p>A quantitative investigation of a treatment comparison should ask at
+least four distinct questions.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Question</th>
+<th>Object of assessment</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>How large is the difference?</td>
+<td>Point estimate on a defined effect scale.</td>
+</tr>
+<tr class="even">
+<td>How uncertain is the mean estimate under the fitted model?</td>
+<td>Standard error, confidence or credible interval.</td>
+</tr>
+<tr class="odd">
+<td>How credible and applicable is the estimate?</td>
+<td>Certainty of evidence, informed by study and network
+limitations.</td>
+</tr>
+<tr class="even">
+<td>Is acting on the estimate worthwhile?</td>
+<td>Meaningful benefits, harms, values, resources and
+circumstances.</td>
+</tr>
+</tbody>
+</table>
+<p>Suppose two networks yield an estimated mean difference of -4 with
+standard error 1. In the first, multiple well-conducted randomized
+trials measure the same participant-important outcome at the same
+follow-up in the target population. In the second, studies use largely
+surrogate outcomes and an indirectly connected comparison structure with
+substantial differences in participants and trial conduct. The normal
+confidence intervals may be identical, yet the evidence is not equally
+trustworthy or equally applicable. A statistical model can use
+high-precision studies that do not address the decision well. It cannot
+automatically infer whether unmeasured selection, measurement bias or
+inconsistency is important.</p>
+<p>Likewise, two interventions with the same relative risk of an
+undesirable event can produce different absolute reductions when
+baseline risks differ. A treatment that changes a continuous score by an
+amount appreciable to the participant may be desirable in one context
+but not another if adverse effects or burdens differ. Conversely, a
+small mean effect could matter at a population scale under certain
+assumptions. These are judgments about an outcome and context, not
+simply tests of a null hypothesis.</p>
+<h3 id="define-the-target-before-examining-the-result">Define the target
+before examining the result</h3>
+<p>Document the target population, interventions and comparator, outcome
+definition, follow-up and estimand before looking at rankings. For an
+illustrative continuous symptom score, suppose the target is the
+difference in mean score at six months under assignment to intervention
+B rather than A. Lower scores are better. If studies measure change from
+baseline instead, or a different time horizon, explain why combining
+them is substantively and statistically justified.</p>
+<p>Decide which outcomes are critical for decisions. For a health study,
+the main efficacy score is rarely the only relevant outcome. A benefit
+outcome, an adverse event, withdrawal, quality of life and burden may
+need separate networks. Distinguish a study’s internal validity from the
+relevance of its population, treatment and outcome measurement. The
+definition of an intervention node matters: grouping doses or treatment
+regimens that have different effects may obscure clinically
+consequential differences.</p>
+<h2 id="grade-for-network-meta-analysis">17.2 GRADE for network
+meta-analysis</h2>
+<p>GRADE provides a framework for expressing how confident reviewers are
+that an estimate supports a particular interpretation. In ordinary
+intervention reviews, randomized evidence generally starts at high
+certainty before considering limitations; the judgment can change
+because of risk of bias, inconsistency, indirectness, imprecision and
+missing-evidence concerns. Other designs and research questions require
+appropriate starting assumptions and guidance. A certainty label is an
+assessment of the evidence for a specific outcome and contrast, not an
+integer score assigned to an entire article.</p>
+<p>The four familiar levels are high, moderate, low and very low. They
+describe progressively weaker confidence in the interpretation of the
+estimated effect in the chosen context. They are not probabilities,
+numeric confidence coefficients or a second type of confidence
+interval.</p>
+<p>Network synthesis adds an important requirement: direct and indirect
+evidence can have different limitations. Puhan and colleagues (2014)
+developed a GRADE approach for network estimates; subsequent work by
+Brignardello-Petersen and colleagues (2018) and Izcovich and colleagues
+(2023) gives more refined guidance on the order and efficiency of
+assessments.</p>
+<p>A practical workflow is:</p>
+<ol type="1">
+<li>For each eligible direct contrast, examine trial limitations,
+variation in direct effects, applicability and missing results. Document
+the preliminary certainty of that direct evidence.</li>
+<li>Identify the most relevant indirect evidence and the trials or
+comparisons supporting it; evaluate their preliminary certainty and
+whether effect modifiers threaten transitivity.</li>
+<li>Identify the relative contribution of direct and indirect evidence
+to the network estimate. Where both matter, consider the more
+informative and trustworthy evidence sources and the implications of
+their disagreement.</li>
+<li>Assess the precision of the network estimate for the stated
+interpretation; account explicitly for local incoherence, and avoid
+counting one underlying problem repeatedly under several domains.</li>
+<li>State the final judgment, the rationale and the effect estimate used
+for interpretation. If important incoherence cannot be resolved, direct
+or indirect evidence may be more credible than the pooled network
+estimate; explain the basis for choosing it or for presenting the
+alternative estimates.</li>
+</ol>
+<p>This is a conceptual sequence, not a substitute for the detailed
+GRADE guidance. When the direct evidence is already highly credible and
+at least as informative as the indirect evidence, more elaborate
+indirect appraisal may not always be necessary. When assessing direct
+and indirect evidence for purposes of establishing network certainty,
+preliminary ratings may omit imprecision until the combined estimate is
+evaluated; if direct or indirect estimates are presented as the
+principal evidence, their own precision must be considered. This
+prevents a precise network estimate from being penalized merely because
+each component estimate is less precise (Brignardello-Petersen et al.,
+2018).</p>
+<h3 id="an-elementary-direct-indirect-illustration">An elementary
+direct-indirect illustration</h3>
+<p>Suppose a coherent estimate for B versus A is supported by two
+disjoint evidence sources. Their point estimates are -3.2 and -3.8, with
+variances 1 and 4. Under independent common-effect assumptions,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>d</mi><mo accent="true">̂</mo></mover><mrow><mi>B</mi><mi>A</mi></mrow></msub><mo>=</mo><mfrac><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>3.2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>1</mn><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>3.8</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>4</mn></mrow><mrow><mn>1</mn><mi>/</mi><mn>1</mn><mo>+</mo><mn>1</mn><mi>/</mi><mn>4</mn></mrow></mfrac><mo>=</mo><mi>−</mi><mn>3.32</mn><mo>,</mo></mrow><annotation encoding="application/x-tex">\widehat d_{BA}=\frac{(-3.2)/1+(-3.8)/4}{1/1+1/4}=-3.32,</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mover><mi>d</mi><mo accent="true">̂</mo></mover><mrow><mi>B</mi><mi>A</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mn>1</mn><mrow><mn>1</mn><mo>+</mo><mn>1</mn><mi>/</mi><mn>4</mn></mrow></mfrac><mo>=</mo><mn>0.8</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">\operatorname{Var}(\widehat d_{BA})=\frac1{1+1/4}=0.8.</annotation></semantics></math></p>
+<p>The direct evidence has weight fraction .80 in this two-source
+combination. If the indirect estimate is derived from a credible but
+imprecise path, it does not necessarily lower confidence in the more
+informative direct estimate. If instead a systematic discrepancy exists
+between estimates of importance to patients, simply pooling to obtain a
+narrower interval would be hard to defend.</p>
+<p>The calculation is deliberately simple. Most networks have shared
+direct comparisons, multi-arm correlations and several overlapping
+indirect routes. Combining independently calculated path estimates as if
+independent would count data more than once. The network model accounts
+for this structure.</p>
+<h2 id="cinema-six-connected-domains">17.3 CINeMA: six connected
+domains</h2>
+<p>CINeMA (Confidence in Network Meta-Analysis) is a framework for
+assessing network estimates that is related to GRADE but differs in
+details of implementation. Nikolakopoulou et al. (2020) explain its six
+domains and their relationship to the confidence assigned to an
+individual relative effect estimate.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Domain</th>
+<th>Question for the reviewer</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Within-study bias</td>
+<td>How much of the estimate is informed by studies whose methods or
+results raise concern?</td>
+</tr>
+<tr class="even">
+<td>Reporting bias</td>
+<td>Could unavailable evidence systematically change this
+comparison?</td>
+</tr>
+<tr class="odd">
+<td>Indirectness</td>
+<td>Are the contributing studies appropriate for the target
+question?</td>
+</tr>
+<tr class="even">
+<td>Imprecision</td>
+<td>Could plausible mean effects lead to importantly different
+conclusions?</td>
+</tr>
+<tr class="odd">
+<td>Heterogeneity</td>
+<td>Could real differences among settings change the conclusions?</td>
+</tr>
+<tr class="even">
+<td>Incoherence</td>
+<td>Do the direct and indirect evidence tell importantly different
+stories?</td>
+</tr>
+</tbody>
+</table>
+<p>Domain judgments use levels such as no concerns, some concerns and
+major concerns. They can then inform a high, moderate, low or very low
+confidence assessment with explanation. The study characteristics must
+be supplied by reviewers; a contribution matrix or statistical test does
+not create those judgments automatically.</p>
+<p>A contribution matrix helps track which direct comparisons and
+individual studies inform each network effect. It is particularly useful
+for the within-study bias and indirectness domains, where information on
+a distant comparison may play a role in estimating a target contrast.
+Reporting bias requires other evidence, for example protocols,
+registrations and study availability; Chapter 16 illustrates why a
+nonsignificant statistical diagnostic does not rule out missing-evidence
+bias. ROB-MEN provides a more specific structured approach to missing
+evidence in networks.</p>
+<p>As a practical principle, domains are related but should not be
+treated as six independent numerical penalties. A difference in enrolled
+populations might manifest through potential intransitivity, measured
+heterogeneity and local incoherence. An explanation should identify what
+the underlying threat is and how it affects the interpretation, rather
+than simply downgrading repeatedly for the same evidence. Establish
+assessment rules in advance, record judgments by reviewers and reasons
+for disagreements, and use the detailed methodological guidance for
+formal grading.</p>
+<h2 id="a-synthetic-four-intervention-network">17.4 A synthetic
+four-intervention network</h2>
+<p>We will use an illustrative symptom scale with a six-month mean
+contrast. A is usual care and B, C and D are alternative strategies. A
+negative effect favors the second intervention when the outcome is
+undesirable.</p>
+<p>There are five available comparison designs, AB, AC, BC, BD and CD.
+Each design contains five independent two-arm trials. No AD trial is
+available. All outcomes are hypothetical continuous mean differences
+with known sampling SEs. We assign each trial one within-study risk
+category (low, some concerns or high) and one applicability category
+(direct or partially applicable). These labels are invented for
+exercises, not ratings of actual trials or outputs of a validated
+risk-of-bias assessment.</p>
+<figure>
+<img src="certainty-17-network.png" style="width:85.0%"
+alt="Network geometry. Edge labels show five independent two-arm trials for each available direct comparison. A and D never occur together in a trial." />
+<figcaption aria-hidden="true">Network geometry. Edge labels show five
+independent two-arm trials for each available direct comparison. A and D
+never occur together in a trial.</figcaption>
+</figure>
+<p>For every study
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>
+of comparison
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>e</mi><annotation encoding="application/x-tex">e</annotation></semantics></math>,
+let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>y</mi><mi>i</mi></msub><annotation encoding="application/x-tex">y_i</annotation></semantics></math>
+denote the second-minus-first mean difference and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mi>i</mi></msub><annotation encoding="application/x-tex">s_i</annotation></semantics></math>
+its known sampling SE. For this chapter alone, use residual
+heterogeneity SD
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\tau=1</annotation></semantics></math>
+outcome unit as a fixed teaching assumption. We include a grid from 0 to
+3 to assess sensitivity. The values are not estimates from a clinical
+network. Our model is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>i</mi></msub><mo>∣</mo><msub><mi>d</mi><mi>e</mi></msub><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>d</mi><mi>e</mi></msub><mo>,</mo><msubsup><mi>s</mi><mi>i</mi><mn>2</mn></msubsup><mo>+</mo><msup><mi>τ</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo></mrow><annotation encoding="application/x-tex">y_i\mid d_e\sim N(d_e,s_i^2+\tau^2),</annotation></semantics></math></p>
+<p>where coherent edge means are contrasts of basic parameters.
+Conditional weights, direct mean and its variance are</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mi>i</mi></msub><mo>=</mo><mfrac><mn>1</mn><mrow><msubsup><mi>s</mi><mi>i</mi><mn>2</mn></msubsup><mo>+</mo><msup><mi>τ</mi><mn>2</mn></msup></mrow></mfrac><mo>,</mo><mspace width="1.0em"></mspace><msub><mi>W</mi><mi>e</mi></msub><mo>=</mo><munder><mo>∑</mo><mrow><mi>i</mi><mo>∈</mo><mi>e</mi></mrow></munder><msub><mi>w</mi><mi>i</mi></msub><mo>,</mo></mrow><annotation encoding="application/x-tex">w_i=\frac1{s_i^2+\tau^2},\quad W_e=\sum_{i\in e}w_i,</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>y</mi><mo accent="true">‾</mo></mover><mi>e</mi></msub><mo>=</mo><mfrac><mrow><munder><mo>∑</mo><mrow><mi>i</mi><mo>∈</mo><mi>e</mi></mrow></munder><msub><mi>w</mi><mi>i</mi></msub><msub><mi>y</mi><mi>i</mi></msub></mrow><msub><mi>W</mi><mi>e</mi></msub></mfrac><mo>,</mo><mspace width="1.0em"></mspace><msub><mi>v</mi><mi>e</mi></msub><mo>=</mo><mfrac><mn>1</mn><msub><mi>W</mi><mi>e</mi></msub></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">\bar y_e=\frac{\sum_{i\in e}w_i y_i}{W_e},\quad v_e=\frac1{W_e}.</annotation></semantics></math></p>
+<p>All study groups are disjoint. Direct summaries are therefore
+independent under this conditional model. Table values below come from
+the attached <a href="certainty-17-studies.csv">study data</a> and
+associated <a href="certainty-17-direct.csv">direct summary</a>.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Edge</th>
+<th style="text-align: right;">Trials</th>
+<th style="text-align: right;">Direct mean</th>
+<th style="text-align: right;">Conditional SE</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>AB</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">-3.336</td>
+<td style="text-align: right;">0.757</td>
+</tr>
+<tr class="even">
+<td>AC</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">-6.016</td>
+<td style="text-align: right;">0.794</td>
+</tr>
+<tr class="odd">
+<td>BC</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">-0.393</td>
+<td style="text-align: right;">0.727</td>
+</tr>
+<tr class="even">
+<td>BD</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">-2.675</td>
+<td style="text-align: right;">0.780</td>
+</tr>
+<tr class="odd">
+<td>CD</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">0.699</td>
+<td style="text-align: right;">0.798</td>
+</tr>
+</tbody>
+</table>
+<p>The first AB trial has effect -3.0 and sampling SE 1.1. Its
+conditional weight is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mn>1.1</mn><mn>2</mn></msup><mo>+</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0.45249</mn></mrow><annotation encoding="application/x-tex">1/(1.1^2+1)=0.45249</annotation></semantics></math>.
+The AB aggregate has variance .5735, so the total weight is
+approximately 1.7436. This first study provides about 26% of the direct
+AB aggregate’s precision weight. If AB contributes 63.59% to the network
+AB comparison, the same study is attributed about
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.6359</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.2595</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0.165</mn></mrow><annotation encoding="application/x-tex">0.6359(0.2595)=0.165</annotation></semantics></math>
+of the network AB contribution.</p>
+<p>The design topology and differing direct means already suggest that
+this example may be challenging. Direct estimates do not add exactly: AB
+plus BC is approximately -3.73, not -6.02, the direct AC estimate.
+Before assuming coherent effects suffice, investigators must examine the
+extent to which differences could be explained by sampling noise,
+heterogeneity and validity limitations.</p>
+<h2 id="a-derivation-of-the-network-estimate-and-hat-coefficients">17.5
+A derivation of the network estimate and hat coefficients</h2>
+<p>Use A as the basic reference and define
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>d</mi><mi>B</mi></msub><mo>,</mo><msub><mi>d</mi><mi>C</mi></msub><mo>,</mo><msub><mi>d</mi><mi>D</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>𝖳</mi></msup></mrow><annotation encoding="application/x-tex">b=(d_B,d_C,d_D)^\mathsf T</annotation></semantics></math>
+with the reference value
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mi>A</mi></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">d_A=0</annotation></semantics></math>.
+The aggregate direct-effect vector is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mover><mi>y</mi><mo accent="true">‾</mo></mover><mrow><mi>A</mi><mi>B</mi></mrow></msub><mo>,</mo><msub><mover><mi>y</mi><mo accent="true">‾</mo></mover><mrow><mi>A</mi><mi>C</mi></mrow></msub><mo>,</mo><msub><mover><mi>y</mi><mo accent="true">‾</mo></mover><mrow><mi>B</mi><mi>C</mi></mrow></msub><mo>,</mo><msub><mover><mi>y</mi><mo accent="true">‾</mo></mover><mrow><mi>B</mi><mi>D</mi></mrow></msub><mo>,</mo><msub><mover><mi>y</mi><mo accent="true">‾</mo></mover><mrow><mi>C</mi><mi>D</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>𝖳</mi></msup></mrow><annotation encoding="application/x-tex">y=(\bar y_{AB},\bar y_{AC},\bar y_{BC},\bar y_{BD},\bar y_{CD})^\mathsf T</annotation></semantics></math>.
+The coherent model is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mi>X</mi><mi>b</mi><mo>+</mo><mi>ε</mi><mo>,</mo><mspace width="1.0em"></mspace><mo>Cov</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>ε</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mi>W</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mo>,</mo></mrow><annotation encoding="application/x-tex">y=Xb+\varepsilon,\quad \operatorname{Cov}(\varepsilon)=W^{-1},</annotation></semantics></math></p>
+<p>with</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mi>W</mi><mo>=</mo><mo>diag</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>W</mi><mrow><mi>A</mi><mi>B</mi></mrow></msub><mo>,</mo><msub><mi>W</mi><mrow><mi>A</mi><mi>C</mi></mrow></msub><mo>,</mo><msub><mi>W</mi><mrow><mi>B</mi><mi>C</mi></mrow></msub><mo>,</mo><msub><mi>W</mi><mrow><mi>B</mi><mi>D</mi></mrow></msub><mo>,</mo><msub><mi>W</mi><mrow><mi>C</mi><mi>D</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">X=\begin{pmatrix}
+1&amp;0&amp;0\\
+0&amp;1&amp;0\\
+-1&amp;1&amp;0\\
+-1&amp;0&amp;1\\
+0&amp;-1&amp;1
+\end{pmatrix},\qquad W=\operatorname{diag}(W_{AB},W_{AC},W_{BC},W_{BD},W_{CD}).</annotation></semantics></math></p>
+<p>In an independent two-arm network with common fixed
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>,
+aggregating disjoint trial-level observations into weighted direct
+summaries preserves the GLS estimate. This can be seen by expanding the
+residual sum of squares within each edge:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><mo>∑</mo><mrow><mi>i</mi><mo>∈</mo><mi>e</mi></mrow></munder><msub><mi>w</mi><mi>i</mi></msub><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><msubsup><mi>x</mi><mi>e</mi><mi>𝖳</mi></msubsup><mi>b</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo>=</mo><munder><mo>∑</mo><mrow><mi>i</mi><mo>∈</mo><mi>e</mi></mrow></munder><msub><mi>w</mi><mi>i</mi></msub><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub><mover><mi>y</mi><mo accent="true">‾</mo></mover><mi>e</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo>+</mo><msub><mi>W</mi><mi>e</mi></msub><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mover><mi>y</mi><mo accent="true">‾</mo></mover><mi>e</mi></msub><mo>−</mo><msubsup><mi>x</mi><mi>e</mi><mi>𝖳</mi></msubsup><mi>b</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">\sum_{i\in e}w_i(y_i-x_e^\mathsf T b)^2
+=\sum_{i\in e}w_i(y_i-\bar y_e)^2+W_e(\bar y_e-x_e^\mathsf T b)^2.</annotation></semantics></math></p>
+<p>The cross term vanishes by the definition of the weighted mean. The
+first term does not depend on
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>.
+Minimizing over
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>
+leads to</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>b</mi><mo accent="true">̂</mo></mover><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>X</mi><mi>𝖳</mi></msup><mi>W</mi><mi>X</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup><msup><mi>X</mi><mi>𝖳</mi></msup><mi>W</mi><mi>y</mi><mo>,</mo></mrow><annotation encoding="application/x-tex">\widehat b=(X^\mathsf T W X)^{-1}X^\mathsf T W y,</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mi>b</mi></msub><mo>=</mo><mo>Cov</mo><mrow><mo stretchy="true" form="prefix">(</mo><mover><mi>b</mi><mo accent="true">̂</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>X</mi><mi>𝖳</mi></msup><mi>W</mi><mi>X</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">V_b=\operatorname{Cov}(\widehat b)=(X^\mathsf T W X)^{-1}.</annotation></semantics></math></p>
+<p>For target contrast
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mi>u</mi><mi>v</mi></mrow><annotation encoding="application/x-tex">p=uv</annotation></semantics></math>,
+use the vector
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>l</mi><mi>p</mi></msub><annotation encoding="application/x-tex">l_p</annotation></semantics></math>
+with entries +1 for the second treatment and -1 for the first, excluding
+the reference. Its estimated effect is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>d</mi><mo accent="true">̂</mo></mover><mi>p</mi></msub><mo>=</mo><msubsup><mi>l</mi><mi>p</mi><mi>𝖳</mi></msubsup><mover><mi>b</mi><mo accent="true">̂</mo></mover></mrow><annotation encoding="application/x-tex">\widehat d_p=l_p^\mathsf T\widehat b</annotation></semantics></math>.
+The row of coefficients that maps direct summaries to this contrast
+is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>h</mi><mi>p</mi><mi>𝖳</mi></msubsup><mo>=</mo><msubsup><mi>l</mi><mi>p</mi><mi>𝖳</mi></msubsup><msup><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>X</mi><mi>𝖳</mi></msup><mi>W</mi><mi>X</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup><msup><mi>X</mi><mi>𝖳</mi></msup><mi>W</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">h_p^\mathsf T=l_p^\mathsf T (X^\mathsf T W X)^{-1}X^\mathsf T W.</annotation></semantics></math></p>
+<p>This is a signed vector; some entries can be negative because
+evidence is used in reverse orientation. It need not sum to one. The
+mapping is exact for the specified model; the separately constructed
+nonnegative contribution fractions in the next section are a descriptive
+allocation.</p>
+<p>For AD,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>.5206</mn><mo>,</mo><mn>.4794</mn><mo>,</mo><mn>.0066</mn><mo>,</mo><mn>.5141</mn><mo>,</mo><mn>.4859</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">h=(.5206,.4794,.0066,.5141,.4859)</annotation></semantics></math>
+to four decimal places. Thus</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right"><msub><mover><mi>d</mi><mo accent="true">̂</mo></mover><mrow><mi>A</mi><mi>D</mi></mrow></msub><mo>≃</mo></mtd><mtd columnalign="left" style="text-align: left"><mspace width="0.222em"></mspace><mn>.5206</mn><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>3.3364</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mn>.4794</mn><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>6.0164</mn><mo stretchy="true" form="postfix">)</mo></mrow></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"></mtd><mtd columnalign="left" style="text-align: left"><mi>+</mi><mn>.0066</mn><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>.3933</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mn>.5141</mn><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>2.6749</mn><mo stretchy="true" form="postfix">)</mo></mrow></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"></mtd><mtd columnalign="left" style="text-align: left"><mi>+</mi><mn>.4859</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>.6993</mn><mo stretchy="true" form="postfix">)</mo></mrow></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"><mo>≃</mo></mtd><mtd columnalign="left" style="text-align: left"><mspace width="0.222em"></mspace><mo>−</mo><mn>5.659</mn><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}
+\widehat d_{AD}\simeq &amp;\ .5206(-3.3364)+.4794(-6.0164)\\
+&amp;+.0066(-.3933)+.5141(-2.6749)\\
+&amp;+.4859(.6993)\\
+\simeq&amp;\ -5.659.
+\end{aligned}</annotation></semantics></math></p>
+<p>Although the sum of the coefficients is close to 2, the network
+estimate is correctly scaled. It uses paths along which contrasts must
+be added. Normalizing the signed coefficients to sum to one would change
+the estimand. For CD the signs differ; some evidence for AB and AC is
+used in opposite orientations.</p>
+<p>The full conditional covariance for all six pairwise estimates is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><msub><mi>V</mi><mi>b</mi></msub><msup><mi>L</mi><mi>𝖳</mi></msup></mrow><annotation encoding="application/x-tex">LV_bL^\mathsf T</annotation></semantics></math>,
+with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math>
+consisting of the six contrast rows. These estimates are not
+independent. For example, the estimate of CD is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mi>D</mi></msub><mo>−</mo><msub><mi>d</mi><mi>C</mi></msub></mrow><annotation encoding="application/x-tex">d_D-d_C</annotation></semantics></math>
+and equals the difference between AD and AC. Its uncertainty uses the
+covariance between those quantities. This is essential when drawing
+conclusions about the relative merits of C and D.</p>
+<h2 id="evidence-flow-and-the-contribution-matrix">17.6 Evidence flow
+and the contribution matrix</h2>
+<p>One may wish to express the contribution of a direct edge to a target
+prediction in a nonnegative, normalized way. Papakonstantinou et
+al. (2018) developed a path-based idea, with later random-walk work by
+Davies et al. (2022) addressing path selection and probability
+allocation. We give a transparent derivation for our small independent
+two-arm network.</p>
+<p>Start with the identity
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>h</mi><mi>p</mi><mi>𝖳</mi></msubsup><mi>X</mi><mo>=</mo><msubsup><mi>l</mi><mi>p</mi><mi>𝖳</mi></msubsup></mrow><annotation encoding="application/x-tex">h_p^\mathsf T X=l_p^\mathsf T</annotation></semantics></math>.
+This follows from the definition of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>h</mi><mi>p</mi></msub><annotation encoding="application/x-tex">h_p</annotation></semantics></math>.
+Restore the column for A to the edge incidence matrix
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>X</mi><mo>*</mo></msub><annotation encoding="application/x-tex">X_*</annotation></semantics></math>;
+this adds the reference column without changing the contrast relation
+because each incidence row sums to zero. Then
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>X</mi><mo>*</mo><mi>𝖳</mi></msubsup><msub><mi>h</mi><mi>p</mi></msub><mo>=</mo><msub><mi>e</mi><mi>v</mi></msub><mo>−</mo><msub><mi>e</mi><mi>u</mi></msub></mrow><annotation encoding="application/x-tex">X_*^\mathsf T h_p=e_v-e_u</annotation></semantics></math>.
+Each positive coefficient is a directed flow toward the second
+intervention on the originally oriented edge; a negative one is flow in
+reverse.</p>
+<p>Treat the first target intervention
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math>
+as a source and the second
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math>
+as a sink. A unit of flow leaves
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math>
+and reaches
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math>;
+at other vertices, total in-flow equals total out-flow. We can derive
+this from the signed incidence identity: multiplication by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>X</mi><mo>*</mo><mi>𝖳</mi></msubsup><annotation encoding="application/x-tex">X_*^\mathsf T</annotation></semantics></math>
+subtracts out-flow and adds in-flow. The weighted GLS coefficients equal
+edge weight times a difference of vertex potentials, so a positive
+directed path runs from lower to higher potential. It cannot cycle. This
+statement applies to the two-arm graph with positive weights; arbitrary
+correlated GLS designs require additional care.</p>
+<h3 id="from-signed-flows-to-proportions">From signed flows to
+proportions</h3>
+<p>Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>f</mi><mrow><mi>a</mi><mi>b</mi></mrow></msub><annotation encoding="application/x-tex">f_{ab}</annotation></semantics></math>
+be the absolute flow along a directed edge
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>→</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">a\to b</annotation></semantics></math>.
+Define the transition probability</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mrow><mi>a</mi><mi>b</mi></mrow></msub><mo>=</mo><mfrac><msub><mi>f</mi><mrow><mi>a</mi><mi>b</mi></mrow></msub><mrow><munder><mo>∑</mo><mrow><mi>c</mi><mo>:</mo><mi>a</mi><mo>→</mo><mi>c</mi></mrow></munder><msub><mi>f</mi><mrow><mi>a</mi><mi>c</mi></mrow></msub></mrow></mfrac><mo>,</mo></mrow><annotation encoding="application/x-tex">P_{ab}=\frac{f_{ab}}{\sum_{c:a\to c}f_{ac}},</annotation></semantics></math></p>
+<p>where the denominator is the outgoing flow at vertex
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>.
+Every path
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>u</mi><mo>=</mo><msub><mi>v</mi><mn>0</mn></msub><mo>,</mo><msub><mi>v</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>v</mi><mi>k</mi></msub><mo>=</mo><mi>v</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">r=(u=v_0,v_1,\ldots,v_k=v)</annotation></semantics></math>
+has probability</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>r</mi></msub><mo>=</mo><munderover><mo>∏</mo><mrow><mi>j</mi><mo>=</mo><mn>0</mn></mrow><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></munderover><msub><mi>P</mi><mrow><msub><mi>v</mi><mi>j</mi></msub><msub><mi>v</mi><mrow><mi>j</mi><mo>+</mo><mn>1</mn></mrow></msub></mrow></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">p_r=\prod_{j=0}^{k-1}P_{v_jv_{j+1}}.</annotation></semantics></math></p>
+<p>Because paths begin at the source and terminate at the sink,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mi>r</mi></msub><msub><mi>p</mi><mi>r</mi></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\sum_r p_r=1</annotation></semantics></math>.
+To obtain proportions assign
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>r</mi></msub><mi>/</mi><mi>k</mi></mrow><annotation encoding="application/x-tex">p_r/k</annotation></semantics></math>
+to each of the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>
+edges on that path. Then</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mrow><mi>p</mi><mi>e</mi></mrow></msub><mo>=</mo><munder><mo>∑</mo><mrow><mi>r</mi><mo>:</mo><mi>e</mi><mo>∈</mo><mi>r</mi></mrow></munder><mfrac><msub><mi>p</mi><mi>r</mi></msub><mrow><mo stretchy="true" form="prefix">|</mo><mi>r</mi><mo stretchy="true" form="postfix">|</mo></mrow></mfrac><mo>,</mo></mrow><annotation encoding="application/x-tex">c_{pe}=\sum_{r:e\in r}\frac{p_r}{|r|},</annotation></semantics></math></p>
+<p>where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">|</mo><mi>r</mi><mo stretchy="true" form="postfix">|</mo></mrow><annotation encoding="application/x-tex">|r|</annotation></semantics></math>
+is the number of edges in path
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>.
+The fractions
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>c</mi><mrow><mi>p</mi><mi>e</mi></mrow></msub><annotation encoding="application/x-tex">c_{pe}</annotation></semantics></math>
+are nonnegative and sum to one over edges. To see the latter,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><mo>∑</mo><mi>e</mi></munder><msub><mi>c</mi><mrow><mi>p</mi><mi>e</mi></mrow></msub><mo>=</mo><munder><mo>∑</mo><mi>r</mi></munder><munder><mo>∑</mo><mrow><mi>e</mi><mo>∈</mo><mi>r</mi></mrow></munder><mfrac><msub><mi>p</mi><mi>r</mi></msub><mrow><mo stretchy="true" form="prefix">|</mo><mi>r</mi><mo stretchy="true" form="postfix">|</mo></mrow></mfrac><mo>=</mo><munder><mo>∑</mo><mi>r</mi></munder><msub><mi>p</mi><mi>r</mi></msub><mo>=</mo><mn>1</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">\sum_e c_{pe}=\sum_r\sum_{e\in r}\frac{p_r}{|r|}=\sum_r p_r=1.</annotation></semantics></math></p>
+<p>This is a descriptive information allocation. Splitting a path
+equally among the participating edges is a convention for summarizing
+contributions; it does not give a decomposition of the signed point
+estimate, nor is it a measure of the magnitude of causal bias.</p>
+<h3 id="worked-example-d-versus-a">Worked example: D versus A</h3>
+<p>AD has no direct trials. There are three directed streams of evidence
+in the fitted graph. Their probabilities and lengths are:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Path</th>
+<th style="text-align: right;">Edges</th>
+<th style="text-align: right;">Stream probability</th>
+<th style="text-align: right;">Share per participating edge</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A-B-C-D</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">.0066</td>
+<td style="text-align: right;">.0022</td>
+</tr>
+<tr class="even">
+<td>A-B-D</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">.5141</td>
+<td style="text-align: right;">.2570</td>
+</tr>
+<tr class="odd">
+<td>A-C-D</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">.4794</td>
+<td style="text-align: right;">.2397</td>
+</tr>
+</tbody>
+</table>
+<p>For example, the outgoing flow at B is approximately .5206; its
+probability of sending flow toward C is .0066/.5206. The path A-B-C-D
+therefore has probability
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>.5206</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>.0066</mn><mi>/</mi><mn>.5206</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>.0066</mn></mrow><annotation encoding="application/x-tex">(.5206)(.0066/.5206)(1)=.0066</annotation></semantics></math>
+approximately. Using the exact numbers in the code,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mrow><mi>A</mi><mi>D</mi><mo>,</mo><mi>A</mi><mi>B</mi></mrow></msub><mo>=</mo><mn>.0066</mn><mi>/</mi><mn>3</mn><mo>+</mo><mn>.5141</mn><mi>/</mi><mn>2</mn><mo>≃</mo><mn>.2592</mn><mo>,</mo></mrow><annotation encoding="application/x-tex">c_{AD,AB}=.0066/3+.5141/2\simeq .2592,</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mrow><mi>A</mi><mi>D</mi><mo>,</mo><mi>A</mi><mi>C</mi></mrow></msub><mo>=</mo><mn>.4794</mn><mi>/</mi><mn>2</mn><mo>≃</mo><mn>.2397</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">c_{AD,AC}=.4794/2\simeq .2397.</annotation></semantics></math></p>
+<p>The remaining contributions are approximately .0022 on BC, .2570 on
+BD and .2419 on CD. They sum to one before rounding. The AD estimate
+draws markedly on four direct comparisons, not exclusively on a single
+two-edge route. A small contribution from BC does not mean the BC
+evidence is unimportant for every other network estimate.</p>
+<figure>
+<img src="certainty-17-contributions.png" style="width:100.0%"
+alt="Proportion contribution matrix in percent. Rows are target network contrasts; columns are direct evidence sources. Rows sum to 100% before rounding." />
+<figcaption aria-hidden="true">Proportion contribution matrix in
+percent. Rows are target network contrasts; columns are direct evidence
+sources. Rows sum to 100% before rounding.</figcaption>
+</figure>
+<p>Consider the difference between the AD hat coefficients and this
+contribution row. Their respective roles answer different questions. The
+hat coefficients reconstruct the point estimate with sign and identify
+its sensitivity to an additive shift in a direct estimate. The
+contribution percentages help summarize the distribution of
+characteristics of supporting evidence in an interpretable nonnegative
+format. The percentages are not a substitute for sensitivity analysis of
+actual bias.</p>
+<h3 id="contribution-of-individual-studies">Contribution of individual
+studies</h3>
+<p>For an independent two-arm edge the direct mean is a weighted
+average, with weight fractions
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mi>i</mi></msub><mi>/</mi><msub><mi>W</mi><mi>e</mi></msub></mrow><annotation encoding="application/x-tex">w_i/W_e</annotation></semantics></math>.
+Distribute the edge contribution to its component studies:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mrow><mi>p</mi><mi>i</mi></mrow></msub><mo>=</mo><msub><mi>c</mi><mrow><mi>p</mi><mi>e</mi></mrow></msub><mfrac><msub><mi>w</mi><mi>i</mi></msub><msub><mi>W</mi><mi>e</mi></msub></mfrac><mo>,</mo><mspace width="2.0em"></mspace><mi>i</mi><mo>∈</mo><mi>e</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">c_{pi}=c_{pe}\frac{w_i}{W_e},\qquad i\in e.</annotation></semantics></math></p>
+<p>The sum of contributions for trials on edge
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>e</mi><annotation encoding="application/x-tex">e</annotation></semantics></math>
+equals
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>c</mi><mrow><mi>p</mi><mi>e</mi></mrow></msub><annotation encoding="application/x-tex">c_{pe}</annotation></semantics></math>;
+the sum over all trials equals one. The method requires a compatible
+underlying NMA and aggregation. In multi-arm networks, simply allocating
+all pairwise comparisons as independent trials would count correlated
+information repeatedly. Use appropriate adjusted weights and methods
+that respect the multi-arm covariance from Chapter 10; this chapter’s
+implementation is restricted to independent two-arm trials.</p>
+<h2 id="within-study-bias-and-applicability">17.7 Within-study bias and
+applicability</h2>
+<p>A trial’s information contribution is determined by how the evidence
+network is synthesized. Its risk judgment is a substantive appraisal of
+study conduct and reporting for the outcome. Our invented labels allow a
+transparent illustration of how the two can be combined.</p>
+<p>For each target
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>,
+sum
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>c</mi><mrow><mi>p</mi><mi>i</mi></mrow></msub><annotation encoding="application/x-tex">c_{pi}</annotation></semantics></math>
+over studies in a category. For high risk of bias, for example,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mrow><mi>p</mi><mo>,</mo><mi>H</mi></mrow></msub><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>c</mi><mrow><mi>p</mi><mi>i</mi></mrow></msub><mspace width="0.167em"></mspace><mn>1</mn><mo stretchy="false" form="prefix">{</mo><mi>i</mi><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> has high risk</mtext></mrow><mo stretchy="false" form="postfix">}</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">r_{p,H}=\sum_i c_{pi}\,1\{i\text{ has high risk}\}.</annotation></semantics></math></p>
+<p>The corresponding low, some-concerns and high percentages add to
+100%. Applicability is assessed separately: the partially applicable
+share
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>a</mi><mrow><mi>p</mi><mo>,</mo><mi>P</mi></mrow></msub><annotation encoding="application/x-tex">a_{p,P}</annotation></semantics></math>
+is an overlapping characteristic, not a fourth risk-of-bias
+category.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Target</th>
+<th style="text-align: right;">Low risk %</th>
+<th style="text-align: right;">Some %</th>
+<th style="text-align: right;">High %</th>
+<th style="text-align: right;">Partial applicability %</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>AB</td>
+<td style="text-align: right;">62.16</td>
+<td style="text-align: right;">27.06</td>
+<td style="text-align: right;">10.78</td>
+<td style="text-align: right;">13.92</td>
+</tr>
+<tr class="even">
+<td>AC</td>
+<td style="text-align: right;">28.63</td>
+<td style="text-align: right;">33.12</td>
+<td style="text-align: right;">38.25</td>
+<td style="text-align: right;">47.44</td>
+</tr>
+<tr class="odd">
+<td>AD</td>
+<td style="text-align: right;">45.26</td>
+<td style="text-align: right;">36.58</td>
+<td style="text-align: right;">18.16</td>
+<td style="text-align: right;">27.78</td>
+</tr>
+<tr class="even">
+<td>BC</td>
+<td style="text-align: right;">61.93</td>
+<td style="text-align: right;">29.20</td>
+<td style="text-align: right;">8.87</td>
+<td style="text-align: right;">13.32</td>
+</tr>
+<tr class="odd">
+<td>BD</td>
+<td style="text-align: right;">55.90</td>
+<td style="text-align: right;">39.53</td>
+<td style="text-align: right;">4.57</td>
+<td style="text-align: right;">18.64</td>
+</tr>
+<tr class="even">
+<td>CD</td>
+<td style="text-align: right;">50.40</td>
+<td style="text-align: right;">39.36</td>
+<td style="text-align: right;">10.24</td>
+<td style="text-align: right;">17.07</td>
+</tr>
+</tbody>
+</table>
+<figure>
+<img src="certainty-17-domains.png" style="width:100.0%"
+alt="Risk-of-bias contribution by network contrast; diamonds denote partially applicable contribution separately, not an additional category." />
+<figcaption aria-hidden="true">Risk-of-bias contribution by network
+contrast; diamonds denote partially applicable contribution separately,
+not an additional category.</figcaption>
+</figure>
+<p>AC is notable: over 38% of its contribution arises from invented
+high-risk trials, and nearly half is partially applicable. AD has lower
+high-risk and partial-applicability shares, reflecting different
+contributions, yet depends on entirely indirect evidence. This shows why
+giving a single confidence grade to the entire network can obscure
+meaningful differences.</p>
+<p>Reviewers should examine the nature of the bias, direction and likely
+magnitude, and whether it affects the decision in question. A 10%
+contribution from a very seriously biased trial is not automatically
+harmless; a relatively large contribution from a category of some
+concerns does not establish a fixed quantitative bias. Clinical
+applicability, too, requires consideration of potential effect modifiers
+and the target intervention, population and outcome. Similar proportions
+across comparisons do not guarantee similar concerns.</p>
+<p>A useful complementary sensitivity analysis shifts direct means or
+removes selected studies and refits the model. At fixed weights, a
+hypothesized shift vector
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>δ</mi><annotation encoding="application/x-tex">\delta</annotation></semantics></math>
+in the direct estimates changes network target
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>
+by</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>d</mi><mo accent="true">̂</mo></mover><mi>p</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>y</mi><mo>+</mo><mi>δ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><msub><mover><mi>d</mi><mo accent="true">̂</mo></mover><mi>p</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msubsup><mi>h</mi><mi>p</mi><mi>𝖳</mi></msubsup><mi>δ</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">\widehat d_p(y+\delta)-\widehat d_p(y)=h_p^\mathsf T\delta.</annotation></semantics></math></p>
+<p>For AD, suppose the AC direct evidence exaggerates benefit by 2
+units. Adding 2 to that direct mean gives a shift of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.4794</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0.9588</mn></mrow><annotation encoding="application/x-tex">0.4794(2)=0.9588</annotation></semantics></math>
+in the AD network estimate, from -5.659 to roughly -4.700. This is not
+an estimate of actual bias; it is a conditional, named scenario. The AD
+contribution share for AC was 23.97%, which must not replace the
+coefficient .4794 for this effect-scale calculation. In a refit changing
+study weights or heterogeneity, the hat coefficients themselves may
+change.</p>
+<h2 id="important-effect-thresholds-and-imprecision">17.8 Important
+effect thresholds and imprecision</h2>
+<p>An interval around an estimated effect provides a set of values
+compatible with the data and model in a frequentist sense; under
+repeated sampling a well-calibrated 95% procedure covers the target mean
+95% of the time. It is not a posterior probability that the fixed true
+mean lies in the realized interval. Certainty of evidence depends in
+part on whether that range permits importantly different
+interpretations.</p>
+<p>In our illustration, prespecify a symmetric important difference of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">m=2</annotation></semantics></math>
+outcome units. The definition is a teaching convention. Actual
+thresholds should draw on participant perspectives, scale properties,
+evidence on meaningful differences, decision context and prespecified
+clinical or educational reasoning. The threshold for mean between-group
+effects is not necessarily equal to that for an important within-person
+change. Harms and benefits can also have asymmetric thresholds.</p>
+<p>Divide the mean-effect scale into three regions:</p>
+<ul>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>&lt;</mo><mi>−</mi><mi>m</mi></mrow><annotation encoding="application/x-tex">d&lt;-m</annotation></semantics></math>:
+important mean benefit of the second intervention.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mi>m</mi><mo>≤</mo><mi>d</mi><mo>≤</mo><mi>m</mi></mrow><annotation encoding="application/x-tex">-m\leq d\leq m</annotation></semantics></math>:
+mean difference within the selected importance margins.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>&gt;</mo><mi>m</mi></mrow><annotation encoding="application/x-tex">d&gt;m</annotation></semantics></math>:
+important mean disadvantage of the second intervention.</li>
+</ul>
+<p>For network contrast
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>,
+the conditional standard error is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mi>p</mi></msub><mo>=</mo><msqrt><mrow><msubsup><mi>l</mi><mi>p</mi><mi>𝖳</mi></msubsup><msub><mi>V</mi><mi>b</mi></msub><msub><mi>l</mi><mi>p</mi></msub></mrow></msqrt></mrow><annotation encoding="application/x-tex">s_p=\sqrt{l_p^\mathsf T V_b l_p}</annotation></semantics></math>.
+Its model-based mean interval is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>d</mi><mo accent="true">̂</mo></mover><mi>p</mi></msub><mo>±</mo><msub><mi>z</mi><mn>.975</mn></msub><msub><mi>s</mi><mi>p</mi></msub><mo>,</mo></mrow><annotation encoding="application/x-tex">\widehat d_p\pm z_{.975}s_p,</annotation></semantics></math></p>
+<p>with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>z</mi><mn>.975</mn></msub><mo>≃</mo><mn>1.96</mn></mrow><annotation encoding="application/x-tex">z_{.975}\simeq1.96</annotation></semantics></math>.
+The interval estimates the average effect on the model’s scale, under
+the coherence and covariance assumptions.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Target</th>
+<th style="text-align: right;">Estimate</th>
+<th>95% mean CI</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>AB</td>
+<td style="text-align: right;">-3.85</td>
+<td>[-5.03, -2.66]</td>
+</tr>
+<tr class="even">
+<td>AC</td>
+<td style="text-align: right;">-5.46</td>
+<td>[-6.66, -4.25]</td>
+</tr>
+<tr class="odd">
+<td>AD</td>
+<td style="text-align: right;">-5.66</td>
+<td>[-7.19, -4.13]</td>
+</tr>
+<tr class="even">
+<td>BC</td>
+<td style="text-align: right;">-1.61</td>
+<td>[-2.66, -0.57]</td>
+</tr>
+<tr class="odd">
+<td>BD</td>
+<td style="text-align: right;">-1.81</td>
+<td>[-3.02, -0.61]</td>
+</tr>
+<tr class="even">
+<td>CD</td>
+<td style="text-align: right;">-0.20</td>
+<td>[-1.42, 1.01]</td>
+</tr>
+</tbody>
+</table>
+<p>For AB, the entire mean interval falls below -2. Under the fitted
+model the estimated mean difference is compatible only with the
+important-benefit region. AC and AD similarly have intervals below -2.
+But the AC trial-level appraisal identified substantial risk of bias and
+partial applicability, while AD has entirely indirect evidence.
+Precision alone does not establish high certainty.</p>
+<p>For BC, the mean interval excludes zero but includes differences more
+and less favorable than -2. Although a conventional two-sided test
+rejects zero, the magnitude remains uncertain relative to the importance
+threshold. BD shows the same pattern. CD has a mean interval spanning
+zero yet lying inside [-2, 2]. Under the stated model and margin, the
+entire interval is within the selected range of small mean differences,
+which is a different interpretation from simply failing to detect a
+difference.</p>
+<p>If claiming equivalence formally, one must prespecify the equivalence
+margin, testing procedure and assumptions. A conventional
+two-one-sided-tests procedure at level .05 is associated with a 90%
+confidence interval lying entirely inside the equivalence margins under
+the appropriate model. The use of a 95% interval here is a descriptive,
+conservative threshold assessment; a post hoc declaration of equivalence
+is not warranted. In addition, the modeled mean considered alone cannot
+guarantee similar effects in all populations, or similarities for other
+outcomes.</p>
+<h3 id="precision-depends-on-the-decision-context">Precision depends on
+the decision context</h3>
+<p>One can ask different certainty questions about the same mean
+interval. If the only threshold of interest is no effect, BC is
+compatible with a negative mean. If the target question is whether C
+offers at least a two-unit benefit compared with B, the same interval
+gives an uncertain answer. If the threshold were one unit, it would
+still span that benefit boundary; if the threshold were four, it would
+lie within the selected importance range. The evidence and interval have
+not changed. The interpretive question has.</p>
+<p>Thresholds should not be chosen retrospectively to obtain favorable
+conclusions. When reasonable thresholds differ between stakeholder
+groups, display the results across a plausible, stated range. Decisions
+may also use multiple important thresholds corresponding to trivial,
+small, moderate and substantial effects, or specify distinct benefit and
+harm thresholds. The simple three-zone exercise is not itself a
+validated GRADE or CINeMA rating algorithm.</p>
+<h2 id="heterogeneity-and-prediction-intervals">17.9 Heterogeneity and
+prediction intervals</h2>
+<p>Mean precision addresses uncertainty about an average effect. Under
+an exchangeable random-effects model, a new comparable study may have a
+true effect distinct from the average. With known residual variance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>τ</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\tau^2</annotation></semantics></math>,
+independence of the future deviation from the fitted mean and a normal
+approximation, a model-based prediction interval for a future true
+contrast is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>d</mi><mo accent="true">̂</mo></mover><mi>p</mi></msub><mo>±</mo><msub><mi>z</mi><mn>.975</mn></msub><msqrt><mrow><msubsup><mi>s</mi><mi>p</mi><mn>2</mn></msubsup><mo>+</mo><msup><mi>τ</mi><mn>2</mn></msup></mrow></msqrt><mi>.</mi></mrow><annotation encoding="application/x-tex">\widehat d_p\pm z_{.975}\sqrt{s_p^2+\tau^2}.</annotation></semantics></math></p>
+<p>This is not a prediction interval for an observed future estimate,
+which would also include its sampling variance. It is not an individual
+participant prediction interval. It assumes the future setting is
+exchangeable with the modeled settings, that the distribution of true
+contrast deviations is adequately described by the model and that
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>
+can be treated as known. Estimated heterogeneity, small numbers of
+studies, departures from normality and network incoherence can
+compromise nominal coverage; Chapter 9 describes some of these
+issues.</p>
+<figure>
+<img src="certainty-17-intervals.png" style="width:100.0%"
+alt="Network mean confidence intervals (thick teal) and future true-effect prediction intervals (thin gray) under the fixed teaching heterogeneity SD of one unit. The shaded region is the chosen [-2,2] importance range." />
+<figcaption aria-hidden="true">Network mean confidence intervals (thick
+teal) and future true-effect prediction intervals (thin gray) under the
+fixed teaching heterogeneity SD of one unit. The shaded region is the
+chosen [-2,2] importance range.</figcaption>
+</figure>
+<p>For AB, the mean CI is wholly in the benefit region. Its prediction
+interval [-6.13, -1.56], however, enters the region of smaller effects.
+Even if we accept the estimated mean as meaningful, this model supports
+concern about whether benefits in future settings would remain above the
+same threshold. CD illustrates a different phenomenon. Its mean interval
+[-1.42, 1.01] remains inside the chosen margins, but the prediction
+interval [-2.51, 2.11] extends into important benefit and important
+disadvantage.</p>
+<p>The phrase “heterogeneity concerns” must therefore be tied to
+interpretation. A large residual SD on the scale of an outcome may not
+change a decision if all plausible effects are in the same
+important-benefit range. A more modest SD could make a decision
+sensitive if the mean effect lies close to a meaningful boundary.
+Estimating a nonzero heterogeneity parameter is not by itself a reason
+to assign a particular certainty level.</p>
+<h3 id="deriving-a-sensitivity-boundary">Deriving a sensitivity
+boundary</h3>
+<p>Hold a hypothetical mean estimate
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>d</mi><mo accent="true">̂</mo></mover><mo>=</mo><mi>−</mi><mn>3.85</mn></mrow><annotation encoding="application/x-tex">\widehat d=-3.85</annotation></semantics></math>
+and SE
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>.604</mn></mrow><annotation encoding="application/x-tex">s=.604</annotation></semantics></math>
+fixed. The upper endpoint of the prediction interval meets the benefit
+threshold -2 when</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>3.85</mn><mo>+</mo><mn>1.96</mn><msqrt><mrow><msup><mn>.604</mn><mn>2</mn></msup><mo>+</mo><msup><mi>τ</mi><mn>2</mn></msup></mrow></msqrt><mo>=</mo><mi>−</mi><mn>2</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">-3.85+1.96\sqrt{.604^2+\tau^2}=-2.</annotation></semantics></math></p>
+<p>Solving,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mo>=</mo><msqrt><mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mn>1.85</mn><mn>1.96</mn></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo>−</mo><msup><mn>.604</mn><mn>2</mn></msup></mrow></msqrt><mo>≃</mo><mn>.725</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">\tau=\sqrt{\left(\frac{1.85}{1.96}\right)^2-.604^2}\simeq .725.</annotation></semantics></math></p>
+<p>This is a scenario boundary holding the estimate and its conditional
+SE fixed. In the actual sensitivity grid, we re-estimate weights, mean
+and standard error at each
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>.
+The boundary derived above is not necessarily identical to the grid
+crossing. This distinction matters whenever a variance parameter
+influences both the point estimate and its uncertainty.</p>
+<p>The laboratory below compares mean and prediction intervals for seven
+possible heterogeneity values. The CSV contains all six contrasts across
+seven values of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>
+and fifteen importance margins. The labels merely state the zones
+containing the interval endpoints. For a continuous interval, all
+intervening regions are also possible. We avoid automating domain
+grading from these endpoint labels.</p>
+<h2 id="incoherence-incompatible-evidence-sources">17.10 Incoherence:
+incompatible evidence sources</h2>
+<p>A coherent network model can have excellent precision because it
+imposes common mean contrasts across paths. The assumption should not be
+used to conceal substantively meaningful disagreements. Statistical
+tests of incoherence offer one piece of evidence; Chapters 12 and 13
+distinguish between global checks and target-specific comparisons.</p>
+<p>For a target edge with direct trials, remove the entire direct
+comparison from the network and refit the remaining independent
+evidence. If the graph remains connected for the target, this yields an
+indirect estimate. Conditional on fixed
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>,
+our independent two-arm split groups use disjoint trials, so the
+difference of the estimates has variance equal to the sum of the two
+conditional variances:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Δ</mi><mi>p</mi></msub><mo>=</mo><msubsup><mover><mi>d</mi><mo accent="true">̂</mo></mover><mi>p</mi><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">r</mi></mrow></msubsup><mo>−</mo><msubsup><mover><mi>d</mi><mo accent="true">̂</mo></mover><mi>p</mi><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">d</mi></mrow></msubsup><mo>,</mo><mspace width="1.0em"></mspace><msub><mi>s</mi><msub><mi>Δ</mi><mi>p</mi></msub></msub><mo>=</mo><msqrt><mrow><msubsup><mi>s</mi><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">r</mi></mrow><mn>2</mn></msubsup><mo>+</mo><msubsup><mi>s</mi><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">d</mi></mrow><mn>2</mn></msubsup></mrow></msqrt><mi>.</mi></mrow><annotation encoding="application/x-tex">\Delta_p=\widehat d_p^{\mathrm{dir}}-\widehat d_p^{\mathrm{ind}},\quad
+s_{\Delta_p}=\sqrt{s_{\mathrm{dir}}^2+s_{\mathrm{ind}}^2}.</annotation></semantics></math></p>
+<p>In multi-arm networks the entire trial rather than just one contrast
+may need to be withheld for a valid split; shared data and an estimated
+heterogeneity parameter complicate the independence assumption. Our case
+deliberately avoids those features.</p>
+<table>
+<colgroup>
+<col style="width: 15%" />
+<col style="width: 21%" />
+<col style="width: 21%" />
+<col style="width: 21%" />
+<col style="width: 21%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Target</th>
+<th style="text-align: right;">Direct estimate</th>
+<th style="text-align: right;">Indirect estimate</th>
+<th style="text-align: right;">Difference</th>
+<th style="text-align: right;">Conditional p</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>AB</td>
+<td style="text-align: right;">-3.336</td>
+<td style="text-align: right;">-4.734</td>
+<td style="text-align: right;">1.398</td>
+<td style="text-align: right;">.265</td>
+</tr>
+<tr class="even">
+<td>AC</td>
+<td style="text-align: right;">-6.016</td>
+<td style="text-align: right;">-4.619</td>
+<td style="text-align: right;">-1.398</td>
+<td style="text-align: right;">.265</td>
+</tr>
+<tr class="odd">
+<td>BC</td>
+<td style="text-align: right;">-0.393</td>
+<td style="text-align: right;">-3.021</td>
+<td style="text-align: right;">2.628</td>
+<td style="text-align: right;">.014</td>
+</tr>
+<tr class="even">
+<td>BD</td>
+<td style="text-align: right;">-2.675</td>
+<td style="text-align: right;">-0.392</td>
+<td style="text-align: right;">-2.283</td>
+<td style="text-align: right;">.072</td>
+</tr>
+<tr class="odd">
+<td>CD</td>
+<td style="text-align: right;">0.699</td>
+<td style="text-align: right;">-1.583</td>
+<td style="text-align: right;">2.283</td>
+<td style="text-align: right;">.072</td>
+</tr>
+</tbody>
+</table>
+<figure>
+<img src="certainty-17-splits.png" style="width:100.0%"
+alt="Direct and indirect estimates and conditional 95% intervals for the five edges with direct evidence. The shaded region marks the example importance margins." />
+<figcaption aria-hidden="true">Direct and indirect estimates and
+conditional 95% intervals for the five edges with direct evidence. The
+shaded region marks the example importance margins.</figcaption>
+</figure>
+<p>BC offers a particularly informative case. Its direct estimate is
+-0.39 with CI [-1.82, 1.03]; the entire interval lies within the
+selected importance margins. Its indirect estimate is -3.02 with CI
+[-4.55, -1.49], spanning the negative importance threshold. The
+difference between sources is 2.63 units with CI [0.53, 4.72]. The
+inconsistency concerns both the magnitude and the interpretation.</p>
+<p>BD likewise has direct and indirect point estimates on different
+sides of the benefit threshold despite its test not meeting the
+conventional .05 significance level. Do not classify this as no concern
+just because the p-value is .072. The comparison-specific interpretation
+of direct and indirect evidence, their intervals, the direction of the
+gap and likely differences in trial validity are central to the
+appraisal. The five split tests also involve overlapping evidence and
+multiple comparisons; the p-values shown are unadjusted descriptive
+diagnostics, not five independent confirmatory tests.</p>
+<p>There is no AD direct evidence with which to compare a split
+estimate. This does not prove incoherence is absent for AD. Reviewers
+can examine the validity of the network routes that inform it, including
+the potentially incompatible BC data and the AB, AC, BD and CD evidence.
+Statistical incoherence can only be assessed where appropriate evidence
+is available. Transitivity is a substantive requirement, not an
+assumption that can be proven by failure to detect incoherence.</p>
+<p>A reviewer should revisit trial eligibility, intervention
+definitions, population distributions, potential effect modifiers,
+outcome timing, data extraction, heterogeneity assumptions, missing
+evidence, and the risk of bias of direct compared with indirect
+evidence. Refit relevant alternative models or restrict the analysis
+when scientifically defensible. If important concerns remain, present
+competing sources and explain which one is considered most credible and
+why; a pooled estimate may be misleading. Do not use a p-value to select
+whichever estimate is more favorable.</p>
+<h2 id="reporting-bias-and-the-interpretation-of-rankings">17.11
+Reporting bias and the interpretation of rankings</h2>
+<p>The reporting-bias analysis of Chapter 16 adds a distinct issue.
+Evidence supporting a contrast can systematically omit unfavorable study
+outcomes. Direct and indirect routes can propagate that problem. A
+contribution matrix helps identify where vulnerable direct evidence
+feeds into a specific network target; it cannot identify missing studies
+or estimate their effects.</p>
+<p>Imagine a fictional protocol review suggests serious missing-result
+concerns on AC. The AC network estimate derives approximately 60% of its
+allocated contribution from AC direct evidence. AD has about 24% from
+that source. Both deserve consideration, but the magnitude and direction
+of potential bias remain unknown. A more informative presentation would
+include explicit missing-result scenarios and compare effect estimates
+across plausible assumptions.</p>
+<p>Rankings from Chapter 14 describe how treatments order under a joint
+statistical model. They do not quantify certainty that those results are
+free from bias or adequately applicable. In this example, the fitted
+mean for D versus A is -5.66 and for C versus A is -5.46. The ranking by
+point estimates puts D ahead of C. Yet their modeled contrast CD is
+-0.20 with CI [-1.42, 1.01], inside the example importance boundaries.
+Selecting D over C solely because D is first would ignore magnitude,
+uncertainty about future settings, bias and harms.</p>
+<p>A transparent way to report rankings is to include pairwise effect
+estimates and intervals alongside confidence assessments for those
+contrasts and outcomes. Consider what differences matter to patients,
+rather than labeling an intervention “best” solely from SUCRA or a
+P-score. Rank itself can be uncertain, and the decision may be
+insensitive to which of two nearly equal mean effects is first. Rankings
+for a benefit outcome are not rankings for a harm outcome.</p>
+<h2 id="an-illustrative-evidence-summary-and-judgment-record">17.12 An
+illustrative evidence summary and judgment record</h2>
+<p>The following examples are teaching judgments about the fictitious
+data, not a formal CINeMA assessment. A complete review would require
+full trial and protocol appraisal, contextual thresholds, independent
+raters and transparent documented decisions. The numerical summaries do
+not contain enough information to assign validated confidence labels. In
+this simplified record we describe specific concerns and identify
+missing judgments rather than mechanically assigning final high/low
+levels.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Contrast</th>
+<th>Main model result (95% mean CI)</th>
+<th>Interpretation under margin 2</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>AB</td>
+<td>-3.85 [-5.03, -2.66]</td>
+<td>Important average benefit; prediction permits smaller effects.</td>
+</tr>
+<tr class="even">
+<td>AC</td>
+<td>-5.46 [-6.66, -4.25]</td>
+<td>Important average benefit; substantial high-risk and
+partial-applicability contribution.</td>
+</tr>
+<tr class="odd">
+<td>AD</td>
+<td>-5.66 [-7.19, -4.13]</td>
+<td>Important average benefit; entirely indirect, assess routes
+carefully.</td>
+</tr>
+<tr class="even">
+<td>BC</td>
+<td>-1.61 [-2.66, -0.57]</td>
+<td>Mean crosses importance threshold; direct and indirect estimates
+differ.</td>
+</tr>
+<tr class="odd">
+<td>BD</td>
+<td>-1.81 [-3.02, -0.61]</td>
+<td>Magnitude uncertain; direct and indirect point estimates disagree
+meaningfully.</td>
+</tr>
+<tr class="even">
+<td>CD</td>
+<td>-0.20 [-1.42, 1.01]</td>
+<td>Mean interval within margins; prediction covers both important
+directions.</td>
+</tr>
+</tbody>
+</table>
+<p>For example, an AC assessment could designate substantial concerns
+with within-study bias and applicability, no mean-imprecision concern
+for the “important benefit” interpretation conditional on the model, and
+no apparent change in that interpretation between mean and prediction
+intervals at fixed
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\tau=1</annotation></semantics></math>.
+Assess the direct/indirect discrepancy in context and investigate
+missing evidence rather than assuming it is absent. It would be
+inappropriate to claim that AC is high-certainty solely because its
+interval is narrow. How much to downgrade would depend on the full
+qualitative assessment; the percentages are supporting information.</p>
+<p>For BC, record the direct and indirect interval estimates and their
+discrepancy; examine trial-level reasons for the difference. There is an
+imprecision concern regarding the important-benefit threshold. The
+prediction interval also spans the boundary, but do not automatically
+count the same uncertainty twice. Note that the direct evidence appears
+more internally credible than some indirect routes in our fictional
+labels; examine whether the magnitude of this difference and the
+relevance of direct studies warrant using direct evidence as the main
+interpretation instead of the combined result. This is a judgment to
+justify rather than a statistical rule.</p>
+<p>Create a judgment worksheet with comparison, outcome, evidence
+sources, threshold, domain, reviewer judgment, rationale, and
+sensitivity analyses. The editable <a
+href="certainty-17-judgment-template.csv">judgment template</a> provides
+those fields. Consider recording independent reviewer decisions,
+followed by consensus, rather than letting one reviewer silently assign
+the domain. Preserve dates and rationale for amendments to the protocol.
+That record is as important to reproducibility as the code producing the
+network estimates.</p>
+<h2 id="absolute-effect-from-a-relative-effect-to-a-decision">17.13
+Absolute effect: from a relative effect to a decision</h2>
+<p>The next example is separate from the continuous network. It
+illustrates binary outcomes over an explicitly hypothetical one-year
+period. Suppose a treatment has efficacy event risk ratio
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mi>R</mi><mo>=</mo><mn>0.75</mn></mrow><annotation encoding="application/x-tex">RR=0.75</annotation></semantics></math>
+with interval [0.60, 0.93], where the event is undesirable. Assume a
+target baseline event risk
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mn>0</mn></msub><annotation encoding="application/x-tex">p_0</annotation></semantics></math>,
+apply the same RR to that population, and define</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mn>1</mn></msub><mo>=</mo><mi>R</mi><mi>R</mi><mspace width="0.167em"></mspace><msub><mi>p</mi><mn>0</mn></msub><mo>,</mo><mspace width="1.0em"></mspace><mi>R</mi><mi>D</mi><mo>=</mo><msub><mi>p</mi><mn>1</mn></msub><mo>−</mo><msub><mi>p</mi><mn>0</mn></msub><mo>=</mo><msub><mi>p</mi><mn>0</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>R</mi><mi>R</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">p_1=RR\,p_0,\quad RD=p_1-p_0=p_0(RR-1).</annotation></semantics></math></p>
+<p>The absolute number of events avoided per 1,000 people is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1000</mn><msub><mi>p</mi><mn>0</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>R</mi><mi>R</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">1000p_0(1-RR)</annotation></semantics></math>.
+A constant RR yields a larger absolute improvement as baseline risk
+rises. A risk difference is easier to relate to a policy or patient
+decision than a ratio alone, but it relies on a baseline risk
+appropriate to the target setting.</p>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 26%" />
+<col style="width: 26%" />
+<col style="width: 26%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Baseline risk</th>
+<th style="text-align: right;">Risk under treatment</th>
+<th style="text-align: right;">Events avoided per 1,000</th>
+<th style="text-align: right;">Limits per 1,000</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>5%</td>
+<td style="text-align: right;">3.75%</td>
+<td style="text-align: right;">12.5</td>
+<td style="text-align: right;">[3.5, 20]</td>
+</tr>
+<tr class="even">
+<td>10%</td>
+<td style="text-align: right;">7.50%</td>
+<td style="text-align: right;">25</td>
+<td style="text-align: right;">[7, 40]</td>
+</tr>
+<tr class="odd">
+<td>20%</td>
+<td style="text-align: right;">15.00%</td>
+<td style="text-align: right;">50</td>
+<td style="text-align: right;">[14, 80]</td>
+</tr>
+<tr class="even">
+<td>30%</td>
+<td style="text-align: right;">22.50%</td>
+<td style="text-align: right;">75</td>
+<td style="text-align: right;">[21, 120]</td>
+</tr>
+<tr class="odd">
+<td>40%</td>
+<td style="text-align: right;">30.00%</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">[28, 160]</td>
+</tr>
+</tbody>
+</table>
+<p>The limits use the endpoints of the given RR interval with baseline
+risk held fixed. They are ordered as events avoided: RR .93 gives the
+smaller benefit and RR .60 the greater benefit. They do not incorporate
+sampling uncertainty in baseline risk, uncertainty about transporting
+the relative effect, or uncertainty related to missing evidence or
+heterogeneity. The product
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mi>R</mi><msub><mi>p</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">RRp_0</annotation></semantics></math>
+must lie in [0,1] for a valid probability; a simple relative risk may
+not be transportable across all baseline risks.</p>
+<figure>
+<img src="certainty-17-absolute.png" style="width:90.0%"
+alt="Absolute benefit rises with baseline risk under a constant relative risk of .75. The band reflects only the specified relative-risk limits with baseline risk fixed." />
+<figcaption aria-hidden="true">Absolute benefit rises with baseline risk
+under a constant relative risk of .75. The band reflects only the
+specified relative-risk limits with baseline risk fixed.</figcaption>
+</figure>
+<p>If a binary network instead reports odds ratios, use the correct
+transformation:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mn>1</mn></msub><mo>=</mo><mfrac><mrow><mi>O</mi><mi>R</mi><mspace width="0.167em"></mspace><msub><mi>p</mi><mn>0</mn></msub></mrow><mrow><mn>1</mn><mo>−</mo><msub><mi>p</mi><mn>0</mn></msub><mo>+</mo><mi>O</mi><mi>R</mi><mspace width="0.167em"></mspace><msub><mi>p</mi><mn>0</mn></msub></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">p_1=\frac{OR\,p_0}{1-p_0+OR\,p_0}.</annotation></semantics></math></p>
+<p>At
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mn>0</mn></msub><mo>=</mo><mn>.20</mn></mrow><annotation encoding="application/x-tex">p_0=.20</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mi>R</mi><mo>=</mo><mn>.75</mn></mrow><annotation encoding="application/x-tex">OR=.75</annotation></semantics></math>,
+this gives .15/.95 = .1579 rather than .15. The absolute reduction is
+42.1 per 1,000, not 50. Odds ratios are not risk ratios; the difference
+can be substantial when events are common. For time-to-event outcomes, a
+hazard ratio is not a risk ratio. Translating hazards to event
+probability requires a time horizon and assumptions about baseline
+survival and relative hazards (Chapter 11).</p>
+<p>For an estimated positive absolute reduction, the reciprocal gives a
+number needed to treat over the defined horizon. At 20% baseline risk
+the hypothetical reduction is .05, so the point NNT is 20. If the risk
+difference interval crosses zero, a simple bounded NNT interval is not
+valid; it may include infinite values and both benefit and harm regions.
+Absolute effects per 1,000 with signed intervals are generally more
+transparent.</p>
+<h2 id="balancing-benefits-and-harms">17.14 Balancing benefits and
+harms</h2>
+<p>Suppose the same hypothetical intervention has harm RR 1.40, with
+interval [1.05, 1.90], for an undesirable adverse event. Let the
+baseline harm risk be
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>q</mi><mn>0</mn></msub><annotation encoding="application/x-tex">q_0</annotation></semantics></math>.
+The additional harms per 1,000 are
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1000</mn><msub><mi>q</mi><mn>0</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><mn>1.40</mn><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>400</mn><msub><mi>q</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">1000q_0(1.40-1)=400q_0</annotation></semantics></math>.
+If
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mn>0</mn></msub><mo>=</mo><mn>.05</mn></mrow><annotation encoding="application/x-tex">q_0=.05</annotation></semantics></math>
+this is 20 additional harms per 1,000, with limits [2.5,45] holding
+baseline risk fixed. The efficacy and harm estimates refer to different
+outcomes and may have different certainty.</p>
+<p>Suppose one avoided efficacy event has value one and one additional
+harm has disutility
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\lambda&gt;0</annotation></semantics></math>
+in units of that value. Under an illustrative additive expected-value
+rule, for one person</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mi>B</mi><mo>=</mo><msub><mi>p</mi><mn>0</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>R</mi><msub><mi>R</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">f</mi><mi mathvariant="normal">f</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mi>λ</mi><msub><mi>q</mi><mn>0</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>R</mi><msub><mi>R</mi><mrow><mi mathvariant="normal">h</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">m</mi></mrow></msub><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">NB=p_0(1-RR_{\mathrm{eff}})-\lambda q_0(RR_{\mathrm{harm}}-1).</annotation></semantics></math></p>
+<p>This expression is a simple expected net event-equivalent, not a
+QALY, clinical recommendation or validated benefit-risk model. It
+assumes additive utilities for events, common time horizon, constant
+relative effects, appropriately chosen target risks, and no additional
+burdens or competing outcomes. Additivity means the expected utility is
+linear even when events co-occur, but the uncertainty of the net benefit
+depends on joint parameter uncertainty. If joint utility is not
+additive, dependence between events can also change expected
+utility.</p>
+<p>At
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mn>0</mn></msub><mo>=</mo><mn>.20</mn></mrow><annotation encoding="application/x-tex">p_0=.20</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mn>0</mn></msub><mo>=</mo><mn>.05</mn></mrow><annotation encoding="application/x-tex">q_0=.05</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\lambda=1</annotation></semantics></math>,
+net benefit per 1,000 is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>50</mn><mo>−</mo><mn>20</mn><mo>=</mo><mn>30</mn></mrow><annotation encoding="application/x-tex">50-20=30</annotation></semantics></math>.
+At
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">\lambda=3</annotation></semantics></math>,
+it is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>50</mn><mo>−</mo><mn>60</mn><mo>=</mo><mi>−</mi><mn>10</mn></mrow><annotation encoding="application/x-tex">50-60=-10</annotation></semantics></math>.
+The relative importance of the two outcomes can change the decision with
+identical evidence.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>λ</mi><mo>*</mo></msub><mo>=</mo><mfrac><mrow><msub><mi>p</mi><mn>0</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>R</mi><msub><mi>R</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">f</mi><mi mathvariant="normal">f</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><msub><mi>q</mi><mn>0</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>R</mi><msub><mi>R</mi><mrow><mi mathvariant="normal">h</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">m</mi></mrow></msub><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac></mrow><annotation encoding="application/x-tex">\lambda_*=
+\frac{p_0(1-RR_{\mathrm{eff}})}{q_0(RR_{\mathrm{harm}}-1)}</annotation></semantics></math></p>
+<p>is the break-even harm weight when the denominator is positive. It is
+2.5 in this example. At baseline event risk .05 it falls to .625 with
+the same harm risk. There is no universal value for an additional harm
+in units of an event prevented; values may vary, and the simple model is
+a conversation aid, not a substitute for careful decision analysis.</p>
+<figure>
+<img src="certainty-17-tradeoff.png" style="width:90.0%"
+alt="Net event-equivalents per 1,000 as relative harm disutility varies. Baseline harm risk is 5%; three baseline efficacy event risks are illustrated. A zero crossing is a scenario break-even, not a clinical recommendation." />
+<figcaption aria-hidden="true">Net event-equivalents per 1,000 as
+relative harm disutility varies. Baseline harm risk is 5%; three
+baseline efficacy event risks are illustrated. A zero crossing is a
+scenario break-even, not a clinical recommendation.</figcaption>
+</figure>
+<h3 id="uncertainty-and-decision-robustness">Uncertainty and decision
+robustness</h3>
+<p>Do not compute a confidence interval for net benefit by simply
+subtracting independently reported interval endpoints and treating the
+result as 95%. Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>U</mi><mo>=</mo><msub><mi>p</mi><mn>0</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>R</mi><msub><mi>R</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">f</mi><mi mathvariant="normal">f</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">U=p_0(1-RR_{\mathrm{eff}})</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo>=</mo><msub><mi>q</mi><mn>0</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>R</mi><msub><mi>R</mi><mrow><mi mathvariant="normal">h</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">m</mi></mrow></msub><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">H=q_0(RR_{\mathrm{harm}}-1)</annotation></semantics></math>
+with target baseline risks fixed. A variance approximation is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>U</mi><mo>−</mo><mi>λ</mi><mi>H</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>U</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><msup><mi>λ</mi><mn>2</mn></msup><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>H</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mn>2</mn><mi>λ</mi><mo>Cov</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>U</mi><mo>,</mo><mi>H</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\operatorname{Var}(U-\lambda H)=
+\operatorname{Var}(U)+\lambda^2\operatorname{Var}(H)-2\lambda\operatorname{Cov}(U,H).</annotation></semantics></math></p>
+<p>In a model for log relative risks, use the appropriate nonlinear
+transformation, delta method or draws from a joint model. If
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mn>0</mn></msub><annotation encoding="application/x-tex">p_0</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>q</mi><mn>0</mn></msub><annotation encoding="application/x-tex">q_0</annotation></semantics></math>
+are uncertain, include their uncertainty and covariance when warranted.
+A full analysis might incorporate utilities, costs and downstream
+outcomes under a coherent joint probabilistic model, and examine
+uncertainty not captured by sampling variation. The <a
+href="certainty-17-absolute.csv">absolute effect scenarios</a> vary the
+baseline event risk, baseline harm risk and relative harm weight, and
+use only point inputs to compute net event-equivalents. They
+intentionally contain no net-benefit confidence intervals.</p>
+<p>We can still examine explicit scenario bounds by combining favorable
+or unfavorable inputs, with a clear label that they are not calibrated
+probability intervals. For
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mn>0</mn></msub><mo>=</mo><mn>.20</mn></mrow><annotation encoding="application/x-tex">p_0=.20</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mn>0</mn></msub><mo>=</mo><mn>.05</mn></mrow><annotation encoding="application/x-tex">q_0=.05</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\lambda=2</annotation></semantics></math>,
+the point net value is 10 per 1,000. Combining the smallest benefit 14
+and the largest harm 45 gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>14</mn><mo>−</mo><mn>2</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>45</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>−</mi><mn>76</mn></mrow><annotation encoding="application/x-tex">14-2(45)=-76</annotation></semantics></math>;
+combining the largest benefit 80 and smallest harm 2.5 gives 75. Those
+extreme combinations illustrate sensitivity; no joint coverage
+probability is asserted.</p>
+<h2 id="from-evidence-synthesis-to-a-defensible-recommendation">17.15
+From evidence synthesis to a defensible recommendation</h2>
+<p>Certainty of evidence is an input to decision-making. It does not
+itself dictate the recommendation. A decision panel may consider the
+magnitude and certainty of all important benefits and harms; the values,
+preferences and expected outcomes of affected people; distribution of
+benefits and harms; resource use, feasibility, acceptability and equity.
+The balance may differ across groups and situations. Transparent
+reporting is essential when tradeoffs are uncertain or stakeholder
+priorities vary.</p>
+<p>Consider two stylized decision options. One produces moderate mean
+benefit on a symptom outcome but has uncertainty regarding serious harm.
+The other has a smaller estimated mean benefit with fewer burdens and
+well-established safety evidence. The option with a higher efficacy rank
+need not be preferred. A real recommendation requires evidence and a
+decision process well beyond this fictional example. For teaching,
+compare conditional scenarios rather than issue a clinical rule.</p>
+<p>A clear evidence-to-decision report should:</p>
+<ol type="1">
+<li>Define the population, competing options, outcomes, time horizon and
+relevant thresholds.</li>
+<li>Provide relative and, when applicable, absolute effects with
+intervals, using target-specific baseline risks.</li>
+<li>Report confidence in each <strong>comparison-outcome</strong> result
+and the explicit reasons for reduced certainty.</li>
+<li>Separate important heterogeneity, incoherence, concerns about bias
+and the sensitivity of effects to model assumptions.</li>
+<li>Describe benefits, harms, burdens and preference variability, plus
+resource and equity implications where relevant.</li>
+<li>Identify analyses that are statistical estimates versus
+assumption-based scenario values.</li>
+<li>State which decision assumptions would change the interpretation,
+and where more reliable evidence would have value.</li>
+</ol>
+<p>Avoid overclaiming: “The estimated mean effect suggests an important
+reduction under the coherent model, but important uncertainty remains
+because…” is more informative than “D is best.” Once judgment of
+evidence certainty is complete, a recommendation panel can decide
+whether, how and for whom the evidence supports action. A statistical
+chapter cannot replace that deliberation.</p>
+<h2 id="reproduce-the-calculations-in-r-and-python">17.16 Reproduce the
+calculations in R and Python</h2>
+<p>Open the source folder and run the provided Python script, <a
+href="compute-17.py">compute-17.py</a>. It creates the synthetic data,
+trial-weighted direct summaries, model estimates, signed mapping
+coefficients, exact finite evidence streams, contribution allocations,
+split diagnostics, threshold grid, absolute-effect scenarios and
+figures. It uses NumPy, pandas, SciPy and Matplotlib. The example’s five
+edges are independent two-arm groups and the graph is connected. A
+production analysis needs a method supporting its actual covariance and
+trial designs.</p>
+<p>Here is the basic calculation, with X, direct mean vector y and
+diagonal weights w already defined:</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>V <span class="op">=</span> np.linalg.inv((X.T <span class="op">*</span> w) <span class="op">@</span> X)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>b <span class="op">=</span> V <span class="op">@</span> ((X.T <span class="op">*</span> w) <span class="op">@</span> y)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>H <span class="op">=</span> L <span class="op">@</span> V <span class="op">@</span> (X.T <span class="op">*</span> w)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>est <span class="op">=</span> H <span class="op">@</span> y</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>se <span class="op">=</span> np.sqrt(np.diag(L <span class="op">@</span> V <span class="op">@</span> L.T))</span></code></pre></div>
+<p>In R, with the same input matrices, the equivalent calculation
+is:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>V <span class="ot">&lt;-</span> <span class="fu">solve</span>(<span class="fu">crossprod</span>(X, X <span class="sc">*</span> w))</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>b <span class="ot">&lt;-</span> V <span class="sc">%*%</span> <span class="fu">crossprod</span>(X, w <span class="sc">*</span> y)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>H <span class="ot">&lt;-</span> L <span class="sc">%*%</span> V <span class="sc">%*%</span> <span class="fu">t</span>(X <span class="sc">*</span> w)</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>est <span class="ot">&lt;-</span> H <span class="sc">%*%</span> y</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>se <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(<span class="fu">diag</span>(L <span class="sc">%*%</span> V <span class="sc">%*%</span> <span class="fu">t</span>(L)))</span></code></pre></div>
+<p><a href="chapter-17.R">chapter-17.R</a> reproduces the main
+calculations in base R, including network contrasts, stream fractions,
+study contributions and split estimates. The R code checks against the
+Python CSVs when executed. The standalone lab uses the precomputed
+sensitivity grid for intervals and a separate absolute effect scenario
+grid.</p>
+<p>For a real network, use specialist software and methodological
+documentation to assess study quality, indirectness, reporting bias,
+appropriate contribution calculations, heterogeneity and incoherence.
+CINeMA is a dedicated application for structured confidence appraisal;
+consult its methodology and version-specific documentation. The supplied
+teaching explorer is intentionally not a replacement for CINeMA or GRADE
+assessment software.</p>
+<h2 id="interactive-laboratory-evidence-and-decisions">17.17 Interactive
+laboratory: evidence and decisions</h2>
+<p>Open the <a href="certainty-17-lab.html">Certainty and Decision
+Explorer</a> in a browser, even without internet access. It covers two
+independent examples.</p>
+<ol type="1">
+<li>Choose AD and read the allocation percentages from each direct edge.
+Compare them to AC and CD. Explain why AD has no direct comparison of
+its own.</li>
+<li>Inspect the share of lower and higher risk-of-bias evidence and
+partially applicable evidence at the baseline heterogeneity assumption.
+Explain why these are not certainty scores.</li>
+<li>Select BC and inspect its direct and indirect estimates. Set the
+importance margin to 2. Then try 1 and 4: how do mean-effect and
+prediction interpretations change?</li>
+<li>Choose CD at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\tau=1</annotation></semantics></math>
+and margin 2. Compare its mean and prediction intervals; then change
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>.
+Note that the contribution and split displays remain the baseline model
+for clarity, while the interval panel refits the model at each chosen
+SD.</li>
+<li>In the binary example set baseline risk .20, harm risk .05 and harm
+weight 1. Compare event risks, absolute benefit, harm and net score.
+Increase the weight to 3, then change baseline event risk to .05.
+Explain the role of baseline risk and values separately.</li>
+<li>Record your interpretation in the judgment template. Identify what
+additional evidence would be needed to make a real certainty judgment,
+and what assumptions would influence a decision.</li>
+</ol>
+<h2 id="exercises">Exercises</h2>
+<ol type="1">
+<li><strong>Four questions.</strong> Distinguish the estimated treatment
+difference, statistical precision, certainty of evidence and a
+recommendation. Describe an example in which statistical precision and
+evidence certainty disagree.</li>
+<li><strong>Direct evidence.</strong> For AB-01, compute the conditional
+trial weight and its approximate share of the direct AB summary using
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\tau=1</annotation></semantics></math>
+and direct variance .5735. If AB contributes 63.59% to the network AB
+contrast, calculate the study contribution to that target.</li>
+<li><strong>GLS derivation.</strong> Prove the aggregation identity of
+Section 17.5 and derive the GLS normal equations. Explain why direct
+summaries in our dataset are independent.</li>
+<li><strong>Evidence path.</strong> From the AD stream probabilities
+.0066, .5141 and .4794, calculate all five edge contribution shares.
+Contrast them with the AD signed coefficients.</li>
+<li><strong>Bias sensitivity.</strong> If a direct AC mean shifts by +2
+and CD shifts by -1 while all weights remain fixed, calculate the change
+in the AD estimate. Explain why contribution percentages are not the
+coefficients for this calculation.</li>
+<li><strong>Importance and precision.</strong> At margin 2, describe the
+model-based mean intervals for AB, BC and CD. Explain how one may be
+statistically nonzero but imprecise regarding importance, while another
+may span zero but remain within the importance region.</li>
+<li><strong>Prediction.</strong> For CD, use mean -.2018, SE .6208 and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\tau=1</annotation></semantics></math>
+to compute the prediction interval. Derive the additional SE needed for
+prediction from the variance sum. Explain why the result differs from a
+mean interval.</li>
+<li><strong>Local incoherence.</strong> For BC, recompute the
+conditional z statistic and interval for the difference using the direct
+and indirect means and SEs in the CSV. Explain why the direct and
+indirect estimates warrant comparison beyond p-values.</li>
+<li><strong>Risk and transport.</strong> Contrast the study-level risk
+and applicability contributions to AC and BD. Identify at least three
+additional items of evidence needed before assigning confidence to AC’s
+estimate.</li>
+<li><strong>Absolute effect.</strong> Calculate events avoided per 1,000
+for baseline event risk 10% and 30% under RR .75. If instead OR=.75 and
+baseline risk .30, calculate treated risk and events avoided. Interpret
+the difference.</li>
+<li><strong>Benefit-risk tradeoff.</strong> With baseline event risk
+.20, harm risk .05, RRs .75 and 1.40, find break-even harm weight.
+Calculate net event-equivalents per 1,000 for weights 1 and 3. Repeat
+the break-even calculation at baseline event risk .05. Why are those
+values not recommendations?</li>
+<li><strong>Evidence to decision.</strong> Draft a 150–200 word
+interpretation of the C and D comparison and the overall network.
+Include its mean and prediction intervals, the importance margin,
+limitations of the evidence appraisal, and why rankings and absolute
+effects should be presented with an outcome-specific certainty
+assessment.</li>
+</ol>
+<h2 id="chapter-summary">Chapter summary</h2>
+<p>Precision, certainty and decision value are separate aspects of
+interpreting NMA. Assess credibility by outcome and comparison rather
+than providing a single grade for a network. Direct and indirect
+evidence may have different limitations and importance. A signed mapping
+of direct estimates to network effects allows conditional bias
+sensitivity; an evidence-flow contribution matrix provides nonnegative
+descriptive study shares useful for appraising risk of bias and
+indirectness. Intervals should be interpreted against prespecified
+meaningful thresholds, with mean uncertainty distinguished from
+variation in future effects. Important incoherence warrants attention
+even when tests are nonsignificant, and missing-evidence assessments
+cannot rely on a single statistical diagnostic. Relative effects can be
+translated to absolute benefits and harms using appropriate baseline
+risks, and decisions may depend on preferences, adverse effects and
+other concerns. Rank is not a recommendation. Chapter 18 turns to
+reproducible implementation of network meta-analysis.</p>
+<h2 id="references">References</h2>
+<ul>
+<li>Brignardello-Petersen, R., Bonner, A., Alexander, P. E., et
+al. (2018). Advances in the GRADE approach to rate the certainty in
+estimates from a network meta-analysis. <em>Journal of Clinical
+Epidemiology, 93</em>, 36–44. <a
+href="https://doi.org/10.1016/j.jclinepi.2017.10.005"
+class="uri">https://doi.org/10.1016/j.jclinepi.2017.10.005</a></li>
+<li>Chaimani, A., Caldwell, D. M., Li, T., Higgins, J. P. T., &amp;
+Salanti, G. (2024). Chapter 11: Undertaking network meta-analyses. In
+<em>Cochrane Handbook for Systematic Reviews of Interventions</em>,
+version 6.5. <a
+href="https://www.cochrane.org/authors/handbooks-and-manuals/handbook/current/chapter-11"
+class="uri">https://www.cochrane.org/authors/handbooks-and-manuals/handbook/current/chapter-11</a></li>
+<li>Chiocchia, V., Nikolakopoulou, A., Higgins, J. P. T., et al. (2021).
+ROB-MEN: A tool to assess risk of bias due to missing evidence in
+network meta-analysis. <em>BMC Medicine, 19</em>, 304. <a
+href="https://doi.org/10.1186/s12916-021-02166-3"
+class="uri">https://doi.org/10.1186/s12916-021-02166-3</a></li>
+<li>Davies, A. L., Papakonstantinou, T., Nikolakopoulou, A., Rücker, G.,
+&amp; Galla, T. (2022). Network meta-analysis and random walks.
+<em>Statistics in Medicine, 41</em>, 2091–2114. <a
+href="https://doi.org/10.1002/sim.9346"
+class="uri">https://doi.org/10.1002/sim.9346</a></li>
+<li>Izcovich, A., Chu, D. K., Mustafa, R. A., Guyatt, G., &amp;
+Brignardello-Petersen, R. (2023). A guide and pragmatic considerations
+for applying GRADE to network meta-analysis. <em>BMJ, 381</em>, e074495.
+<a href="https://doi.org/10.1136/bmj-2022-074495"
+class="uri">https://doi.org/10.1136/bmj-2022-074495</a></li>
+<li>Nikolakopoulou, A., Higgins, J. P. T., Papakonstantinou, T.,
+Chaimani, A., Del Giovane, C., Egger, M., &amp; Salanti, G. (2020).
+CINeMA: An approach for assessing confidence in the results of a network
+meta-analysis. <em>PLOS Medicine, 17</em>, e1003082. <a
+href="https://doi.org/10.1371/journal.pmed.1003082"
+class="uri">https://doi.org/10.1371/journal.pmed.1003082</a></li>
+<li>Papakonstantinou, T., Nikolakopoulou, A., Rücker, G., Chaimani, A.,
+Schwarzer, G., Egger, M., &amp; Salanti, G. (2018). Estimating the
+contribution of studies in network meta-analysis: Paths, flows and
+streams. <em>F1000Research, 7</em>, 610. <a
+href="https://doi.org/10.12688/f1000research.14770.2"
+class="uri">https://doi.org/10.12688/f1000research.14770.2</a></li>
+<li>Puhan, M. A., Schünemann, H. J., Murad, M. H., et al. (2014). A
+GRADE Working Group approach for rating the quality of treatment effect
+estimates from network meta-analysis. <em>BMJ, 349</em>, g5630. <a
+href="https://doi.org/10.1136/bmj.g5630"
+class="uri">https://doi.org/10.1136/bmj.g5630</a></li>
+</ul>
+<div class="page-nav"><a href="chapter-16.html">← Previous</a><a href="part-4.html">Next →</a></div><footer>Abraham Ayebo · Meta-Analysis Made Practical, Volume IV · Reader review edition</footer></main></body></html>

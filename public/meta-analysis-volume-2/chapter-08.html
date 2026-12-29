@@ -1,0 +1,407 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Random-Effects Models and Hierarchical Intuition | Meta-Analysis Made Practical</title><link rel="stylesheet" href="book.css"></head><body><a class="skip" href="#content">Skip to content</a><aside><a class="brand" href="index.html">Meta-Analysis Made Practical<span>Volume II · Fixed and Random Effects</span></a><nav aria-label="Book contents"><section><h2>Start</h2><a href="index.html">Preface</a></section><section><h2>Preparing evidence</h2><a href="chapter-01.html">1. From Individual Studies to Evidence Synthesis</a><a href="chapter-02.html">2. Systematic Review Questions, Protocols and Eligibility</a><a href="chapter-03.html">3. Searching, Screening and Risk of Bias</a><a href="chapter-04.html">4. Data Extraction and Harmonization</a></section><section><h2>Common-effect synthesis</h2><a href="chapter-05.html">5. Inverse-Variance Pooling and Its Mathematical Derivation</a><a href="chapter-06.html">6. Common-Effect versus Fixed-Effects Estimands</a><a href="chapter-07.html">7. Confidence Intervals and Statistical Inference</a></section><section><h2>Random effects and heterogeneity</h2><a href="chapter-08.html" aria-current="page">8. Random-Effects Models and Hierarchical Intuition</a><a href="chapter-09.html">9. Estimating Between-Study Variance</a><a href="chapter-10.html">10. Random-Effects Inference: Wald and Hartung–Knapp Approaches</a><a href="chapter-11.html">11. Prediction Intervals and Generalizability</a><a href="chapter-12.html">12. Cochran&#x27;s Q, I-squared and Heterogeneity Interpretation</a></section><section><h2>Extensions and dependencies</h2><a href="chapter-13.html">13. Rare Events and Sparse Binary Data</a><a href="chapter-14.html">14. Subgroup Analysis and Tests of Interaction</a><a href="chapter-15.html">15. Meta-Regression and Ecological Bias</a><a href="chapter-16.html">16. Multilevel and Multivariate Meta-Analysis</a><a href="chapter-17.html">17. Robust Variance Estimation and Dependent Effects</a></section><section><h2>Reporting and assessment</h2><a href="chapter-18.html">18. Forest Plots and Transparent Reporting</a><a href="chapter-19.html">19. Small-Study Effects and Publication Bias</a><a href="chapter-20.html">20. Sensitivity, Influence and Specification Analysis</a><a href="chapter-21.html">21. Certainty of Evidence and Clinical Interpretation</a></section><section><h2>Software and integrated studies</h2><a href="chapter-22.html">22. Reproducible Meta-Analysis with R</a><a href="chapter-23.html">23. Meta-Analysis with JASP</a><a href="chapter-24.html">Chapter 24 — Individual Participant Data and Integrated Research Case Studies</a></section><section><h2>Capstones and resources</h2><a href="clinical-capstone.html">Clinical capstone: Exercise and systolic blood pressure</a><a href="education-capstone.html">Education capstone: Active learning and achievement</a><a href="public-health-capstone.html">Public health capstone: Prevention, sparse events and absolute benefit</a><a href="activity-gallery.html">Interactive activity gallery</a><a href="appendix-a.html">Mathematical and Statistical Foundations</a><a href="appendix-b.html">Matrix Algebra for Meta-Analysis</a><a href="appendix-c.html">Probability Distributions and Statistical Tables</a><a href="appendix-d.html">Meta-Analysis Formula Reference</a><a href="appendix-e.html">Statistical Decision Trees and Model Selection</a><a href="appendix-f.html">R and JASP Computational Reference</a><a href="appendix-g.html">Research Protocols, Reporting and Reproducibility Templates</a><a href="appendix-h.html">Companion Datasets and Data Dictionaries</a><a href="research-report.html">Reproducible meta-analysis: teaching report</a><a href="references.html">References</a></section></nav></aside><main id="content"><h1 id="random-effects-models-and-hierarchical-intuition">Random-Effects
+Models and Hierarchical Intuition</h1>
+<h2 id="motivating-question-and-objectives">Motivating question and
+objectives</h2>
+<p>Exercise programs may reduce blood pressure differently in clinics
+with different patients, intervention intensity and adherence. Even if
+every trial is unbiased, its true effect may differ. How should we
+summarize these studies? By the end of this chapter, readers should
+distinguish sampling error from heterogeneity, derive the marginal model
+and weights, interpret the population mean, calculate conditional
+intervals and understand partial pooling. All numerical examples are
+hypothetical.</p>
+<h2 id="two-levels-of-uncertainty">8.1 Two levels of uncertainty</h2>
+<p>Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>Y</mi><mi>i</mi></msub><annotation encoding="application/x-tex">Y_i</annotation></semantics></math>
+be the observed effect,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mi>i</mi></msub><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">v_i&gt;0</annotation></semantics></math>
+its known sampling variance, and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>θ</mi><mi>i</mi></msub><annotation encoding="application/x-tex">\theta_i</annotation></semantics></math>
+the true study effect. Assume independent studies and the hierarchy</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Y</mi><mi>i</mi></msub><mo>∣</mo><msub><mi>θ</mi><mi>i</mi></msub><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>θ</mi><mi>i</mi></msub><mo>,</mo><msub><mi>v</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>θ</mi><mi>i</mi></msub><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>μ</mi><mo>,</mo><msup><mi>τ</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">Y_i\mid\theta_i\sim N(\theta_i,v_i),\qquad \theta_i\sim N(\mu,\tau^2).</annotation></semantics></math></p>
+<p>The first level describes repeated sampling within a study. The
+second describes variation in true effects across an exchangeable
+population of studies. Exchangeability is a scientific assumption: after
+accounting for relevant design differences, no study is privileged a
+priori in the distribution of true effects. It does not imply that the
+available studies are a representative random sample of all possible
+settings. Selection and incompatible outcomes remain threats.</p>
+<figure>
+<img src="hierarchy.png" style="width:90.0%"
+alt="Two levels of variation." />
+<figcaption aria-hidden="true">Two levels of variation.</figcaption>
+</figure>
+<p>The parameter
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>
+is a standard deviation in effect units;
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>τ</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\tau^2</annotation></semantics></math>
+is a variance in squared units. Neither is a standard error of the
+pooled mean. When
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>τ</mi><mn>2</mn></msup><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\tau^2=0</annotation></semantics></math>,
+the hierarchy reduces to the common-effect model. Normality of true
+effects is a working assumption, not a universal biological law.</p>
+<h2 id="deriving-the-marginal-distribution">8.2 Deriving the marginal
+distribution</h2>
+<p>Write
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Y</mi><mi>i</mi></msub><mo>=</mo><mi>μ</mi><mo>+</mo><msub><mi>U</mi><mi>i</mi></msub><mo>+</mo><msub><mi>ε</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">Y_i=\mu+U_i+\varepsilon_i</annotation></semantics></math>,
+with independent
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>U</mi><mi>i</mi></msub><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><msup><mi>τ</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">U_i\sim N(0,\tau^2)</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ε</mi><mi>i</mi></msub><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><msub><mi>v</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\varepsilon_i\sim N(0,v_i)</annotation></semantics></math>.
+By iterated expectation,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>Y</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>E</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>Y</mi><mi>i</mi></msub><mo>∣</mo><msub><mi>θ</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>θ</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>μ</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">E(Y_i)=E[E(Y_i\mid\theta_i)]=E(\theta_i)=\mu.</annotation></semantics></math></p>
+<p>By the law of total variance,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right"><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>Y</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><mi>E</mi><mrow><mo stretchy="true" form="prefix">[</mo><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>Y</mi><mi>i</mi></msub><mo>∣</mo><msub><mi>θ</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"></mtd><mtd columnalign="left" style="text-align: left"><mspace width="1.0em"></mspace><mo>+</mo><mo>Var</mo><mrow><mo stretchy="true" form="prefix">[</mo><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>Y</mi><mi>i</mi></msub><mo>∣</mo><msub><mi>θ</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><msub><mi>v</mi><mi>i</mi></msub><mo>+</mo><msup><mi>τ</mi><mn>2</mn></msup><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}\operatorname{Var}(Y_i)&amp;=E[\operatorname{Var}(Y_i\mid\theta_i)]\\&amp;\quad+\operatorname{Var}[E(Y_i\mid\theta_i)]\\&amp;=v_i+\tau^2.\end{aligned}</annotation></semantics></math></p>
+<p>The sum of independent normal variables is normal, so</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Y</mi><mi>i</mi></msub><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>μ</mi><mo>,</mo><msub><mi>v</mi><mi>i</mi></msub><mo>+</mo><msup><mi>τ</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">Y_i\sim N(\mu,v_i+\tau^2).</annotation></semantics></math></p>
+<p>Alternatively the moment generating function is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>M</mi><mi>Y</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mo>exp</mo><mrow><mo stretchy="true" form="prefix">[</mo><mi>μ</mi><mi>t</mi><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>v</mi><mi>i</mi></msub><mo>+</mo><msup><mi>τ</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><msup><mi>t</mi><mn>2</mn></msup><mi>/</mi><mn>2</mn><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">M_Y(t)=\exp[\mu t+(v_i+\tau^2)t^2/2]</annotation></semantics></math>,
+which identifies the same normal distribution. The variance
+decomposition remains valid without normality if the conditional moments
+hold; exact normal inference does not.</p>
+<h2 id="deriving-random-effects-weights">8.3 Deriving random-effects
+weights</h2>
+<p>For a specified
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>τ</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\tau^2</annotation></semantics></math>,
+the marginal log likelihood is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>ℓ</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>μ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>−</mi><mfrac><mn>1</mn><mn>2</mn></mfrac><munder><mo>∑</mo><mi>i</mi></munder><mrow><mo stretchy="true" form="prefix">[</mo><mo>log</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mi>π</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>v</mi><mi>i</mi></msub><mo>+</mo><msup><mi>τ</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mfrac><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mi>μ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mrow><msub><mi>v</mi><mi>i</mi></msub><mo>+</mo><msup><mi>τ</mi><mn>2</mn></msup></mrow></mfrac><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\ell(\mu)=-\frac12\sum_i\left[\log(2\pi(v_i+\tau^2))+\frac{(y_i-\mu)^2}{v_i+\tau^2}\right].</annotation></semantics></math></p>
+<p>The score is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mi>i</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mi>μ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>v</mi><mi>i</mi></msub><mo>+</mo><msup><mi>τ</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\sum_i(y_i-\mu)/(v_i+\tau^2)</annotation></semantics></math>.
+Equating it to zero and noting the negative second derivative gives</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>w</mi><mi>i</mi><mo>*</mo></msubsup><mo>=</mo><mfrac><mn>1</mn><mrow><msub><mi>v</mi><mi>i</mi></msub><mo>+</mo><msup><mi>τ</mi><mn>2</mn></msup></mrow></mfrac><mo>,</mo><mspace width="2.0em"></mspace><mover><mi>μ</mi><mo accent="true">̂</mo></mover><mo>=</mo><mfrac><mrow><munder><mo>∑</mo><mi>i</mi></munder><msubsup><mi>w</mi><mi>i</mi><mo>*</mo></msubsup><msub><mi>y</mi><mi>i</mi></msub></mrow><mrow><munder><mo>∑</mo><mi>i</mi></munder><msubsup><mi>w</mi><mi>i</mi><mo>*</mo></msubsup></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">w_i^*=\frac1{v_i+\tau^2},\qquad \widehat\mu=\frac{\sum_iw_i^*y_i}{\sum_iw_i^*}.</annotation></semantics></math></p>
+<p>Under the marginal model with known variances,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><mover><mi>μ</mi><mo accent="true">̂</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>1</mn><mi>/</mi><msub><mo>∑</mo><mi>i</mi></msub><msubsup><mi>w</mi><mi>i</mi><mo>*</mo></msubsup></mrow><annotation encoding="application/x-tex">\operatorname{Var}(\widehat\mu)=1/\sum_iw_i^*</annotation></semantics></math>.
+This is also the minimum variance linear unbiased estimator of the
+population mean under those assumptions. If
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>τ</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\tau^2</annotation></semantics></math>
+is estimated, the plug-in standard error does not fully account for
+uncertainty in that estimate. Chapters 9 and 10 address this issue.</p>
+<h2 id="worked-example-blood-pressure">8.4 Worked example: blood
+pressure</h2>
+<p>Reuse the four independent trials from Chapter 5. Assume
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>τ</mi><mn>2</mn></msup><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">\tau^2=4</annotation></semantics></math>
+mmHg squared for illustration, not as an estimate from these four
+observations.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Study</th>
+<th style="text-align: right;">MD</th>
+<th style="text-align: right;">Within-study variance</th>
+<th style="text-align: right;">Random-effects weight</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A</td>
+<td style="text-align: right;">-4</td>
+<td style="text-align: right;">1.0</td>
+<td style="text-align: right;">32.79%</td>
+</tr>
+<tr class="even">
+<td>B</td>
+<td style="text-align: right;">-7</td>
+<td style="text-align: right;">4.0</td>
+<td style="text-align: right;">20.49%</td>
+</tr>
+<tr class="odd">
+<td>C</td>
+<td style="text-align: right;">-2</td>
+<td style="text-align: right;">2.25</td>
+<td style="text-align: right;">26.23%</td>
+</tr>
+<tr class="even">
+<td>D</td>
+<td style="text-align: right;">-5</td>
+<td style="text-align: right;">4.0</td>
+<td style="text-align: right;">20.49%</td>
+</tr>
+</tbody>
+</table>
+<p>The pooled effect is -4.2951 mmHg, with standard error 1.2804 and
+known-variance 95% Wald interval (-6.8046, -1.7856). Compare the
+common-effect estimate -4.0571 and SE 0.7171. The larger uncertainty
+reflects the different model and target.</p>
+<figure>
+<img src="random-weights.png" style="width:90.0%"
+alt="Weights become more similar as assumed heterogeneity increases." />
+<figcaption aria-hidden="true">Weights become more similar as assumed
+heterogeneity increases.</figcaption>
+</figure>
+<p>For two studies,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>w</mi><mi>i</mi><mo>*</mo></msubsup><mi>/</mi><msubsup><mi>w</mi><mi>j</mi><mo>*</mo></msubsup><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>v</mi><mi>j</mi></msub><mo>+</mo><msup><mi>τ</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>v</mi><mi>i</mi></msub><mo>+</mo><msup><mi>τ</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">w_i^*/w_j^*=(v_j+\tau^2)/(v_i+\tau^2)</annotation></semantics></math>.
+As
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>τ</mi><mn>2</mn></msup><mo>→</mo><mi>∞</mi></mrow><annotation encoding="application/x-tex">\tau^2\to\infty</annotation></semantics></math>,
+this ratio approaches one. Thus the pooled point estimate approaches the
+arithmetic mean, but its variance grows rather than vanishes. Adding
+heterogeneity does not make all studies equally credible; these are
+precision weights, not risk-of-bias scores.</p>
+<h2 id="partial-pooling-and-shrinkage">8.5 Partial pooling and
+shrinkage</h2>
+<p>Suppose temporarily that
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>τ</mi><mn>2</mn></msup><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\tau^2&gt;0</annotation></semantics></math>
+are known. Completing the square in the product of the normal density of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>Y</mi><mi>i</mi></msub><annotation encoding="application/x-tex">Y_i</annotation></semantics></math>
+given
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>θ</mi><mi>i</mi></msub><annotation encoding="application/x-tex">\theta_i</annotation></semantics></math>
+and the normal density of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>θ</mi><mi>i</mi></msub><annotation encoding="application/x-tex">\theta_i</annotation></semantics></math>
+gives</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>θ</mi><mi>i</mi></msub><mo>∣</mo><msub><mi>y</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mrow><msub><mi>y</mi><mi>i</mi></msub><mi>/</mi><msub><mi>v</mi><mi>i</mi></msub><mo>+</mo><mi>μ</mi><mi>/</mi><msup><mi>τ</mi><mn>2</mn></msup></mrow><mrow><mn>1</mn><mi>/</mi><msub><mi>v</mi><mi>i</mi></msub><mo>+</mo><mn>1</mn><mi>/</mi><msup><mi>τ</mi><mn>2</mn></msup></mrow></mfrac></mrow><annotation encoding="application/x-tex">E(\theta_i\mid y_i)=\frac{y_i/v_i+\mu/\tau^2}{1/v_i+1/\tau^2}</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><mi>μ</mi><mo>+</mo><msub><mi>B</mi><mi>i</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mi>μ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>B</mi><mi>i</mi></msub><mo>=</mo><mfrac><msup><mi>τ</mi><mn>2</mn></msup><mrow><msup><mi>τ</mi><mn>2</mn></msup><mo>+</mo><msub><mi>v</mi><mi>i</mi></msub></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">=\mu+B_i(y_i-\mu),\qquad B_i=\frac{\tau^2}{\tau^2+v_i}.</annotation></semantics></math></p>
+<p>The conditional variance is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mi>i</mi></msub><msup><mi>τ</mi><mn>2</mn></msup><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>v</mi><mi>i</mi></msub><mo>+</mo><msup><mi>τ</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">v_i\tau^2/(v_i+\tau^2)</annotation></semantics></math>.
+The same expression is the best linear predictor under the specified
+second moments. Precise observations shrink less; imprecise observations
+shrink more. When heterogeneity approaches zero, the predictor
+approaches the common mean. Substituting an estimated mean and variance
+produces empirical predictions, not exact known-parameter posterior
+intervals. The full Bayesian treatment is reserved for Volume III.</p>
+<figure>
+<img src="shrinkage.png" style="width:90.0%"
+alt="Illustrative plug-in shrinkage toward the pooled mean." />
+<figcaption aria-hidden="true">Illustrative plug-in shrinkage toward the
+pooled mean.</figcaption>
+</figure>
+<h2 id="confidence-versus-prediction">8.6 Confidence versus
+prediction</h2>
+<p>A confidence interval for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math>
+addresses uncertainty about the average true effect. For a new
+independent exchangeable study with true effect
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>θ</mi><mrow><mi>n</mi><mi>e</mi><mi>w</mi></mrow></msub><annotation encoding="application/x-tex">\theta_{new}</annotation></semantics></math>,
+the variance of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>θ</mi><mrow><mi>n</mi><mi>e</mi><mi>w</mi></mrow></msub><mo>−</mo><mover><mi>μ</mi><mo accent="true">̂</mo></mover></mrow><annotation encoding="application/x-tex">\theta_{new}-\widehat\mu</annotation></semantics></math>
+is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>τ</mi><mn>2</mn></msup><mo>+</mo><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><mover><mi>μ</mi><mo accent="true">̂</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\tau^2+\operatorname{Var}(\widehat\mu)</annotation></semantics></math>
+under known parameters. A normal prediction interval is therefore
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>μ</mi><mo accent="true">̂</mo></mover><mo>±</mo><mn>1.96</mn><msqrt><mrow><msup><mi>τ</mi><mn>2</mn></msup><mo>+</mo><mn>1</mn><mi>/</mi><mo>∑</mo><msubsup><mi>w</mi><mi>i</mi><mo>*</mo></msubsup></mrow></msqrt></mrow><annotation encoding="application/x-tex">\widehat\mu\pm1.96\sqrt{\tau^2+1/\sum w_i^*}</annotation></semantics></math>.
+To predict a future observed estimate, also add its sampling variance.
+Chapter 11 develops prediction with estimated heterogeneity and small
+samples. A prediction interval is not a guarantee of transportability to
+a particular clinic.</p>
+<h2 id="simulation-investigation">8.7 Simulation investigation</h2>
+<p>Generate 10,000 sets of four true effects from
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>4</mn><mo>,</mo><mn>4</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">N(-4,4)</annotation></semantics></math>,
+then independently generate sampling errors with the four within-study
+variances. Compare the common-effect weighted estimator and the
+correctly specified random-effects weighted estimator. Both are
+marginally unbiased for -4, but the common-effect standard error ignores
+heterogeneity. Its actual marginal variance is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∑</mo><msubsup><mi>a</mi><mi>i</mi><mn>2</mn></msubsup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>v</mi><mi>i</mi></msub><mo>+</mo><mn>4</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\sum a_i^2(v_i+4)</annotation></semantics></math>,
+where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>a</mi><mi>i</mi></msub><annotation encoding="application/x-tex">a_i</annotation></semantics></math>
+are common-effect normalized weights.</p>
+<figure>
+<img src="random-simulation.png" style="width:90.0%"
+alt="Simulated sampling distributions under the hierarchical model." />
+<figcaption aria-hidden="true">Simulated sampling distributions under
+the hierarchical model.</figcaption>
+</figure>
+<p>The simulated SDs are 1.2815 (random effects) and 1.3895
+(common-effect weights). Coverage using their respective model-based
+normal intervals is 94.89% and 68.46%. These are Monte Carlo results,
+not universal performance guarantees.</p>
+<h2 id="applications-and-interpretation">8.8 Applications and
+interpretation</h2>
+<p>In education, standardized effects of active learning may vary with
+class size, assessment and implementation. In public health, log risk
+ratios may differ across populations with different baseline risks. In
+mental health, intervention delivery and severity may explain variation.
+Random effects summarize compatible effects but cannot repair
+confounding, outcome mismatch or publication bias. For log ratios,
+exponentiating the population mean gives a geometric mean ratio, not the
+arithmetic mean of ratios. Investigate scientific explanations rather
+than treating heterogeneity solely as a nuisance.</p>
+<h2 id="r-implementation">8.9 R implementation</h2>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a> d <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">&quot;random-effects-data.csv&quot;</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a> tau2 <span class="ot">&lt;-</span> <span class="dv">4</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a> w <span class="ot">&lt;-</span> <span class="dv">1</span><span class="sc">/</span>(d<span class="sc">$</span>vi <span class="sc">+</span> tau2)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a> mu <span class="ot">&lt;-</span> <span class="fu">sum</span>(w<span class="sc">*</span>d<span class="sc">$</span>yi)<span class="sc">/</span><span class="fu">sum</span>(w)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a> se <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(<span class="dv">1</span><span class="sc">/</span><span class="fu">sum</span>(w))</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a> <span class="fu">c</span>(<span class="at">mu=</span>mu, <span class="at">lower=</span>mu<span class="fl">-1.96</span><span class="sc">*</span>se, <span class="at">upper=</span>mu<span class="fl">+1.96</span><span class="sc">*</span>se)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a> <span class="co"># Optional: install metafor before running</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a> metafor<span class="sc">::</span><span class="fu">rma</span>(<span class="at">yi=</span>yi, <span class="at">vi=</span>vi, <span class="at">data=</span>d, <span class="at">tau2=</span><span class="dv">4</span>,</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>              <span class="at">method=</span><span class="st">&quot;REML&quot;</span>, <span class="at">test=</span><span class="st">&quot;z&quot;</span>)</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a> <span class="co"># Estimate tau-squared rather than specifying it</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a> metafor<span class="sc">::</span><span class="fu">rma</span>(<span class="at">yi=</span>yi, <span class="at">vi=</span>vi, <span class="at">data=</span>d, <span class="at">method=</span><span class="st">&quot;REML&quot;</span>)</span></code></pre></div>
+<p>The first package call fixes tau-squared; the second estimates it. Do
+not expect the second output to reproduce the assumed-variance example.
+See <a href="random-effects.R">random-effects.R</a> for simulation and
+predictions.</p>
+<h2 id="jasp-implementation">8.10 JASP implementation</h2>
+<p>Import the CSV, identify yi as the effect estimate and sei as its
+standard error in the classical meta-analysis module, and use a
+random-effects model. Select REML if available, record the estimator and
+inference method, and inspect the forest plot and heterogeneity output.
+The interface and options depend on version. If fixed tau-squared is not
+supported, reproduce the illustrative calculation manually and compare
+the estimated-variance output separately. Do not enter vi in a field
+expecting standard errors.</p>
+<h2 id="interactive-laboratory-and-common-mistakes">8.11 Interactive
+laboratory and common mistakes</h2>
+<p>Open <a href="random-effects-lab.html">the random-effects
+laboratory</a>. Change the assumed between-study variance and inspect
+weights, pooled estimates, intervals and shrinkage. Record results at 0,
+1, 4 and 16. Distinguish the confidence interval for the mean from
+prediction of a new true effect. Avoid choosing a model solely on a
+heterogeneity test, interpreting tau as a standard error, or claiming
+that a random-effects analysis corrects bias. Report the model,
+estimator of heterogeneity, inference method, effect scale and study
+population.</p>
+<h2 id="summary">Summary</h2>
+<p>The hierarchical model separates sampling variance from true-effect
+variation. Marginal variance is their sum. Random-effects weighting
+estimates a population mean under exchangeability and independent
+sampling. Partial pooling uses both the observed study and the
+population mean. Unknown heterogeneity requires additional estimation
+and careful inference.</p>
+<h2 id="exercises">Exercises</h2>
+<ol type="1">
+<li>Explain the two levels in the hierarchy in words.</li>
+<li>Derive the marginal mean using iterated expectation.</li>
+<li>Derive the marginal variance using total variance.</li>
+<li>Calculate marginal variance for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">v=2</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>τ</mi><mn>2</mn></msup><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">\tau^2=3</annotation></semantics></math>.</li>
+<li>Derive the likelihood score for the population mean.</li>
+<li>Compute the four weights at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>τ</mi><mn>2</mn></msup><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">\tau^2=4</annotation></semantics></math>.</li>
+<li>Repeat the pooling at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>τ</mi><mn>2</mn></msup><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\tau^2=0</annotation></semantics></math>.</li>
+<li>Explain the limit of normalized weights as heterogeneity
+increases.</li>
+<li>Compute shrinkage for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mi>−</mi><mn>7</mn></mrow><annotation encoding="application/x-tex">y=-7</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">v=4</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>=</mo><mi>−</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">\mu=-4</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>τ</mi><mn>2</mn></msup><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">\tau^2=4</annotation></semantics></math>.</li>
+<li>Compute its conditional variance with known parameters.</li>
+<li>Calculate the known-variance prediction interval for the worked
+example.</li>
+<li>Explain why a prediction interval is wider than a mean
+interval.</li>
+<li>Derive the actual variance of the common-effect weighted estimate
+under the simulated hierarchy.</li>
+<li>Explain why random effects do not correct selection bias.</li>
+<li>Interpret an exponentiated mean log risk ratio.</li>
+<li>Compare the laboratory at tau-squared 0 and 16; explain the change
+in weights and uncertainty.</li>
+</ol>
+<h2 id="advanced-workshop-shrinkage-as-a-prediction-problem">Advanced
+workshop: shrinkage as a prediction problem</h2>
+<p>A study estimate is not the same as its latent true effect. Under the
+normal hierarchy with known parameters, the conditional density of the
+true effect is proportional to</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>exp</mo><mrow><mo stretchy="true" form="prefix">[</mo><mi>−</mi><mfrac><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub><mi>θ</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mrow><mn>2</mn><msub><mi>v</mi><mi>i</mi></msub></mrow></mfrac><mo>−</mo><mfrac><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>θ</mi><mi>i</mi></msub><mo>−</mo><mi>μ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mrow><mn>2</mn><msup><mi>τ</mi><mn>2</mn></msup></mrow></mfrac><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\exp\left[-\frac{(y_i-\theta_i)^2}{2v_i}-\frac{(\theta_i-\mu)^2}{2\tau^2}\right].</annotation></semantics></math></p>
+<p>Collecting quadratic and linear terms in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>θ</mi><mi>i</mi></msub><annotation encoding="application/x-tex">\theta_i</annotation></semantics></math>
+gives conditional precision
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><msub><mi>v</mi><mi>i</mi></msub><mo>+</mo><mn>1</mn><mi>/</mi><msup><mi>τ</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">1/v_i+1/\tau^2</annotation></semantics></math>
+and conditional mean</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>m</mi><mi>i</mi></msub><mo>=</mo><mfrac><mrow><msub><mi>y</mi><mi>i</mi></msub><mi>/</mi><msub><mi>v</mi><mi>i</mi></msub><mo>+</mo><mi>μ</mi><mi>/</mi><msup><mi>τ</mi><mn>2</mn></msup></mrow><mrow><mn>1</mn><mi>/</mi><msub><mi>v</mi><mi>i</mi></msub><mo>+</mo><mn>1</mn><mi>/</mi><msup><mi>τ</mi><mn>2</mn></msup></mrow></mfrac><mo>=</mo><mi>μ</mi><mo>+</mo><msub><mi>B</mi><mi>i</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mi>μ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="1.0em"></mspace><msub><mi>B</mi><mi>i</mi></msub><mo>=</mo><mfrac><msup><mi>τ</mi><mn>2</mn></msup><mrow><msub><mi>v</mi><mi>i</mi></msub><mo>+</mo><msup><mi>τ</mi><mn>2</mn></msup></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">m_i=\frac{y_i/v_i+\mu/\tau^2}{1/v_i+1/\tau^2}=\mu+B_i(y_i-\mu),\quad B_i=\frac{\tau^2}{v_i+\tau^2}.</annotation></semantics></math></p>
+<p>The conditional variance is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mi>i</mi></msub><msup><mi>τ</mi><mn>2</mn></msup><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>v</mi><mi>i</mi></msub><mo>+</mo><msup><mi>τ</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">v_i\tau^2/(v_i+\tau^2)</annotation></semantics></math>.
+This is an oracle calculation: estimating the population mean and
+variance introduces additional uncertainty. At zero heterogeneity the
+latent effect is the common mean; at very large heterogeneity the
+observed estimate dominates. The shrinkage factor is not a measure of
+study quality.</p>
+<p>For a hypothetical clinic with observed effect −7, variance 4 and
+population mean −4, a heterogeneity variance of 1 gives a conditional
+mean of −4.6 and variance 0.8. At heterogeneity variance 4 the
+corresponding values are −5.5 and 2. At variance 16 they are −6.4 and
+3.2. The less certain the population distribution, the less we borrow
+from it.</p>
+<figure>
+<img src="part3-shrinkage.png"
+alt="Oracle shrinkage of a study estimate." />
+<figcaption aria-hidden="true">Oracle shrinkage of a study
+estimate.</figcaption>
+</figure>
+<h3 id="why-shrinkage-reduces-integrated-prediction-error">Why shrinkage
+reduces integrated prediction error</h3>
+<p>For an estimator
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mi>Y</mi><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>a</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>μ</mi></mrow><annotation encoding="application/x-tex">aY+(1-a)\mu</annotation></semantics></math>,
+the prediction error is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mi>ϵ</mi><mo>−</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>a</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo>−</mo><mi>μ</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">a\epsilon-(1-a)(\theta-\mu)</annotation></semantics></math>.
+Its integrated squared error is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>a</mi><mn>2</mn></msup><mi>v</mi><mo>+</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>a</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><msup><mi>τ</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">a^2v+(1-a)^2\tau^2</annotation></semantics></math>.
+Differentiation yields
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><msup><mi>τ</mi><mn>2</mn></msup><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>v</mi><mo>+</mo><msup><mi>τ</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">a=\tau^2/(v+\tau^2)</annotation></semantics></math>;
+the second derivative is positive. This optimality is averaged over the
+assumed population of studies, not a guarantee for each particular
+clinic. A genuinely unusual clinic may be pulled too far toward the
+mean.</p>
+<h3 id="education-application">Education application</h3>
+<p>Suppose small seminars and large lectures have different true effects
+of active learning. Shrinkage toward a single overall mean may be
+inappropriate if class size systematically modifies the effect. A
+moderator model can instead shrink toward a conditional mean. Before
+using it, check whether class size is measured comparably and whether it
+is confounded with other institutional characteristics.</p>
+<h3 id="workshop-exercises">Workshop exercises</h3>
+<ol type="1">
+<li>Calculate the oracle conditional mean and variance for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mi>−</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">y=-2</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>=</mo><mn>9</mn></mrow><annotation encoding="application/x-tex">v=9</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>=</mo><mi>−</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">\mu=-4</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>τ</mi><mn>2</mn></msup><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">\tau^2=3</annotation></semantics></math>.</li>
+<li>Derive the integrated squared error for the unshrunk estimator and
+compare it with the oracle estimator.</li>
+<li>Explain why plug-in intervals are not exact conditional intervals
+when heterogeneity is estimated.</li>
+<li>Describe a setting where exchangeability is implausible.</li>
+</ol>
+<h2
+id="second-pass-workshop-precision-ceilings-and-optimal-design">Second-pass
+workshop: precision ceilings and optimal design</h2>
+<p>Suppose each study enrolls
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
+participants and its sampling variance is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mi>/</mi><mi>n</mi></mrow><annotation encoding="application/x-tex">c/n</annotation></semantics></math>.
+Under the independent normal random-effects model with known
+heterogeneity,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>
+equally precise studies yield</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><mover><mi>μ</mi><mo accent="true">̂</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mrow><msup><mi>τ</mi><mn>2</mn></msup><mo>+</mo><mi>c</mi><mi>/</mi><mi>n</mi></mrow><mi>k</mi></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">\operatorname{Var}(\widehat\mu)=\frac{\tau^2+c/n}{k}.</annotation></semantics></math></p>
+<p>Increasing the size of each study cannot reduce this variance below
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>τ</mi><mn>2</mn></msup><mi>/</mi><mi>k</mi></mrow><annotation encoding="application/x-tex">\tau^2/k</annotation></semantics></math>.
+In contrast, adding independent exchangeable studies reduces both
+sources of uncertainty. With a fixed total enrollment
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><mi>k</mi><mi>n</mi></mrow><annotation encoding="application/x-tex">N=kn</annotation></semantics></math>,
+the variance becomes
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>τ</mi><mn>2</mn></msup><mi>/</mi><mi>k</mi><mo>+</mo><mi>c</mi><mi>/</mi><mi>N</mi></mrow><annotation encoding="application/x-tex">\tau^2/k+c/N</annotation></semantics></math>.
+This is not a recommendation to fragment trials: recruitment overhead,
+minimum viable sample sizes and scientific comparability constrain the
+design.</p>
+<p>For example, let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><mn>400</mn></mrow><annotation encoding="application/x-tex">N=400</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>=</mo><mn>400</mn></mrow><annotation encoding="application/x-tex">c=400</annotation></semantics></math>,
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>τ</mi><mn>2</mn></msup><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">\tau^2=4</annotation></semantics></math>.
+Four studies of 100 participants give variance 2; ten studies of 40 give
+variance 1.4. The corresponding standard errors are 1.414 and 1.183. In
+an educational synthesis, independent institutions may contribute more
+information about variation across settings than additional students in
+the same institution. Classroom dependence must still be modeled.</p>
+<p><strong>Exercise 8E.</strong> Calculate the variance for eight
+studies of 50 participants. Explain why splitting one existing trial
+into eight reports does not achieve the same precision.</p>
+<h2 id="suggested-readings">Suggested readings</h2>
+<p>Borenstein et al. (2009), <em>Introduction to Meta-Analysis</em>.
+Wiley.<br />
+Higgins, Thompson and Spiegelhalter (2009), A re-evaluation of
+random-effects meta-analysis. <em>Journal of the Royal Statistical
+Society: Series A</em>, 172, 137–159.<br />
+Viechtbauer (2010), Conducting meta-analyses in R with the metafor
+package. <em>Journal of Statistical Software</em>, 36(3), 1–48. DOI:
+10.18637/jss.v036.i03.<br />
+Cochrane Handbook for Systematic Reviews of Interventions, chapter on
+meta-analysis. Bibliographic and software-version verification
+pending.</p>
+<p>Explore <a href="part3-lab.html">heterogeneity and shrinkage</a>.</p>
+<div class="page-nav"><a href="chapter-07.html">← Previous</a><a href="chapter-09.html">Next →</a></div><footer>Abraham Ayebo · Meta-Analysis Made Practical, Volume II · Reader review edition</footer></main></body></html>

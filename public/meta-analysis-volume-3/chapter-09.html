@@ -1,0 +1,466 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Prior Distributions for Between-Study Heterogeneity | Meta-Analysis Made Practical</title><link rel="stylesheet" href="book.css"></head><body><a class="skip" href="#content">Skip to content</a><aside><a class="brand" href="index.html">Meta-Analysis Made Practical<span>Volume III · Bayesian Meta-Analysis</span></a><nav aria-label="Book contents"><section><h2>Start</h2><a href="index.html">Preface</a></section><section><h2>Foundations of Bayesian Statistics</h2><a href="part-1.html">Part introduction</a><a href="chapter-01.html">1. Introduction to Bayesian Thinking</a><a href="chapter-02.html">2. Probability, Conditional Probability and Bayes&#x27; Theorem</a><a href="chapter-03.html">3. Prior, Likelihood and Posterior Distributions</a><a href="chapter-04.html">4. Conjugate Priors and Analytical Bayesian Inference</a><a href="chapter-05.html">5. Credible Intervals, Prediction and Bayesian Decision-Making</a></section><section><h2>Bayesian Meta-Analysis Models</h2><a href="part-2.html">Part introduction</a><a href="chapter-06.html">6. Bayesian Common-Effect Meta-Analysis</a><a href="chapter-07.html">7. Bayesian Random-Effects Meta-Analysis</a><a href="chapter-08.html">8. Hierarchical Models and Partial Pooling</a><a href="chapter-09.html" aria-current="page">9. Prior Distributions for Between-Study Heterogeneity</a><a href="chapter-10.html">10. Bayesian Prediction and Generalizability</a></section><section><h2>Bayesian Computation</h2><a href="part-3.html">Part introduction</a><a href="chapter-11.html">11. Numerical Integration and Monte Carlo Methods</a><a href="chapter-12.html">12. Markov Chain Monte Carlo</a><a href="chapter-13.html">13. Gibbs Sampling, Metropolis–Hastings and Hamiltonian Monte Carlo</a><a href="chapter-14.html">14. Convergence Diagnostics and Effective Sample Size</a></section><section><h2>Model Evaluation and Advanced Methods</h2><a href="part-4.html">Part introduction</a><a href="chapter-15.html">15. Prior and Posterior Predictive Checks</a><a href="chapter-16.html">16. Bayesian Model Comparison and Bayes Factors</a><a href="chapter-17.html">17. Prior Sensitivity and Robust Bayesian Inference</a><a href="chapter-18.html">18. Bayesian Meta-Regression and Dependent Effects</a></section><section><h2>Software and Research Applications</h2><a href="part-5.html">Part introduction</a><a href="chapter-19.html">19. Bayesian Meta-Analysis Using R and bayesmeta</a><a href="chapter-20.html">20. Bayesian Hierarchical Modeling Using brms and Stan</a><a href="chapter-21.html">21. Bayesian Meta-Analysis Using JASP</a><a href="chapter-22.html">22. Integrated Research Applications and Reproducible Reporting</a></section><section><h2>Resources</h2><a href="appendix-a.html">Probability Distributions for Bayesian Analysis</a><a href="appendix-b.html">Mathematical Foundations and Matrix Algebra</a><a href="appendix-c.html">Numerical Integration and Computational Algorithms</a><a href="appendix-d.html">Practical Guide to Bayesian Prior Selection</a><a href="appendix-e.html">Bayesian Meta-Analysis with R</a><a href="appendix-f.html">Stan Programming for Bayesian Meta-Analysis</a><a href="appendix-g.html">Bayesian Meta-Analysis with JASP</a><a href="appendix-h.html">Companion Datasets and Research Projects</a><a href="laboratories.html">Interactive laboratory gallery</a><a href="glossary.html">Glossary</a><a href="subject-index.html">Subject index</a><a href="chapter-reading.html">Chapter reading guide</a><a href="references.html">References</a></section></nav></aside><main id="content"><h1 id="prior-distributions-for-between-study-heterogeneity">Prior
+Distributions for Between-Study Heterogeneity</h1>
+<h2 id="motivation-and-objectives">9.1 Motivation and objectives</h2>
+<p>Four hospitals report different blood-pressure effects. Are these
+differences mostly sampling noise, or do they reflect genuine
+differences in treatment response? With only four studies, the data may
+not distinguish these explanations precisely. A Bayesian analysis makes
+assumptions about plausible heterogeneity explicit. This chapter
+develops five prior families, calibrates them on a common scale, and
+examines their influence on estimation and prediction. All examples are
+synthetic.</p>
+<h2 id="what-is-a-plausible-heterogeneity-standard-deviation">9.2 What
+is a plausible heterogeneity standard deviation?</h2>
+<p>Recall
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Y</mi><mi>i</mi></msub><mo>∣</mo><mi>μ</mi><mo>,</mo><mi>τ</mi><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>μ</mi><mo>,</mo><msub><mi>v</mi><mi>i</mi></msub><mo>+</mo><msup><mi>τ</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">Y_i\mid\mu,\tau\sim N(\mu,v_i+\tau^2)</annotation></semantics></math>.
+Conditional on the hyperparameters, approximately 95% of true effects
+lie within
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>±</mo><mn>1.96</mn><mi>τ</mi></mrow><annotation encoding="application/x-tex">\mu\pm1.96\tau</annotation></semantics></math>.
+Thus a heterogeneity SD of 2 mmHg corresponds to a central spread of
+about 7.84 mmHg. This is not a posterior prediction interval: it
+excludes uncertainty in the hyperparameters.</p>
+<p>For a log risk ratio,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mo>=</mo><mn>0.35</mn></mrow><annotation encoding="application/x-tex">\tau=0.35</annotation></semantics></math>
+corresponds to multiplicative deviations from the median true risk ratio
+of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>exp</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>±</mi><mn>1.96</mn><mo>×</mo><mn>0.35</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\exp(\pm1.96\times0.35)</annotation></semantics></math>,
+approximately 0.50 to 1.99. A prior suitable for mmHg cannot
+automatically be transferred to log risk ratios or standardized mean
+differences.</p>
+<h2 id="prior-families">9.3 Prior families</h2>
+<p>For
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\tau\geq0</annotation></semantics></math>,
+the half-normal density with scale
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">a&gt;0</annotation></semantics></math>
+is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>τ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><msqrt><mrow><mn>2</mn><mi>/</mi><mi>π</mi></mrow></msqrt><mi>a</mi></mfrac><mo>exp</mo><mrow><mo stretchy="true" form="prefix">[</mo><mi>−</mi><msup><mi>τ</mi><mn>2</mn></msup><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><msup><mi>a</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">p(\tau)=\frac{\sqrt{2/\pi}}{a}\exp[-\tau^2/(2a^2)].</annotation></semantics></math></p>
+<p>Its median is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.67449</mn><mi>a</mi></mrow><annotation encoding="application/x-tex">0.67449a</annotation></semantics></math>
+and its 95th percentile is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.95996</mn><mi>a</mi></mrow><annotation encoding="application/x-tex">1.95996a</annotation></semantics></math>.
+It permits values arbitrarily close to zero and has a rapidly declining
+tail.</p>
+<p>The half-Cauchy density is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>τ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mn>2</mn><mrow><mi>π</mi><mi>a</mi><mrow><mo stretchy="true" form="prefix">[</mo><mn>1</mn><mo>+</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>τ</mi><mi>/</mi><mi>a</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo stretchy="true" form="postfix">]</mo></mrow></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">p(\tau)=\frac{2}{\pi a[1+(\tau/a)^2]}.</annotation></semantics></math></p>
+<p>Its median is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>;
+its mean does not exist. Its 95th percentile is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>tan</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.475</mn><mi>π</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">a\tan(0.475\pi)</annotation></semantics></math>,
+approximately
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>12.706</mn><mi>a</mi></mrow><annotation encoding="application/x-tex">12.706a</annotation></semantics></math>.
+Heavy tails may allow implausibly large effects unless calibrated
+carefully.</p>
+<p>The half-Student-t density is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><msub><mi>f</mi><msub><mi>t</mi><mi>ν</mi></msub></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>τ</mi><mi>/</mi><mi>a</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mi>a</mi></mrow><annotation encoding="application/x-tex">2f_{t_\nu}(\tau/a)/a</annotation></semantics></math>,
+where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>f</mi><msub><mi>t</mi><mi>ν</mi></msub></msub><annotation encoding="application/x-tex">f_{t_\nu}</annotation></semantics></math>
+is the standard Student-t density. Degrees of freedom control tail
+thickness; one degree of freedom gives the half-Cauchy. The exponential
+prior
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>τ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>λ</mi><msup><mi>e</mi><mrow><mi>−</mi><mi>λ</mi><mi>τ</mi></mrow></msup></mrow><annotation encoding="application/x-tex">p(\tau)=\lambda e^{-\lambda\tau}</annotation></semantics></math>
+has median
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>log</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mi>λ</mi></mrow><annotation encoding="application/x-tex">\log(2)/\lambda</annotation></semantics></math>.
+To specify
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>τ</mi><mo>&gt;</mo><mi>U</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>α</mi></mrow><annotation encoding="application/x-tex">P(\tau&gt;U)=\alpha</annotation></semantics></math>,
+choose
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mi>−</mi><mo>log</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>α</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mi>U</mi></mrow><annotation encoding="application/x-tex">\lambda=-\log(\alpha)/U</annotation></semantics></math>.</p>
+<p>An inverse-gamma prior on
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><msup><mi>τ</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">u=\tau^2</annotation></semantics></math>
+with shape
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>
+and scale
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>
+has density proportional to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>u</mi><mrow><mi>−</mi><mi>r</mi><mo>−</mo><mn>1</mn></mrow></msup><msup><mi>e</mi><mrow><mi>−</mi><mi>b</mi><mi>/</mi><mi>u</mi></mrow></msup></mrow><annotation encoding="application/x-tex">u^{-r-1}e^{-b/u}</annotation></semantics></math>.
+The change of variables gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>τ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>2</mn><mi>τ</mi><msub><mi>p</mi><mi>u</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>τ</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">p(\tau)=2\tau p_u(\tau^2)</annotation></semantics></math>.
+For positive
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>,
+the density approaches zero at the origin. Small shape and scale
+parameters do not automatically imply a noninformative prior; inspect
+the implied SD distribution.</p>
+<figure>
+<img src="heterogeneity-priors.png" style="width:95.0%"
+alt="Five prior families calibrated to median 2 mmHg." />
+<figcaption aria-hidden="true">Five prior families calibrated to median
+2 mmHg.</figcaption>
+</figure>
+<h2 id="calibration-and-empirical-evidence">9.4 Calibration and
+empirical evidence</h2>
+<p>A defensible prior can be elicited by asking what magnitude of
+variation across comparable settings is plausible. For example, a
+half-normal prior with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>τ</mi><mo>&gt;</mo><mn>4</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0.05</mn></mrow><annotation encoding="application/x-tex">P(\tau&gt;4)=0.05</annotation></semantics></math>
+has scale
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mi>/</mi><mn>1.96</mn><mo>=</mo><mn>2.04</mn></mrow><annotation encoding="application/x-tex">4/1.96=2.04</annotation></semantics></math>.
+An exponential prior satisfying the same condition has rate
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mo>log</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.05</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>4</mn><mo>=</mo><mn>0.749</mn></mrow><annotation encoding="application/x-tex">-\log(0.05)/4=0.749</annotation></semantics></math>.
+Matching one quantile does not match the entire distribution.</p>
+<p>Empirical priors can be constructed from external collections of
+meta-analyses with comparable outcomes, effect measures and intervention
+types. A lognormal model for heterogeneity variance,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>log</mo><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>τ</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>m</mi><mo>,</mo><msup><mi>s</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\log(\tau^2)\sim N(m,s^2)</annotation></semantics></math>,
+implies
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>log</mo><mi>τ</mi><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>m</mi><mi>/</mi><mn>2</mn><mo>,</mo><msup><mi>s</mi><mn>2</mn></msup><mi>/</mi><mn>4</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\log\tau\sim N(m/2,s^2/4)</annotation></semantics></math>.
+Avoid reusing the current evidence to construct a prior and then
+treating it as independent. Document the external source, population,
+scale and transportability assumptions. If external evidence is weak,
+use a transparent elicited prior and sensitivity analysis instead.</p>
+<h2 id="clinical-example-matching-prior-medians">9.5 Clinical example:
+matching prior medians</h2>
+<p>Use the four studies from Chapter 8, with effects -4, -7, -2 and -5
+mmHg and variances 1, 4, 2.25 and 4. The mean prior is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><msup><mn>2</mn><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">N(0,2^2)</annotation></semantics></math>.
+All five heterogeneity priors have median 2 mmHg. For the half-normal
+use scale
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>/</mi><mn>0.67449</mn></mrow><annotation encoding="application/x-tex">2/0.67449</annotation></semantics></math>,
+half-Cauchy scale 2, half-t with 3 df scale
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>/</mi><msub><mi>t</mi><mrow><mn>3</mn><mo>,</mo><mn>.75</mn></mrow></msub></mrow><annotation encoding="application/x-tex">2/t_{3,.75}</annotation></semantics></math>,
+exponential rate
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>log</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">\log(2)/2</annotation></semantics></math>,
+and inverse-gamma shape 2 with scale chosen to give median variance
+4.</p>
+<p>Write
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mi>i</mi></msub><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>v</mi><mi>i</mi></msub><mo>+</mo><msup><mi>τ</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup></mrow><annotation encoding="application/x-tex">w_i=(v_i+\tau^2)^{-1}</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mi>/</mi><mn>4</mn><mo>+</mo><mo>∑</mo><msub><mi>w</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup></mrow><annotation encoding="application/x-tex">V=(1/4+\sum w_i)^{-1}</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>=</mo><mi>V</mi><mo>∑</mo><msub><mi>w</mi><mi>i</mi></msub><msub><mi>y</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">M=V\sum w_i y_i</annotation></semantics></math>.
+Integrating the mean parameter gives the marginal likelihood kernel</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>τ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>∝</mo><msqrt><mrow><mi>V</mi><mi>/</mi><mn>4</mn></mrow></msqrt><munder><mo>∏</mo><mi>i</mi></munder><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>v</mi><mi>i</mi></msub><mo>+</mo><msup><mi>τ</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>1</mn><mi>/</mi><mn>2</mn></mrow></msup><mo>exp</mo><mrow><mo stretchy="true" form="prefix">[</mo><mi>−</mi><mfrac displaystyle="false"><mn>1</mn><mn>2</mn></mfrac><mrow><mo stretchy="true" form="prefix">(</mo><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>w</mi><mi>i</mi></msub><msubsup><mi>y</mi><mi>i</mi><mn>2</mn></msubsup><mo>−</mo><msup><mi>M</mi><mn>2</mn></msup><mi>/</mi><mi>V</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">L(\tau)\propto\sqrt{V/4}\prod_i(v_i+\tau^2)^{-1/2}\exp[-\tfrac12(\sum_i w_i y_i^2-M^2/V)].</annotation></semantics></math></p>
+<p>Normalize
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>τ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>L</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>τ</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">p(\tau)L(\tau)</annotation></semantics></math>
+numerically. For any threshold
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>,
+the posterior probability for the mean is the integral of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Φ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>c</mi><mo>−</mo><mi>M</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><msqrt><mi>V</mi></msqrt><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\Phi((c-M)/\sqrt V)</annotation></semantics></math>
+against the normalized heterogeneity posterior. For a new true effect
+replace
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>V</mi><annotation encoding="application/x-tex">V</annotation></semantics></math>
+by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mo>+</mo><msup><mi>τ</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">V+\tau^2</annotation></semantics></math>.</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 22%" />
+<col style="width: 22%" />
+<col style="width: 16%" />
+<col style="width: 22%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Prior</th>
+<th style="text-align: right;">Median SD</th>
+<th style="text-align: right;">Mean effect</th>
+<th>95% prediction interval</th>
+<th
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>μ</mi><mo>≤</mo><mi>−</mi><mn>3</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">P(\mu\leq -3)</annotation></semantics></math></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Half-normal</td>
+<td style="text-align: right;">1.461</td>
+<td style="text-align: right;">-3.080</td>
+<td>(-7.65, 2.84)</td>
+<td style="text-align: right;">0.580</td>
+</tr>
+<tr class="even">
+<td>Half-Cauchy</td>
+<td style="text-align: right;">1.160</td>
+<td style="text-align: right;">-3.163</td>
+<td>(-7.33, 2.46)</td>
+<td style="text-align: right;">0.616</td>
+</tr>
+<tr class="odd">
+<td>Half-t (3 df)</td>
+<td style="text-align: right;">1.363</td>
+<td style="text-align: right;">-3.102</td>
+<td>(-7.58, 2.80)</td>
+<td style="text-align: right;">0.591</td>
+</tr>
+<tr class="even">
+<td>Exponential</td>
+<td style="text-align: right;">1.266</td>
+<td style="text-align: right;">-3.110</td>
+<td>(-7.58, 2.92)</td>
+<td style="text-align: right;">0.599</td>
+</tr>
+<tr class="odd">
+<td>Inverse-gamma variance</td>
+<td style="text-align: right;">1.854</td>
+<td style="text-align: right;">-3.016</td>
+<td>(-7.64, 2.15)</td>
+<td style="text-align: right;">0.524</td>
+</tr>
+</tbody>
+</table>
+<figure>
+<img src="heterogeneity-posterior.png" style="width:95.0%"
+alt="Posterior densities after observing the same four studies." />
+<figcaption aria-hidden="true">Posterior densities after observing the
+same four studies.</figcaption>
+</figure>
+<p>The inverse-gamma prior suppresses near-zero heterogeneity and
+produces a larger posterior median than the other families. All
+prediction intervals include zero. The probability of meaningful overall
+benefit varies even though the prior medians match. The comparison uses
+a grid from 0 to 80 mmHg at spacing 0.001; the heavy-tailed priors are
+not themselves normalized on this finite grid, but their posterior
+products are. Check grid range and resolution before relying on
+numerical results.</p>
+<h2 id="prior-predictive-checking-and-sensitivity">9.6 Prior predictive
+checking and sensitivity</h2>
+<p>Before observing data, draw
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>
+from their priors, then draw true effects from
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>μ</mi><mo>,</mo><msup><mi>τ</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">N(\mu,\tau^2)</annotation></semantics></math>
+and observed estimates from
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>θ</mi><mi>i</mi></msub><mo>,</mo><msub><mi>v</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">N(\theta_i,v_i)</annotation></semantics></math>.
+Inspect whether the simulated range of study effects is scientifically
+plausible. A broad prior on the mean can also produce implausible
+predictions. Revise assumptions based on external knowledge, not merely
+to obtain a desired posterior result. Report prespecified alternatives,
+including posterior heterogeneity quantiles, mean-effect credible
+intervals and future-effect prediction intervals. With few studies,
+acknowledge sensitivity rather than selecting the prior yielding the
+narrowest interval.</p>
+<h2 id="implementation-in-r">9.7 Implementation in R</h2>
+<p>The accompanying <a href="chapter-09.R">R script</a> uses base R and
+a trapezoidal grid. It reports the same posterior summaries. The
+inverse-gamma density is computed through the reciprocal gamma
+transformation. For JASP, inspect the Bayesian meta-analysis module and
+its available heterogeneity prior families and parameterizations. Match
+the effect scale and mean prior; if a family is unavailable, use the R
+script instead. Do not assume a default prior or interface matches this
+chapter.</p>
+<h2 id="interactive-laboratory">9.8 Interactive laboratory</h2>
+<p>Open the <a href="heterogeneity-lab.html">heterogeneity prior
+laboratory</a>. Select each family, compare posterior quantiles and
+predictive intervals, and explain why matching medians does not ensure
+matching conclusions. The laboratory uses precomputed numerical results
+and the two companion figures.</p>
+<h2 id="common-mistakes-and-summary">9.9 Common mistakes and
+summary</h2>
+<p>Do not confuse variance with standard deviation, scale with rate, or
+a prior median with a posterior median. A continuous prior on
+nonnegative heterogeneity assigns zero probability to exactly zero; a
+point mass is needed to compare an exact common-effect model with a
+random-effects model. A wide prior is not necessarily neutral.
+Prediction requires integrating heterogeneity uncertainty, not merely
+substituting its posterior mean.</p>
+<h2 id="applied-mathematical-workshop">Applied mathematical
+workshop</h2>
+<h3
+id="workshop-calibrating-heterogeneity-priors-through-tail-probabilities">Workshop:
+calibrating heterogeneity priors through tail probabilities</h3>
+<p>A half-normal prior with scale
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>
+has survival function
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>τ</mi><mo>&gt;</mo><mi>h</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>2</mn><mrow><mo stretchy="true" form="prefix">[</mo><mn>1</mn><mo>−</mo><mi>Φ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>h</mi><mi>/</mi><mi>a</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">P(\tau&gt;h)=2[1-\Phi(h/a)]</annotation></semantics></math>.
+If subject experts regard heterogeneity above 4 mmHg as plausible only 5
+percent of the time, solve
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mn>4</mn><mi>/</mi><msup><mi>Φ</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.975</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>2.041</mn></mrow><annotation encoding="application/x-tex">a=4/\Phi^{-1}(0.975)=2.041</annotation></semantics></math>.
+This is a prior judgment about dispersion of true effects, not the
+sampling SE of an individual study.</p>
+<figure>
+<img src="model-prior-tail.png"
+alt="Prior tail probabilities for four half-normal scales." />
+<figcaption aria-hidden="true">Prior tail probabilities for four
+half-normal scales.</figcaption>
+</figure>
+<p>For log odds ratios, a heterogeneity SD of 0.5 implies that the
+central 95 percent of true odds ratios, conditional on the overall log
+odds ratio, span multiplicative factors
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>exp</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>±</mi><mn>1.96</mn><mo>×</mo><mn>0.5</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\exp(\pm1.96\times0.5)</annotation></semantics></math>,
+approximately 0.375 to 2.664. The same numerical scale on a
+blood-pressure difference has a completely different scientific meaning.
+Prior elicitation must therefore respect the effect measure.</p>
+<p><strong>Workshop exercises</strong></p>
+<ol type="1">
+<li>Calibrate a half-normal scale so that the probability above 2 is 10
+percent.</li>
+<li>Calculate the central multiplicative factors for log odds ratio
+heterogeneity 0.25.</li>
+<li>Explain why a prior calibrated for standardized mean differences
+should not automatically be used for raw mean differences.</li>
+</ol>
+<h2 id="exercises">Exercises</h2>
+<ol type="1">
+<li>Interpret a heterogeneity SD of 3 mmHg using the central 95%
+conditional range.</li>
+<li>Find the half-normal scale with median 1.</li>
+<li>Find an exponential rate with 5% probability above 3.</li>
+<li>Find the 95th percentile of a half-Cauchy with scale 1.</li>
+<li>Explain why the inverse-gamma variance prior requires a
+Jacobian.</li>
+<li>Convert a lognormal variance prior with log mean -2 and log SD 1 to
+an SD prior.</li>
+<li>Compare the posterior median heterogeneity for the half-normal and
+inverse-gamma examples.</li>
+<li>Explain why the prediction intervals are wider than the mean
+credible intervals.</li>
+<li>Describe a prior predictive simulation for the four studies.</li>
+<li>Explain why a prior from log odds ratios may not transfer to mean
+differences.</li>
+<li>Explain why a continuous half-normal prior cannot assign positive
+probability to exactly zero heterogeneity.</li>
+<li>Propose a transparent sensitivity analysis for a three-study
+educational meta-analysis.</li>
+</ol>
+<h2
+id="second-pass-research-workshop-sensitivity-of-scientific-conclusions">9.
+Second-pass research workshop: sensitivity of scientific
+conclusions</h2>
+<p>Prior sensitivity should be evaluated for quantities that matter to
+the research question, not just the posterior mean. Compare half-normal
+heterogeneity scales 0.5, 1, 2 and 5 mmHg while retaining the same
+overall-effect prior and likelihood.</p>
+<figure>
+<img src="models-second-sensitivity.png"
+alt="Posterior heterogeneity densities under four prior scales." />
+<figcaption aria-hidden="true">Posterior heterogeneity densities under
+four prior scales.</figcaption>
+</figure>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Prior scale</th>
+<th style="text-align: right;">Mean heterogeneity</th>
+<th style="text-align: right;">Mean overall effect</th>
+<th style="text-align: right;">Future true benefit probability</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">0.5</td>
+<td style="text-align: right;">0.401</td>
+<td style="text-align: right;">-3.555</td>
+<td style="text-align: right;">0.752</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0.774</td>
+<td style="text-align: right;">-3.460</td>
+<td style="text-align: right;">0.688</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">1.351</td>
+<td style="text-align: right;">-3.244</td>
+<td style="text-align: right;">0.616</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">2.259</td>
+<td style="text-align: right;">-2.872</td>
+<td style="text-align: right;">0.553</td>
+</tr>
+</tbody>
+</table>
+<p>Benefit means a reduction of at least 3 mmHg. The table shows that
+the qualitative direction of the posterior mean is stable, but the
+probability of meaningful benefit in a future setting is sensitive. This
+is particularly important when the synthesis includes few studies.
+Report the range across defensible assumptions rather than selecting the
+most favorable result.</p>
+<h3 id="workshop-exercises">Workshop exercises</h3>
+<ol type="1">
+<li>Compute the prior median for scale 5.</li>
+<li>Calculate the change in future benefit probability between scales
+0.5 and 5.</li>
+<li>Explain why prior scales should be chosen before inspecting the
+desired result.</li>
+</ol>
+<h2
+id="extended-lesson-calibrating-priors-through-observable-study-differences">Extended
+lesson: calibrating priors through observable study differences</h2>
+<p>Researchers may find it easier to reason about differences between
+reported study estimates than about an unobserved heterogeneity
+parameter. For independent observations from exchangeable studies,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Y</mi><mi>i</mi></msub><mo>−</mo><msub><mi>Y</mi><mi>j</mi></msub><mo>∣</mo><mi>τ</mi><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><msub><mi>v</mi><mi>i</mi></msub><mo>+</mo><msub><mi>v</mi><mi>j</mi></msub><mo>+</mo><mn>2</mn><msup><mi>τ</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">Y_i-Y_j\mid\tau\sim N(0,v_i+v_j+2\tau^2).</annotation></semantics></math></p>
+<p>The overall mean cancels. A prior predictive probability for an
+absolute difference exceeding
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>
+is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mrow><mo stretchy="true" form="prefix">|</mo><msub><mi>Y</mi><mi>i</mi></msub><mo>−</mo><msub><mi>Y</mi><mi>j</mi></msub><mo stretchy="true" form="postfix">|</mo></mrow><mo>&gt;</mo><mi>c</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msubsup><mo>∫</mo><mn>0</mn><mi>∞</mi></msubsup><mn>2</mn><mi>Φ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mfrac><mi>c</mi><msqrt><mrow><msub><mi>v</mi><mi>i</mi></msub><mo>+</mo><msub><mi>v</mi><mi>j</mi></msub><mo>+</mo><mn>2</mn><msup><mi>τ</mi><mn>2</mn></msup></mrow></msqrt></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>τ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>d</mi><mi>τ</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">P(|Y_i-Y_j|&gt;c)=\int_0^\infty 2\Phi\left(-\frac{c}{\sqrt{v_i+v_j+2\tau^2}}\right)p(\tau)d\tau.</annotation></semantics></math></p>
+<p>For studies A and B, the sampling variance sum is 5. Under
+half-normal scales 0.5, 1, 2 and 5, the prior predictive probabilities
+of a difference exceeding 5 mmHg are approximately 0.033, 0.059, 0.138
+and 0.347, respectively. These probabilities include sampling error. For
+differences between true effects, remove the sampling variances. A
+clinician who expects large differences to be uncommon may find this
+elicitation more interpretable than a direct question about the standard
+deviation of latent effects.</p>
+<figure>
+<img src="extended-prior-difference.png" style="width:90.0%"
+alt="Prior predictive tail probabilities for study differences." />
+<figcaption aria-hidden="true">Prior predictive tail probabilities for
+study differences.</figcaption>
+</figure>
+<p>Do not calibrate the prior to the observed contrast and then describe
+it as independent prior knowledge. Use external evidence, expert
+judgment or explicitly labeled empirical calibration. The assumed study
+precisions also affect the elicited probabilities.</p>
+<h3 id="research-checkpoints">Research checkpoints</h3>
+<ol type="1">
+<li>Derive the conditional variance of the observed difference.</li>
+<li>Explain why the prior on the overall mean cancels.</li>
+<li>Explain how the elicitation changes when comparing true rather than
+observed effects.</li>
+</ol>
+<h2
+id="comprehensive-teaching-module-prior-calibration-as-a-scientific-conversation">Comprehensive
+teaching module: prior calibration as a scientific conversation</h2>
+<p>Heterogeneity is expressed in the units of the effect measure. A
+half-normal prior with scale 2 on a mean difference is not equivalent to
+the same numerical scale on a log odds ratio. Elicitation begins with a
+plausible range of differences between true study effects, then
+translates that range into a prior.</p>
+<p>For
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mo>∼</mo><mi>H</mi><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\tau\sim HN(a)</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>τ</mi><mo>&gt;</mo><mi>c</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>2</mn><mi>Φ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mi>c</mi><mi>/</mi><mi>a</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">P(\tau&gt;c)=2\Phi(-c/a)</annotation></semantics></math>.
+If a researcher assigns probability
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>
+to heterogeneity exceeding
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>,
+then</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mfrac><mi>c</mi><mrow><msup><mi>Φ</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mi>/</mi><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">a=\frac{c}{\Phi^{-1}(1-p/2)}.</annotation></semantics></math></p>
+<p>For example, assigning 5 percent probability to heterogeneity above 4
+mmHg gives scale 2.041. This does not imply that 95 percent of true
+study effects lie within 4 mmHg of the mean: the latter statement is
+conditional on heterogeneity and involves a different distribution.
+Elicitation should be followed by prior predictive simulation and
+sensitivity analysis using alternative plausible priors.</p>
+<figure>
+<img src="teaching-model-09.png"
+alt="Tail probability as a function of half-normal scale." />
+<figcaption aria-hidden="true">Tail probability as a function of
+half-normal scale.</figcaption>
+</figure>
+<h3 id="guided-exercises">Guided exercises</h3>
+<ol type="1">
+<li>Calibrate a half-normal prior with 10 percent probability above 3
+mmHg.</li>
+<li>Explain the distinction between a prior on heterogeneity and a prior
+predictive distribution of study effects.</li>
+<li>Describe how to transform the prior when converting to a scale ten
+times larger.</li>
+</ol>
+<h2 id="suggested-readings">Suggested readings</h2>
+<p>Röver and colleagues (2021), <em>On weakly informative prior
+distributions for the heterogeneity parameter in Bayesian random-effects
+meta-analysis</em>, Research Synthesis Methods. Gelman (2006), <em>Prior
+distributions for variance parameters in hierarchical models</em>,
+Bayesian Analysis. Turner and colleagues (2015), <em>Predictive
+distributions for between-study heterogeneity and simple methods for
+their application in Bayesian meta-analysis</em>, Statistics in
+Medicine. Bibliographic details await final verification.</p>
+<div class="page-nav"><a href="chapter-08.html">← Previous</a><a href="chapter-10.html">Next →</a></div><footer>Abraham Ayebo · Meta-Analysis Made Practical, Volume III · Reader review edition</footer></main></body></html>

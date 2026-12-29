@@ -1,0 +1,365 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sensitivity, Influence and Specification Analysis | Meta-Analysis Made Practical</title><link rel="stylesheet" href="book.css"></head><body><a class="skip" href="#content">Skip to content</a><aside><a class="brand" href="index.html">Meta-Analysis Made Practical<span>Volume II · Fixed and Random Effects</span></a><nav aria-label="Book contents"><section><h2>Start</h2><a href="index.html">Preface</a></section><section><h2>Preparing evidence</h2><a href="chapter-01.html">1. From Individual Studies to Evidence Synthesis</a><a href="chapter-02.html">2. Systematic Review Questions, Protocols and Eligibility</a><a href="chapter-03.html">3. Searching, Screening and Risk of Bias</a><a href="chapter-04.html">4. Data Extraction and Harmonization</a></section><section><h2>Common-effect synthesis</h2><a href="chapter-05.html">5. Inverse-Variance Pooling and Its Mathematical Derivation</a><a href="chapter-06.html">6. Common-Effect versus Fixed-Effects Estimands</a><a href="chapter-07.html">7. Confidence Intervals and Statistical Inference</a></section><section><h2>Random effects and heterogeneity</h2><a href="chapter-08.html">8. Random-Effects Models and Hierarchical Intuition</a><a href="chapter-09.html">9. Estimating Between-Study Variance</a><a href="chapter-10.html">10. Random-Effects Inference: Wald and Hartung–Knapp Approaches</a><a href="chapter-11.html">11. Prediction Intervals and Generalizability</a><a href="chapter-12.html">12. Cochran&#x27;s Q, I-squared and Heterogeneity Interpretation</a></section><section><h2>Extensions and dependencies</h2><a href="chapter-13.html">13. Rare Events and Sparse Binary Data</a><a href="chapter-14.html">14. Subgroup Analysis and Tests of Interaction</a><a href="chapter-15.html">15. Meta-Regression and Ecological Bias</a><a href="chapter-16.html">16. Multilevel and Multivariate Meta-Analysis</a><a href="chapter-17.html">17. Robust Variance Estimation and Dependent Effects</a></section><section><h2>Reporting and assessment</h2><a href="chapter-18.html">18. Forest Plots and Transparent Reporting</a><a href="chapter-19.html">19. Small-Study Effects and Publication Bias</a><a href="chapter-20.html" aria-current="page">20. Sensitivity, Influence and Specification Analysis</a><a href="chapter-21.html">21. Certainty of Evidence and Clinical Interpretation</a></section><section><h2>Software and integrated studies</h2><a href="chapter-22.html">22. Reproducible Meta-Analysis with R</a><a href="chapter-23.html">23. Meta-Analysis with JASP</a><a href="chapter-24.html">Chapter 24 — Individual Participant Data and Integrated Research Case Studies</a></section><section><h2>Capstones and resources</h2><a href="clinical-capstone.html">Clinical capstone: Exercise and systolic blood pressure</a><a href="education-capstone.html">Education capstone: Active learning and achievement</a><a href="public-health-capstone.html">Public health capstone: Prevention, sparse events and absolute benefit</a><a href="activity-gallery.html">Interactive activity gallery</a><a href="appendix-a.html">Mathematical and Statistical Foundations</a><a href="appendix-b.html">Matrix Algebra for Meta-Analysis</a><a href="appendix-c.html">Probability Distributions and Statistical Tables</a><a href="appendix-d.html">Meta-Analysis Formula Reference</a><a href="appendix-e.html">Statistical Decision Trees and Model Selection</a><a href="appendix-f.html">R and JASP Computational Reference</a><a href="appendix-g.html">Research Protocols, Reporting and Reproducibility Templates</a><a href="appendix-h.html">Companion Datasets and Data Dictionaries</a><a href="research-report.html">Reproducible meta-analysis: teaching report</a><a href="references.html">References</a></section></nav></aside><main id="content"><h1 id="sensitivity-influence-and-specification-analysis">Sensitivity,
+Influence and Specification Analysis</h1>
+<h2 id="motivation-and-objectives">20.1 Motivation and objectives</h2>
+<p>Suppose a review of exercise interventions finds a reduction in
+systolic blood pressure. Would the conclusion survive excluding a trial
+with questionable allocation concealment? Would it survive a different
+heterogeneity estimator? A sensitivity analysis is a structured
+investigation of these questions, not a search for a preferred p-value.
+All data in this chapter are hypothetical. By the end, readers should be
+able to derive deletion diagnostics, distinguish leverage from
+outlyingness, refit random-effects models, construct a specification
+curve, and communicate uncertainty transparently.</p>
+<h2 id="leave-one-out-synthesis">20.2 Leave-one-out synthesis</h2>
+<p>For independent estimates with known variances, let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mi>i</mi></msub><mo>=</mo><mn>1</mn><mi>/</mi><msub><mi>v</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">w_i=1/v_i</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi><mo>=</mo><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>w</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">W=\sum_i w_i</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>μ</mi><mo accent="true">̂</mo></mover><mo>=</mo><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>w</mi><mi>i</mi></msub><msub><mi>y</mi><mi>i</mi></msub><mi>/</mi><mi>W</mi></mrow><annotation encoding="application/x-tex">\widehat\mu=\sum_i w_i y_i/W</annotation></semantics></math>.
+Removing study
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>
+gives</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>μ</mi><mo accent="true">̂</mo></mover><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mi>i</mi><mo stretchy="true" form="postfix">)</mo></mrow></msub><mo>=</mo><mfrac><mrow><mi>W</mi><mover><mi>μ</mi><mo accent="true">̂</mo></mover><mo>−</mo><msub><mi>w</mi><mi>i</mi></msub><msub><mi>y</mi><mi>i</mi></msub></mrow><mrow><mi>W</mi><mo>−</mo><msub><mi>w</mi><mi>i</mi></msub></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">\widehat\mu_{(-i)}=\frac{W\widehat\mu-w_i y_i}{W-w_i}.</annotation></semantics></math></p>
+<p>Subtract the original estimate and define leverage
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>h</mi><mi>i</mi></msub><mo>=</mo><msub><mi>w</mi><mi>i</mi></msub><mi>/</mi><mi>W</mi></mrow><annotation encoding="application/x-tex">h_i=w_i/W</annotation></semantics></math>:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>μ</mi><mo accent="true">̂</mo></mover><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mi>i</mi><mo stretchy="true" form="postfix">)</mo></mrow></msub><mo>−</mo><mover><mi>μ</mi><mo accent="true">̂</mo></mover><mo>=</mo><mfrac><msub><mi>h</mi><mi>i</mi></msub><mrow><mn>1</mn><mo>−</mo><msub><mi>h</mi><mi>i</mi></msub></mrow></mfrac><mrow><mo stretchy="true" form="prefix">(</mo><mover><mi>μ</mi><mo accent="true">̂</mo></mover><mo>−</mo><msub><mi>y</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\widehat\mu_{(-i)}-\widehat\mu=\frac{h_i}{1-h_i}(\widehat\mu-y_i).</annotation></semantics></math></p>
+<p>The deletion change is large when a study has high leverage, a large
+residual, or both. High weight alone is not evidence of bias. Under the
+common-effect model, the deletion variance is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>W</mi><mo>−</mo><msub><mi>w</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">1/(W-w_i)</annotation></semantics></math>.
+With random effects, this identity applies only if the original
+heterogeneity is held fixed; a genuine refit re-estimates heterogeneity
+and all weights.</p>
+<p>Consider four blood-pressure studies A, B, C and D with effects -4,
+-7, -2 and -5 mmHg and variances 1, 4, 2.25 and 4. The common-effect
+mean is -4.057 and its standard error is 0.717. A has leverage 0.514 but
+its effect is close to the pooled estimate; omitting it changes the
+estimate by only -0.061. C has leverage 0.229 and omitting it changes
+the estimate by -0.610.</p>
+<h2 id="residuals-leverage-and-influence">20.3 Residuals, leverage and
+influence</h2>
+<p>For known independent variances,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Cov</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>Y</mi><mi>i</mi></msub><mo>,</mo><mover><mi>μ</mi><mo accent="true">̂</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>1</mn><mi>/</mi><mi>W</mi></mrow><annotation encoding="application/x-tex">\operatorname{Cov}(Y_i,\widehat\mu)=1/W</annotation></semantics></math>.
+Hence</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>Y</mi><mi>i</mi></msub><mo>−</mo><mover><mi>μ</mi><mo accent="true">̂</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mi>v</mi><mi>i</mi></msub><mo>−</mo><mn>1</mn><mi>/</mi><mi>W</mi><mo>=</mo><msub><mi>v</mi><mi>i</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mi>h</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\operatorname{Var}(Y_i-\widehat\mu)=v_i-1/W=v_i(1-h_i).</annotation></semantics></math></p>
+<p>The standardized residual is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mi>i</mi></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mover><mi>μ</mi><mo accent="true">̂</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><msqrt><mrow><msub><mi>v</mi><mi>i</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mi>h</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow></msqrt></mrow><annotation encoding="application/x-tex">r_i=(y_i-\widehat\mu)/\sqrt{v_i(1-h_i)}</annotation></semantics></math>.
+Equivalently, the externally compared residual
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub><mover><mi>μ</mi><mo accent="true">̂</mo></mover><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mi>i</mi><mo stretchy="true" form="postfix">)</mo></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><msqrt><mrow><msub><mi>v</mi><mi>i</mi></msub><mo>+</mo><mn>1</mn><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>W</mi><mo>−</mo><msub><mi>w</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow></msqrt></mrow><annotation encoding="application/x-tex">(y_i-\widehat\mu_{(-i)})/\sqrt{v_i+1/(W-w_i)}</annotation></semantics></math>
+equals
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mi>i</mi></msub><annotation encoding="application/x-tex">r_i</annotation></semantics></math>
+under these assumptions. This equivalence need not hold when variance
+components are estimated. A large residual is a prompt to investigate
+extraction, eligibility, population and design, not an automatic
+exclusion criterion.</p>
+<p>A Cook-type distance for the intercept-only known-variance model
+is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mi>i</mi></msub><mo>=</mo><mi>W</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mover><mi>μ</mi><mo accent="true">̂</mo></mover><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mi>i</mi><mo stretchy="true" form="postfix">)</mo></mrow></msub><mo>−</mo><mover><mi>μ</mi><mo accent="true">̂</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo>=</mo><mfrac><mrow><msub><mi>h</mi><mi>i</mi></msub><msubsup><mi>r</mi><mi>i</mi><mn>2</mn></msubsup></mrow><mrow><mn>1</mn><mo>−</mo><msub><mi>h</mi><mi>i</mi></msub></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">D_i=W(\widehat\mu_{(-i)}-\widehat\mu)^2=\frac{h_i r_i^2}{1-h_i}.</annotation></semantics></math></p>
+<p>The contribution to Cochran’s Q is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mi>i</mi></msub><mo>=</mo><msub><mi>w</mi><mi>i</mi></msub><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mover><mi>μ</mi><mo accent="true">̂</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">q_i=w_i(y_i-\widehat\mu)^2</annotation></semantics></math>.
+A Baujat-style plot juxtaposes this contribution and a standardized
+measure of deletion influence. Exact definitions vary by implementation.
+Here the vertical axis is the Cook-type distance just derived.</p>
+<figure>
+<img src="sensitivity-influence.png"
+alt="Common-effect influence diagnostics." />
+<figcaption aria-hidden="true">Common-effect influence
+diagnostics.</figcaption>
+</figure>
+<h2 id="refitting-random-effects-models">20.4 Refitting random-effects
+models</h2>
+<p>The following estimates use REML with a nonnegative heterogeneity
+variance, re-estimated after each deletion. Intervals are plug-in normal
+Wald intervals, not small-sample adjusted intervals.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Omitted</th>
+<th style="text-align: right;">Mean</th>
+<th style="text-align: right;">Tau squared</th>
+<th>95% CI</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>None</td>
+<td style="text-align: right;">-4.123</td>
+<td style="text-align: right;">0.640</td>
+<td>(-5.787, -2.458)</td>
+</tr>
+<tr class="even">
+<td>A</td>
+<td style="text-align: right;">-4.429</td>
+<td style="text-align: right;">3.716</td>
+<td>(-7.429, -1.429)</td>
+</tr>
+<tr class="odd">
+<td>B</td>
+<td style="text-align: right;">-3.623</td>
+<td style="text-align: right;">0</td>
+<td>(-5.129, -2.117)</td>
+</tr>
+<tr class="even">
+<td>C</td>
+<td style="text-align: right;">-4.702</td>
+<td style="text-align: right;">0.110</td>
+<td>(-6.366, -3.037)</td>
+</tr>
+<tr class="odd">
+<td>D</td>
+<td style="text-align: right;">-4.042</td>
+<td style="text-align: right;">2.041</td>
+<td>(-6.340, -1.744)</td>
+</tr>
+</tbody>
+</table>
+<figure>
+<img src="sensitivity-forest.png"
+alt="Leave-one-out REML refits; dotted line is the full estimate." />
+<figcaption aria-hidden="true">Leave-one-out REML refits; dotted line is
+the full estimate.</figcaption>
+</figure>
+<p>Every interval excludes zero, but only the deletion of C gives an
+interval entirely below the illustrative threshold of -3 mmHg. This does
+not justify deleting C. The primary analysis remains the prespecified
+full synthesis. With four studies, variance estimates and normal
+intervals are particularly uncertain. Report both changes in magnitude
+and changes in precision, not merely changes in significance.</p>
+<h2 id="specification-analysis-and-risk-of-bias">20.5 Specification
+analysis and risk of bias</h2>
+<p>A specification curve enumerates defensible combinations of
+decisions, such as eligibility rules, effect measures, covariance
+assumptions, variance estimators and interval methods. Define the target
+first: a change from a common-effect to a random-effects model may
+change the estimand, and changing the population can change the
+scientific question. Do not combine incomparable outcomes on one axis.
+Document the rationale, number of studies, estimate, interval and
+assumptions for every specification. The curve is descriptive; its
+intervals are correlated and are not simultaneous confidence
+intervals.</p>
+<p>In this example, B is hypothetically flagged for risk of bias before
+examining results. Cross four pooling methods (common effect, DL, REML,
+PM) with two eligibility rules (all studies, omit B). The eight
+specifications are a teaching grid, not eight independent replications.
+The full estimates range from -4.173 to -4.057, and the four restricted
+estimates coincide at -3.623 because the estimated heterogeneity is
+zero. An educational review could similarly compare all eligible
+active-learning trials with trials using validated achievement measures,
+while acknowledging that the restricted population may differ.</p>
+<figure>
+<img src="sensitivity-specifications.png"
+alt="Specification curve sorted by point estimate." />
+<figcaption aria-hidden="true">Specification curve sorted by point
+estimate.</figcaption>
+</figure>
+<h2 id="simulation-precision-cannot-remove-bias">20.6 Simulation:
+precision cannot remove bias</h2>
+<p>Generate independent
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Y</mi><mi>i</mi></msub><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>4</mn><mo>,</mo><msub><mi>v</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">Y_i\sim N(-4,v_i)</annotation></semantics></math>
+using the four variances above, and add a fixed bias
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>
+to A. The expected full common-effect estimate is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>4</mn><mo>+</mo><msub><mi>h</mi><mi>A</mi></msub><mi>b</mi></mrow><annotation encoding="application/x-tex">-4+h_A b</annotation></semantics></math>.
+Its variance remains
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mi>W</mi></mrow><annotation encoding="application/x-tex">1/W</annotation></semantics></math>.
+Omitting A removes this particular bias but increases variance. The full
+estimator’s MSE is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mi>W</mi><mo>+</mo><msubsup><mi>h</mi><mi>A</mi><mn>2</mn></msubsup><msup><mi>b</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">1/W+h_A^2b^2</annotation></semantics></math>;
+the restricted estimator’s MSE is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>W</mi><mo>−</mo><msub><mi>w</mi><mi>A</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">1/(W-w_A)</annotation></semantics></math>.
+The restricted estimator has smaller MSE when
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">|</mo><mi>b</mi><mo stretchy="true" form="postfix">|</mo></mrow><mo>&gt;</mo><msqrt><mrow><mrow><mo stretchy="true" form="prefix">[</mo><mn>1</mn><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>W</mi><mo>−</mo><msub><mi>w</mi><mi>A</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mn>1</mn><mi>/</mi><mi>W</mi><mo stretchy="true" form="postfix">]</mo></mrow><mi>/</mi><msubsup><mi>h</mi><mi>A</mi><mn>2</mn></msubsup></mrow></msqrt></mrow><annotation encoding="application/x-tex">|b|&gt;\sqrt{[1/(W-w_A)-1/W]/h_A^2}</annotation></semantics></math>,
+approximately 1.44 mmHg. This threshold assumes the bias mechanism is
+known; it is not a data-driven exclusion rule.</p>
+<p>Using seed 20261223, 3,000 repetitions per bias level were generated
+in Python. The target remains -4 throughout.</p>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Bias in A</th>
+<th style="text-align: right;">Full mean</th>
+<th style="text-align: right;">Omit A mean</th>
+<th style="text-align: right;">Full coverage</th>
+<th style="text-align: right;">Omit A coverage</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">-4.019</td>
+<td style="text-align: right;">-4.048</td>
+<td style="text-align: right;">95.07%</td>
+<td style="text-align: right;">94.70%</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">-2.958</td>
+<td style="text-align: right;">-3.991</td>
+<td style="text-align: right;">69.20%</td>
+<td style="text-align: right;">94.53%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">-1.426</td>
+<td style="text-align: right;">-3.983</td>
+<td style="text-align: right;">4.77%</td>
+<td style="text-align: right;">95.67%</td>
+</tr>
+</tbody>
+</table>
+<p>The simulation uses an externally identified biased study, not
+selection based on observed residuals. Deleting the most extreme result
+after inspecting the data would create a different sampling procedure
+and may itself induce bias.</p>
+<h2 id="software-implementation-and-reporting">20.7 Software
+implementation and reporting</h2>
+<p>In R, run <code>sensitivity.R</code> from the project directory. The
+script uses base R for known-variance diagnostics and metafor for
+refits, influence plots and Baujat plots. Inspect package documentation
+for the exact diagnostic definitions. In JASP, import
+<code>sensitivity-data.csv</code>, specify yi and vi (or compute SE as
+sqrt(vi) if required), choose the model and estimator, then duplicate
+the analysis with a study filter for each omission. Verify that each
+filter is active only for its intended analysis and record the included
+study count. Export the results and compare estimates and intervals with
+the CSV. Interface options vary by version; use R for unsupported
+diagnostics.</p>
+<p>Example report: The primary REML estimate was -4.12 mmHg (95% Wald CI
+-5.79 to -2.46). Leave-one-out refits ranged from -4.70 to -3.62 mmHg.
+Excluding the prespecified flagged trial yielded -3.62 mmHg (95% CI
+-5.13 to -2.12). The direction was stable across the examined
+specifications, but evidence for a reduction exceeding 3 mmHg was not
+stable. These analyses do not establish absence of bias.</p>
+<p><a href="sensitivity-lab.html">Interactive laboratory</a>: select an
+omission and change the assumed heterogeneity; distinguish
+fixed-heterogeneity calculations from REML refits in the downloadable
+results.</p>
+<h2 id="exercises">20.8 Exercises</h2>
+<ol type="1">
+<li>Derive the deletion identity. 2. Calculate A’s leverage. 3. Compute
+C’s deletion change. 4. Derive the residual variance. 5. Calculate B’s
+standardized residual. 6. Explain why leverage and influence differ. 7.
+Derive the Cook-type distance in terms of leverage and residual. 8.
+Identify the largest Q contribution. 9. Explain why random-effects
+weights change after deletion. 10. Identify the REML refit with the
+largest heterogeneity. 11. Compare the clinical threshold conclusion
+across refits. 12. Explain why specification intervals are correlated.
+13. Derive the MSE threshold. 14. Explain the coverage pattern in the
+simulation. 15. Design a prespecified sensitivity analysis for an
+educational review. 16. Write a transparent results paragraph
+distinguishing stability from absence of bias.</li>
+</ol>
+<h2 id="suggested-readings">Suggested readings</h2>
+<p>Viechtbauer and Cheung (2010), Outlier and influence diagnostics for
+meta-analysis, Research Synthesis Methods. Baujat et al. (2002), A
+graphical method for exploring heterogeneity in meta-analyses,
+Statistics in Medicine. Simonsohn, Simmons and Nelson (2020),
+Specification curve analysis, Nature Human Behaviour. Cochrane Handbook,
+chapters on analysis and interpretation. Bibliographic details will be
+reconciled during editorial review.</p>
+<h2
+id="advanced-workshop-correlated-specifications-and-tipping-points">20.9
+Advanced workshop: correlated specifications and tipping points</h2>
+<p>Suppose two common-effect analyses use the same independent estimates
+but different normalized weights
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>a</mi><mi>i</mi></msub><annotation encoding="application/x-tex">a_i</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>b</mi><mi>i</mi></msub><annotation encoding="application/x-tex">b_i</annotation></semantics></math>.
+Their difference is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mi>i</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>a</mi><mi>i</mi></msub><mo>−</mo><msub><mi>b</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><msub><mi>Y</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">\sum_i(a_i-b_i)Y_i</annotation></semantics></math>.
+Therefore,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Cov</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mover><mi>μ</mi><mo accent="true">̂</mo></mover><mi>a</mi></msub><mo>,</mo><msub><mover><mi>μ</mi><mo accent="true">̂</mo></mover><mi>b</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>a</mi><mi>i</mi></msub><msub><mi>b</mi><mi>i</mi></msub><msub><mi>v</mi><mi>i</mi></msub><mo>,</mo></mrow><annotation encoding="application/x-tex">\operatorname{Cov}(\widehat\mu_a,\widehat\mu_b)=\sum_i a_i b_i v_i,</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mover><mi>μ</mi><mo accent="true">̂</mo></mover><mi>a</mi></msub><mo>−</mo><msub><mover><mi>μ</mi><mo accent="true">̂</mo></mover><mi>b</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>a</mi><mi>i</mi></msub><mo>−</mo><msub><mi>b</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><msub><mi>v</mi><mi>i</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">\operatorname{Var}(\widehat\mu_a-\widehat\mu_b)=\sum_i(a_i-b_i)^2v_i.</annotation></semantics></math></p>
+<p>For the four blood-pressure studies, compare inverse-variance
+weighting with equal weighting. Their estimates are -4.057 and -4.500.
+The covariance equals the inverse-variance estimator variance, 18/35,
+because the equal weights sum to one. The variance of the difference is
+0.703125-18/35, approximately 0.189. The standard error of the
+difference is 0.435. This calculation assumes fixed weights and
+independent sampling errors; estimated heterogeneity complicates it.
+Overlapping confidence intervals are not a formal test of the
+difference. Moreover, if true effects differ, the estimators may target
+different quantities.</p>
+<h3 id="bias-tipping-point">Bias tipping point</h3>
+<p>If the observed estimate from study A includes an unknown additive
+bias b, the bias-adjusted common-effect estimate is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>μ</mi><mo accent="true">̂</mo></mover><mrow><mo stretchy="true" form="prefix">(</mo><mi>b</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mover><mi>μ</mi><mo accent="true">̂</mo></mover><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><msub><mi>h</mi><mi>A</mi></msub><mi>b</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">\widehat\mu(b)=\widehat\mu(0)-h_A b.</annotation></semantics></math></p>
+<p>Here
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>h</mi><mi>A</mi></msub><mo>=</mo><mn>18</mn><mi>/</mi><mn>35</mn></mrow><annotation encoding="application/x-tex">h_A=18/35</annotation></semantics></math>.
+To move the pooled mean to -3, solve
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mover><mi>μ</mi><mo accent="true">̂</mo></mover><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mn>3</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><msub><mi>h</mi><mi>A</mi></msub><mo>=</mo><mi>−</mi><mn>2.056</mn></mrow><annotation encoding="application/x-tex">b=(\widehat\mu(0)+3)/h_A=-2.056</annotation></semantics></math>.
+A negative bias of this magnitude would exaggerate benefit. Holding
+variances fixed, the upper 95% confidence limit crosses -3 at a
+different bias value. A tipping point is a conditional sensitivity
+calculation, not evidence that the required bias exists.</p>
+<figure>
+<img src="part6-tipping.png"
+alt="Bias-adjusted pooled estimate and interval under a fixed-weight model." />
+<figcaption aria-hidden="true">Bias-adjusted pooled estimate and
+interval under a fixed-weight model.</figcaption>
+</figure>
+<h3 id="specification-audit">Specification audit</h3>
+<p>Before fitting alternatives, classify each specification as primary,
+prespecified sensitivity, or exploratory. Record its scientific
+estimand, inclusion rule, effect scale, variance estimator, dependence
+handling and inference method. Do not count the number of significant
+specifications as independent votes. Present the full defensible set,
+including failed fits, and explain why any specification is
+scientifically inappropriate. In an education review, outcome selection
+(conceptual understanding versus procedural fluency) may change the
+construct rather than merely the statistical method.</p>
+<h3 id="additional-exercises">Additional exercises</h3>
+<ol type="1">
+<li>Derive the covariance of two weighted estimates.</li>
+<li>Calculate the SE of their difference for the clinical example.</li>
+<li>Solve for the bias that moves the pooled mean to zero.</li>
+<li>Explain why changing the outcome construct is not a pure robustness
+check.</li>
+</ol>
+<h2 id="research-workshop-a-bounded-bias-sensitivity-region">Research
+workshop: a bounded-bias sensitivity region</h2>
+<p>Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Y</mi><mi>i</mi></msub><mo>=</mo><mi>θ</mi><mo>+</mo><msub><mi>b</mi><mi>i</mi></msub><mo>+</mo><msub><mi>ϵ</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">Y_i=\theta+b_i+\epsilon_i</annotation></semantics></math>,
+with independent mean-zero errors and known variances. For fixed
+normalized nonnegative weights
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>a</mi><mi>i</mi></msub><annotation encoding="application/x-tex">a_i</annotation></semantics></math>,
+suppose external methodological reasoning supplies bounds
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">|</mo><msub><mi>b</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">|</mo></mrow><mo>≤</mo><msub><mi>B</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">|b_i|\le B_i</annotation></semantics></math>.
+The pooled bias obeys</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">|</mo><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>a</mi><mi>i</mi></msub><msub><mi>b</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">|</mo></mrow><mo>≤</mo><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>a</mi><mi>i</mi></msub><msub><mi>B</mi><mi>i</mi></msub><mo>=</mo><mi>B</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">|\sum_i a_i b_i|\le \sum_i a_i B_i=B.</annotation></semantics></math></p>
+<p>The sharp worst-case range for the bias-adjusted point estimate is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><mover><mi>θ</mi><mo accent="true">̂</mo></mover><mo>−</mo><mi>B</mi><mo>,</mo><mover><mi>θ</mi><mo accent="true">̂</mo></mover><mo>+</mo><mi>B</mi><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[\widehat\theta-B,\widehat\theta+B]</annotation></semantics></math>.
+A conservative normal confidence interval is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">[</mo><mover><mi>θ</mi><mo accent="true">̂</mo></mover><mo>−</mo><msub><mi>z</mi><mn>.975</mn></msub><mi>S</mi><mi>E</mi><mo>−</mo><mi>B</mi><mo>,</mo><mover><mi>θ</mi><mo accent="true">̂</mo></mover><mo>+</mo><msub><mi>z</mi><mn>.975</mn></msub><mi>S</mi><mi>E</mi><mo>+</mo><mi>B</mi><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">[\widehat\theta-z_{.975}SE-B,\widehat\theta+z_{.975}SE+B].</annotation></semantics></math></p>
+<p>This is the union of intervals over the stipulated bias set; it has
+at least nominal coverage under the fixed-weight normal model if the
+true bias is within that set. It is not a probabilistic model for
+bias.</p>
+<p>For the recurring four-study blood-pressure example, normalized
+weights are 18/35, 4.5/35, 8/35 and 4.5/35. If only study A has a
+possible bias of magnitude 2, B=36/35=1.029. With pooled estimate −4.057
+and SE 0.717, the expanded interval is approximately [−6.491, −1.623].
+It excludes zero but not the illustrative −3 threshold. If all studies
+could share the same bias, pooling cannot average it away.</p>
+<h3 id="research-practice">Research practice</h3>
+<p>Prespecify bounds using external evidence or structured expert
+elicitation. Report the source of each bound, whether bias directions
+are constrained, and whether weights are fixed. Do not interpret the
+bounds as estimated from the observed effects. Refit separately when
+changing heterogeneity or inclusion rules. Use the standalone laboratory
+to vary the bound.</p>
+<h3 id="exercises-1">Exercises</h3>
+<p>20D1. Calculate B if all four bounds equal 1. 20D2. Find the bound on
+study A at which the expanded upper limit reaches zero. 20D3. Explain
+why a common bias does not vanish with more studies. 20D4. Discuss how
+estimated weights complicate the guarantee.</p>
+<p><a href="depth6-lab.html">Open the reporting and credibility
+laboratory</a>.</p>
+<div class="page-nav"><a href="chapter-19.html">← Previous</a><a href="chapter-21.html">Next →</a></div><footer>Abraham Ayebo · Meta-Analysis Made Practical, Volume II · Reader review edition</footer></main></body></html>

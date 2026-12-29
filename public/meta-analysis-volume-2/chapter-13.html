@@ -1,0 +1,418 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rare Events and Sparse Binary Data | Meta-Analysis Made Practical</title><link rel="stylesheet" href="book.css"></head><body><a class="skip" href="#content">Skip to content</a><aside><a class="brand" href="index.html">Meta-Analysis Made Practical<span>Volume II · Fixed and Random Effects</span></a><nav aria-label="Book contents"><section><h2>Start</h2><a href="index.html">Preface</a></section><section><h2>Preparing evidence</h2><a href="chapter-01.html">1. From Individual Studies to Evidence Synthesis</a><a href="chapter-02.html">2. Systematic Review Questions, Protocols and Eligibility</a><a href="chapter-03.html">3. Searching, Screening and Risk of Bias</a><a href="chapter-04.html">4. Data Extraction and Harmonization</a></section><section><h2>Common-effect synthesis</h2><a href="chapter-05.html">5. Inverse-Variance Pooling and Its Mathematical Derivation</a><a href="chapter-06.html">6. Common-Effect versus Fixed-Effects Estimands</a><a href="chapter-07.html">7. Confidence Intervals and Statistical Inference</a></section><section><h2>Random effects and heterogeneity</h2><a href="chapter-08.html">8. Random-Effects Models and Hierarchical Intuition</a><a href="chapter-09.html">9. Estimating Between-Study Variance</a><a href="chapter-10.html">10. Random-Effects Inference: Wald and Hartung–Knapp Approaches</a><a href="chapter-11.html">11. Prediction Intervals and Generalizability</a><a href="chapter-12.html">12. Cochran&#x27;s Q, I-squared and Heterogeneity Interpretation</a></section><section><h2>Extensions and dependencies</h2><a href="chapter-13.html" aria-current="page">13. Rare Events and Sparse Binary Data</a><a href="chapter-14.html">14. Subgroup Analysis and Tests of Interaction</a><a href="chapter-15.html">15. Meta-Regression and Ecological Bias</a><a href="chapter-16.html">16. Multilevel and Multivariate Meta-Analysis</a><a href="chapter-17.html">17. Robust Variance Estimation and Dependent Effects</a></section><section><h2>Reporting and assessment</h2><a href="chapter-18.html">18. Forest Plots and Transparent Reporting</a><a href="chapter-19.html">19. Small-Study Effects and Publication Bias</a><a href="chapter-20.html">20. Sensitivity, Influence and Specification Analysis</a><a href="chapter-21.html">21. Certainty of Evidence and Clinical Interpretation</a></section><section><h2>Software and integrated studies</h2><a href="chapter-22.html">22. Reproducible Meta-Analysis with R</a><a href="chapter-23.html">23. Meta-Analysis with JASP</a><a href="chapter-24.html">Chapter 24 — Individual Participant Data and Integrated Research Case Studies</a></section><section><h2>Capstones and resources</h2><a href="clinical-capstone.html">Clinical capstone: Exercise and systolic blood pressure</a><a href="education-capstone.html">Education capstone: Active learning and achievement</a><a href="public-health-capstone.html">Public health capstone: Prevention, sparse events and absolute benefit</a><a href="activity-gallery.html">Interactive activity gallery</a><a href="appendix-a.html">Mathematical and Statistical Foundations</a><a href="appendix-b.html">Matrix Algebra for Meta-Analysis</a><a href="appendix-c.html">Probability Distributions and Statistical Tables</a><a href="appendix-d.html">Meta-Analysis Formula Reference</a><a href="appendix-e.html">Statistical Decision Trees and Model Selection</a><a href="appendix-f.html">R and JASP Computational Reference</a><a href="appendix-g.html">Research Protocols, Reporting and Reproducibility Templates</a><a href="appendix-h.html">Companion Datasets and Data Dictionaries</a><a href="research-report.html">Reproducible meta-analysis: teaching report</a><a href="references.html">References</a></section></nav></aside><main id="content"><h1 id="rare-events-and-sparse-binary-data">Rare Events and Sparse
+Binary Data</h1>
+<h2 id="motivating-question-and-objectives">Motivating question and
+objectives</h2>
+<p>A review of a new therapy finds only a handful of serious adverse
+events. Several trials report no events in either arm. Should these
+trials be discarded, corrected by adding a constant, or analyzed using
+their original counts? The answer depends on the estimand and the model.
+This chapter develops methods for sparse binary outcomes, explains their
+assumptions, and compares their behavior through hypothetical safety
+data. By the end, readers should be able to calculate corrected
+inverse-variance, Mantel–Haenszel and Peto estimates, explain the role
+of zero-event studies, and formulate a binomial likelihood.</p>
+<h2 id="from-counts-to-effect-sizes">13.1 From counts to effect
+sizes</h2>
+<p>For study
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>,
+let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mi>i</mi></msub><mo>,</mo><msub><mi>b</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">a_i,b_i</annotation></semantics></math>
+denote events and nonevents in the treatment arm and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mi>i</mi></msub><mo>,</mo><msub><mi>d</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">c_i,d_i</annotation></semantics></math>
+the corresponding control counts. Set
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mrow><mn>1</mn><mi>i</mi></mrow></msub><mo>=</mo><msub><mi>a</mi><mi>i</mi></msub><mo>+</mo><msub><mi>b</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">n_{1i}=a_i+b_i</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mrow><mn>0</mn><mi>i</mi></mrow></msub><mo>=</mo><msub><mi>c</mi><mi>i</mi></msub><mo>+</mo><msub><mi>d</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">n_{0i}=c_i+d_i</annotation></semantics></math>,
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>N</mi><mi>i</mi></msub><mo>=</mo><msub><mi>n</mi><mrow><mn>1</mn><mi>i</mi></mrow></msub><mo>+</mo><msub><mi>n</mi><mrow><mn>0</mn><mi>i</mi></mrow></msub></mrow><annotation encoding="application/x-tex">N_i=n_{1i}+n_{0i}</annotation></semantics></math>.
+The odds ratio and its usual large-sample log variance are</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><msub><mi>R</mi><mi>i</mi></msub><mo>=</mo><mfrac><mrow><msub><mi>a</mi><mi>i</mi></msub><msub><mi>d</mi><mi>i</mi></msub></mrow><mrow><msub><mi>b</mi><mi>i</mi></msub><msub><mi>c</mi><mi>i</mi></msub></mrow></mfrac><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>v</mi><mi>i</mi></msub><mo>≈</mo><mfrac><mn>1</mn><msub><mi>a</mi><mi>i</mi></msub></mfrac><mo>+</mo><mfrac><mn>1</mn><msub><mi>b</mi><mi>i</mi></msub></mfrac><mo>+</mo><mfrac><mn>1</mn><msub><mi>c</mi><mi>i</mi></msub></mfrac><mo>+</mo><mfrac><mn>1</mn><msub><mi>d</mi><mi>i</mi></msub></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">OR_i=\frac{a_id_i}{b_ic_i},\qquad v_i\approx\frac1{a_i}+\frac1{b_i}+\frac1{c_i}+\frac1{d_i}.</annotation></semantics></math></p>
+<p>The variance follows by applying the delta method to the independent
+arm log odds. For a binomial proportion
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>p</mi><mo accent="true">̂</mo></mover><annotation encoding="application/x-tex">\hat p</annotation></semantics></math>,
+the derivative of the logit is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">1/[p(1-p)]</annotation></semantics></math>.
+Multiplying its square by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mi>n</mi></mrow><annotation encoding="application/x-tex">p(1-p)/n</annotation></semantics></math>
+gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>n</mi><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">1/[np(1-p)]</annotation></semantics></math>,
+estimated by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mi>a</mi><mo>+</mo><mn>1</mn><mi>/</mi><mi>b</mi></mrow><annotation encoding="application/x-tex">1/a+1/b</annotation></semantics></math>.
+Adding the two independent arm variances yields the expression above.
+Near zero the derivative becomes large and the normal approximation can
+fail. A zero event count makes the log odds ratio or its variance
+undefined.</p>
+<p>A single-zero study has events in only one arm. A double-zero study
+has no events in either arm. The latter supplies information about
+absolute risk but no direct conditional odds-ratio contrast. Do not
+interpret zero observed events as proof of zero risk. For example, with
+zero events among 100 independent participants, the exact one-sided 95%
+binomial upper bound is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><msup><mn>0.05</mn><mrow><mn>1</mn><mi>/</mi><mn>100</mn></mrow></msup><mo>=</mo><mn>0.0295</mn></mrow><annotation encoding="application/x-tex">1-0.05^{1/100}=0.0295</annotation></semantics></math>.</p>
+<h2 id="continuity-corrections">13.2 Continuity corrections</h2>
+<p>One conventional approach adds
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">h&gt;0</annotation></semantics></math>
+to all four cells of a study containing a zero cell. The corrected
+estimate is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>i</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>h</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mo>log</mo><mfrac><mrow><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>a</mi><mi>i</mi></msub><mo>+</mo><mi>h</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>d</mi><mi>i</mi></msub><mo>+</mo><mi>h</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>b</mi><mi>i</mi></msub><mo>+</mo><mi>h</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>c</mi><mi>i</mi></msub><mo>+</mo><mi>h</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">y_i(h)=\log\frac{(a_i+h)(d_i+h)}{(b_i+h)(c_i+h)}.</annotation></semantics></math></p>
+<p>The corresponding variance is the sum of reciprocals of the corrected
+cells. Pool these estimates using inverse-variance weights. Here we
+exclude double-zero studies before correction and correct only studies
+with a zero cell. This is a specific convention, not a universal rule.
+Adding 0.5 to every study, including double-zero studies, defines a
+different analysis. In an unequal-arm double-zero study the corrected OR
+need not equal one, because the correction introduces artificial events
+in different denominators.</p>
+<p>For study A below, the corrected odds ratio at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>=</mo><mn>0.5</mn></mrow><annotation encoding="application/x-tex">h=0.5</annotation></semantics></math>
+is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.5</mn><mo>×</mo><mn>98.5</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>100.5</mn><mo>×</mo><mn>2.5</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0.1960</mn></mrow><annotation encoding="application/x-tex">(0.5\times98.5)/(100.5\times2.5)=0.1960</annotation></semantics></math>.
+Its log variance is approximately 2.4201. The correction makes
+computation possible but does not create observed information. Smaller
+corrections can make extreme estimates even more extreme while reducing
+their inverse-variance weights. Arm-size-dependent corrections are
+another sensitivity option, but no correction is universally
+unbiased.</p>
+<figure>
+<img src="rare-correction.png" style="width:95.0%"
+alt="Sensitivity of the pooled corrected estimate to the chosen constant." />
+<figcaption aria-hidden="true">Sensitivity of the pooled corrected
+estimate to the chosen constant.</figcaption>
+</figure>
+<h2 id="mantelhaenszel-odds-ratio">13.3 Mantel–Haenszel odds ratio</h2>
+<p>The common odds-ratio estimator is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mrow><mi>O</mi><mi>R</mi></mrow><mo accent="true">̂</mo></mover><mrow><mi>M</mi><mi>H</mi></mrow></msub><mo>=</mo><mfrac><mrow><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>a</mi><mi>i</mi></msub><msub><mi>d</mi><mi>i</mi></msub><mi>/</mi><msub><mi>N</mi><mi>i</mi></msub></mrow><mrow><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>b</mi><mi>i</mi></msub><msub><mi>c</mi><mi>i</mi></msub><mi>/</mi><msub><mi>N</mi><mi>i</mi></msub></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">\widehat{OR}_{MH}=\frac{\sum_i a_id_i/N_i}{\sum_i b_ic_i/N_i}.</annotation></semantics></math></p>
+<p>To motivate the formula, under a common odds ratio
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ψ</mi><annotation encoding="application/x-tex">\psi</annotation></semantics></math>,
+the expected cross-products satisfy
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>a</mi><mi>i</mi></msub><msub><mi>d</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>ψ</mi><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>b</mi><mi>i</mi></msub><msub><mi>c</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">E(a_id_i)=\psi E(b_ic_i)</annotation></semantics></math>
+because the two arms are independent. Dividing each contribution by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>N</mi><mi>i</mi></msub><annotation encoding="application/x-tex">N_i</annotation></semantics></math>
+and summing gives an unbiased estimating equation at the true parameter,
+although its ratio solution is not generally unbiased. Single-zero
+studies contribute to one of the sums without adding artificial events.
+Double-zero studies contribute zero to both sums. If the denominator is
+zero, a finite estimate may not exist; if both sums vanish the ratio is
+undefined. Use an appropriate stratified variance formula or conditional
+likelihood for inference rather than reusing the inverse-variance
+standard error.</p>
+<h2 id="petos-odds-ratio">13.4 Peto’s odds ratio</h2>
+<p>Under the null of equal odds, condition on the total number of events
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>m</mi><mi>i</mi></msub><mo>=</mo><msub><mi>a</mi><mi>i</mi></msub><mo>+</mo><msub><mi>c</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">m_i=a_i+c_i</annotation></semantics></math>.
+The treatment event count has a hypergeometric distribution with mean
+and variance</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>E</mi><mi>i</mi></msub><mo>=</mo><mfrac><mrow><msub><mi>n</mi><mrow><mn>1</mn><mi>i</mi></mrow></msub><msub><mi>m</mi><mi>i</mi></msub></mrow><msub><mi>N</mi><mi>i</mi></msub></mfrac><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>V</mi><mi>i</mi></msub><mo>=</mo><mfrac><mrow><msub><mi>n</mi><mrow><mn>1</mn><mi>i</mi></mrow></msub><msub><mi>n</mi><mrow><mn>0</mn><mi>i</mi></mrow></msub><msub><mi>m</mi><mi>i</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>N</mi><mi>i</mi></msub><mo>−</mo><msub><mi>m</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><msubsup><mi>N</mi><mi>i</mi><mn>2</mn></msubsup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>N</mi><mi>i</mi></msub><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">E_i=\frac{n_{1i}m_i}{N_i},\qquad V_i=\frac{n_{1i}n_{0i}m_i(N_i-m_i)}{N_i^2(N_i-1)}.</annotation></semantics></math></p>
+<p>The conditional score at log OR zero is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>U</mi><mi>i</mi></msub><mo>=</mo><msub><mi>a</mi><mi>i</mi></msub><mo>−</mo><msub><mi>E</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">U_i=a_i-E_i</annotation></semantics></math>,
+and the information is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>V</mi><mi>i</mi></msub><annotation encoding="application/x-tex">V_i</annotation></semantics></math>.
+One Newton step from zero gives</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>β</mi><mo accent="true">̂</mo></mover><mi>P</mi></msub><mo>=</mo><mfrac><mrow><munder><mo>∑</mo><mi>i</mi></munder><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>a</mi><mi>i</mi></msub><mo>−</mo><msub><mi>E</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>V</mi><mi>i</mi></msub></mrow></mfrac><mo>,</mo><mspace width="2.0em"></mspace><mi>S</mi><msub><mi>E</mi><mi>P</mi></msub><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>V</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>1</mn><mi>/</mi><mn>2</mn></mrow></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">\widehat\beta_P=\frac{\sum_i(a_i-E_i)}{\sum_iV_i},\qquad SE_P=(\sum_iV_i)^{-1/2}.</annotation></semantics></math></p>
+<p>Exponentiate the estimate and log-scale interval endpoints. Peto is a
+one-step approximation, not a general exact estimator. It can work well
+with rare events, balanced allocation and modest effects, but can be
+biased with large effects or unequal arm sizes. Double-zero studies have
+zero score and information. A zero total information makes the method
+undefined.</p>
+<h2 id="worked-safety-example">13.5 Worked safety example</h2>
+<p>All five trials are hypothetical. The outcome is an adverse event, so
+an OR below one favors treatment.</p>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Study</th>
+<th style="text-align: right;">Treatment events / total</th>
+<th style="text-align: right;">Control events / total</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">A</td>
+<td style="text-align: right;">0 / 100</td>
+<td style="text-align: right;">2 / 100</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">B</td>
+<td style="text-align: right;">1 / 100</td>
+<td style="text-align: right;">0 / 100</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">C</td>
+<td style="text-align: right;">2 / 200</td>
+<td style="text-align: right;">4 / 200</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">D</td>
+<td style="text-align: right;">0 / 150</td>
+<td style="text-align: right;">0 / 150</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">E</td>
+<td style="text-align: right;">3 / 300</td>
+<td style="text-align: right;">5 / 300</td>
+</tr>
+</tbody>
+</table>
+<p>The corrected inverse-variance OR is 0.5813, the uncorrected
+Mantel–Haenszel OR is 0.5417, and Peto’s OR is 0.5518. Study D
+contributes no direct relative-effect information to these particular
+procedures. The estimates are similar but not identical. Do not conclude
+safety from point estimates alone: the event counts are sparse, and
+clinically important harm may remain compatible with the evidence.</p>
+<h2 id="binomial-likelihood-and-hierarchical-models">13.6 Binomial
+likelihood and hierarchical models</h2>
+<p>Rather than approximating the distribution of a log odds ratio, model
+the original counts:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>A</mi><mi>i</mi></msub><mo>∼</mo><mo>Binomial</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>n</mi><mrow><mn>1</mn><mi>i</mi></mrow></msub><mo>,</mo><msub><mi>p</mi><mrow><mn>1</mn><mi>i</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>C</mi><mi>i</mi></msub><mo>∼</mo><mo>Binomial</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>n</mi><mrow><mn>0</mn><mi>i</mi></mrow></msub><mo>,</mo><msub><mi>p</mi><mrow><mn>0</mn><mi>i</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">A_i\sim\operatorname{Binomial}(n_{1i},p_{1i}),\qquad C_i\sim\operatorname{Binomial}(n_{0i},p_{0i}).</annotation></semantics></math></p>
+<p>A logistic model uses
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>logit</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>p</mi><mrow><mn>0</mn><mi>i</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mi>α</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">\operatorname{logit}(p_{0i})=\alpha_i</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>logit</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>p</mi><mrow><mn>1</mn><mi>i</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mi>α</mi><mi>i</mi></msub><mo>+</mo><msub><mi>β</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">\operatorname{logit}(p_{1i})=\alpha_i+\beta_i</annotation></semantics></math>,
+with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>β</mi><mi>i</mi></msub><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>μ</mi><mo>,</mo><msup><mi>τ</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\beta_i\sim N(\mu,\tau^2)</annotation></semantics></math>
+for a random treatment effect. The likelihood contribution before
+integration is proportional to</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>p</mi><mrow><mn>1</mn><mi>i</mi></mrow><msub><mi>a</mi><mi>i</mi></msub></msubsup><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mi>p</mi><mrow><mn>1</mn><mi>i</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><msub><mi>b</mi><mi>i</mi></msub></msup><msubsup><mi>p</mi><mrow><mn>0</mn><mi>i</mi></mrow><msub><mi>c</mi><mi>i</mi></msub></msubsup><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mi>p</mi><mrow><mn>0</mn><mi>i</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><msub><mi>d</mi><mi>i</mi></msub></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">p_{1i}^{a_i}(1-p_{1i})^{b_i}p_{0i}^{c_i}(1-p_{0i})^{d_i}.</annotation></semantics></math></p>
+<p>Integrate over the assumed random effects to obtain the marginal
+likelihood. With a fixed study intercept and a common treatment effect,
+conditioning on the total events eliminates the intercept and produces a
+noncentral hypergeometric likelihood. Its double-zero contribution is
+constant in the treatment effect. An unconditional hierarchical model
+may use double-zero studies through assumptions about baseline risks and
+their relationship to treatment effects. This is model-dependent
+information, not an observed within-study contrast.</p>
+<p>Sparse counts can cause separation, boundary estimates, weakly
+identified heterogeneity and numerical convergence problems. Penalized
+or Bayesian models may stabilize estimation but introduce additional
+assumptions. Report those assumptions and check sensitivity. A
+conventional random-effects normal model on corrected log ORs is not
+equivalent to a binomial mixed model.</p>
+<h2 id="simulation-investigation">13.7 Simulation investigation</h2>
+<p>We generated 2,000 independent five-study meta-analyses at each true
+common OR of 0.5, 1 and 2, with control risk 0.005 and arm sizes 100,
+100, 200, 150 and 300. Treatment risk is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mn>1</mn></msub><mo>=</mo><mi>ψ</mi><msub><mi>p</mi><mn>0</mn></msub><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mi>p</mi><mn>0</mn></msub><mo>+</mo><mi>ψ</mi><msub><mi>p</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">p_1=\psi p_0/(1-p_0+\psi p_0)</annotation></semantics></math>.
+For a common comparison subset we retained repetitions with at least one
+event in each treatment group across the studies. This deliberately
+excludes some cases in which Peto or corrected IV could still return a
+finite result; it is not a method-specific failure rate.</p>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">True OR</th>
+<th style="text-align: right;">Retained / 2000</th>
+<th style="text-align: right;">IV median</th>
+<th style="text-align: right;">MH median</th>
+<th style="text-align: right;">Peto median</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">0.5</td>
+<td style="text-align: right;">1716</td>
+<td style="text-align: right;">0.667</td>
+<td style="text-align: right;">0.500</td>
+<td style="text-align: right;">0.513</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1945</td>
+<td style="text-align: right;">1.000</td>
+<td style="text-align: right;">1.000</td>
+<td style="text-align: right;">1.000</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">1980</td>
+<td style="text-align: right;">1.750</td>
+<td style="text-align: right;">2.011</td>
+<td style="text-align: right;">1.958</td>
+</tr>
+</tbody>
+</table>
+<figure>
+<img src="rare-simulation.png" style="width:95.0%"
+alt="Conditional median estimates in the simulation. Crosses show true ORs." />
+<figcaption aria-hidden="true">Conditional median estimates in the
+simulation. Crosses show true ORs.</figcaption>
+</figure>
+<p>The corrected estimator moves toward one in this design. These are
+conditional medians, not mean bias or coverage estimates. The selection
+of retained repetitions can change the comparison, especially at OR 0.5.
+The results do not establish universal superiority. Extend the
+simulation to unequal allocation, variable baseline risk, heterogeneous
+effects and method-specific failures before making broader
+conclusions.</p>
+<h2 id="r-implementation">13.8 R implementation</h2>
+<p>Use the supplied <code>rare-data.csv</code> and <code>rare.R</code>.
+The following code computes the uncorrected MH point estimate and Peto
+estimate directly.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">&#39;rare-data.csv&#39;</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">with</span>(x, {</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  N <span class="ot">&lt;-</span> a<span class="sc">+</span>b<span class="sc">+</span>c<span class="sc">+</span>d</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  mh <span class="ot">&lt;-</span> <span class="fu">sum</span>(a<span class="sc">*</span>d<span class="sc">/</span>N)<span class="sc">/</span><span class="fu">sum</span>(b<span class="sc">*</span>c<span class="sc">/</span>N)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  E <span class="ot">&lt;-</span> (a<span class="sc">+</span>b)<span class="sc">*</span>(a<span class="sc">+</span>c)<span class="sc">/</span>N</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  V <span class="ot">&lt;-</span> (a<span class="sc">+</span>b)<span class="sc">*</span>(c<span class="sc">+</span>d)<span class="sc">*</span>(a<span class="sc">+</span>c)<span class="sc">*</span>(b<span class="sc">+</span>d)<span class="sc">/</span>(N<span class="sc">^</span><span class="dv">2</span><span class="sc">*</span>(N<span class="dv">-1</span>))</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  beta <span class="ot">&lt;-</span> <span class="fu">sum</span>(a<span class="sc">-</span>E)<span class="sc">/</span><span class="fu">sum</span>(V)</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">print</span>(<span class="fu">c</span>(<span class="at">MH=</span>mh, <span class="at">Peto=</span><span class="fu">exp</span>(beta)))</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">print</span>(<span class="fu">exp</span>(beta<span class="sc">+</span><span class="fu">c</span>(<span class="sc">-</span><span class="dv">1</span>,<span class="dv">1</span>)<span class="sc">*</span><span class="fu">qnorm</span>(.<span class="dv">975</span>)<span class="sc">/</span><span class="fu">sqrt</span>(<span class="fu">sum</span>(V))))</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>})</span></code></pre></div>
+<p>The <code>metafor</code> package provides <code>rma.mh</code>,
+<code>rma.peto</code> and <code>rma.glmm</code>. Inspect the installed
+help pages for correction, exclusion and model options. Explicitly
+document the treatment direction, zero-cell policy, estimator and
+convergence diagnostics. Do not assume defaults reproduce the teaching
+convention.</p>
+<h2 id="jasp-implementation">13.9 JASP implementation</h2>
+<p>Import the original counts, verify arm totals and identify zero
+cells. If the installed meta-analysis module accepts only effect
+estimates and standard errors, use the corrected log OR and its standard
+error from R, with double-zero studies explicitly excluded. Select a
+common-effect model to reproduce the corrected IV example. Exponentiate
+the pooled log OR and its limits if necessary. Availability of raw-count
+MH, Peto and binomial mixed models varies by version; do not substitute
+generic inverse variance and label it MH. Use R for methods not
+available in the installed version.</p>
+<h2 id="interactive-laboratory-and-reporting">13.10 Interactive
+laboratory and reporting</h2>
+<p>Open <a href="rare-lab.html">the continuity correction
+laboratory</a>. Change the correction and observe the pooled OR. Compare
+it with the unchanged MH estimate. Explain why a numerical correction is
+not a new observation. In a report, provide raw event counts, the effect
+scale, zero-event handling, model and estimator, uncertainty intervals,
+and sensitivity analyses. For absolute safety questions consider
+baseline risks and risk differences separately; relative and absolute
+effects answer different questions.</p>
+<h2 id="summary-and-exercises">Summary and exercises</h2>
+<p>Sparse binary outcomes require attention to the likelihood, estimand
+and handling of zeros. A finite estimate is not necessarily reliable.
+The following exercises use the hypothetical data above.</p>
+<ol type="1">
+<li>Identify single-zero and double-zero studies.</li>
+<li>Calculate the uncorrected OR for C.</li>
+<li>Calculate the corrected OR for A with h=0.5.</li>
+<li>Repeat with h=1.</li>
+<li>Explain why D supplies no conditional OR information.</li>
+<li>Compute the MH numerator and denominator contributions for C.</li>
+<li>Calculate Peto’s expected treatment events in A.</li>
+<li>Calculate its hypergeometric variance.</li>
+<li>Explain why Peto can be unreliable under unequal allocation.</li>
+<li>Derive the binomial upper bound for zero events in 100
+participants.</li>
+<li>Calculate treatment risk for control risk 0.005 and OR 2.</li>
+<li>Explain why conditional simulation medians are not bias
+estimates.</li>
+<li>Propose an unequal-allocation simulation.</li>
+<li>Explain separation in a logistic model.</li>
+<li>Distinguish a common OR from a random-effects mean log OR.</li>
+<li>Write a transparent zero-event analysis plan.</li>
+</ol>
+<h2
+id="advanced-workshop-conditional-likelihood-for-sparse-events">Advanced
+workshop: conditional likelihood for sparse events</h2>
+<p>For a study with fixed treatment and control sample sizes
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mn>1</mn></msub><mo>,</mo><msub><mi>n</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">n_1,n_0</annotation></semantics></math>,
+condition on the total number of events
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math>.
+Under a common odds ratio
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ψ</mi><annotation encoding="application/x-tex">\psi</annotation></semantics></math>,
+the probability of observing
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>
+treatment events is proportional to</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mfrac linethickness="0"><msub><mi>n</mi><mn>1</mn></msub><mi>a</mi></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mfrac linethickness="0"><msub><mi>n</mi><mn>0</mn></msub><mrow><mi>m</mi><mo>−</mo><mi>a</mi></mrow></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><msup><mi>ψ</mi><mi>a</mi></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">\binom{n_1}{a}\binom{n_0}{m-a}\psi^a.</annotation></semantics></math></p>
+<p>The denominator sums these terms over all feasible values from
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>max</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mi>m</mi><mo>−</mo><msub><mi>n</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\max(0,m-n_0)</annotation></semantics></math>
+to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>min</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>n</mi><mn>1</mn></msub><mo>,</mo><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\min(n_1,m)</annotation></semantics></math>.
+Writing
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>η</mi><mo>=</mo><mo>log</mo><mi>ψ</mi></mrow><annotation encoding="application/x-tex">\eta=\log\psi</annotation></semantics></math>,
+differentiation of the conditional log likelihood yields score
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>−</mo><msub><mi>E</mi><mi>η</mi></msub><mrow><mo stretchy="true" form="prefix">[</mo><mi>A</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">a-E_\eta[A]</annotation></semantics></math>
+and information
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>Var</mo><mi>η</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>A</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\operatorname{Var}_\eta(A)</annotation></semantics></math>.
+Across independent studies, scores and information add. A double-zero
+study has only one possible allocation, so its conditional likelihood is
+constant. This does not imply that double-zero studies contain no
+information about absolute risk.</p>
+<h3 id="worked-example-one-event-in-a-balanced-trial">Worked example:
+one event in a balanced trial</h3>
+<p>With 100 participants in each arm and exactly one event, the
+probability it occurs in the treatment arm is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ψ</mi><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>ψ</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\psi/(1+\psi)</annotation></semantics></math>.
+If the event occurs in control, the conditional likelihood decreases as
+the odds ratio increases. Across five such independent balanced trials,
+with one treatment event and four control events, the conditional
+likelihood is proportional to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ψ</mi><mi>/</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>ψ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>5</mn></msup></mrow><annotation encoding="application/x-tex">\psi/(1+\psi)^5</annotation></semantics></math>.
+Its maximum is at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ψ</mi><mo>=</mo><mn>1</mn><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">\psi=1/4</annotation></semantics></math>.
+If every event is in control, the maximum is on the boundary at zero;
+ordinary Wald inference is unreliable.</p>
+<figure>
+<img src="part3-rare.png"
+alt="Conditional likelihood for five balanced one-event trials." />
+<figcaption aria-hidden="true">Conditional likelihood for five balanced
+one-event trials.</figcaption>
+</figure>
+<p>A binomial model that does not condition on total events can retain
+double-zero trials, but its inference depends on assumptions about
+baseline risks, treatment effects and their distributions. The
+conditional and unconditional likelihoods answer related but not
+identical questions. Avoid adding a continuity correction without
+documenting the rule and checking sensitivity.</p>
+<h3 id="workshop-exercises">Workshop exercises</h3>
+<ol type="1">
+<li>Derive the conditional probability of a treatment event when
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mn>1</mn></msub><mo>=</mo><mn>200</mn></mrow><annotation encoding="application/x-tex">n_1=200</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mn>0</mn></msub><mo>=</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">n_0=100</annotation></semantics></math>,
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">m=1</annotation></semantics></math>.</li>
+<li>For five balanced one-event trials with two treatment events,
+calculate the conditional MLE.</li>
+<li>Explain why a double-zero study contributes no conditional
+information on the odds ratio.</li>
+<li>Explain why an unconditional hierarchical model can be sensitive to
+its baseline-risk assumptions.</li>
+</ol>
+<h2
+id="second-pass-workshop-unequal-allocation-and-one-event-trials">Second-pass
+workshop: unequal allocation and one-event trials</h2>
+<p>Condition on exactly one event in a trial with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mi>T</mi></msub><annotation encoding="application/x-tex">n_T</annotation></semantics></math>
+treated and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mi>C</mi></msub><annotation encoding="application/x-tex">n_C</annotation></semantics></math>
+control participants. Under a common odds ratio
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ψ</mi><annotation encoding="application/x-tex">\psi</annotation></semantics></math>,
+the conditional probability that the event occurs in treatment is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>ψ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mrow><msub><mi>n</mi><mi>T</mi></msub><mi>ψ</mi></mrow><mrow><msub><mi>n</mi><mi>C</mi></msub><mo>+</mo><msub><mi>n</mi><mi>T</mi></msub><mi>ψ</mi></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">p(\psi)=\frac{n_T\psi}{n_C+n_T\psi}.</annotation></semantics></math></p>
+<p>For independent one-event trials with a common allocation ratio
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><msub><mi>n</mi><mi>T</mi></msub><mi>/</mi><msub><mi>n</mi><mi>C</mi></msub></mrow><annotation encoding="application/x-tex">r=n_T/n_C</annotation></semantics></math>,
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>
+treatment events among
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>
+trials, the conditional likelihood is proportional to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>p</mi><mi>a</mi></msup><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>K</mi><mo>−</mo><mi>a</mi></mrow></msup></mrow><annotation encoding="application/x-tex">p^a(1-p)^{K-a}</annotation></semantics></math>.
+Its interior maximizer is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>ψ</mi><mo accent="true">̂</mo></mover><mo>=</mo><mi>a</mi><mi>/</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>r</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>K</mi><mo>−</mo><mi>a</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">\widehat\psi=a/[r(K-a)]</annotation></semantics></math>.
+At zero or all treatment events the maximizer is on the boundary. This
+is a deliberately restricted likelihood example, not a general estimator
+for arbitrary sparse trials.</p>
+<p>With six trials allocated 2:1 and two treatment events, the estimate
+is 0.25. Under equal allocation the same event counts would yield 0.5.
+The allocation ratio matters even though each trial has only one event.
+Double-zero trials contribute no information to this conditional
+likelihood; they can inform absolute risk under other models.</p>
+<p><strong>Exercise 13E.</strong> Find the conditional estimate for
+three treatment events among eight trials with allocation ratio 1:2.
+Explain why adding a continuity correction changes the estimand’s
+numerical estimator rather than adding observed events.</p>
+<h2 id="suggested-readings">Suggested readings</h2>
+<p>Mantel and Haenszel (1959), <em>Statistical aspects of the analysis
+of data from retrospective studies of disease</em>. Sweeting, Sutton and
+Lambert (2004), <em>What to add to nothing? Use and avoidance of
+continuity corrections in meta-analysis of sparse data</em>. Bradburn et
+al. (2007), <em>Much ado about nothing: a comparison of the performance
+of meta-analytical methods with rare events</em>. Cochrane Handbook,
+chapter on analysing data and undertaking meta-analyses. Bibliographic
+details to be reconciled during editorial review.</p>
+<div class="page-nav"><a href="chapter-12.html">← Previous</a><a href="chapter-14.html">Next →</a></div><footer>Abraham Ayebo · Meta-Analysis Made Practical, Volume II · Reader review edition</footer></main></body></html>

@@ -1,0 +1,1275 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Chapter 1. From Meta-Analysis to Structural Equation Modeling | Meta-Analysis Made Practical</title><link rel="stylesheet" href="book.css"></head><body><a class="skip" href="#content">Skip to content</a><aside><a class="brand" href="index.html">Meta-Analysis Made Practical<span>Volume V · Meta-Analytic Structural Equation Modeling</span></a><nav aria-label="Book contents"><section><h2>Start</h2><a href="index.html">Preface</a><a href="contents.html">Table of contents</a><a href="copyright.html">Publication information</a><a href="notation.html">Notation and abbreviations</a><a href="acknowledgments.html">Acknowledgments</a><a href="series.html">About the series</a></section><section><h2>Foundations of Structural Equation Modeling</h2><a href="part-1.html">Part introduction</a><a href="chapter-01.html" aria-current="page">1. From Meta-Analysis to Structural Equation Modeling</a><a href="chapter-02.html">2. Correlation, Covariance and Matrix Algebra</a><a href="chapter-03.html">3. Path Analysis and Recursive Structural Models</a><a href="chapter-04.html">4. Latent Variables and Confirmatory Factor Analysis</a><a href="chapter-05.html">5. Identification, Estimation and Model Fit</a></section><section><h2>Synthesizing Correlation and Covariance Matrices</h2><a href="part-2.html">Part introduction</a><a href="chapter-06.html">6. Systematic Review and Data Extraction for MASEM</a><a href="chapter-07.html">7. Correlation Effect Sizes and Sampling Distributions</a><a href="chapter-08.html">8. Dependence Among Correlations</a><a href="chapter-09.html">9. Common-Effect Multivariate Meta-Analysis</a><a href="chapter-10.html">10. Random-Effects Multivariate Meta-Analysis and Missing Matrices</a></section><section><h2>Two-Stage and One-Stage MASEM</h2><a href="part-3.html">Part introduction</a><a href="chapter-11.html">11. Two-Stage MASEM: Stage 1, Common-Effect Synthesis</a><a href="chapter-12.html">12. Two-Stage MASEM: Stage 1, Random-Effects Synthesis</a><a href="chapter-13.html">13. Two-Stage MASEM: Stage 2, Structural Model Fitting</a><a href="chapter-14.html">14. One-Stage Meta-Analytic Structural Equation Modeling</a><a href="chapter-15.html">15. Comparing MASEM Estimators and Model Specifications</a></section><section><h2>Advanced Models and Robustness</h2><a href="part-4.html">Part introduction</a><a href="chapter-16.html">16. Meta-Analytic Mediation and Indirect Effects</a><a href="chapter-17.html">17. Moderation and Subgroup MASEM</a><a href="chapter-18.html">18. Meta-Analytic Factor Analysis and Measurement Invariance</a><a href="chapter-19.html">19. Multilevel Evidence, Overlapping Samples and Complex Dependence</a><a href="chapter-20.html">20. Model Diagnostics, Bias and Sensitivity Analysis</a></section><section><h2>Research Workflows and Reproducible Capstones</h2><a href="part-5.html">Part introduction</a><a href="chapter-21.html">21. Bayesian MASEM and Prior Sensitivity</a><a href="chapter-22.html">22. Educational Research Capstone: Motivation and Achievement</a><a href="chapter-23.html">23. Health and Behavioral Sciences Capstone: Psychosocial Pathways</a><a href="chapter-24.html">24. Reporting, Reproducibility and Independent Research Projects</a></section><section><h2>Appendices</h2><a href="appendix-a.html">A. Matrix Algebra and Probability Reference</a><a href="appendix-b.html">B. SEM Notation, Identification and Fit</a><a href="appendix-c.html">C. Correlation Extraction and Harmonization Templates</a><a href="appendix-d.html">D. R, lavaan, OpenMx and metaSEM Setup</a><a href="appendix-e.html">E. Sampling Covariance and Simulation Reference</a><a href="appendix-f.html">F. TSSEM and One-Stage Modeling Workflow Recipes</a><a href="appendix-g.html">Appendix G: Bayesian and Sensitivity-Analysis Reference</a><a href="appendix-h.html">H. Reproducibility, Glossary and Reporting Checklist</a></section><section><h2>Resources</h2><a href="laboratories.html">Laboratory and resource directory</a><a href="glossary.html">Glossary</a><a href="references.html">Consolidated references</a><a href="subject-index.html">Subject index</a><a href="about-author.html">About the author</a></section></nav></aside><main id="content"><h1
+id="chapter-1.-from-meta-analysis-to-structural-equation-modeling">Chapter
+1. From Meta-Analysis to Structural Equation Modeling</h1>
+<h2 id="a-motivating-question">A motivating question</h2>
+<p>Imagine that a research team wishes to understand academic
+achievement. Its conceptual framework links a student’s confidence in
+being able to learn, engagement with learning activities, and
+achievement on an assessment. The team finds many studies that report
+associations between these constructs. Some include all three variables;
+others report only two. The studies differ in their sample sizes,
+populations, instruments, and settings. The question is no longer merely
+whether self-efficacy and achievement are positively associated. The
+team wants to evaluate the pattern of relationships across the evidence
+and investigate whether a model involving engagement provides an
+adequate account of the observed associations.</p>
+<p>A pairwise meta-analysis of self-efficacy and achievement answers an
+important but narrower question. Additional pairwise syntheses of
+self-efficacy and engagement, and of engagement and achievement, would
+provide more information. Yet these three results are not necessarily
+independent: the same participants may contribute to each correlation.
+Moreover, the conditional relationship between engagement and
+achievement after accounting for self-efficacy is not generally the
+zero-order correlation between engagement and achievement. If several
+different theories are compatible with the same pattern of correlations,
+a statistical fit alone cannot establish which theory explains the
+relationships.</p>
+<p>This is the point at which <strong>meta-analytic structural equation
+modeling (MASEM)</strong> becomes relevant. MASEM links the synthesis of
+correlation or covariance information from multiple studies to
+statistical models of the joint relationships among measured or latent
+variables. The approach can allow researchers to address a model-based
+question that is not fully answered by a collection of separate
+meta-analyses. Cheung and Chan (2005) established a two-stage framework
+for this purpose; subsequent developments include random-effects
+approaches and study-level moderator models (Cheung, 2015; Jak &amp;
+Cheung, 2020). We will develop these methods progressively, beginning
+with the mathematical ideas that they share.</p>
+<p>All datasets, study identifiers and results in this chapter are
+synthetic. They do not represent empirical findings about any school,
+student or patient, and they do not justify instructional or clinical
+interventions. Our objective is to understand the statistical
+reasoning.</p>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>After completing this chapter, readers should be able to:</p>
+<ol type="1">
+<li>Distinguish a scalar meta-analysis, multivariate meta-analysis,
+single-study SEM and MASEM.</li>
+<li>Represent several correlations from one sample using a correlation
+matrix and a vector of its distinct off-diagonal entries.</li>
+<li>Explain why individually plausible correlations must also satisfy
+joint matrix constraints.</li>
+<li>Derive the standardized regression paths, indirect association and
+residual variances for a three-variable recursive model.</li>
+<li>Distinguish a saturated descriptive decomposition from an
+overidentified structural model with testable restrictions.</li>
+<li>Calculate illustrative pairwise common-effect summaries on the
+Fisher transformation scale and interpret their limitations.</li>
+<li>Explain differences between structural parameters of a pooled matrix
+and averages of study-specific parameters.</li>
+<li>Outline the two-stage and one-stage MASEM strategies without
+treating them as interchangeable.</li>
+<li>Inspect and reproduce the synthetic matrix calculations in base R
+and an interactive laboratory.</li>
+</ol>
+<h2 id="what-changes-when-the-scientific-question-is-multivariate">1.1
+What changes when the scientific question is multivariate?</h2>
+<p>The earlier volumes consider situations in which each study may
+contribute an estimate of a population quantity such as a treatment
+contrast or a correlation. Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>y</mi><mi>i</mi></msub><annotation encoding="application/x-tex">y_i</annotation></semantics></math>
+denote the estimate reported by study
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>,
+and let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mi>i</mi></msub><annotation encoding="application/x-tex">v_i</annotation></semantics></math>
+be its sampling variance. A simplified common-effect model for
+independent studies is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>i</mi></msub><mo>=</mo><mi>μ</mi><mo>+</mo><msub><mi>e</mi><mi>i</mi></msub><mo>,</mo><mspace width="2.0em"></mspace><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>e</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0</mn><mo>,</mo><mspace width="2.0em"></mspace><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>e</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mi>v</mi><mi>i</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+y_i = \mu + e_i,\qquad E(e_i)=0,\qquad \operatorname{Var}(e_i)=v_i.
+</annotation></semantics></math></p>
+<p>The inverse-variance estimator minimizes the weighted sum of squared
+discrepancies between the observed effects and a common mean. When there
+is variation in the underlying study effects, a random-effects model
+adds a study-specific deviation, often denoted by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>u</mi><mi>i</mi></msub><annotation encoding="application/x-tex">u_i</annotation></semantics></math>,
+with variance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>τ</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\tau^2</annotation></semantics></math>.
+The observed differences then arise from both sampling and between-study
+variation.</p>
+<p>Now suppose that study
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>
+reports three correlations:</p>
+<ul>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mrow><mi>X</mi><mi>M</mi><mo>,</mo><mi>i</mi></mrow></msub><annotation encoding="application/x-tex">r_{XM,i}</annotation></semantics></math>,
+between self-efficacy
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math>)
+and engagement
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>);</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mrow><mi>X</mi><mi>Y</mi><mo>,</mo><mi>i</mi></mrow></msub><annotation encoding="application/x-tex">r_{XY,i}</annotation></semantics></math>,
+between self-efficacy
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math>)
+and achievement
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Y</mi><annotation encoding="application/x-tex">Y</annotation></semantics></math>);</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mrow><mi>M</mi><mi>Y</mi><mo>,</mo><mi>i</mi></mrow></msub><annotation encoding="application/x-tex">r_{MY,i}</annotation></semantics></math>,
+between engagement
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>)
+and achievement
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Y</mi><annotation encoding="application/x-tex">Y</annotation></semantics></math>).</li>
+</ul>
+<p>The observed result is no longer adequately represented by a single
+number. In this setting, the scientific interpretation depends on the
+correlations taken together. The researcher must decide whether to
+synthesize associations separately, synthesize all of them jointly, or
+impose a structural model on the synthesized information.</p>
+<p>Consider an example entirely apart from education: a study of symptom
+distress, social support, and health-related quality of life. If support
+and distress are correlated, a marginal association between support and
+quality of life may differ from the relationship conditional on
+distress. A multi-variable model can express this distinction. It does
+not, however, identify the consequences of changing social support
+without assumptions about temporality, confounding, measurement, and the
+design producing the data.</p>
+<p>The same distinction applies to a meta-analysis. A statistical
+association at the study-summary level does not become a causal effect
+simply because many studies contribute to its estimation.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Method</th>
+<th style="text-align: left;">Principal input</th>
+<th style="text-align: left;">Typical question</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Pairwise meta-analysis</td>
+<td style="text-align: left;">One effect per independent sample</td>
+<td style="text-align: left;">What is the average X–Y association?</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Multivariate meta-analysis</td>
+<td style="text-align: left;">Vector of related effects and their
+sampling covariance</td>
+<td style="text-align: left;">What joint pattern of associations is
+supported?</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Ordinary SEM</td>
+<td style="text-align: left;">Individual-level data or a single sample
+covariance matrix</td>
+<td style="text-align: left;">How adequately does a proposed model
+describe these data?</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">MASEM</td>
+<td style="text-align: left;">Correlation or covariance information
+across studies</td>
+<td style="text-align: left;">How adequately does a structural model
+describe the synthesized associations?</td>
+</tr>
+</tbody>
+</table>
+<p>These distinctions concern the data and estimand rather than the name
+of a software package. SEM can also be used as a framework for fitting
+traditional meta-analysis models, as discussed by Cheung (2015). This
+volume emphasizes the more specific task of fitting models of
+relationships among variables to correlation or covariance information
+across studies.</p>
+<h3 id="measurement-and-structural-components">Measurement and
+structural components</h3>
+<p>Structural equation modeling is a family of models. In an
+observed-variable path model, each variable in a diagram is represented
+by a measured quantity. In a latent-variable model, a theoretical
+construct is represented by a factor that is not directly observed. The
+measurement model specifies how the factor is related to its indicators.
+The structural model specifies relationships among factors or observed
+variables.</p>
+<p>A simple path analysis does not require latent variables. It is
+pedagogically useful because the mathematics can be developed using
+ordinary regression and correlation algebra. Later chapters will add
+latent variables, measurement error, model constraints, and the
+evaluation of model fit. Rosseel (2012) provides a foundation for the R
+implementation of ordinary SEM using lavaan.</p>
+<h2 id="from-three-correlations-to-a-matrix">1.2 From three correlations
+to a matrix</h2>
+<p>Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Y</mi><annotation encoding="application/x-tex">Y</annotation></semantics></math>
+be continuous variables standardized to have mean zero and variance one.
+In a single sample containing measurements on all three, the sample
+correlation matrix is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>x</mi></mtd><mtd columnalign="center" style="text-align: center"><mi>y</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>x</mi></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>z</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>y</mi></mtd><mtd columnalign="center" style="text-align: center"><mi>z</mi></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>,</mo><mi>z</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>r</mi><mrow><mi>X</mi><mi>M</mi></mrow></msub><mo>,</mo><msub><mi>r</mi><mrow><mi>X</mi><mi>Y</mi></mrow></msub><mo>,</mo><msub><mi>r</mi><mrow><mi>M</mi><mi>Y</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+R = \begin{pmatrix}
+1 &amp; x &amp; y\\
+x &amp; 1 &amp; z\\
+y &amp; z &amp; 1
+\end{pmatrix},\qquad
+(x,y,z)=(r_{XM},r_{XY},r_{MY}).
+</annotation></semantics></math></p>
+<p>In the notation above, lowercase
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>,</mo><mi>y</mi><mo>,</mo><mi>z</mi></mrow><annotation encoding="application/x-tex">x,y,z</annotation></semantics></math>
+denote numerical correlation entries, not individual observations. By
+definition the diagonal entries are one, and symmetry means the lower
+and upper triangular parts contain the same pairwise information. The
+vector
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐫</mi><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>,</mo><mi>z</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">\mathbf r=(x,y,z)^T</annotation></semantics></math>
+records each distinct off-diagonal correlation once. With
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>
+variables, the corresponding vector contains
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>p</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">p(p-1)/2</annotation></semantics></math>
+distinct off-diagonal correlations. For example, a model involving six
+variables has 15 such entries, rather than six.</p>
+<p>If the variables have different measurement units, the covariance
+matrix
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>
+contains their variances on its diagonal and their covariances off the
+diagonal. Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math>
+be the diagonal matrix of sample standard deviations. When every
+standard deviation is positive,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>=</mo><msup><mi>D</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>S</mi><msup><mi>D</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+R=D^{-1} S D^{-1}.
+</annotation></semantics></math></p>
+<p>Correlation synthesis discards information about marginal variation
+in the original units. Covariance synthesis may preserve that variation
+but requires meaningful harmonization of scales. Choosing one rather
+than the other changes the statistical question. For now, we work with
+standardized correlations.</p>
+<h3 id="a-matrix-condition-that-cannot-be-ignored">A matrix condition
+that cannot be ignored</h3>
+<p>If
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi><annotation encoding="application/x-tex">R</annotation></semantics></math>
+is a valid correlation matrix then every linear combination of the
+standardized variables must have nonnegative variance. For any real
+coefficient vector
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐭</mi><annotation encoding="application/x-tex">\mathbf t</annotation></semantics></math>,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>t</mi><mn>1</mn></msub><mi>X</mi><mo>+</mo><msub><mi>t</mi><mn>2</mn></msub><mi>M</mi><mo>+</mo><msub><mi>t</mi><mn>3</mn></msub><mi>Y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mi>𝐭</mi><mi>T</mi></msup><mi>R</mi><mi>𝐭</mi><mo>≥</mo><mn>0</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\operatorname{Var}(t_1X+t_2M+t_3Y)=\mathbf t^T R\mathbf t\geq 0.
+</annotation></semantics></math></p>
+<p>This property is called positive semidefiniteness. If the variance is
+positive for every nonzero vector, the matrix is positive definite.
+Positive definiteness rules out exact linear dependence and is needed
+for the ordinary inverse-based path calculations used in this chapter. A
+singular but valid positive-semidefinite matrix needs special treatment,
+not forced inversion.</p>
+<p>For three variables, the determinant is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>det</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>R</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>1</mn><mo>+</mo><mn>2</mn><mi>x</mi><mi>y</mi><mi>z</mi><mo>−</mo><msup><mi>x</mi><mn>2</mn></msup><mo>−</mo><msup><mi>y</mi><mn>2</mn></msup><mo>−</mo><msup><mi>z</mi><mn>2</mn></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\det(R)=1+2xyz-x^2-y^2-z^2.
+</annotation></semantics></math></p>
+<p>If each correlation lies strictly between minus one and one, and the
+determinant is positive, the matrix is positive definite by the leading
+principal minor criterion. Rearranging the determinant yields</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>det</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>R</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msup><mi>x</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msup><mi>y</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>z</mi><mo>−</mo><mi>x</mi><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\det(R)=(1-x^2)(1-y^2)-(z-xy)^2.
+</annotation></semantics></math></p>
+<p>Consequently the third correlation must satisfy</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mi>y</mi><mo>−</mo><msqrt><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msup><mi>x</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msup><mi>y</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow></msqrt><mo>&lt;</mo><mi>z</mi><mo>&lt;</mo><mi>x</mi><mi>y</mi><mo>+</mo><msqrt><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msup><mi>x</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msup><mi>y</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow></msqrt></mrow><annotation encoding="application/x-tex">
+xy-\sqrt{(1-x^2)(1-y^2)}
+&lt;z&lt;
+xy+\sqrt{(1-x^2)(1-y^2)}
+</annotation></semantics></math></p>
+<p>for strict positive definiteness, given
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">|</mo><mi>x</mi><mo stretchy="true" form="postfix">|</mo></mrow><mo>&lt;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">|x|&lt;1</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">|</mo><mi>y</mi><mo stretchy="true" form="postfix">|</mo></mrow><mo>&lt;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">|y|&lt;1</annotation></semantics></math>.</p>
+<p><strong>Worked example 1.1 — Incompatible correlations.</strong>
+Suppose three independent groups of papers, each using a different pair
+of variables, gave hypothetical summary correlations
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mrow><mi>X</mi><mi>M</mi></mrow></msub><mo>=</mo><mn>0.90</mn></mrow><annotation encoding="application/x-tex">r_{XM}=0.90</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mrow><mi>X</mi><mi>Y</mi></mrow></msub><mo>=</mo><mn>0.90</mn></mrow><annotation encoding="application/x-tex">r_{XY}=0.90</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mrow><mi>M</mi><mi>Y</mi></mrow></msub><mo>=</mo><mi>−</mi><mn>0.90</mn></mrow><annotation encoding="application/x-tex">r_{MY}=-0.90</annotation></semantics></math>.
+Each number is a plausible correlation considered by itself.
+However,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>det</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>R</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>1</mn><mo>+</mo><mn>2</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.9</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.9</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>0.9</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mn>3</mn><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.9</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo>=</mo><mi>−</mi><mn>2.888</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\det(R)=1+2(0.9)(0.9)(-0.9)-3(0.9)^2=-2.888.
+</annotation></semantics></math></p>
+<p>The resulting matrix cannot be a correlation matrix of any joint set
+of the three variables. With the first two correlations fixed at 0.90,
+the third must exceed
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.81</mn><mo>−</mo><mn>0.19</mn><mo>=</mo><mn>0.62</mn></mrow><annotation encoding="application/x-tex">0.81-0.19=0.62</annotation></semantics></math>
+for positive definiteness. Combining correlation entries from
+inconsistent sources may therefore create an impossible matrix even
+though no individual correlation exceeds one in absolute value.</p>
+<p>The example is deliberately extreme; the danger is not limited to
+extreme values. Varying sample sizes, pairwise deletion, measurement
+differences or the separate weighting of different correlations can
+cause incompatibility. A small negative eigenvalue can also arise from
+rounding, and must be investigated in context. A matrix-validity
+correction changes its entries. Reporting only the corrected matrix
+without recording the original inputs and the correction would conceal
+an important analytical decision.</p>
+<h2 id="a-three-variable-structural-model">1.3 A three-variable
+structural model</h2>
+<p>Assume for illustration that the standardized variables satisfy the
+recursive linear equations</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>=</mo><mi>a</mi><mi>X</mi><mo>+</mo><msub><mi>ε</mi><mi>M</mi></msub><mo>,</mo><mspace width="2.0em"></mspace><mi>Y</mi><mo>=</mo><mi>c</mi><mi>′</mi><mi>X</mi><mo>+</mo><mi>b</mi><mi>M</mi><mo>+</mo><msub><mi>ε</mi><mi>Y</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+M=aX+\varepsilon_M,
+\qquad
+Y=c&#39;X+bM+\varepsilon_Y.
+</annotation></semantics></math></p>
+<p>Use the usual regression moment conditions:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Cov</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>X</mi><mo>,</mo><msub><mi>ε</mi><mi>M</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\operatorname{Cov}(X,\varepsilon_M)=0</annotation></semantics></math>,
+and the residual
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ε</mi><mi>Y</mi></msub><annotation encoding="application/x-tex">\varepsilon_Y</annotation></semantics></math>
+is uncorrelated with both
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>.
+In particular it is uncorrelated with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ε</mi><mi>M</mi></msub><mo>=</mo><mi>M</mi><mo>−</mo><mi>a</mi><mi>X</mi></mrow><annotation encoding="application/x-tex">\varepsilon_M=M-aX</annotation></semantics></math>.
+For ordinary least squares these are projection identities; a causal
+interpretation requires substantially stronger conditions.</p>
+<p>The symbol
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>
+denotes the standardized slope of engagement on self-efficacy,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>
+the slope of achievement on engagement conditional on self-efficacy, and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mi>′</mi></mrow><annotation encoding="application/x-tex">c&#39;</annotation></semantics></math>
+the slope of achievement on self-efficacy conditional on engagement.
+Since the variables have variance one, the first equation implies</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mrow><mi>X</mi><mi>M</mi></mrow></msub><mo>=</mo><mi>a</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+r_{XM}=a.
+</annotation></semantics></math></p>
+<p>Taking the covariance of the second equation with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math>
+yields</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mrow><mi>X</mi><mi>Y</mi></mrow></msub><mo>=</mo><mi>c</mi><mi>′</mi><mo>+</mo><mi>a</mi><mi>b</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+r_{XY}=c&#39;+ab.
+</annotation></semantics></math></p>
+<p>Taking its covariance with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>
+yields</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mrow><mi>M</mi><mi>Y</mi></mrow></msub><mo>=</mo><mi>a</mi><mi>c</mi><mi>′</mi><mo>+</mo><mi>b</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+r_{MY}=ac&#39;+b.
+</annotation></semantics></math></p>
+<p>These moment equations show that the slope describing engagement and
+achievement after accounting for self-efficacy is not simply their
+correlation. The covariance of the two predictors contributes to the
+marginal relationship.</p>
+<h3 id="solving-for-the-path-coefficients">Solving for the path
+coefficients</h3>
+<p>Substitute
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mi>x</mi></mrow><annotation encoding="application/x-tex">a=x</annotation></semantics></math>
+and write the last two moment equations as a simultaneous linear
+system:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>x</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>x</mi></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mi>c</mi><mi>′</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>b</mi></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mi>y</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>z</mi></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\begin{pmatrix}1&amp;x\\x&amp;1\end{pmatrix}
+\begin{pmatrix}c&#39;\\b\end{pmatrix}
+=
+\begin{pmatrix}y\\z\end{pmatrix}.
+</annotation></semantics></math></p>
+<p>When
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">|</mo><mi>x</mi><mo stretchy="true" form="postfix">|</mo></mrow><mo>&lt;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">|x|&lt;1</annotation></semantics></math>,
+the inverse of the predictor correlation matrix is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mn>1</mn><mrow><mn>1</mn><mo>−</mo><msup><mi>x</mi><mn>2</mn></msup></mrow></mfrac><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>−</mi><mi>x</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mi>x</mi></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\frac{1}{1-x^2}
+\begin{pmatrix}1&amp;-x\\-x&amp;1\end{pmatrix}.
+</annotation></semantics></math></p>
+<p>It follows that</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mi>x</mi><mo>,</mo><mspace width="2.0em"></mspace><mi>b</mi><mo>=</mo><mfrac><mrow><mi>z</mi><mo>−</mo><mi>x</mi><mi>y</mi></mrow><mrow><mn>1</mn><mo>−</mo><msup><mi>x</mi><mn>2</mn></msup></mrow></mfrac><mo>,</mo><mspace width="2.0em"></mspace><mi>c</mi><mi>′</mi><mo>=</mo><mfrac><mrow><mi>y</mi><mo>−</mo><mi>x</mi><mi>z</mi></mrow><mrow><mn>1</mn><mo>−</mo><msup><mi>x</mi><mn>2</mn></msup></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+a=x,\qquad
+b=\frac{z-xy}{1-x^2},\qquad
+c&#39;=\frac{y-xz}{1-x^2}.
+</annotation></semantics></math></p>
+<p>These are the standardized multiple-regression coefficients. The
+decomposition of the marginal X–Y association into two components is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><munder><mi>y</mi><mo accent="true">⏟</mo></munder><mtext mathvariant="normal">total</mtext></munder><mo>=</mo><munder><munder><mrow><mi>c</mi><mi>′</mi></mrow><mo accent="true">⏟</mo></munder><mtext mathvariant="normal">direct</mtext></munder><mo>+</mo><munder><munder><mrow><mi>a</mi><mi>b</mi></mrow><mo accent="true">⏟</mo></munder><mtext mathvariant="normal">indirect</mtext></munder><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\underbrace{y}_{\text{total}}
+=\underbrace{c&#39;}_{\text{direct}}
++\underbrace{ab}_{\text{indirect}}.
+</annotation></semantics></math></p>
+<p>In this chapter, “direct” and “indirect” refer to statistical paths
+in the specified linear model, not necessarily to causal effects. A
+model can describe a pattern of associations even in an entirely
+observational, cross-sectional study.</p>
+<h3 id="residual-variances-and-model-admissibility">Residual variances
+and model admissibility</h3>
+<p>The first residual variance is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><msup><mi>a</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">1-a^2</annotation></semantics></math>.
+The explained variance of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Y</mi><annotation encoding="application/x-tex">Y</annotation></semantics></math>
+in its regression on
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>
+equals</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right"><msubsup><mi>R</mi><mi>Y</mi><mn>2</mn></msubsup></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><mi>c</mi><msup><mi>′</mi><mn>2</mn></msup><mo>+</mo><msup><mi>b</mi><mn>2</mn></msup><mo>+</mo><mn>2</mn><mi>a</mi><mi>b</mi><mi>c</mi><mi>′</mi></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><mi>c</mi><mi>′</mi><msub><mi>r</mi><mrow><mi>X</mi><mi>Y</mi></mrow></msub><mo>+</mo><mi>b</mi><msub><mi>r</mi><mrow><mi>M</mi><mi>Y</mi></mrow></msub><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+R_Y^2&amp;= c&#39;^2+b^2+2abc&#39;\\
+&amp;=c&#39;r_{XY}+br_{MY}.
+\end{aligned}
+</annotation></semantics></math></p>
+<p>The second residual variance is therefore</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ψ</mi><mi>Y</mi></msub><mo>=</mo><mn>1</mn><mo>−</mo><mi>c</mi><mi>′</mi><msub><mi>r</mi><mrow><mi>X</mi><mi>Y</mi></mrow></msub><mo>−</mo><mi>b</mi><msub><mi>r</mi><mrow><mi>M</mi><mi>Y</mi></mrow></msub><mo>=</mo><mfrac><mrow><mo>det</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>R</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mn>1</mn><mo>−</mo><msup><mi>a</mi><mn>2</mn></msup></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\psi_Y=1-c&#39;r_{XY}-br_{MY}
+=\frac{\det(R)}{1-a^2}.
+</annotation></semantics></math></p>
+<p>The final identity connects the abstract positive-definiteness
+requirement to the regression decomposition: an admissible
+positive-definite
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi><annotation encoding="application/x-tex">R</annotation></semantics></math>
+implies positive residual variances. A negative residual variance in
+this setting would signal an invalid input matrix or some other problem
+in the computation. Do not interpret a negative variance as genuine
+negative uncertainty.</p>
+<h3 id="worked-example-1.2-study-e01">Worked example 1.2 — Study
+E01</h3>
+<p>The first synthetic teaching study has
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>171</mn></mrow><annotation encoding="application/x-tex">n=171</annotation></semantics></math>
+and correlations</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>0.49396019</mn><mo>,</mo><mspace width="1.0em"></mspace><mi>y</mi><mo>=</mo><mn>0.39695445</mn><mo>,</mo><mspace width="1.0em"></mspace><mi>z</mi><mo>=</mo><mn>0.49036754</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
+x=0.49396019,\quad y=0.39695445,\quad z=0.49036754.
+</annotation></semantics></math></p>
+<p>Keep the unrounded entries for computation. Substitution gives</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right"><mi>a</mi></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><mn>0.493960</mn><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"><mi>b</mi></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><mfrac><mrow><mn>0.490368</mn><mo>−</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.493960</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.396954</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mn>1</mn><mo>−</mo><msup><mn>0.493960</mn><mn>2</mn></msup></mrow></mfrac><mspace width="0.222em"></mspace></mtd><mtd columnalign="right" style="text-align: right"><mo>≈</mo><mn>0.389268</mn><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"><mi>c</mi><mi>′</mi></mtd><mtd columnalign="left" style="text-align: left"><mo>≈</mo><mn>0.204672</mn><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+a&amp;=0.493960,\\
+b&amp;=\frac{0.490368-(0.493960)(0.396954)}
+{1-0.493960^2}\
+&amp;\approx 0.389268,\\
+c&#39;&amp;\approx 0.204672.
+\end{aligned}
+</annotation></semantics></math></p>
+<p>The indirect association is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.493960</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.389268</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>≈</mo><mn>0.192283</mn></mrow><annotation encoding="application/x-tex">(0.493960)(0.389268)\approx0.192283</annotation></semantics></math>.
+Their sum is approximately 0.396954, the observed correlation between
+self-efficacy and achievement. The residual variances are 0.756003 and
+0.727870 for the first and second equations respectively (to six decimal
+places).</p>
+<figure>
+<img src="ch01-path-model.png" style="width:95.0%"
+alt="Figure 1.1. Standardized path decomposition of the synthetic sample E01. The product and sum are descriptive associations conditional on the specified model; the arrows encode a proposed direction, not demonstrated causation." />
+<figcaption aria-hidden="true">Figure 1.1. Standardized path
+decomposition of the synthetic sample E01. The product and sum are
+descriptive associations conditional on the specified model; the arrows
+encode a proposed direction, not demonstrated causation.</figcaption>
+</figure>
+<p>The conditional M–Y coefficient
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>≈</mo><mn>0.389</mn></mrow><annotation encoding="application/x-tex">b\approx0.389</annotation></semantics></math>
+is smaller than their zero-order correlation, approximately 0.490. Note
+that neither the size nor the sign of this difference is universal. It
+depends on the relationship between the predictors and their
+associations with the outcome.</p>
+<p>The model implied correlations equal the three input values. This is
+an algebraic consequence of solving the system for three free path
+coefficients from three distinct correlations, not evidence that the
+theory is correct.</p>
+<h2 id="structural-models-identification-and-fit">1.4 Structural models,
+identification and fit</h2>
+<p>A structural model describes a proposed covariance (or correlation)
+pattern. In general the researcher specifies a matrix
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Σ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝛉</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\Sigma(\boldsymbol\theta)</annotation></semantics></math>,
+where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝛉</mi><annotation encoding="application/x-tex">\boldsymbol\theta</annotation></semantics></math>
+contains the free model parameters. For our standardized path system,
+the implied correlation matrix is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝛉</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>a</mi></mtd><mtd columnalign="center" style="text-align: center"><mi>c</mi><mi>′</mi><mo>+</mo><mi>a</mi><mi>b</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>a</mi></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>a</mi><mi>c</mi><mi>′</mi><mo>+</mo><mi>b</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>c</mi><mi>′</mi><mo>+</mo><mi>a</mi><mi>b</mi></mtd><mtd columnalign="center" style="text-align: center"><mi>a</mi><mi>c</mi><mi>′</mi><mo>+</mo><mi>b</mi></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mi>𝛉</mi><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo>,</mo><mi>c</mi><mi>′</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>T</mi></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+R(\boldsymbol\theta)=
+\begin{pmatrix}
+1&amp;a&amp;c&#39;+ab\\
+a&amp;1&amp;ac&#39;+b\\
+c&#39;+ab&amp;ac&#39;+b&amp;1
+\end{pmatrix},\qquad
+\boldsymbol\theta=(a,b,c&#39;)^T.
+</annotation></semantics></math></p>
+<p>The residual variances are determined by standardization and by the
+regression moment conditions. For a positive-definite matrix we have an
+explicit inverse mapping, so the three free path coefficients are
+identified in this particular model. The model is saturated: there are
+three distinct observed off-diagonal moments and three free parameters.
+In a covariance formulation rather than a correlation formulation,
+variance parameters would also have to be accounted for. Counting
+moments and parameters is necessary but not sufficient for
+identification of a general SEM; this example avoids that complication
+because the algebra yields unique coefficients.</p>
+<p>The absence of residual discrepancy in a saturated model does not
+test a theoretical claim. A more restrictive model might hypothesize
+that the X–Y association is entirely represented through the path
+involving
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>,
+setting
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mi>′</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">c&#39;=0</annotation></semantics></math>.
+The implied correlations then satisfy</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mrow><mi>X</mi><mi>M</mi></mrow></msub><mo>=</mo><mi>a</mi><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>r</mi><mrow><mi>M</mi><mi>Y</mi></mrow></msub><mo>=</mo><mi>b</mi><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>r</mi><mrow><mi>X</mi><mi>Y</mi></mrow></msub><mo>=</mo><mi>a</mi><mi>b</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+r_{XM}=a,\qquad r_{MY}=b,\qquad r_{XY}=ab.
+</annotation></semantics></math></p>
+<p>It has two free path coefficients and three moments. Under the same
+regular identification conditions there is one overidentifying
+restriction,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mrow><mi>X</mi><mi>Y</mi></mrow></msub><mo>=</mo><msub><mi>r</mi><mrow><mi>X</mi><mi>M</mi></mrow></msub><msub><mi>r</mi><mrow><mi>M</mi><mi>Y</mi></mrow></msub></mrow><annotation encoding="application/x-tex">r_{XY}=r_{XM}r_{MY}</annotation></semantics></math>.</p>
+<p>For E01, if we anchor the first two chain relationships to the
+observed
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mrow><mi>X</mi><mi>M</mi></mrow></msub><annotation encoding="application/x-tex">r_{XM}</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mrow><mi>M</mi><mi>Y</mi></mrow></msub><annotation encoding="application/x-tex">r_{MY}</annotation></semantics></math>,
+the chain predicts
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mrow><mi>X</mi><mi>Y</mi></mrow></msub><mo>≈</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.49396</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.49037</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0.24222</mn></mrow><annotation encoding="application/x-tex">r_{XY}\approx(0.49396)(0.49037)=0.24222</annotation></semantics></math>.
+The actual X–Y correlation is 0.39695, a discrepancy of approximately
+0.15473. This is a diagnostic moment discrepancy; it is not the result
+of fitting the restricted model by maximum likelihood or weighted least
+squares, because such a fit could adjust all fitted moments. Nor is the
+discrepancy alone a significance test. Its interpretation requires joint
+sampling uncertainty, which is precisely what the later MASEM machinery
+addresses.</p>
+<p><strong>Worked example 1.3 — A hypothetical chain.</strong> Suppose
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mrow><mi>X</mi><mi>M</mi></mrow></msub><mo>=</mo><mn>0.50</mn></mrow><annotation encoding="application/x-tex">r_{XM}=0.50</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mrow><mi>X</mi><mi>Y</mi></mrow></msub><mo>=</mo><mn>0.25</mn></mrow><annotation encoding="application/x-tex">r_{XY}=0.25</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mrow><mi>M</mi><mi>Y</mi></mrow></msub><mo>=</mo><mn>0.50</mn></mrow><annotation encoding="application/x-tex">r_{MY}=0.50</annotation></semantics></math>.
+Then
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mi>b</mi><mo>=</mo><mn>0.50</mn></mrow><annotation encoding="application/x-tex">a=b=0.50</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mi>′</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">c&#39;=0</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mi>b</mi><mo>=</mo><mn>0.25</mn></mrow><annotation encoding="application/x-tex">ab=0.25</annotation></semantics></math>.
+The determinant is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msup><mn>0.50</mn><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo>=</mo><mn>0.5625</mn><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">(1-0.50^2)^2=0.5625&gt;0</annotation></semantics></math>.
+These data satisfy the chain restriction. Yet they can also be
+consistent with alternative explanations, including other orderings of
+variables. Fit cannot establish temporal direction, rule out omitted
+confounders, or prove mediation. If a scientific theory implies
+direction, measurement and timing matter independently of the fit
+statistic.</p>
+<h3 id="a-note-on-latent-constructs">A note on latent constructs</h3>
+<p>The label “self-efficacy” may represent a score derived from several
+questionnaire items. If measuring this construct via multiple
+indicators, a researcher might prefer a latent measurement model rather
+than treating a scale score as error-free. One task is then to model
+covariance among the items or scores, the other to model structural
+relationships among the factors. This expansion introduces restrictions
+on loadings, factor scales and residual variances that must be
+justified. Combining matrices across studies also demands evidence that
+apparently similar constructs are measured comparably. Chapter 4
+develops these issues before we fit latent-variable MASEM.</p>
+<h2 id="introducing-the-synthetic-education-evidence">1.5 Introducing
+the synthetic education evidence</h2>
+<p>Our starting evidence base consists of 12 fictional independent
+samples with common complete-case sample sizes for all three variables
+within each study. The data were generated from a standardized recursive
+Gaussian model with varying path coefficients and independent
+disturbances. Sample variability creates additional differences in the
+observed correlations. The fictional delivery-mode label alternates for
+demonstration only; it is not an intervention and the generator does not
+assign a causal effect to that label.</p>
+<p>The data are stored in two formats. The <a
+href="education-pilot-wide.csv">wide-format dataset</a> uses a row for
+each independent sample, and columns for sample size and the three
+correlations. The <a href="education-pilot-long.csv">long-format
+dataset</a> uses a row for each sample and variable pair. These contain
+the same observations, so transforming between them does not create
+additional evidence.</p>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Study</th>
+<th
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math></th>
+<th
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mrow><mi>X</mi><mi>M</mi></mrow></msub><annotation encoding="application/x-tex">r_{XM}</annotation></semantics></math></th>
+<th
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mrow><mi>X</mi><mi>Y</mi></mrow></msub><annotation encoding="application/x-tex">r_{XY}</annotation></semantics></math></th>
+<th
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mrow><mi>M</mi><mi>Y</mi></mrow></msub><annotation encoding="application/x-tex">r_{MY}</annotation></semantics></math></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">E01</td>
+<td style="text-align: right;">171</td>
+<td style="text-align: right;">.494</td>
+<td style="text-align: right;">.397</td>
+<td style="text-align: right;">.490</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">E02</td>
+<td style="text-align: right;">194</td>
+<td style="text-align: right;">.449</td>
+<td style="text-align: right;">.391</td>
+<td style="text-align: right;">.416</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">E03</td>
+<td style="text-align: right;">324</td>
+<td style="text-align: right;">.404</td>
+<td style="text-align: right;">.474</td>
+<td style="text-align: right;">.517</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">E04</td>
+<td style="text-align: right;">113</td>
+<td style="text-align: right;">.316</td>
+<td style="text-align: right;">.125</td>
+<td style="text-align: right;">.134</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">E05</td>
+<td style="text-align: right;">132</td>
+<td style="text-align: right;">.502</td>
+<td style="text-align: right;">.369</td>
+<td style="text-align: right;">.518</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">E06</td>
+<td style="text-align: right;">283</td>
+<td style="text-align: right;">.293</td>
+<td style="text-align: right;">.295</td>
+<td style="text-align: right;">.424</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">E07</td>
+<td style="text-align: right;">325</td>
+<td style="text-align: right;">.395</td>
+<td style="text-align: right;">.356</td>
+<td style="text-align: right;">.357</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">E08</td>
+<td style="text-align: right;">213</td>
+<td style="text-align: right;">.592</td>
+<td style="text-align: right;">.462</td>
+<td style="text-align: right;">.542</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">E09</td>
+<td style="text-align: right;">304</td>
+<td style="text-align: right;">.367</td>
+<td style="text-align: right;">.395</td>
+<td style="text-align: right;">.482</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">E10</td>
+<td style="text-align: right;">225</td>
+<td style="text-align: right;">.403</td>
+<td style="text-align: right;">.229</td>
+<td style="text-align: right;">.407</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">E11</td>
+<td style="text-align: right;">114</td>
+<td style="text-align: right;">.430</td>
+<td style="text-align: right;">.454</td>
+<td style="text-align: right;">.513</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">E12</td>
+<td style="text-align: right;">189</td>
+<td style="text-align: right;">.445</td>
+<td style="text-align: right;">.358</td>
+<td style="text-align: right;">.386</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Total</td>
+<td style="text-align: right;">2,587</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+</tr>
+</tbody>
+</table>
+<p>The full files retain eight decimal places. All matrices constructed
+from the rounded full-precision inputs are positive definite. The
+smallest eigenvalue over the 12 matrices is approximately 0.3911, so
+this dataset is comfortably away from a singular boundary. This
+convenient teaching property should not be assumed in actual
+research.</p>
+<p>The total sample size sums to 2,587 fictional observations. For each
+study, three effects may depend on the same observations. Adding the
+sample sizes of all 36 rows in the long file would yield three times the
+total and would overstate the amount of independent evidence. In
+practice, even one row per study can conceal dependence: separate
+articles may analyze the same participant cohort. Sample identifiers are
+more relevant than article identifiers for independence.</p>
+<h3 id="why-an-extraction-protocol-is-necessary">Why an extraction
+protocol is necessary</h3>
+<p>For a real synthesis, the research team would need a precise
+definition of each construct, eligible measurement instruments and
+timing. A correlation of contemporaneous self-efficacy and engagement
+does not represent the same estimand as a correlation of baseline
+self-efficacy with later engagement. Similarly, a Pearson product-moment
+correlation may not be interchangeable with a Spearman correlation, a
+covariate-adjusted partial correlation, or a correlation corrected for
+reliability.</p>
+<p>If an article reports more than one eligible association for a pair,
+the analyst should prespecify how to select or jointly model them.
+Selecting the largest available correlation may distort the synthesized
+evidence. Reporting a blank cell in a study matrix is more honest than
+silently replacing the unreported value by zero. These choices determine
+what the statistical model can meaningfully estimate.</p>
+<h2 id="a-familiar-starting-point-pairwise-synthesis">1.6 A familiar
+starting point: pairwise synthesis</h2>
+<p>Volume I introduced the correlation coefficient as an effect size,
+and Volume II established the principles of scalar synthesis. We can use
+those tools to summarize each column of the pilot separately before
+moving to multivariate modeling.</p>
+<p>For a Pearson correlation
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mi>i</mi></msub><annotation encoding="application/x-tex">r_i</annotation></semantics></math>
+with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">|</mo><msub><mi>r</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">|</mo></mrow><mo>&lt;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">|r_i|&lt;1</annotation></semantics></math>,
+Fisher’s transformation is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>z</mi><mi>i</mi></msub><mo>=</mo><mo>atanh</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>r</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo>log</mo><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mrow><mn>1</mn><mo>+</mo><msub><mi>r</mi><mi>i</mi></msub></mrow><mrow><mn>1</mn><mo>−</mo><msub><mi>r</mi><mi>i</mi></msub></mrow></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+z_i=\operatorname{atanh}(r_i)=\frac12\log\left(\frac{1+r_i}{1-r_i}\right).
+</annotation></semantics></math></p>
+<p>Under the usual approximate independent-sampling, bivariate-normal
+setting, the variance of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mi>i</mi></msub><annotation encoding="application/x-tex">z_i</annotation></semantics></math>
+is about
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>n</mi><mi>i</mi></msub><mo>−</mo><mn>3</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">1/(n_i-3)</annotation></semantics></math>.
+This approximation is not justified merely because
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mi>i</mi></msub><annotation encoding="application/x-tex">n_i</annotation></semantics></math>
+is large; sampling design and the construction of the correlation
+matter. With a common-effect model on the transformed scale, let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mi>i</mi></msub><mo>=</mo><msub><mi>n</mi><mi>i</mi></msub><mo>−</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">w_i=n_i-3</annotation></semantics></math>
+and compute</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>z</mi><mo accent="true">̂</mo></mover><mo>=</mo><mfrac><mrow><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>w</mi><mi>i</mi></msub><msub><mi>z</mi><mi>i</mi></msub></mrow><mrow><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>w</mi><mi>i</mi></msub></mrow></mfrac><mo>,</mo><mspace width="2.0em"></mspace><mi>S</mi><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><mover><mi>z</mi><mo accent="true">̂</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mn>1</mn><msqrt><mrow><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>w</mi><mi>i</mi></msub></mrow></msqrt></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\widehat z=\frac{\sum_i w_i z_i}{\sum_i w_i},
+\qquad SE(\widehat z)=\frac{1}{\sqrt{\sum_i w_i}}.
+</annotation></semantics></math></p>
+<p>Back-transform the point estimate with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>tanh</mo><mrow><mo stretchy="true" form="prefix">(</mo><mover><mi>z</mi><mo accent="true">̂</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\tanh(\widehat z)</annotation></semantics></math>.
+Transform the lower and upper endpoints of the approximate 95% normal
+interval separately. The resulting interval is ordinarily asymmetric on
+the raw correlation scale.</p>
+<p>For the X–M pair, study E01 contributes
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mn>1</mn></msub><mo>=</mo><mn>171</mn><mo>−</mo><mn>3</mn><mo>=</mo><mn>168</mn></mrow><annotation encoding="application/x-tex">w_1=171-3=168</annotation></semantics></math>.
+Its transformed correlation is approximately 0.5413. All 12 studies
+contribute a combined weight of 2,551. On the X–M transformed scale, the
+weighted estimate is 0.447105 and standard error is 0.019799. The
+inverse transformation yields a correlation of 0.419516, with
+approximate 95% interval (0.387028, 0.450965).</p>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Pair</th>
+<th style="text-align: right;">Pooled
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math></th>
+<th style="text-align: left;">Approx. 95% CI</th>
+<th
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Q</mi><annotation encoding="application/x-tex">Q</annotation></semantics></math></th>
+<th
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">X–M</td>
+<td style="text-align: right;">.4195</td>
+<td style="text-align: left;">(.3870, .4510)</td>
+<td style="text-align: right;">24.02</td>
+<td style="text-align: right;">.0126</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">X–Y</td>
+<td style="text-align: right;">.3698</td>
+<td style="text-align: left;">(.3358, .4028)</td>
+<td style="text-align: right;">24.54</td>
+<td style="text-align: right;">.0106</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">M–Y</td>
+<td style="text-align: right;">.4430</td>
+<td style="text-align: left;">(.4113, .4737)</td>
+<td style="text-align: right;">27.90</td>
+<td style="text-align: right;">.0033</td>
+</tr>
+</tbody>
+</table>
+<p>The componentwise Cochran statistic is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mo>=</mo><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>w</mi><mi>i</mi></msub><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>z</mi><mi>i</mi></msub><mo>−</mo><mover><mi>z</mi><mo accent="true">̂</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">Q=\sum_i w_i(z_i-\widehat z)^2</annotation></semantics></math>,
+compared here with a chi-square reference with 11 degrees of freedom
+under the pair-specific common-effect assumptions. Each result produces
+some evidence of heterogeneity in its own marginal analysis. The values
+do not constitute three independent heterogeneity tests because the
+components share the same studies and observations. In this setting the
+common-effect estimates and intervals are method demonstrations, not our
+final inferential conclusions. A random-effects analysis changes weights
+and the estimand.</p>
+<figure>
+<img src="ch01-pairwise-forests.png" style="width:100.0%"
+alt="Figure 1.2. Componentwise common-effect correlation summaries for 12 synthetic studies. Each study interval is calculated on the Fisher scale and back-transformed. Diamonds show pair-specific common-effect summaries; they are not a joint confidence region or a fitted MASEM." />
+<figcaption aria-hidden="true">Figure 1.2. Componentwise common-effect
+correlation summaries for 12 synthetic studies. Each study interval is
+calculated on the Fisher scale and back-transformed. Diamonds show
+pair-specific common-effect summaries; they are not a joint confidence
+region or a fitted MASEM.</figcaption>
+</figure>
+<h3 id="sampling-dependence-versus-heterogeneity">Sampling dependence
+versus heterogeneity</h3>
+<p>When a person has unusually high values of X, M and Y, the person’s
+measurements can influence estimates of all three correlations. The
+errors in the estimated X–M and X–Y correlations may therefore be
+related: both use X and both use the same sample. This is
+<strong>within-study sampling covariance</strong>. It is present even if
+all true study correlation matrices are identical.</p>
+<p>There can also be <strong>between-study covariance</strong>, which
+describes how the true underlying correlations vary together across
+settings. For example, studies whose populations show stronger X–M
+relations could also have stronger M–Y relations. This is a different
+level of variation. A method that accounts for sampling dependence but
+not genuine heterogeneity may overstate the appropriateness of a common
+matrix, while a heterogeneity model that ignores sampling dependence can
+give misleading uncertainty estimates.</p>
+<p>These distinctions will be central to Part II. For study
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>,
+write the observed vector as</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐫</mi><mi>i</mi></msub><mo>=</mo><msub><mi>𝛒</mi><mi>i</mi></msub><mo>+</mo><msub><mi>𝐞</mi><mi>i</mi></msub><mo>,</mo><mspace width="2.0em"></mspace><mo>Cov</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>𝐞</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mi>V</mi><mi>i</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\mathbf r_i=\boldsymbol\rho_i+\mathbf e_i,
+\qquad \operatorname{Cov}(\mathbf e_i)=V_i.
+</annotation></semantics></math></p>
+<p>Here
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝛒</mi><mi>i</mi></msub><annotation encoding="application/x-tex">\boldsymbol\rho_i</annotation></semantics></math>
+is its population correlation vector, and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>V</mi><mi>i</mi></msub><annotation encoding="application/x-tex">V_i</annotation></semantics></math>
+is a sampling covariance matrix on a matching analysis scale. Under a
+simple random-effects representation,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝛒</mi><mi>i</mi></msub><mo>=</mo><mi>𝛍</mi><mo>+</mo><msub><mi>𝐮</mi><mi>i</mi></msub><mo>,</mo><mspace width="2.0em"></mspace><mo>Cov</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>𝐮</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>T</mi><mo>,</mo></mrow><annotation encoding="application/x-tex">
+\boldsymbol\rho_i=\boldsymbol\mu+\mathbf u_i,
+\qquad \operatorname{Cov}(\mathbf u_i)=T,
+</annotation></semantics></math></p>
+<p>where errors are treated as independent across independent samples
+and uncorrelated with the study-level deviations. Then marginally
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Cov</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>𝐫</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mi>V</mi><mi>i</mi></msub><mo>+</mo><mi>T</mi></mrow><annotation encoding="application/x-tex">\operatorname{Cov}(\mathbf r_i)=V_i+T</annotation></semantics></math>.
+This is an approximate moment-model framework; the components of a
+genuine correlation vector must still obey correlation-matrix
+constraints. An unrestricted normal distribution on raw correlations is
+not a globally valid distribution for every possible matrix. Later
+chapters specify actual estimation approaches, approximations and
+admissibility checks.</p>
+<h2 id="the-pooled-matrix-shortcut-and-different-estimands">1.7 The
+pooled-matrix shortcut and different estimands</h2>
+<p>A natural next step might be to assemble the three separately
+synthesized correlations into a matrix and solve the path equations. The
+pilot happens to produce an admissible matrix. Applying our formulas to
+the three back-transformed scalar estimates yields
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mn>0.41952</mn></mrow><annotation encoding="application/x-tex">a=0.41952</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><mn>0.34939</mn></mrow><annotation encoding="application/x-tex">b=0.34939</annotation></semantics></math>,
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mi>′</mi><mo>=</mo><mn>0.22321</mn></mrow><annotation encoding="application/x-tex">c&#39;=0.22321</annotation></semantics></math>,
+with product
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mi>b</mi><mo>=</mo><mn>0.14658</mn></mrow><annotation encoding="application/x-tex">ab=0.14658</annotation></semantics></math>.
+But it would be incorrect to treat that matrix as if it were observed
+from a single new sample of 2,587 participants and report ordinary
+single-sample SEM standard errors.</p>
+<p>Why? The correlation entries are meta-analytic estimates, not one
+joint sample correlation matrix. Their precision depends on
+heterogeneity, unequal study contributions, and their own sampling
+covariance. The conditional slopes are nonlinear functions of multiple
+entries. The variance of an indirect association depends on the variance
+of both paths and their covariance. Even a plausible-looking point
+estimate is not a justification for incorrect uncertainty.</p>
+<p>To isolate the distinction between several possible point summaries,
+form a weighted average of the <em>raw</em> study correlations using the
+same normalized weights
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>α</mi><mi>i</mi></msub><mo>=</mo><msub><mi>w</mi><mi>i</mi></msub><mi>/</mi><msub><mo>∑</mo><mi>j</mi></msub><msub><mi>w</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">\alpha_i=w_i/\sum_jw_j</annotation></semantics></math>
+for every entry:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>R</mi><mo accent="true">‾</mo></mover><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>α</mi><mi>i</mi></msub><msub><mi>R</mi><mi>i</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\bar R=\sum_i\alpha_i R_i.
+</annotation></semantics></math></p>
+<p>Every
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>α</mi><mi>i</mi></msub><annotation encoding="application/x-tex">\alpha_i</annotation></semantics></math>
+is positive, with sum one. If all
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>R</mi><mi>i</mi></msub><annotation encoding="application/x-tex">R_i</annotation></semantics></math>
+are positive definite, then for a nonzero vector
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐭</mi><annotation encoding="application/x-tex">\mathbf t</annotation></semantics></math>,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>𝐭</mi><mi>T</mi></msup><mover><mi>R</mi><mo accent="true">‾</mo></mover><mi>𝐭</mi><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>α</mi><mi>i</mi></msub><msup><mi>𝐭</mi><mi>T</mi></msup><msub><mi>R</mi><mi>i</mi></msub><mi>𝐭</mi><mo>&gt;</mo><mn>0</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\mathbf t^T\bar R\mathbf t
+=\sum_i\alpha_i\mathbf t^T R_i\mathbf t&gt;0.
+</annotation></semantics></math></p>
+<p>Thus the raw average is positive definite. This argument does not
+apply to independent pooling with different weights across entries or to
+componentwise nonlinear transformations. Also, validity of the raw
+average does not establish that it is the correct statistical estimator
+for a research objective.</p>
+<p>Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>R</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">g(R)</annotation></semantics></math>
+be the function that computes the indirect association from a
+correlation matrix. In the present example,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>R</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mrow><mi>x</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>z</mi><mo>−</mo><mi>x</mi><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mn>1</mn><mo>−</mo><msup><mi>x</mi><mn>2</mn></msup></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+g(R)=\frac{x(z-xy)}{1-x^2}.
+</annotation></semantics></math></p>
+<p>Generally
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>α</mi><mi>i</mi></msub><msub><mi>R</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">g(\sum_i\alpha_i R_i)</annotation></semantics></math>
+is not
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>α</mi><mi>i</mi></msub><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>R</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\sum_i\alpha_i g(R_i)</annotation></semantics></math>.
+To see another aspect of this problem, consider the difference between
+the mean of the study-specific products and the product of the weighted
+means of the study-specific paths:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>α</mi><mi>i</mi></msub><msub><mi>a</mi><mi>i</mi></msub><msub><mi>b</mi><mi>i</mi></msub><mo>−</mo><mover><mi>a</mi><mo accent="true">‾</mo></mover><mover><mi>b</mi><mo accent="true">‾</mo></mover><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>α</mi><mi>i</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>a</mi><mi>i</mi></msub><mo>−</mo><mover><mi>a</mi><mo accent="true">‾</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>b</mi><mi>i</mi></msub><mo>−</mo><mover><mi>b</mi><mo accent="true">‾</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\sum_i\alpha_i a_i b_i-\bar a\bar b
+=\sum_i\alpha_i(a_i-\bar a)(b_i-\bar b).
+</annotation></semantics></math></p>
+<p>The right-hand side is a weighted covariance of the paths. It need
+not be zero. The product of average paths and the average of study
+products are distinct quantities.</p>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Descriptive construction</th>
+<th
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math></th>
+<th
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math></th>
+<th
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mi>′</mi></mrow><annotation encoding="application/x-tex">c&#39;</annotation></semantics></math></th>
+<th style="text-align: right;">Indirect</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Paths from raw average matrix</td>
+<td style="text-align: right;">.41622</td>
+<td style="text-align: right;">.34678</td>
+<td style="text-align: right;">.22255</td>
+<td style="text-align: right;">.14434</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Paths from Fisher summaries</td>
+<td style="text-align: right;">.41952</td>
+<td style="text-align: right;">.34939</td>
+<td style="text-align: right;">.22321</td>
+<td style="text-align: right;">.14658</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Weighted mean of study paths/products</td>
+<td style="text-align: right;">.41622</td>
+<td style="text-align: right;">.34723</td>
+<td style="text-align: right;">.22034</td>
+<td style="text-align: right;">.14655</td>
+</tr>
+</tbody>
+</table>
+<p>For the third row, the indirect entry averages the 12 products, not
+the product of the reported weighted
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>.
+That product is approximately 0.14452, different from 0.14655. The
+first-row raw pooled-matrix product is 0.14434. In this synthetic pilot
+the numerical differences are small, but the conceptual distinction is
+essential; the differences can be larger in other evidence structures.
+None of the three rows was calculated using an inferential MASEM
+likelihood.</p>
+<figure>
+<img src="ch01-study-paths.png" style="width:100.0%"
+alt="Figure 1.3. The study-specific direct and indirect statistical associations vary across fictional samples. The dashed line is the indirect association of the common-weight raw average matrix. It is not a meta-analytic prediction interval or a random-effects mean estimate." />
+<figcaption aria-hidden="true">Figure 1.3. The study-specific direct and
+indirect statistical associations vary across fictional samples. The
+dashed line is the indirect association of the common-weight raw average
+matrix. It is not a meta-analytic prediction interval or a
+random-effects mean estimate.</figcaption>
+</figure>
+<h2 id="how-masem-addresses-the-joint-model-question">1.8 How MASEM
+addresses the joint model question</h2>
+<p>Two major approaches encountered in this volume are two-stage
+structural equation modeling (TSSEM) and one-stage MASEM.</p>
+<p><strong>Two-stage MASEM.</strong> First estimate the synthesized
+correlation or covariance information and its uncertainty, while
+appropriately modeling the information contributed by independent
+samples and, when warranted, between-study variation. Then fit a
+structural model to the pooled information using its estimated sampling
+covariance in a second-stage objective. In a simple representation, if
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>𝛍</mi><mo accent="true">̂</mo></mover><annotation encoding="application/x-tex">\widehat{\boldsymbol\mu}</annotation></semantics></math>
+is a vector of pooled correlations and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>A</mi><mo accent="true">̂</mo></mover><annotation encoding="application/x-tex">\widehat A</annotation></semantics></math>
+estimates its sampling covariance, a covariance-weighted discrepancy
+takes the form</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝛉</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">[</mo><mover><mi>𝛍</mi><mo accent="true">̂</mo></mover><mo>−</mo><mi>𝛒</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝛉</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow><mi>T</mi></msup><msup><mover><mi>A</mi><mo accent="true">̂</mo></mover><mrow><mi>−</mi><mn>1</mn></mrow></msup><mrow><mo stretchy="true" form="prefix">[</mo><mover><mi>𝛍</mi><mo accent="true">̂</mo></mover><mo>−</mo><mi>𝛒</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝛉</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+F(\boldsymbol\theta)=
+[\widehat{\boldsymbol\mu}-\boldsymbol\rho(\boldsymbol\theta)]^T
+\widehat A^{-1}
+[\widehat{\boldsymbol\mu}-\boldsymbol\rho(\boldsymbol\theta)].
+</annotation></semantics></math></p>
+<p>Here
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝛒</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝛉</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\boldsymbol\rho(\boldsymbol\theta)</annotation></semantics></math>
+is the correlation vector implied by a proposed structural model, and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>A</mi><mo accent="true">̂</mo></mover><annotation encoding="application/x-tex">\widehat A</annotation></semantics></math>
+concerns the precision of the pooled estimates, not the between-study
+covariance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math>.
+Inverting an estimated pooled covariance also requires suitable
+conditions. The expression previews the logic of uncertainty propagation
+in TSSEM; it is not a complete specification of every stage-1 or stage-2
+estimator (Cheung &amp; Chan, 2005; Cheung, 2015).</p>
+<p><strong>One-stage MASEM.</strong> Structural model parameters enter
+the model for the study correlation data more directly. In a schematic
+form with a study-level moderator
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>q</mi><mi>i</mi></msub><annotation encoding="application/x-tex">q_i</annotation></semantics></math>,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>𝐫</mi><mi>i</mi></msub><mo>∣</mo><msub><mi>q</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>𝛒</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝛉</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>q</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+E(\mathbf r_i\mid q_i)=\boldsymbol\rho(\boldsymbol\theta(q_i)).
+</annotation></semantics></math></p>
+<p>A researcher may model selected paths or loadings as functions of
+study-level covariates and specify appropriate residual
+correlation-space heterogeneity. Sampling covariance and incompletely
+reported matrices must be handled consistently with the particular
+likelihood. Jak and Cheung (2020) and Jak et al. (2021) develop
+one-stage approaches that support flexible study-level moderation.
+Actual software implementations and constraints are covered later, with
+documented datasets and explicit estimands.</p>
+<p>Neither strategy magically repairs inconsistent constructs,
+missing-not-at-random reporting, selective study inclusion, or causal
+ambiguity. They make certain model-based estimands and inference
+feasible when the evidence and assumptions support them.</p>
+<h3 id="a-research-workflow">A research workflow</h3>
+<ol type="1">
+<li>Define the theoretical constructs, candidate structural models and
+estimand before examining the evidence.</li>
+<li>Develop eligibility and extraction rules; record independent sample
+identifiers and the precise effect type.</li>
+<li>Audit matrices, construct harmonization, sample sizes, missing
+entries and study overlap.</li>
+<li>Choose an appropriate synthesis scale, estimate or model
+within-study sampling covariance, and justify heterogeneity
+assumptions.</li>
+<li>Select an identified structural model and an appropriate MASEM
+estimator.</li>
+<li>Investigate convergence, parameter admissibility, model fit and
+sensitivity to analytic choices.</li>
+<li>Report limitations of data coverage, generalization and causal
+interpretation, providing data and code where permitted.</li>
+</ol>
+<p>The first chapter’s computations implement steps 2–3 for a simplified
+dataset and illustrate motivations for step 4. Full multivariate
+synthesis and formal MASEM inference are deliberately deferred until
+their prerequisites have been developed. We will use base R and
+transparent algebra first, followed by lavaan, OpenMx and metaSEM as
+appropriate to the later modeling tasks.</p>
+<h2 id="r-implementation-reconstruct-and-inspect-the-input">1.9 R
+implementation: reconstruct and inspect the input</h2>
+<p>Download the <a href="education-pilot-wide.csv">wide dataset</a>, the
+<a href="chapter-01.R">R script</a>, and the <a
+href="chapter-01-paths.csv">reference results</a>. Keep them in the same
+folder. Run the code from that folder in R or RStudio. The examples
+below use only base R, so no specialist package is needed.</p>
+<h3 id="step-1.-inspect-the-independent-samples">Step 1. Inspect the
+independent samples</h3>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">&quot;education-pilot-wide.csv&quot;</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(d)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(d<span class="sc">$</span>n)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(d[, <span class="fu">c</span>(<span class="st">&quot;study_id&quot;</span>, <span class="st">&quot;n&quot;</span>, <span class="st">&quot;r_XM&quot;</span>,</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>           <span class="st">&quot;r_XY&quot;</span>, <span class="st">&quot;r_MY&quot;</span>)])</span></code></pre></div>
+<p>The dataset has 12 rows and 2,587 synthetic observations in total.
+Confirm that sample identifiers are unique and all sample sizes exceed
+three before using Fisher weights. In an actual dataset, uniqueness of
+IDs is necessary but not sufficient for independent samples; check
+source provenance as well.</p>
+<h3 id="step-2.-reconstruct-matrix-e01">Step 2. Reconstruct matrix
+E01</h3>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> d<span class="sc">$</span>r_XM[<span class="dv">1</span>]</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>y <span class="ot">&lt;-</span> d<span class="sc">$</span>r_XY[<span class="dv">1</span>]</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>z <span class="ot">&lt;-</span> d<span class="sc">$</span>r_MY[<span class="dv">1</span>]</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>R <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">c</span>(<span class="dv">1</span>,x,y, x,<span class="dv">1</span>,z, y,z,<span class="dv">1</span>),</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>            <span class="at">nrow =</span> <span class="dv">3</span>, <span class="at">byrow =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>            <span class="at">dimnames =</span> <span class="fu">list</span>(<span class="fu">c</span>(<span class="st">&quot;X&quot;</span>,<span class="st">&quot;M&quot;</span>,<span class="st">&quot;Y&quot;</span>),</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>                            <span class="fu">c</span>(<span class="st">&quot;X&quot;</span>,<span class="st">&quot;M&quot;</span>,<span class="st">&quot;Y&quot;</span>)))</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(R, <span class="dv">4</span>)</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="fu">det</span>(R)</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="fu">eigen</span>(R, <span class="at">symmetric =</span> <span class="cn">TRUE</span>)<span class="sc">$</span>values</span></code></pre></div>
+<p>The determinant is about 0.550272 and the smallest eigenvalue is
+about 0.474675. These values indicate positive definiteness. The
+magnitude of the determinant itself is not a measure of model fit.</p>
+<h3 id="step-3.-use-regression-moment-algebra">Step 3. Use
+regression-moment algebra</h3>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>a <span class="ot">&lt;-</span> R[<span class="st">&quot;X&quot;</span>,<span class="st">&quot;M&quot;</span>]</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>beta <span class="ot">&lt;-</span> <span class="fu">solve</span>(R[<span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>,<span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>], R[<span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>,<span class="dv">3</span>])</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>cp <span class="ot">&lt;-</span> <span class="fu">unname</span>(beta[<span class="dv">1</span>])</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>b <span class="ot">&lt;-</span> <span class="fu">unname</span>(beta[<span class="dv">2</span>])</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>indirect <span class="ot">&lt;-</span> a<span class="sc">*</span>b</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>residY <span class="ot">&lt;-</span> <span class="dv">1</span> <span class="sc">-</span> <span class="fu">sum</span>(beta<span class="sc">*</span>R[<span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>,<span class="dv">3</span>])</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">c</span>(<span class="at">a =</span> a, <span class="at">b =</span> b, <span class="at">direct =</span> cp,</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>        <span class="at">indirect =</span> indirect,</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>        <span class="at">total =</span> cp <span class="sc">+</span> indirect,</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>        <span class="at">residY =</span> residY), <span class="dv">6</span>)</span></code></pre></div>
+<p>The reference output has
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mn>0.493960</mn></mrow><annotation encoding="application/x-tex">a=0.493960</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><mn>0.389268</mn></mrow><annotation encoding="application/x-tex">b=0.389268</annotation></semantics></math>,
+direct association 0.204672, indirect association 0.192283, total
+0.396954, and residual variance 0.727870. The script checks the total
+and determinant identities automatically.</p>
+<h3 id="step-4.-calculate-the-scalar-fisher-benchmarks">Step 4.
+Calculate the scalar Fisher benchmarks</h3>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>r <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(d[, <span class="fu">c</span>(<span class="st">&quot;r_XM&quot;</span>,<span class="st">&quot;r_XY&quot;</span>,<span class="st">&quot;r_MY&quot;</span>)])</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>w <span class="ot">&lt;-</span> d<span class="sc">$</span>n <span class="sc">-</span> <span class="dv">3</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>z <span class="ot">&lt;-</span> <span class="fu">atanh</span>(r)</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>zbar <span class="ot">&lt;-</span> <span class="fu">colSums</span>(z<span class="sc">*</span>w)<span class="sc">/</span><span class="fu">sum</span>(w)</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>se <span class="ot">&lt;-</span> <span class="dv">1</span><span class="sc">/</span><span class="fu">sqrt</span>(<span class="fu">sum</span>(w))</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>Q <span class="ot">&lt;-</span> <span class="fu">colSums</span>(<span class="fu">sweep</span>(z, <span class="dv">2</span>, zbar, <span class="st">&quot;-&quot;</span>)<span class="sc">^</span><span class="dv">2</span><span class="sc">*</span>w)</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="fu">cbind</span>(<span class="at">r =</span> <span class="fu">tanh</span>(zbar),</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>      <span class="at">lo =</span> <span class="fu">tanh</span>(zbar <span class="sc">-</span> <span class="fu">qnorm</span>(.<span class="dv">975</span>)<span class="sc">*</span>se),</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>      <span class="at">hi =</span> <span class="fu">tanh</span>(zbar <span class="sc">+</span> <span class="fu">qnorm</span>(.<span class="dv">975</span>)<span class="sc">*</span>se),</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>      <span class="at">Q =</span> Q,</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>      <span class="at">p =</span> <span class="fu">pchisq</span>(Q, <span class="fu">nrow</span>(d)<span class="sc">-</span><span class="dv">1</span>, <span class="at">lower.tail=</span><span class="cn">FALSE</span>))</span></code></pre></div>
+<p>R multiplies each column of this matrix by the 12 weights because the
+weight vector has one entry per row. When the dimensions or missingness
+pattern change, use explicit operations and inspect dimensions rather
+than relying on recycling. The complete script compares the separate
+summaries with the common-weight raw average and with the weighted
+average of the paths. The <a href="chapter-01-pairwise.csv">pairwise
+reference output</a> and <a
+href="chapter-01-descriptive.csv">descriptive comparison</a> provide
+independent benchmarks. These calculations do not report a fitted MASEM
+or its structural standard errors.</p>
+<p>The scripts are written for a standard base R environment. Numerical
+reference files are independently produced by a Python/NumPy
+implementation; the R script is designed to reconcile with those files
+when executed locally.</p>
+<h2
+id="interactive-laboratory-from-three-correlations-to-a-path-model">1.10
+Interactive laboratory: from three correlations to a path model</h2>
+<p>Open the <a href="chapter-01-lab.html">Chapter 1 interactive
+laboratory</a> in a browser. It includes all 12 synthetic studies as
+selectable examples, sliders and numeric inputs for the three
+correlations, and a path diagram that updates when the input
+changes.</p>
+<p><strong>Investigation A: begin with E01.</strong> Record the
+determinant,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mi>′</mi></mrow><annotation encoding="application/x-tex">c&#39;</annotation></semantics></math>,
+indirect association and residual variances. Verify the identity
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mi>′</mi><mo>+</mo><mi>a</mi><mi>b</mi><mo>=</mo><msub><mi>r</mi><mrow><mi>X</mi><mi>Y</mi></mrow></msub></mrow><annotation encoding="application/x-tex">c&#39;+ab=r_{XY}</annotation></semantics></math>.
+Compare
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>
+with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mrow><mi>M</mi><mi>Y</mi></mrow></msub><annotation encoding="application/x-tex">r_{MY}</annotation></semantics></math>.</p>
+<p><strong>Investigation B: hold two correlations fixed.</strong> Set
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mrow><mi>X</mi><mi>M</mi></mrow></msub><mo>=</mo><mn>0.50</mn></mrow><annotation encoding="application/x-tex">r_{XM}=0.50</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mrow><mi>M</mi><mi>Y</mi></mrow></msub><mo>=</mo><mn>0.50</mn></mrow><annotation encoding="application/x-tex">r_{MY}=0.50</annotation></semantics></math>.
+Change
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mrow><mi>X</mi><mi>Y</mi></mrow></msub><annotation encoding="application/x-tex">r_{XY}</annotation></semantics></math>
+toward and away from 0.25. Notice how the conditional direct path
+changes sign while the X–M and M–Y associations remain positive.</p>
+<p><strong>Investigation C: test admissibility.</strong> Select the
+incompatible example, which sets the correlations to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.90</mn><mo>,</mo><mn>0.90</mn><mo>,</mo><mi>−</mi><mn>0.90</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0.90,0.90,-0.90)</annotation></semantics></math>.
+Observe the determinant and feasible interval for the third correlation.
+Explain why the lab deliberately withholds path results. Try replacing
+the third correlation with 0.75 and inspect the new matrix.</p>
+<p><strong>Investigation D: compare independent samples.</strong> Select
+E08, a study with a stronger X–M correlation than E01. Record its
+indirect association and compare it with E01. Does the difference alone
+prove that engagement is more important for a particular population?
+Explain what information is absent.</p>
+<p>The calculator uses the same explicit regression formulas developed
+in this chapter, not a fitted statistical likelihood. It rejects invalid
+or nearly singular matrices before the regression decomposition and
+deliberately reports no inferential confidence intervals.</p>
+<h2 id="chapter-summary">Chapter summary</h2>
+<p>MASEM connects matrix-valued evidence to a specified structural
+model. A correlation matrix contains multiple relationships that must
+simultaneously be compatible with a joint covariance structure.
+Dependent sampling errors and between-study heterogeneity are different
+sources of uncertainty. A path model expresses model-implied
+correlations, but a saturated model reproducing three input correlations
+tells us little about the direction of causation. Scalar pooling
+provides useful descriptive or marginal evidence but is not a substitute
+for a joint matrix synthesis and valid structural uncertainty
+propagation. Nonlinear functions of pooled correlations are not
+generally means of study-specific functions. In the following chapters,
+we will build the matrix algebra and ordinary SEM needed to understand
+formal MASEM estimators.</p>
+<h2 id="exercises">Exercises</h2>
+<ol type="1">
+<li><p><strong>Choice of method.</strong> Classify each research
+question as primarily pairwise meta-analysis, multivariate
+meta-analysis, single-study SEM or MASEM: (a) pooling a single X–Y
+correlation from independent studies; (b) fitting a latent factor model
+to one participant dataset; (c) pooling three dependent correlations
+jointly without imposing a path model; (d) estimating structural paths
+from many extracted correlation matrices. Explain your choices.</p></li>
+<li><p><strong>Counting moments.</strong> Calculate the numbers of
+distinct off-diagonal correlation entries in matrices with 4, 6 and 10
+variables. Explain why treating every matrix entry as a separate effect
+overcounts information.</p></li>
+<li><p><strong>Joint matrix validity.</strong> Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mrow><mi>X</mi><mi>M</mi></mrow></msub><mo>=</mo><mn>0.80</mn></mrow><annotation encoding="application/x-tex">r_{XM}=0.80</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mrow><mi>X</mi><mi>Y</mi></mrow></msub><mo>=</mo><mn>0.60</mn></mrow><annotation encoding="application/x-tex">r_{XY}=0.60</annotation></semantics></math>.
+Derive the open interval of M–Y correlations that makes the full matrix
+positive definite. Evaluate whether
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mrow><mi>M</mi><mi>Y</mi></mrow></msub><mo>=</mo><mi>−</mi><mn>0.30</mn></mrow><annotation encoding="application/x-tex">r_{MY}=-0.30</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mrow><mi>M</mi><mi>Y</mi></mrow></msub><mo>=</mo><mn>0.80</mn></mrow><annotation encoding="application/x-tex">r_{MY}=0.80</annotation></semantics></math>
+are admissible.</p></li>
+<li><p><strong>Manual path calculation.</strong> Use the hypothetical
+correlations
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>,</mo><mi>z</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.40</mn><mo>,</mo><mn>0.35</mn><mo>,</mo><mn>0.50</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">(x,y,z)=(0.40,0.35,0.50)</annotation></semantics></math>.
+Calculate
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>,</mo><mi>b</mi><mo>,</mo><mi>c</mi><mi>′</mi></mrow><annotation encoding="application/x-tex">a,b,c&#39;</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mi>b</mi></mrow><annotation encoding="application/x-tex">ab</annotation></semantics></math>,
+total association, both residual variances, and the determinant. Verify
+all model-implied correlations.</p></li>
+<li><p><strong>A zero direct pathway.</strong> Repeat Exercise 4 for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.50</mn><mo>,</mo><mn>0.25</mn><mo>,</mo><mn>0.50</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0.50,0.25,0.50)</annotation></semantics></math>.
+Why is satisfaction of the chain restriction insufficient for
+establishing a causal process?</p></li>
+<li><p><strong>Fisher transformation.</strong> Two hypothetical
+independent complete samples have
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mn>1</mn></msub><mo>=</mo><mn>103</mn><mo>,</mo><msub><mi>r</mi><mn>1</mn></msub><mo>=</mo><mn>0.30</mn></mrow><annotation encoding="application/x-tex">n_1=103,r_1=0.30</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mn>2</mn></msub><mo>=</mo><mn>203</mn><mo>,</mo><msub><mi>r</mi><mn>2</mn></msub><mo>=</mo><mn>0.50</mn></mrow><annotation encoding="application/x-tex">n_2=203,r_2=0.50</annotation></semantics></math>.
+Compute the common-effect Fisher estimate, its standard error,
+back-transformed 95% interval and heterogeneity statistic with one
+degree of freedom. State the assumptions underlying the
+interpretation.</p></li>
+<li><p><strong>Different targets.</strong> Two equally weighted
+hypothetical admissible study models have
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>a</mi><mn>1</mn></msub><mo>,</mo><msub><mi>b</mi><mn>1</mn></msub><mo>,</mo><mi>c</mi><msub><mi>′</mi><mn>1</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.2</mn><mo>,</mo><mn>0.2</mn><mo>,</mo><mn>0.1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">(a_1,b_1,c&#39;_1)=(0.2,0.2,0.1)</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>a</mi><mn>2</mn></msub><mo>,</mo><msub><mi>b</mi><mn>2</mn></msub><mo>,</mo><mi>c</mi><msub><mi>′</mi><mn>2</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.6</mn><mo>,</mo><mn>0.6</mn><mo>,</mo><mn>0.1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">(a_2,b_2,c&#39;_2)=(0.6,0.6,0.1)</annotation></semantics></math>.
+Compute the mean of the products, the product of the means, and the
+indirect association from the raw average implied matrix. Explain the
+differences.</p></li>
+<li><p><strong>R replication.</strong> Reconstruct the E08 matrix and
+obtain its path decomposition in base R. Compare the result with E01,
+identifying both the M–Y zero-order correlation and conditional M–Y
+slope in each. Check both determinants and implied moments.</p></li>
+<li><p><strong>Study dependence and missingness.</strong> A review finds
+three journal articles using the same student cohort; one reports X–M
+and another reports X–Y. A third reports M–Y only as a nonsignificant
+result, without an estimate. Explain why coding all three articles as
+independent studies or coding the latter result as zero is problematic.
+Propose an extraction and sensitivity strategy.</p></li>
+<li><p><strong>Research critique.</strong> An author fits a saturated
+SEM to componentwise pooled correlations and declares that the very good
+model fit proves mediation and that ordinary SEM standard errors are
+valid because the included studies total 20,000 participants. Identify
+at least four inferential problems and recommend a more defensible
+analysis/reporting strategy.</p></li>
+</ol>
+<h3 id="applied-mini-project">Applied mini-project</h3>
+<p>Use the complete pilot CSV to develop a short technical memo
+(approximately two pages plus code and figures). State a structural
+research question, construct two admissible study matrices and check
+their validity, reproduce a pairwise summary, and contrast the indirect
+association computed for a pooled matrix with the mean of study indirect
+associations. Explain why results are not causal or a fully fitted
+MASEM. Include code, one original figure or a labeled reference figure,
+and one paragraph about how real study selection, sampling dependence
+and measurement differences would affect the analysis. The resulting
+memo will become the starting point for a later project on two-stage
+MASEM.</p>
+<h2 id="references">References</h2>
+<p>Cheung, M. W.-L., &amp; Chan, W. (2005). Meta-analytic structural
+equation modeling: A two-stage approach. <em>Psychological Methods,
+10</em>(1), 40–64. <a
+href="https://doi.org/10.1037/1082-989X.10.1.40">doi:10.1037/1082-989X.10.1.40</a></p>
+<p>Cheung, M. W.-L. (2015). metaSEM: An R package for meta-analysis
+using structural equation modeling. <em>Frontiers in Psychology, 5</em>,
+1521. <a
+href="https://doi.org/10.3389/fpsyg.2014.01521">doi:10.3389/fpsyg.2014.01521</a></p>
+<p>Jak, S., &amp; Cheung, M. W.-L. (2020). Meta-analytic structural
+equation modeling with moderating effects on SEM parameters.
+<em>Psychological Methods, 25</em>(4), 430–455. <a
+href="https://doi.org/10.1037/met0000245">doi:10.1037/met0000245</a></p>
+<p>Jak, S., Li, H., Kolbe, L., de Jonge, H., &amp; Cheung, M. W.-L.
+(2021). Meta-analytic structural equation modeling made easy: A tutorial
+and web application for one-stage MASEM. <em>Research Synthesis Methods,
+12</em>(5), 590–606. <a
+href="https://doi.org/10.1002/jrsm.1498">doi:10.1002/jrsm.1498</a></p>
+<p>Rosseel, Y. (2012). lavaan: An R package for structural equation
+modeling. <em>Journal of Statistical Software, 48</em>(2), 1–36. <a
+href="https://doi.org/10.18637/jss.v048.i02">doi:10.18637/jss.v048.i02</a></p>
+<div class="page-nav"><a href="part-1.html">← Previous</a><a href="chapter-02.html">Next →</a></div><footer>Abraham Ayebo · Meta-Analysis Made Practical, Volume V · Reader review edition</footer></main></body></html>

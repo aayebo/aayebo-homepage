@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Correlation matrix validity explorer | Volume V</title>
+<style>
+:root{--navy:#132c43;--teal:#176e73;--ink:#203849;--muted:#526b76;--edge:#d7e4e6;--bg:#f3f7f7}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:16px/1.55 system-ui,-apple-system,sans-serif;color:var(--ink)}main{max-width:1100px;margin:auto;padding:25px clamp(14px,4vw,40px) 45px}h1,h2,h3{color:var(--navy);line-height:1.22;margin:0 0 12px}h1{font-size:clamp(1.8rem,4vw,2.6rem)}h2{font-size:1.2rem}p{margin:8px 0 16px}.series{color:var(--teal);font-size:.85rem;letter-spacing:.08em;font-weight:700;text-transform:uppercase}.grid{display:grid;grid-template-columns:minmax(280px,1fr) minmax(350px,1.35fr);gap:18px;align-items:start}.card{background:white;border:1px solid var(--edge);border-radius:12px;padding:20px;box-shadow:0 3px 10px #17334b09}.card+.card{margin-top:18px}.controls{display:grid;gap:15px}.line{display:grid;grid-template-columns:1fr 84px;gap:12px;align-items:center}label{font-weight:650}input,select,button{font:inherit}input[type=range]{width:100%;accent-color:var(--teal);cursor:pointer}input[type=number],select{border:1px solid #9bb2b6;border-radius:6px;padding:8px;width:100%;background:#fff;color:var(--navy)}button{border:1px solid #789da2;background:#edf6f5;color:#145457;font-weight:650;border-radius:7px;padding:8px 11px;cursor:pointer}button:hover,button:focus-visible{background:#d5eeec}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #d19444;outline-offset:2px}.presets{display:flex;flex-wrap:wrap;gap:7px}.status{border-radius:8px;padding:12px 16px;font-weight:750;line-height:1.4;margin-bottom:15px}.pd{background:#d9efea;color:#145b51}.boundary{background:#fff1d5;color:#775008}.bad{background:#fbe4e1;color:#922d26}.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.metric{background:#f5f8f8;border-radius:7px;padding:10px 12px;overflow-wrap:anywhere}.metric span{display:block;color:var(--muted);font-size:.84rem}.metric strong{display:block;font-variant-numeric:tabular-nums;font-size:1.1rem}.matrix{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;text-align:right;font-size:.9rem}.matrix th,.matrix td{padding:6px;border-bottom:1px solid var(--edge)}.matrix th{color:#476570}svg{width:100%;height:auto;display:block}.small{font-size:.87rem;color:var(--muted)}.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:.82rem;color:var(--muted)}.dot{width:12px;height:12px;display:inline-block;border-radius:50%;vertical-align:middle;margin-right:4px}.note{margin:15px 0 0;border-left:3px solid var(--teal);padding-left:12px}.panel{margin-top:18px}footer{font-size:.85rem;color:var(--muted);margin-top:26px}@media(max-width:760px){.grid{grid-template-columns:1fr}.card{padding:15px}.metric strong{font-size:1rem}}
+</style></head>
+<body><nav aria-label="Return to book" style="max-width:1100px;margin:12px auto;padding:0 16px;font:15px system-ui,sans-serif"><a href="chapter-02.html" style="color:#146d77;background:white;display:inline-block;padding:8px;border-radius:4px;text-decoration:underline">← Return to chapter or appendix</a> · <a href="laboratories.html" style="color:#146d77;background:white;display:inline-block;padding:8px;border-radius:4px;text-decoration:underline">All laboratories</a></nav><main><div class="series">Meta-Analysis Made Practical · Volume V · Chapter 2</div><h1>Correlation matrix validity explorer</h1>
+<p>Adjust three correlations and examine whether they can describe X (self-efficacy), M (engagement) and Y (achievement) jointly. All studies below are synthetic.</p>
+<div class="grid"><div><section class="card"><h2>Set the correlations</h2>
+<label for="study">Study or scenario</label><select id="study"><option value="E01">E01</option></select>
+<div class="controls panel">
+<div><label for="a">X–M · a</label><div class="line"><input id="a" type="range" min="-1" max="1" step="0.001"><input id="an" type="number" min="-1" max="1" step="any" aria-label="X–M correlation numeric value"></div></div>
+<div><label for="b">X–Y · b</label><div class="line"><input id="b" type="range" min="-1" max="1" step="0.001"><input id="bn" type="number" min="-1" max="1" step="any" aria-label="X–Y correlation numeric value"></div></div>
+<div><label for="c">M–Y · c</label><div class="line"><input id="c" type="range" min="-1" max="1" step="0.001"><input id="cn" type="number" min="-1" max="1" step="any" aria-label="M–Y correlation numeric value"></div></div>
+</div><p class="small">Sliders use steps of 0.001. The number fields also accept exact study values and finer adjustments.</p>
+<div class="presets"><button id="valid">Admissible</button><button id="singular">Singular</button><button id="incompatible">Incompatible</button><button id="near">Near-collinear</button><button id="reset">Reset to E01</button></div>
+<h2 class="panel">Current matrix</h2><table class="matrix" aria-label="Current matrix"><thead><tr><th></th><th>X</th><th>M</th><th>Y</th></tr></thead><tbody id="matrix"></tbody></table>
+</section><section class="card"><h2>Investigate</h2><ol><li>Load E01 and compare the trace, determinant and partial correlation with the chapter.</li><li>Try a = 0.80, b = 0.60, c = 0.48. Move c below 0 and observe the change.</li><li>Compare the singular and incompatible presets.</li><li>Use the near-collinear preset and inspect the condition number.</li></ol></section></div>
+<div><section class="card"><div id="status" role="status" aria-live="polite" class="status">Calculating...</div>
+<div class="metrics"><div class="metric"><span>Determinant</span><strong id="det">—</strong></div><div class="metric"><span>Eigenvalues (ascending)</span><strong id="eig">—</strong></div><div class="metric"><span>Minimum eigenvalue</span><strong id="mineig">—</strong></div><div class="metric"><span>Spectral condition number (PD only)</span><strong id="cond">—</strong></div><div class="metric"><span>Feasible interval for c (PSD)</span><strong id="interval">—</strong></div><div class="metric"><span>Numerical tolerance</span><strong id="tol">—</strong></div><div class="metric"><span>Partial M–Y given X</span><strong id="partial">—</strong></div><div class="metric"><span>Schur residual of Y given X, M</span><strong id="schur">—</strong></div></div>
+<p class="note small" id="explanation"></p></section>
+<section class="card"><h2>Feasible region for b and c</h2><p class="small">The curve changes with a; the moving point identifies the current b and c. A collapsed region occurs when a = ±1.</p><svg viewBox="0 0 480 365" role="img" aria-label="Feasible correlation region at the chosen X–M correlation."><g id="plot"></g></svg><div class="legend"><span><i class="dot" style="background:#c8e8e3"></i>PSD region</span><span><i class="dot" style="background:#16786f"></i>Admissible point</span><span><i class="dot" style="background:#b94a40"></i>Incompatible point</span></div></section></div></div>
+<footer>Abraham Ayebo · Synthetic instructional data only. Numerical classifications use a relative eigenvalue tolerance of 10<sup>−8</sup>; a boundary result calls for further investigation, not automatic matrix adjustment.</footer></main>
+<script id="data" type="application/json">[{"id":"E01","r":[0.49396019,0.39695445,0.49036754]},{"id":"E02","r":[0.44864507,0.39054688,0.4156418]},{"id":"E03","r":[0.40383031,0.47432472,0.51670874]},{"id":"E04","r":[0.3157128,0.12546753,0.13359078]},{"id":"E05","r":[0.50194945,0.36936066,0.51843907]},{"id":"E06","r":[0.29271156,0.29492059,0.42378722]},{"id":"E07","r":[0.39482479,0.35573037,0.35719714]},{"id":"E08","r":[0.59236635,0.46229873,0.54151806]},{"id":"E09","r":[0.36740865,0.39464413,0.48196648]},{"id":"E10","r":[0.40283948,0.22904191,0.40741739]},{"id":"E11","r":[0.43028252,0.45444906,0.5130812]},{"id":"E12","r":[0.44471803,0.35836651,0.38631596]}]</script>
+<script id="logic">
+(function(){
+const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+function calculate(a,b,c) {
+ if([a,b,c].some(v=>!Number.isFinite(v)||v < -1||v > 1))return {valid:false,status:'invalid input'};
+ const det=1+2*a*b*c-a*a-b*b-c*c;
+ // Closed form eigenvalues for R=I+Z, trace(Z)=0.
+ const p=Math.sqrt((a*a+b*b+c*c)/3);
+ let eig;
+ if(p===0)eig=[1,1,1];
+ else {
+  const phi=Math.acos(clamp(a*b*c/(p*p*p),-1,1))/3;
+  eig=[0,1,2].map(k=>1+2*p*Math.cos(phi+2*k*Math.PI/3)).sort((x,y)=>x-y);
+ }
+ const min=eig[0],max=eig[2],tol=1e-8*Math.max(1,...eig.map(Math.abs));
+ const status=min>tol?'PD':min< -tol?'incompatible':'boundary';
+ const radius=Math.sqrt(Math.max(0,(1-a*a)*(1-b*b)));
+ const bounds=[clamp(a*b-radius,-1,1),clamp(a*b+radius,-1,1)];
+ // Defined algebraically for valid nondegenerate predictor / conditioning blocks,
+ // but not reported as statistical quantities for incompatible matrices.
+ const partial=(1-a*a)>1e-12&&(1-b*b)>1e-12?(c-a*b)/radius:null;
+ const schur=(1-a*a)>1e-12?det/(1-a*a):null;
+ return {valid:true,status,det,eig,min,max,tol,cond:status==='PD'?max/min:null,bounds,partial,schur};
+}
+if(typeof module!=='undefined'&&module.exports) module.exports={calculate};
+if(typeof document==='undefined')return;
+const el=id=>document.getElementById(id), data=JSON.parse(el('data').textContent);
+const study=el('study'), presets={valid:[.8,.6,.48],singular:[.5,.5,-.5],incompatible:[.8,.6,-.1],near:[.99,.99,.99]};
+study.innerHTML='<option value="custom">Custom</option>'+data.map(s=>'<option value="'+s.id+'">'+s.id+'</option>').join('');
+const fmt=x=>x===null||!Number.isFinite(x)?'—':Math.abs(x)<5e-8?'0':Math.abs(x)<.0001?x.toExponential(3):Number(x.toFixed(6)).toString();
+let value=data[0].r.slice();
+function setValues(r,id='custom'){value=r.slice();study.value=id;['a','b','c'].forEach((k,i)=>{el(k).value=value[i];el(k+'n').value=value[i]});render();}
+function render(){
+ const a=value[0],b=value[1],c=value[2],o=calculate(a,b,c);
+ const status=el('status');
+ const ids=['det','eig','mineig','cond','interval','tol','partial','schur'];
+ if(!o.valid){status.className='status bad';status.textContent='Enter three finite correlations between −1 and 1.';ids.forEach(id=>el(id).textContent='—');el('matrix').innerHTML='';el('plot').innerHTML='';el('explanation').textContent='The numeric input must be valid before the matrix can be classified.';return;}
+ status.className='status '+(o.status==='PD'?'pd':o.status==='boundary'?'boundary':'bad');
+ status.textContent=o.status==='PD'?'Positive definite — admissible':o.status==='boundary'?'Singular or near the numerical boundary':'Incompatible — negative eigenvalue';
+ el('det').textContent=fmt(o.det);el('eig').textContent=o.eig.map(fmt).join(', ');el('mineig').textContent=fmt(o.min);el('cond').textContent=fmt(o.cond);
+ el('interval').textContent='['+o.bounds.map(fmt).join(', ')+']';el('tol').textContent=o.tol.toExponential(2);
+ el('partial').textContent=o.status==='incompatible'?'Not admissible':fmt(o.partial);
+ el('schur').textContent=o.status==='incompatible'?'Not admissible':fmt(o.schur);
+ el('explanation').textContent=o.status==='PD'?'All eigenvalues exceed the tolerance; the matrix is a valid, invertible candidate. Admissibility alone does not establish scientific suitability.':o.status==='boundary'?'A computed eigenvalue is near zero. Verify reporting precision and collinearity before inversion.': 'The algebraic candidate is not a valid covariance structure. Inspect the sources; do not interpret the partial correlation or residual variance as model estimates.';
+ const mat=[[1,a,b],[a,1,c],[b,c,1]];
+ el('matrix').innerHTML=mat.map((r,i)=>'<tr><th scope="row">'+['X','M','Y'][i]+'</th>'+r.map(x=>'<td>'+fmt(x)+'</td>').join('')+'</tr>').join('');
+ draw(a,b,c,o);
+}
+function draw(a,b,c,o){
+ const sx=x=>58+(x+1)*192, sy=y=>302-(y+1)*132;
+ let top=[],bottom=[];
+ for(let i=0;i<=160;i++){let x=-1+2*i/160;let z=Math.sqrt(Math.max(0,(1-a*a)*(1-x*x)));top.push(sx(x)+','+sy(a*x+z));bottom.unshift(sx(x)+','+sy(a*x-z));}
+ const ticks=[-1,-.5,0,.5,1];let s='';
+ ticks.forEach(x=>{s+='<path d="M'+sx(x)+' 38 V302 M58 '+sy(x)+' H442" stroke="#e1ebeb" fill="none"/><text x="'+sx(x)+'" y="322" text-anchor="middle" font-size="12">'+x+'</text><text x="49" y="'+(sy(x)+4)+'" text-anchor="end" font-size="12">'+x+'</text>';});
+ s+='<polygon points="'+top.concat(bottom).join(' ')+'" fill="#c8e8e3" stroke="#237b7c" stroke-width="1.5"/><rect x="58" y="38" width="384" height="264" stroke="#718b92" fill="none"/><path d="M'+sx(b)+' 38 V302" stroke="#748d92" stroke-dasharray="4 4" stroke-width="1"/><circle cx="'+sx(b)+'" cy="'+sy(c)+'" r="6" stroke="white" stroke-width="2" fill="'+(o.status==='incompatible'?'#b94a40':'#16786f')+'"/><text x="250" y="350" text-anchor="middle" font-size="13">X–Y correlation (b)</text><text x="17" y="170" transform="rotate(-90 17 170)" text-anchor="middle" font-size="13">M–Y correlation (c)</text><text x="250" y="21" text-anchor="middle" font-size="13" font-weight="600">Fixed a = '+fmt(a)+'</text>';
+ el('plot').innerHTML=s;
+}
+study.addEventListener('change',()=>{const row=data.find(s=>s.id===study.value);if(row)setValues(row.r,row.id);});
+['a','b','c'].forEach((k,i)=>{
+ el(k).addEventListener('input',()=>{value[i]=Number(el(k).value);el(k+'n').value=value[i];study.value='custom';render();});
+ el(k+'n').addEventListener('input',()=>{const s=el(k+'n').value;value[i]=s.trim()===''?NaN:Number(s);if(Number.isFinite(value[i])&&Math.abs(value[i])<=1)el(k).value=value[i];study.value='custom';render();});
+});
+Object.keys(presets).forEach(k=>el(k).addEventListener('click',()=>setValues(presets[k])));
+el('reset').addEventListener('click',()=>setValues(data[0].r,data[0].id));
+setValues(data[0].r,data[0].id);
+})();
+</script></body></html>

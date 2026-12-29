@@ -1,0 +1,455 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Probability, Conditional Probability and Bayes&#x27; Theorem | Meta-Analysis Made Practical</title><link rel="stylesheet" href="book.css"></head><body><a class="skip" href="#content">Skip to content</a><aside><a class="brand" href="index.html">Meta-Analysis Made Practical<span>Volume III · Bayesian Meta-Analysis</span></a><nav aria-label="Book contents"><section><h2>Start</h2><a href="index.html">Preface</a></section><section><h2>Foundations of Bayesian Statistics</h2><a href="part-1.html">Part introduction</a><a href="chapter-01.html">1. Introduction to Bayesian Thinking</a><a href="chapter-02.html" aria-current="page">2. Probability, Conditional Probability and Bayes&#x27; Theorem</a><a href="chapter-03.html">3. Prior, Likelihood and Posterior Distributions</a><a href="chapter-04.html">4. Conjugate Priors and Analytical Bayesian Inference</a><a href="chapter-05.html">5. Credible Intervals, Prediction and Bayesian Decision-Making</a></section><section><h2>Bayesian Meta-Analysis Models</h2><a href="part-2.html">Part introduction</a><a href="chapter-06.html">6. Bayesian Common-Effect Meta-Analysis</a><a href="chapter-07.html">7. Bayesian Random-Effects Meta-Analysis</a><a href="chapter-08.html">8. Hierarchical Models and Partial Pooling</a><a href="chapter-09.html">9. Prior Distributions for Between-Study Heterogeneity</a><a href="chapter-10.html">10. Bayesian Prediction and Generalizability</a></section><section><h2>Bayesian Computation</h2><a href="part-3.html">Part introduction</a><a href="chapter-11.html">11. Numerical Integration and Monte Carlo Methods</a><a href="chapter-12.html">12. Markov Chain Monte Carlo</a><a href="chapter-13.html">13. Gibbs Sampling, Metropolis–Hastings and Hamiltonian Monte Carlo</a><a href="chapter-14.html">14. Convergence Diagnostics and Effective Sample Size</a></section><section><h2>Model Evaluation and Advanced Methods</h2><a href="part-4.html">Part introduction</a><a href="chapter-15.html">15. Prior and Posterior Predictive Checks</a><a href="chapter-16.html">16. Bayesian Model Comparison and Bayes Factors</a><a href="chapter-17.html">17. Prior Sensitivity and Robust Bayesian Inference</a><a href="chapter-18.html">18. Bayesian Meta-Regression and Dependent Effects</a></section><section><h2>Software and Research Applications</h2><a href="part-5.html">Part introduction</a><a href="chapter-19.html">19. Bayesian Meta-Analysis Using R and bayesmeta</a><a href="chapter-20.html">20. Bayesian Hierarchical Modeling Using brms and Stan</a><a href="chapter-21.html">21. Bayesian Meta-Analysis Using JASP</a><a href="chapter-22.html">22. Integrated Research Applications and Reproducible Reporting</a></section><section><h2>Resources</h2><a href="appendix-a.html">Probability Distributions for Bayesian Analysis</a><a href="appendix-b.html">Mathematical Foundations and Matrix Algebra</a><a href="appendix-c.html">Numerical Integration and Computational Algorithms</a><a href="appendix-d.html">Practical Guide to Bayesian Prior Selection</a><a href="appendix-e.html">Bayesian Meta-Analysis with R</a><a href="appendix-f.html">Stan Programming for Bayesian Meta-Analysis</a><a href="appendix-g.html">Bayesian Meta-Analysis with JASP</a><a href="appendix-h.html">Companion Datasets and Research Projects</a><a href="laboratories.html">Interactive laboratory gallery</a><a href="glossary.html">Glossary</a><a href="subject-index.html">Subject index</a><a href="chapter-reading.html">Chapter reading guide</a><a href="references.html">References</a></section></nav></aside><main id="content"><h1
+id="probability-conditional-probability-and-bayes-theorem">Probability,
+Conditional Probability and Bayes’ Theorem</h1>
+<h2 id="motivating-question">Motivating question</h2>
+<p>A positive screening result is not the same as a diagnosis. How
+should a researcher combine the accuracy of a test with the prevalence
+of a condition? The same mathematical principle underlies the updating
+of evidence about treatment effects. All examples below are hypothetical
+teaching examples.</p>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Distinguish joint, marginal and conditional probabilities; derive
+Bayes’ theorem; use odds and likelihood ratios; recognize conditional
+independence; marginalize continuous densities; and explain the
+consequences of dependent evidence in meta-analysis.</p>
+<h2 id="probability-foundations">2.1 Probability foundations</h2>
+<p>A sample space
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Ω</mi><annotation encoding="application/x-tex">\Omega</annotation></semantics></math>
+contains possible outcomes. An event is a subset of this space. A
+probability measure satisfies nonnegativity,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>Ω</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">P(\Omega)=1</annotation></semantics></math>,
+and countable additivity for disjoint events. These axioms imply
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>A</mi><mi>c</mi></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>1</mn><mo>−</mo><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>A</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">P(A^c)=1-P(A)</annotation></semantics></math>
+and</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>A</mi><mo>∪</mo><mi>B</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>A</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>B</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>A</mi><mo>∩</mo><mi>B</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">P(A\cup B)=P(A)+P(B)-P(A\cap B).</annotation></semantics></math></p>
+<p>The subtraction prevents double counting. For example, if 40% of
+participants report fatigue, 30% report headache and 15% report both,
+55% report at least one symptom. These are probabilities of events, not
+densities evaluated at points.</p>
+<h2 id="joint-marginal-and-conditional-probability">2.2 Joint, marginal
+and conditional probability</h2>
+<p>For
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>B</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">P(B)&gt;0</annotation></semantics></math>,
+define</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>A</mi><mo>∣</mo><mi>B</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>A</mi><mo>∩</mo><mi>B</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>B</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">P(A\mid B)=\frac{P(A\cap B)}{P(B)}.</annotation></semantics></math></p>
+<p>Restrict attention to the outcomes satisfying B, then renormalize.
+The multiplication rule follows immediately:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>A</mi><mo>∩</mo><mi>B</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>A</mi><mo>∣</mo><mi>B</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>B</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">P(A\cap B)=P(A\mid B)P(B)</annotation></semantics></math>.
+Independence means
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>A</mi><mo>∩</mo><mi>B</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>A</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>B</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">P(A\cap B)=P(A)P(B)</annotation></semantics></math>;
+it does not mean mutual exclusivity. Two disjoint events with positive
+probabilities cannot be independent.</p>
+<p>Consider 10,000 hypothetical individuals, prevalence 2%, sensitivity
+90%, specificity 95%.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Condition</th>
+<th style="text-align: right;">Positive</th>
+<th style="text-align: right;">Negative</th>
+<th style="text-align: right;">Total</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Present</td>
+<td style="text-align: right;">180</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">200</td>
+</tr>
+<tr class="even">
+<td>Absent</td>
+<td style="text-align: right;">490</td>
+<td style="text-align: right;">9,310</td>
+<td style="text-align: right;">9,800</td>
+</tr>
+<tr class="odd">
+<td>Total</td>
+<td style="text-align: right;">670</td>
+<td style="text-align: right;">9,330</td>
+<td style="text-align: right;">10,000</td>
+</tr>
+</tbody>
+</table>
+<p>The joint probability of condition and positive result is 0.018. The
+marginal probability of a positive result is 0.067. The conditional
+probability of condition given a positive result is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>180</mn><mi>/</mi><mn>670</mn><mo>=</mo><mn>0.26866</mn></mrow><annotation encoding="application/x-tex">180/670=0.26866</annotation></semantics></math>.
+Sensitivity, by contrast, is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>180</mn><mi>/</mi><mn>200</mn><mo>=</mo><mn>0.90</mn></mrow><annotation encoding="application/x-tex">180/200=0.90</annotation></semantics></math>.</p>
+<figure>
+<img src="probability-tree.png" style="width:100.0%"
+alt="Probability tree for the hypothetical screening example. Branch labels are conditional probabilities; terminal values are joint probabilities." />
+<figcaption aria-hidden="true">Probability tree for the hypothetical
+screening example. Branch labels are conditional probabilities; terminal
+values are joint probabilities.</figcaption>
+</figure>
+<h2 id="total-probability-and-bayes-theorem">2.3 Total probability and
+Bayes’ theorem</h2>
+<p>If
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>H</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>H</mi><mi>m</mi></msub></mrow><annotation encoding="application/x-tex">H_1,\ldots,H_m</annotation></semantics></math>
+partition the sample space, then
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math>
+is the disjoint union of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo>∩</mo><msub><mi>H</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">D\cap H_j</annotation></semantics></math>.
+Consequently,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>D</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>m</mi></munderover><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>D</mi><mo>∣</mo><msub><mi>H</mi><mi>j</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>H</mi><mi>j</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">P(D)=\sum_{j=1}^m P(D\mid H_j)P(H_j).</annotation></semantics></math></p>
+<p>Combining this identity with the multiplication rule yields</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>H</mi><mi>i</mi></msub><mo>∣</mo><mi>D</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>D</mi><mo>∣</mo><msub><mi>H</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>H</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><munder><mo>∑</mo><mi>j</mi></munder><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>D</mi><mo>∣</mo><msub><mi>H</mi><mi>j</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>H</mi><mi>j</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">P(H_i\mid D)=\frac{P(D\mid H_i)P(H_i)}{\sum_j P(D\mid H_j)P(H_j)}.</annotation></semantics></math></p>
+<p>The denominator is the marginal probability of the observed evidence.
+It ensures the posterior probabilities sum to one. For the screening
+example, the denominator is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.9</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.02</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mn>0.05</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.98</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0.067</mn></mrow><annotation encoding="application/x-tex">0.9(0.02)+0.05(0.98)=0.067</annotation></semantics></math>.
+After a negative result the probability of the condition is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.1</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.02</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>0.933</mn><mo>=</mo><mn>0.002144</mn></mrow><annotation encoding="application/x-tex">0.1(0.02)/0.933=0.002144</annotation></semantics></math>.</p>
+<h2 id="odds-and-likelihood-ratios">2.4 Odds and likelihood ratios</h2>
+<p>Odds are
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo>=</mo><mi>p</mi><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O=p/(1-p)</annotation></semantics></math>,
+with inverse
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mi>O</mi><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>O</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">p=O/(1+O)</annotation></semantics></math>.
+For two complementary hypotheses with positive prior probabilities,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>H</mi><mo>∣</mo><mi>D</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>H</mi><mi>c</mi></msup><mo>∣</mo><mi>D</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac><mo>=</mo><mfrac><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>D</mi><mo>∣</mo><mi>H</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>D</mi><mo>∣</mo><msup><mi>H</mi><mi>c</mi></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac><mfrac><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>H</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>H</mi><mi>c</mi></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">\frac{P(H\mid D)}{P(H^c\mid D)}=\frac{P(D\mid H)}{P(D\mid H^c)}\frac{P(H)}{P(H^c)}.</annotation></semantics></math></p>
+<p>Thus posterior odds equal prior odds multiplied by the likelihood
+ratio. In the example, prior odds are
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>49</mn></mrow><annotation encoding="application/x-tex">1/49</annotation></semantics></math>,
+the positive likelihood ratio is 18, and posterior odds are
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>18</mn><mi>/</mi><mn>49</mn></mrow><annotation encoding="application/x-tex">18/49</annotation></semantics></math>.
+A negative result has likelihood ratio
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.1</mn><mi>/</mi><mn>0.95</mn></mrow><annotation encoding="application/x-tex">0.1/0.95</annotation></semantics></math>.
+A likelihood ratio is not a probability and may exceed one.</p>
+<figure>
+<img src="prevalence.png" style="width:90.0%"
+alt="Positive predictive probability as a function of prevalence for sensitivity 0.90 and specificity 0.95." />
+<figcaption aria-hidden="true">Positive predictive probability as a
+function of prevalence for sensitivity 0.90 and specificity
+0.95.</figcaption>
+</figure>
+<p>The same test can yield different posterior probabilities in
+different populations. For prevalence 20%, the positive predictive
+probability is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.18</mn><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.18</mn><mo>+</mo><mn>0.04</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0.81818</mn></mrow><annotation encoding="application/x-tex">0.18/(0.18+0.04)=0.81818</annotation></semantics></math>.
+Transporting a test’s accuracy across populations also requires
+justification.</p>
+<h2 id="conditional-independence-and-repeated-evidence">2.5 Conditional
+independence and repeated evidence</h2>
+<p>Conditional independence of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mn>1</mn></msub><mo>,</mo><msub><mi>D</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">D_1,D_2</annotation></semantics></math>
+given H means
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>D</mi><mn>1</mn></msub><mo>,</mo><msub><mi>D</mi><mn>2</mn></msub><mo>∣</mo><mi>H</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>D</mi><mn>1</mn></msub><mo>∣</mo><mi>H</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>D</mi><mn>2</mn></msub><mo>∣</mo><mi>H</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">P(D_1,D_2\mid H)=P(D_1\mid H)P(D_2\mid H)</annotation></semantics></math>.
+If this also holds under the complementary hypothesis, likelihood ratios
+multiply. Two positive tests in the example would give odds
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>324</mn><mi>/</mi><mn>49</mn></mrow><annotation encoding="application/x-tex">324/49</annotation></semantics></math>
+and probability
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>324</mn><mi>/</mi><mn>373</mn><mo>=</mo><mn>0.86863</mn></mrow><annotation encoding="application/x-tex">324/373=0.86863</annotation></semantics></math>.
+This calculation is valid only under the stated conditional independence
+assumptions.</p>
+<p>If the second result is an exact duplicate of the first, the joint
+likelihood ratio remains 18, not 324. The posterior remains 0.26866.
+Between these extremes, a joint model is needed. Even conditionally
+independent tests can be marginally dependent because they share an
+unknown condition.</p>
+<p>In meta-analysis, duplicated participants, shared control groups and
+multiple outcomes can invalidate a product of independent likelihoods.
+For two normally distributed estimates with equal variance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math>
+and correlation
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ρ</mi><annotation encoding="application/x-tex">\rho</annotation></semantics></math>,
+the variance of their average is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>ρ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">v(1+\rho)/2</annotation></semantics></math>.
+Treating positively correlated estimates as independent understates
+uncertainty. The joint normal likelihood must use the covariance matrix,
+not just its diagonal.</p>
+<h2 id="continuous-probability-and-marginalization">2.6 Continuous
+probability and marginalization</h2>
+<p>A density integrates to one, but its height is not a probability. For
+a continuous parameter,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mo>&lt;</mo><mi>θ</mi><mo>&lt;</mo><mi>b</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msubsup><mo>∫</mo><mi>a</mi><mi>b</mi></msubsup><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>d</mi><mi>θ</mi></mrow><annotation encoding="application/x-tex">P(a&lt;\theta&lt;b)=\int_a^b p(\theta)d\theta</annotation></semantics></math>.
+For joint density
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>y</mi><mo>,</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">p(y,\theta)</annotation></semantics></math>,
+integrating out the parameter gives the marginal density</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mo>∫</mo><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>y</mi><mo>∣</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>d</mi><mi>θ</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">p(y)=\int p(y\mid\theta)p(\theta)d\theta.</annotation></semantics></math></p>
+<p>Provided the denominator is finite and positive, the posterior
+density is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo>∣</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mrow><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>y</mi><mo>∣</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mo>∫</mo><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>y</mi><mo>∣</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>d</mi><mi>t</mi></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">p(\theta\mid y)=\frac{p(y\mid\theta)p(\theta)}{\int p(y\mid t)p(t)dt}.</annotation></semantics></math></p>
+<p>A likelihood is a function of the parameter for fixed data; it need
+not integrate to one over parameter space. Its normalization as a
+sampling density is over possible data for each parameter value.</p>
+<h3 id="worked-example-a-binary-educational-outcome">Worked example: a
+binary educational outcome</h3>
+<p>Suppose the probability
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>
+of successfully completing a learning task has a uniform prior on (0,1).
+In five conditionally independent Bernoulli trials, three successes are
+observed. The likelihood for the count is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>10</mn><msup><mi>p</mi><mn>3</mn></msup><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">10p^3(1-p)^2</annotation></semantics></math>.
+Its integral against the uniform prior is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>6</mn></mrow><annotation encoding="application/x-tex">1/6</annotation></semantics></math>,
+so the posterior density is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>60</mn><msup><mi>p</mi><mn>3</mn></msup><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">60p^3(1-p)^2</annotation></semantics></math>,
+a Beta(4,3) distribution. The posterior mean is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mi>/</mi><mn>7</mn></mrow><annotation encoding="application/x-tex">4/7</annotation></semantics></math>,
+and the probability of success for a new exchangeable trial is also
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mi>/</mi><mn>7</mn></mrow><annotation encoding="application/x-tex">4/7</annotation></semantics></math>.
+The observed proportion is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mi>/</mi><mn>5</mn></mrow><annotation encoding="application/x-tex">3/5</annotation></semantics></math>;
+the two quantities need not coincide.</p>
+<h2 id="implementation-in-r">2.7 Implementation in R</h2>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>p <span class="ot">&lt;-</span> <span class="fl">0.02</span>; sensitivity <span class="ot">&lt;-</span> <span class="fl">0.90</span>; specificity <span class="ot">&lt;-</span> <span class="fl">0.95</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>joint <span class="ot">&lt;-</span> <span class="fu">c</span>(p<span class="sc">*</span>sensitivity, (<span class="dv">1</span><span class="sc">-</span>p)<span class="sc">*</span>(<span class="dv">1</span><span class="sc">-</span>specificity))</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>post <span class="ot">&lt;-</span> joint[<span class="dv">1</span>]<span class="sc">/</span><span class="fu">sum</span>(joint)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>post2 <span class="ot">&lt;-</span> (p<span class="sc">/</span>(<span class="dv">1</span><span class="sc">-</span>p))<span class="sc">*</span> (sensitivity<span class="sc">/</span>(<span class="dv">1</span><span class="sc">-</span>specificity))<span class="sc">^</span><span class="dv">2</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">one_positive=</span>post, <span class="at">two_positive=</span>post2<span class="sc">/</span>(<span class="dv">1</span><span class="sc">+</span>post2))</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="fu">integrate</span>(<span class="cf">function</span>(p) <span class="fu">dbinom</span>(<span class="dv">3</span>,<span class="dv">5</span>,p), <span class="dv">0</span>, <span class="dv">1</span>)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="fu">pbeta</span>(<span class="fl">0.5</span>,<span class="dv">4</span>,<span class="dv">3</span>,<span class="at">lower.tail=</span><span class="cn">FALSE</span>)</span></code></pre></div>
+<p>The last expression computes posterior probability above one half,
+not a frequentist p-value. The companion script checks the analytical
+calculations.</p>
+<h2 id="jasp-implementation-guidance">2.8 JASP implementation
+guidance</h2>
+<p>Create a two-by-two table with condition, result and count columns.
+Use a contingency-table analysis with counts as frequencies if supported
+by your installed version; request row and column percentages. Compare
+the positive column percentage (26.87%) with the condition-present row
+percentage (90%). A Bayesian contingency-table hypothesis test is not
+the same as calculating diagnostic predictive probability. Use the
+standalone laboratory for arbitrary prior prevalence and likelihood
+ratios. Menu labels and frequency support require version-specific
+verification.</p>
+<h2 id="interactive-laboratory">2.9 Interactive laboratory</h2>
+<p>Open <a href="bayes-screening.html">the screening and repeated
+evidence laboratory</a>. Vary prevalence, sensitivity and specificity.
+Compare one positive result, two conditionally independent positive
+results and an exact duplicate. Explain why a duplicate contributes no
+new information. The laboratory assumes fixed known test characteristics
+and is not a clinical decision tool.</p>
+<h2 id="common-mistakes">Common mistakes</h2>
+<p>Confusing inverse conditional probabilities; interpreting a
+likelihood ratio as a probability; multiplying dependent likelihoods;
+ignoring the marginal likelihood; and treating a continuous density
+height as probability mass.</p>
+<h2 id="exercises">Exercises</h2>
+<ol type="1">
+<li>If P(A)=0.6, P(B)=0.4 and P(A and B)=0.2, find the union and P(A
+given B). Are A and B independent?</li>
+<li>For prevalence 0.10, sensitivity 0.80 and specificity 0.90,
+calculate positive and negative predictive probabilities (condition
+present given each result).</li>
+<li>Express the positive result in Exercise 2 using odds and likelihood
+ratios.</li>
+<li>Under conditional independence, calculate the posterior after two
+positive results in Exercise 2. Compare with an exact duplicate.</li>
+<li>Show that posterior probabilities across a finite partition sum to
+one.</li>
+<li>With a uniform prior and two successes in four Bernoulli trials,
+derive the posterior density and mean.</li>
+<li>For two estimates with variance 4 and correlation 0.5, calculate the
+variance of their average. Compare with the independence
+assumption.</li>
+<li>Explain why a likelihood need not be a probability density over the
+parameter.</li>
+</ol>
+<h2
+id="extended-workshop-conditional-probability-and-selection">Extended
+workshop: conditional probability and selection</h2>
+<p>Imagine 1,000 eligible studies, of which 200 report a statistically
+significant result. Suppose 80% of significant studies and 30% of
+nonsignificant studies become available to reviewers. The resulting
+evidence base contains 160 significant and 240 nonsignificant studies.
+The fraction significant increases from 20% to 40% solely because of
+selection.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>S</mi><mo>∣</mo><mi>A</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>A</mi><mo>∣</mo><mi>S</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>S</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>A</mi><mo>∣</mo><mi>S</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>S</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>A</mi><mo>∣</mo><msup><mi>S</mi><mi>c</mi></msup><mo stretchy="true" form="postfix">)</mo></mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>S</mi><mi>c</mi></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">P(S\mid A)=\frac{P(A\mid S)P(S)}{P(A\mid S)P(S)+P(A\mid S^c)P(S^c)}.</annotation></semantics></math></p>
+<p>Here S denotes significance and A denotes availability. This is a
+simplified selection example, not a fitted publication-bias model. It
+does not imply that significant findings are false or that all missing
+studies have null effects.</p>
+<figure>
+<img src="foundation-selection.png"
+alt="Selection changes the composition of the available evidence." />
+<figcaption aria-hidden="true">Selection changes the composition of the
+available evidence.</figcaption>
+</figure>
+<h3 id="dependence-and-repeated-evidence">Dependence and repeated
+evidence</h3>
+<p>Two estimates with variance 0.09 and correlation 0.6 have covariance
+0.054. Their average has variance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.09</mn><mo>+</mo><mn>0.09</mn><mo>+</mo><mn>2</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.054</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>4</mn><mo>=</mo><mn>0.072</mn></mrow><annotation encoding="application/x-tex">(0.09+0.09+2(0.054))/4=0.072</annotation></semantics></math>,
+rather than 0.045 under independence. Its standard error is 0.268 rather
+than 0.212. This illustrates why a meta-analysis of several outcomes
+from the same participants requires a covariance model.</p>
+<h3 id="guided-practice">Guided practice</h3>
+<ol type="1">
+<li>Recalculate the available significant fraction if nonsignificant
+studies are available with probability 0.6.</li>
+<li>Find the probability that a randomly selected eligible study is
+available under the original assumptions.</li>
+<li>Calculate the standard error of the two-estimate average when
+correlation is -0.2.</li>
+</ol>
+<h2
+id="research-workshop-ii-evidence-with-an-uncertain-diagnostic-mechanism">Research
+workshop II: evidence with an uncertain diagnostic mechanism</h2>
+<p>Bayes’ theorem often treats sensitivity and specificity as known. In
+a research setting these quantities are estimated. Suppose prevalence is
+fixed at 0.02, and validation data give 18 positive results among 20
+affected individuals and 95 negative results among 100 unaffected
+individuals. Independent uniform beta priors give sensitivity
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>∼</mo><mi>B</mi><mi>e</mi><mi>t</mi><mi>a</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>19</mn><mo>,</mo><mn>3</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">S\sim Beta(19,3)</annotation></semantics></math>
+and specificity
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>∼</mo><mi>B</mi><mi>e</mi><mi>t</mi><mi>a</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>96</mn><mo>,</mo><mn>6</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">C\sim Beta(96,6)</annotation></semantics></math>.</p>
+<p>For a new individual, before observing a test result, integrate the
+uncertain sensitivity and specificity. The joint probability of disease
+and a positive test is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.02</mn><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>S</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">0.02E(S)</annotation></semantics></math>.
+The joint probability of no disease and a positive test is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.98</mn><mrow><mo stretchy="true" form="prefix">[</mo><mn>1</mn><mo>−</mo><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>C</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">0.98[1-E(C)]</annotation></semantics></math>.
+Thus the predictive probability of disease given a positive result
+is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mn>0.02</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>19</mn><mi>/</mi><mn>22</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mn>0.02</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>19</mn><mi>/</mi><mn>22</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mn>0.98</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>6</mn><mi>/</mi><mn>102</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac><mo>=</mo><mn>0.23055</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> (approximately)</mtext></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\frac{0.02(19/22)}{0.02(19/22)+0.98(6/102)}=0.23055\text{ (approximately)}.</annotation></semantics></math></p>
+<p>This ratio of integrated joint probabilities differs conceptually
+from the mean of the conditional positive predictive value over the
+validation posterior. The latter describes uncertainty about a
+population-level diagnostic property; the former predicts disease for a
+new individual with a positive test. The distinction matters when
+conditioning changes the distribution of unknown test parameters.</p>
+<figure>
+<img src="second-diagnostic.png"
+alt="Uncertainty in sensitivity and specificity after validation." />
+<figcaption aria-hidden="true">Uncertainty in sensitivity and
+specificity after validation.</figcaption>
+</figure>
+<h3 id="dependence-and-repeated-testing">Dependence and repeated
+testing</h3>
+<p>If two tests are independent conditional on disease and on their
+shared unknown sensitivity, the probability of two positive results in
+an affected individual is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>S</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">E(S^2)</annotation></semantics></math>,
+not
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>S</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">E(S)^2</annotation></semantics></math>.
+The beta second moment is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mo>+</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mrow><mo stretchy="true" form="prefix">[</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mo>+</mo><mi>b</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mo>+</mo><mi>b</mi><mo>+</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">a(a+1)/[(a+b)(a+b+1)]</annotation></semantics></math>.
+Conditional independence given a parameter does not guarantee marginal
+independence after integrating it out.</p>
+<h3 id="practice">Practice</h3>
+<ol type="1">
+<li>Compute the posterior mean specificity.</li>
+<li>Compute
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>S</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">E(S^2)</annotation></semantics></math>
+and compare it with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>S</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">E(S)^2</annotation></semantics></math>.</li>
+<li>Explain why the validation sample is not a prevalence sample.</li>
+</ol>
+<h2
+id="extended-lesson-predictive-probability-and-repeated-tests">Extended
+lesson: predictive probability and repeated tests</h2>
+<p>Conditional independence is a scientific assumption, not a property
+guaranteed by repeated measurement. Suppose prevalence is 0.02 and
+sensitivity and specificity are 0.9 and 0.95. For two independent
+positive results conditional on disease status, the likelihood ratio is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.9</mn><mi>/</mi><mn>0.05</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo>=</mo><mn>324</mn></mrow><annotation encoding="application/x-tex">(0.9/0.05)^2=324</annotation></semantics></math>.
+Multiplying by prior odds
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.02</mn><mi>/</mi><mn>0.98</mn></mrow><annotation encoding="application/x-tex">0.02/0.98</annotation></semantics></math>
+gives posterior odds
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>324</mn><mi>/</mi><mn>49</mn></mrow><annotation encoding="application/x-tex">324/49</annotation></semantics></math>,
+hence probability
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>324</mn><mi>/</mi><mn>373</mn></mrow><annotation encoding="application/x-tex">324/373</annotation></semantics></math>.</p>
+<p>Now suppose the false-positive probability
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math>
+is uncertain, with posterior
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Beta</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>6</mn><mo>,</mo><mn>96</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\operatorname{Beta}(6,96)</annotation></semantics></math>,
+and sensitivity
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>
+independently follows
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Beta</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>19</mn><mo>,</mo><mn>3</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\operatorname{Beta}(19,3)</annotation></semantics></math>.
+Conditional on these parameters, repeated results are independent.
+Marginally they are dependent because the same uncertain parameters
+govern both observations. For two positive results, the integrated
+likelihoods are</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>S</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mrow><mn>19</mn><mo>⋅</mo><mn>20</mn></mrow><mrow><mn>22</mn><mo>⋅</mo><mn>23</mn></mrow></mfrac><mo>,</mo><mspace width="2.0em"></mspace><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>F</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mrow><mn>6</mn><mo>⋅</mo><mn>7</mn></mrow><mrow><mn>102</mn><mo>⋅</mo><mn>103</mn></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">E(S^2)=\frac{19\cdot20}{22\cdot23},\qquad E(F^2)=\frac{6\cdot7}{102\cdot103}.</annotation></semantics></math></p>
+<p>The posterior disease probability is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.02</mn><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>S</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mrow><mo stretchy="true" form="prefix">[</mo><mn>0.02</mn><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>S</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mn>0.98</mn><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>F</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">0.02E(S^2)/[0.02E(S^2)+0.98E(F^2)]</annotation></semantics></math>.
+Using squared means instead would ignore parameter uncertainty. This
+model assumes the validation parameters apply to the new patient and
+that disease prevalence is fixed; neither assumption is automatic in
+practice.</p>
+<figure>
+<img src="extended-tests.png"
+alt="Probability of disease after repeated positive tests." />
+<figcaption aria-hidden="true">Probability of disease after repeated
+positive tests.</figcaption>
+</figure>
+<h3 id="research-checkpoint">Research checkpoint</h3>
+<ol type="1">
+<li>Calculate the integrated probability after two positives.</li>
+<li>Compare it with the plug-in calculation using posterior mean
+sensitivity and false-positive probability.</li>
+<li>Explain why repeated results from the same specimen may violate even
+conditional independence.</li>
+</ol>
+<h2
+id="teaching-module-selection-and-the-probability-of-replication">Teaching
+module: selection and the probability of replication</h2>
+<p>A published significant finding is not necessarily a true finding.
+Consider a hypothetical ensemble of studies, 20% of which investigate a
+real effect. Assume power 0.8 under the specified alternative and type I
+error 0.05 under the null. These are simplified operating
+characteristics, not estimates of actual research practice.</p>
+<h3 id="natural-frequencies-and-bayes-theorem">Natural frequencies and
+Bayes’ theorem</h3>
+<p>Among 1,000 studies, 200 investigate a real effect and 800
+investigate a null effect. Expected significant results are 160 and 40,
+respectively. Thus the probability of a real effect conditional on
+significance is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>160</mn><mi>/</mi><mn>200</mn><mo>=</mo><mn>0.8</mn></mrow><annotation encoding="application/x-tex">160/200=0.8</annotation></semantics></math>.
+In general, if
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>π</mi><annotation encoding="application/x-tex">\pi</annotation></semantics></math>
+is the prevalence of real effects,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>
+is power and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>
+is type I error,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>H</mi><mn>1</mn></msub><mo>∣</mo><mi>S</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mrow><mi>a</mi><mi>π</mi></mrow><mrow><mi>a</mi><mi>π</mi><mo>+</mo><mi>b</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>π</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">P(H_1\mid S)=\frac{a\pi}{a\pi+b(1-\pi)}.</annotation></semantics></math></p>
+<p>The denominator averages the probability of significance over the two
+possible states. It is not the probability of the null hypothesis.</p>
+<h3 id="replication-is-a-different-event">Replication is a different
+event</h3>
+<p>If a replication has the same operating characteristics and its
+result is independent of the original conditional on the hypothesis,
+then</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>S</mi><mn>2</mn></msub><mo>∣</mo><msub><mi>S</mi><mn>1</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>a</mi><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>H</mi><mn>1</mn></msub><mo>∣</mo><msub><mi>S</mi><mn>1</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mi>b</mi><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>H</mi><mn>0</mn></msub><mo>∣</mo><msub><mi>S</mi><mn>1</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0.65</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">P(S_2\mid S_1)=aP(H_1\mid S_1)+bP(H_0\mid S_1)=0.65.</annotation></semantics></math></p>
+<p>This is lower than the probability of a real effect because a real
+effect does not guarantee a significant replication. In realistic
+settings, power varies with effect size and design; conditional
+independence given a binary hypothesis may fail when the underlying
+effect is uncertain.</p>
+<figure>
+<img src="teaching-02.png"
+alt="Probability of a real effect and significant replication as prior prevalence varies." />
+<figcaption aria-hidden="true">Probability of a real effect and
+significant replication as prior prevalence varies.</figcaption>
+</figure>
+<h3 id="connection-to-evidence-synthesis">Connection to evidence
+synthesis</h3>
+<p>If selection depends on statistical significance, the distribution of
+published effect estimates is distorted. A meta-analysis of selected
+studies can inherit that distortion. Bayesian updating alone does not
+repair it; the observation and selection mechanisms must be modeled or
+investigated through sensitivity analyses.</p>
+<h3 id="guided-exercises">Guided exercises</h3>
+<ol type="1">
+<li>Repeat the calculation for prevalence 0.05.</li>
+<li>Compute the replication probability when replication power is 0.9
+and type I error remains 0.05.</li>
+<li>Explain why the calculation is not an estimate of the false
+discovery rate of a particular published literature without additional
+evidence.</li>
+</ol>
+<h2 id="suggested-readings">Suggested readings</h2>
+<ul>
+<li>Gelman et al. (2013). <em>Bayesian Data Analysis</em>, third
+edition.</li>
+<li>McElreath (2020). <em>Statistical Rethinking</em>, second
+edition.</li>
+<li>Spiegelhalter, Abrams and Myles (2004). <em>Bayesian Approaches to
+Clinical Trials and Health-Care Evaluation</em>.</li>
+</ul>
+<div class="page-nav"><a href="chapter-01.html">← Previous</a><a href="chapter-03.html">Next →</a></div><footer>Abraham Ayebo · Meta-Analysis Made Practical, Volume III · Reader review edition</footer></main></body></html>

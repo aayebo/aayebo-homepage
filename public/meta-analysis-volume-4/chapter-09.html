@@ -1,0 +1,808 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Between-Study Heterogeneity and Prediction | Meta-Analysis Made Practical</title><link rel="stylesheet" href="book.css"></head><body><a class="skip" href="#content">Skip to content</a><aside><a class="brand" href="index.html">Meta-Analysis Made Practical<span>Volume IV · Network Meta-Analysis</span></a><nav aria-label="Book contents"><section><h2>Start</h2><a href="index.html">Preface</a><a href="contents.html">Table of contents</a><a href="copyright.html">Publication information</a></section><section><h2>Foundations and Assumptions</h2><a href="part-1.html">Part introduction</a><a href="chapter-01.html">1. Introduction to Network Meta-Analysis</a><a href="chapter-02.html">2. From Pairwise Meta-Analysis to Networks of Evidence</a><a href="chapter-03.html">3. Network Geometry and Graphical Representation</a><a href="chapter-04.html">4. Direct, Indirect and Mixed Treatment Comparisons</a><a href="chapter-05.html">5. Transitivity, Consistency and Exchangeability</a></section><section><h2>Statistical Models</h2><a href="part-2.html">Part introduction</a><a href="chapter-06.html">6. Mathematical Foundations of Network Models</a><a href="chapter-07.html">7. Common-Effect Network Meta-Analysis</a><a href="chapter-08.html">8. Random-Effects Network Meta-Analysis</a><a href="chapter-09.html" aria-current="page">9. Between-Study Heterogeneity and Prediction</a><a href="chapter-10.html">10. Multi-Arm Trials, Correlated Contrasts and Complex Designs</a><a href="chapter-11.html">11. Binary, Continuous and Survival Outcomes</a></section><section><h2>Model Evaluation and Interpretation</h2><a href="part-3.html">Part introduction</a><a href="chapter-12.html">12. Global Assessment of Inconsistency</a><a href="chapter-13.html">13. Local Inconsistency and Node-Splitting</a><a href="chapter-14.html">14. Treatment Ranking and Its Uncertainty</a><a href="chapter-15.html">15. Network Meta-Regression and Effect Modification</a><a href="chapter-16.html">16. Small-Study Effects, Reporting Bias and Sensitivity Analysis</a><a href="chapter-17.html">17. Certainty of Evidence, Clinical Relevance and Decision-Making</a></section><section><h2>Computational Workflows</h2><a href="part-4.html">Part introduction</a><a href="chapter-18.html">18. Frequentist Network Meta-Analysis in R</a><a href="chapter-19.html">19. Bayesian Network Meta-Analysis</a><a href="chapter-20.html">20. Bayesian Computation, Diagnostics and Reproducible Workflows</a></section><section><h2>Applied Research and Reporting</h2><a href="part-5.html">Part introduction</a><a href="chapter-21.html">21. Planning, Reporting and Presenting a Network Meta-Analysis</a><a href="chapter-22.html">22. Integrated Clinical, Educational and Public Health Capstones</a></section><section><h2>Appendices</h2><a href="appendix-a.html">A. Graph Theory and Matrix Algebra</a><a href="appendix-b.html">B. Effect Sizes, Transformations and Covariance</a><a href="appendix-c.html">C. Software Setup and Reproducible Analysis</a><a href="appendix-d.html">D. Data Dictionaries and Extraction Templates</a><a href="appendix-e.html">E. Worked Numerical Reference Tables</a><a href="appendix-f.html">F. Reporting, Appraisal and Reproducibility Checklist</a><a href="appendix-g.html">G. Interactive Laboratory Guide</a><a href="appendix-h.html">H. Supplementary Exercises and Applied Projects</a></section><section><h2>Resources</h2><a href="laboratories.html">Interactive laboratory directory</a><a href="references.html">Consolidated references</a><a href="glossary.html">Glossary</a><a href="subject-index.html">Subject index</a><a href="about-author.html">About the author</a></section></nav></aside><main id="content"><h1 id="between-study-heterogeneity-and-prediction">9. Between-Study
+Heterogeneity and Prediction</h1>
+<h2 id="a-motivating-question">A motivating question</h2>
+<p>In the original blood-pressure network, two heterogeneity estimators
+reached zero. In the deliberately heterogeneous version from Chapter 8,
+the REML estimate of the between-study standard deviation was about 3.68
+mmHg. The difference seems clear, but neither estimate tells us how
+precisely heterogeneity has been learned. In a new study, will
+combination therapy reduce mean systolic blood pressure relative to
+placebo by approximately the estimated average effect? What if the new
+study is small? A confidence interval for the average effect cannot
+answer both questions.</p>
+<p>This chapter develops uncertainty intervals for heterogeneity,
+distinguishes three interval targets, and demonstrates how a sparse
+network can yield misleading certainty when its estimated heterogeneity
+is treated as known. All datasets and clinical labels are synthetic
+teaching materials, not clinical recommendations.</p>
+<h2 id="learning-objectives">Learning objectives</h2>
+<ol type="1">
+<li>Interpret heterogeneity estimates and their uncertainty, including
+estimates at zero.</li>
+<li>Derive the generalized residual Q statistic and invert it to obtain
+a Q-profile interval.</li>
+<li>Distinguish uncertainty in the average effect, variation in a future
+true effect, and sampling variation in a future observed estimate.</li>
+<li>Construct and interpret prediction intervals on additive and
+log-ratio scales.</li>
+<li>Use a simulation experiment to assess empirical interval coverage
+and recognize limitations of plug-in inference.</li>
+<li>Refit an NMA after removing an entire study and interpret the
+resulting sensitivity analysis.</li>
+<li>Relate heterogeneity assessment to exchangeability, transitivity,
+and the target setting.</li>
+</ol>
+<h2 id="why-a-point-estimate-is-not-enough">9.1 Why a point estimate is
+not enough</h2>
+<p>Recall the Chapter 8 marginal model:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>X</mi><mi>β</mi><mo>,</mo><mi>M</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mi>M</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>S</mi><mo>+</mo><mi>t</mi><mi>H</mi><mo>,</mo><mspace width="2.0em"></mspace><mi>t</mi><mo>=</mo><msup><mi>τ</mi><mn>2</mn></msup><mo>≥</mo><mn>0</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">y\sim N(X\beta,M(t)),\qquad M(t)=S+tH,\qquad t=\tau^2\geq 0.</annotation></semantics></math></p>
+<p>Here
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>
+stacks the independent studies’ observed contrasts;
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math>
+encodes the consistent mean contrasts;
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>
+is the block-diagonal sampling covariance; and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>H</mi><annotation encoding="application/x-tex">H</annotation></semantics></math>
+is the block-diagonal common-heterogeneity structure. For a three-arm
+study, the off-diagonal entries of a consistently oriented
+baseline-contrast block of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>H</mi><annotation encoding="application/x-tex">H</annotation></semantics></math>
+are 1/2. The assumptions of independent studies, a full-rank connected
+design, a common heterogeneity variance, and approximately normal
+contrasts are maintained throughout the chapter.</p>
+<p>A large estimated
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>
+indicates considerable between-study dispersion on the chosen effect
+scale under this model. A small estimate may reflect genuinely similar
+true effects, substantial sampling errors, few residual degrees of
+freedom, or a combination of these. The parameter space has a boundary
+at zero. A fitted variance of zero is therefore not unusual even when
+the true variance is positive. The precise meaning of a value also
+depends on the effect scale: 0.3 mmHg, 0.3 standardized mean differences
+and 0.3 log odds ratios are not interchangeable.</p>
+<p>Heterogeneity is a property of the population of true study effects
+defined by the review. It should not automatically be transported to a
+different population or intervention definition. Likewise, it cannot be
+interpreted as variation among individual patients. Before estimating
+heterogeneity, we must specify what constitutes a study, the outcome
+time point, the intervention contrast and the eligible population of
+settings.</p>
+<h3 id="a-note-on-relative-measures-of-heterogeneity">A note on relative
+measures of heterogeneity</h3>
+<p>In ordinary pairwise meta-analysis, a familiar expression is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>I</mi><mn>2</mn></msup><mo>=</mo><mo>max</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>Q</mi><mo>−</mo><mi>ν</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mi>Q</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">I^2=\max(0,(Q-\nu)/Q)</annotation></semantics></math>
+when
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">Q&gt;0</annotation></semantics></math>.
+It is a descriptive estimate under particular assumptions, not an
+absolute measure of clinical importance. In a network, an aggregate
+residual statistic may reflect both heterogeneity and disagreements
+across evidence paths. A single network-wide percentage cannot
+distinguish these sources. Moreover, a model-based illustrative ratio
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo>+</mo><msub><mi>v</mi><mo>*</mo></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">t/(t+v_*)</annotation></semantics></math>
+requires a defined typical sampling variance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mo>*</mo></msub><annotation encoding="application/x-tex">v_*</annotation></semantics></math>,
+which can differ by contrast and network design. For these reasons the
+analyses here emphasize
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>,
+its units and uncertainty, and contrast-specific prediction intervals,
+rather than labeling every network with a universal low/moderate/high
+heterogeneity threshold.</p>
+<h2 id="residual-q-at-a-specified-variance">9.2 Residual Q at a
+specified variance</h2>
+<p>For a candidate variance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>,
+define the GLS estimator and its conditional covariance:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>β</mi><mo accent="true">̂</mo></mover><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">[</mo><msup><mi>X</mi><mi>T</mi></msup><mi>M</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>X</mi><mo stretchy="true" form="postfix">]</mo></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup><msup><mi>X</mi><mi>T</mi></msup><mi>M</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>y</mi><mo>,</mo></mrow><annotation encoding="application/x-tex">\widehat\beta(t)=[X^TM(t)^{-1}X]^{-1}X^TM(t)^{-1}y,</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">[</mo><msup><mi>X</mi><mi>T</mi></msup><mi>M</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>X</mi><mo stretchy="true" form="postfix">]</mo></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">V(t)=[X^TM(t)^{-1}X]^{-1}.</annotation></semantics></math></p>
+<p>The residual statistic is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">[</mo><mi>y</mi><mo>−</mo><mi>X</mi><mover><mi>β</mi><mo accent="true">̂</mo></mover><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow><mi>T</mi></msup><mi>M</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup><mrow><mo stretchy="true" form="prefix">[</mo><mi>y</mi><mo>−</mo><mi>X</mi><mover><mi>β</mi><mo accent="true">̂</mo></mover><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">Q(t)=[y-X\widehat\beta(t)]^TM(t)^{-1}[y-X\widehat\beta(t)].</annotation></semantics></math></p>
+<p>Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
+be the number of nonredundant observed contrasts and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mo>rank</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>X</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">p=\operatorname{rank}(X)</annotation></semantics></math>.
+Under the stipulated model, at the true
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>,
+the whitened variable
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mi>M</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>1</mn><mi>/</mi><mn>2</mn></mrow></msup><mi>y</mi></mrow><annotation encoding="application/x-tex">z=M(t)^{-1/2}y</annotation></semantics></math>
+has covariance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>I</mi><mi>n</mi></msub><annotation encoding="application/x-tex">I_n</annotation></semantics></math>.
+Write
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>=</mo><mi>M</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>1</mn><mi>/</mi><mn>2</mn></mrow></msup><mi>X</mi></mrow><annotation encoding="application/x-tex">B=M(t)^{-1/2}X</annotation></semantics></math>.
+Its fitted residual is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>I</mi><mo>−</mo><msub><mi>P</mi><mi>B</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>z</mi></mrow><annotation encoding="application/x-tex">(I-P_B)z</annotation></semantics></math>,
+where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mi>B</mi></msub><mo>=</mo><mi>B</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>B</mi><mi>T</mi></msup><mi>B</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup><msup><mi>B</mi><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">P_B=B(B^TB)^{-1}B^T</annotation></semantics></math>
+is the orthogonal projection onto the column space of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math>.
+Because
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>I</mi><mo>−</mo><msub><mi>P</mi><mi>B</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>B</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">(I-P_B)B=0</annotation></semantics></math>,
+the residual eliminates the unknown mean. The projection is symmetric
+and idempotent, with rank
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ν</mi><mo>=</mo><mi>n</mi><mo>−</mo><mi>p</mi></mrow><annotation encoding="application/x-tex">\nu=n-p</annotation></semantics></math>.
+In an orthonormal basis for this residual subspace, the coordinates are
+independent standard normals. Therefore,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>∼</mo><msubsup><mi>χ</mi><mi>ν</mi><mn>2</mn></msubsup><mspace width="1.0em"></mspace><mrow><mtext mathvariant="normal">at the true </mtext><mspace width="0.333em"></mspace></mrow><mi>t</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">Q(t)\sim\chi^2_{\nu}\quad\text{at the true }t.</annotation></semantics></math></p>
+<p>This is an exact pivotal argument under known
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>,
+fixed
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math>,
+and the correct Gaussian covariance model, not a guarantee that real
+effect-size sampling variances are known or that the mean model is
+correct. In the teaching network, nine two-arm trials and two three-arm
+trials contribute 13 nonredundant contrast coordinates (within-trial
+coordinates may be correlated); six treatments imply five basic
+parameters. The residual degrees of freedom are
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>13</mn><mo>−</mo><mn>5</mn><mo>=</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">13-5=8</annotation></semantics></math>.</p>
+<p>The curve
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">Q(t)</annotation></semantics></math>
+is nonincreasing. To see this without differentiating the fitted
+coefficients, note that for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>t</mi><mn>2</mn></msub><mo>&gt;</mo><msub><mi>t</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">t_2&gt;t_1</annotation></semantics></math>,
+the positive-semidefinite matrix
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>t</mi><mn>2</mn></msub><mo>−</mo><msub><mi>t</mi><mn>1</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>H</mi></mrow><annotation encoding="application/x-tex">(t_2-t_1)H</annotation></semantics></math>
+increases the covariance in the matrix order, and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>t</mi><mn>2</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup><mo>≼</mo><mi>M</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>t</mi><mn>1</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup></mrow><annotation encoding="application/x-tex">M(t_2)^{-1}\preceq M(t_1)^{-1}</annotation></semantics></math>.
+Each fixed residual vector has a nonincreasing weighted squared norm;
+minimization over
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math>
+preserves this order. With positive-definite residual covariance from
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>H</mi><annotation encoding="application/x-tex">H</annotation></semantics></math>
+and nonzero residual data, the decrease is strict. The PM estimator from
+Chapter 8 solves
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>ν</mi></mrow><annotation encoding="application/x-tex">Q(t)=\nu</annotation></semantics></math>
+when this is possible for positive
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>,
+and otherwise takes the boundary value zero.</p>
+<h2 id="inverting-the-q-statistic-a-q-profile-interval">9.3 Inverting
+the Q statistic: a Q-profile interval</h2>
+<p>Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>q</mi><mi>L</mi></msub><annotation encoding="application/x-tex">q_L</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>q</mi><mi>U</mi></msub><annotation encoding="application/x-tex">q_U</annotation></semantics></math>
+be the lower and upper
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">\alpha/2</annotation></semantics></math>
+chi-square quantiles for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ν</mi><annotation encoding="application/x-tex">\nu</annotation></semantics></math>
+degrees of freedom. The Q-profile approach (Viechtbauer, 2007) inverts a
+residual statistic. Inverting the central acceptance region for each
+candidate variance gives the confidence set</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝒞</mi><mi>t</mi></msub><mo>=</mo><mo stretchy="false" form="prefix">{</mo><mi>t</mi><mo>≥</mo><mn>0</mn><mo>:</mo><msub><mi>q</mi><mi>L</mi></msub><mo>≤</mo><mi>Q</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>≤</mo><msub><mi>q</mi><mi>U</mi></msub><mo stretchy="false" form="postfix">}</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">\mathcal C_t=\{t\geq 0:q_L\leq Q(t)\leq q_U\}.</annotation></semantics></math></p>
+<p>For an interior solution, the lower endpoint solves
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>t</mi><mi>L</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mi>q</mi><mi>U</mi></msub></mrow><annotation encoding="application/x-tex">Q(t_L)=q_U</annotation></semantics></math>
+and the upper endpoint solves
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>t</mi><mi>U</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mi>q</mi><mi>L</mi></msub></mrow><annotation encoding="application/x-tex">Q(t_U)=q_L</annotation></semantics></math>.
+Notice the reversed quantiles: increasing
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
+decreases
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Q</mi><annotation encoding="application/x-tex">Q</annotation></semantics></math>.
+If
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mi>L</mi></msub><mo>≤</mo><mi>Q</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>≤</mo><msub><mi>q</mi><mi>U</mi></msub></mrow><annotation encoding="application/x-tex">q_L\leq Q(0)\leq q_U</annotation></semantics></math>,
+the lower endpoint is zero. If
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>&lt;</mo><msub><mi>q</mi><mi>L</mi></msub></mrow><annotation encoding="application/x-tex">Q(0)&lt;q_L</annotation></semantics></math>,
+the central confidence set is empty because no larger
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
+can increase
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Q</mi><annotation encoding="application/x-tex">Q</annotation></semantics></math>.
+This unusual event is not the same as a zero-width interval at zero. It
+signals unusually little residual variation under the assumed sampling
+covariance and model. Some implementations use boundary conventions that
+differ from this strictly inverted set; always document the
+convention.</p>
+<p>Transform endpoints by the increasing map
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mo>=</mo><msqrt><mi>t</mi></msqrt></mrow><annotation encoding="application/x-tex">\tau=\sqrt{t}</annotation></semantics></math>.
+At 95% confidence and eight degrees of freedom, the two chi-square
+cutoffs are approximately 2.180 and 17.535. A root-finding method such
+as bisection or Brent’s method can locate positive solutions by
+expanding a nonnegative upper bracket until the target is crossed. For
+the original data,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>3.4191</mn></mrow><annotation encoding="application/x-tex">Q(0)=3.4191</annotation></semantics></math>
+lies between the cutoffs and below eight. PM is zero, but the confidence
+set has a nonzero upper endpoint. For the heterogeneous data,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>59.6745</mn></mrow><annotation encoding="application/x-tex">Q(0)=59.6745</annotation></semantics></math>
+exceeds the upper cutoff, and both endpoints are positive.</p>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 26%" />
+<col style="width: 26%" />
+<col style="width: 26%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Dataset</th>
+<th style="text-align: right;">PM
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math></th>
+<th style="text-align: right;">REML
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math></th>
+<th style="text-align: right;">95% Q-profile set for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>
+(mmHg)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Original</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">0.000–1.015</td>
+</tr>
+<tr class="even">
+<td>Heterogeneous</td>
+<td style="text-align: right;">3.708</td>
+<td style="text-align: right;">3.682</td>
+<td style="text-align: right;">2.262–7.495</td>
+</tr>
+</tbody>
+</table>
+<p>The second interval corresponds to an approximate variance interval
+of 5.114–56.170 squared mmHg. An estimate near 3.7 mmHg is compatible
+with much smaller or larger heterogeneity. In the original dataset, zero
+heterogeneity is compatible with the data, but so is a positive value
+around 1 mmHg. Neither result establishes that the mean model is
+scientifically appropriate.</p>
+<figure>
+<img src="heterogeneity-09-profile.png" style="width:96.0%"
+alt="The generalized residual Q curve decreases as heterogeneity increases. The inverted chi-square acceptance region defines the confidence set; the dashed horizontal line identifies the PM target." />
+<figcaption aria-hidden="true">The generalized residual Q curve
+decreases as heterogeneity increases. The inverted chi-square acceptance
+region defines the confidence set; the dashed horizontal line identifies
+the PM target.</figcaption>
+</figure>
+<p>The Q-profile method uses the residual distribution at each candidate
+variance, whereas a profile REML method uses the loss of restricted log
+likelihood relative to its maximum. The methods need not agree.
+Likelihood-ratio thresholds based on ordinary large-sample chi-square
+approximations require care near the boundary, especially in small
+networks. A symmetric Wald interval for a variance can also extend into
+inadmissible negative values. We use the exact central Q inversion for
+this teaching model and do not claim it is exact for all real-world
+NMAs.</p>
+<h2 id="three-different-interval-targets">9.4 Three different interval
+targets</h2>
+<p>For treatment
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>
+relative to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math>,
+choose the contrast vector
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>
+with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">+1</annotation></semantics></math>
+for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">-1</annotation></semantics></math>
+for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math>,
+omitting the common reference coordinate. Let</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>d</mi><mo accent="true">̂</mo></mover><mo>=</mo><msup><mi>c</mi><mi>T</mi></msup><mover><mi>β</mi><mo accent="true">̂</mo></mover><mo>,</mo><mspace width="2.0em"></mspace><msubsup><mi>s</mi><mi>d</mi><mn>2</mn></msubsup><mo>=</mo><msup><mi>c</mi><mi>T</mi></msup><mi>V</mi><mi>c</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">\widehat d=c^T\widehat\beta,\qquad s_d^2=c^TVc.</annotation></semantics></math></p>
+<p>First consider known
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
+and known sampling covariance. The estimated average effect is normally
+distributed with mean
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>=</mo><msup><mi>c</mi><mi>T</mi></msup><mi>β</mi></mrow><annotation encoding="application/x-tex">d=c^T\beta</annotation></semantics></math>
+and variance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>s</mi><mi>d</mi><mn>2</mn></msubsup><annotation encoding="application/x-tex">s_d^2</annotation></semantics></math>.
+A central 95% confidence interval is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>d</mi><mo accent="true">̂</mo></mover><mo>±</mo><msub><mi>z</mi><mn>.975</mn></msub><msub><mi>s</mi><mi>d</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">\widehat d\pm z_{.975}s_d.</annotation></semantics></math></p>
+<p>A new exchangeable study has true effect
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>θ</mi><mrow><mi mathvariant="normal">n</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">w</mi></mrow></msub><mo>=</mo><mi>d</mi><mo>+</mo><msub><mi>u</mi><mrow><mi mathvariant="normal">n</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">w</mi></mrow></msub></mrow><annotation encoding="application/x-tex">\theta_{\mathrm{new}}=d+u_{\mathrm{new}}</annotation></semantics></math>,
+where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>u</mi><mrow><mi mathvariant="normal">n</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">w</mi></mrow></msub><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">u_{\mathrm{new}}\sim N(0,t)</annotation></semantics></math>
+independently of the fitted studies. Consequently the prediction error
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>θ</mi><mrow><mi mathvariant="normal">n</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">w</mi></mrow></msub><mo>−</mo><mover><mi>d</mi><mo accent="true">̂</mo></mover></mrow><annotation encoding="application/x-tex">\theta_{\mathrm{new}}-\widehat d</annotation></semantics></math>
+is normal with mean zero and variance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>+</mo><msubsup><mi>s</mi><mi>d</mi><mn>2</mn></msubsup></mrow><annotation encoding="application/x-tex">t+s_d^2</annotation></semantics></math>.
+A 95% prediction interval for the new <strong>true</strong> effect
+is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>d</mi><mo accent="true">̂</mo></mover><mo>±</mo><msub><mi>z</mi><mn>.975</mn></msub><msqrt><mrow><msubsup><mi>s</mi><mi>d</mi><mn>2</mn></msubsup><mo>+</mo><mi>t</mi></mrow></msqrt><mi>.</mi></mrow><annotation encoding="application/x-tex">\widehat d\pm z_{.975}\sqrt{s_d^2+t}.</annotation></semantics></math></p>
+<p>Finally, suppose the new study will yield an observed contrast
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mrow><mi mathvariant="normal">n</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">w</mi></mrow></msub><mo>=</mo><msub><mi>θ</mi><mrow><mi mathvariant="normal">n</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">w</mi></mrow></msub><mo>+</mo><msub><mi>ϵ</mi><mrow><mi mathvariant="normal">n</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">w</mi></mrow></msub></mrow><annotation encoding="application/x-tex">y_{\mathrm{new}}=\theta_{\mathrm{new}}+\epsilon_{\mathrm{new}}</annotation></semantics></math>
+with independent sampling error
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ϵ</mi><mrow><mi mathvariant="normal">n</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">w</mi></mrow></msub><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><msub><mi>v</mi><mrow><mi mathvariant="normal">n</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">w</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\epsilon_{\mathrm{new}}\sim N(0,v_{\mathrm{new}})</annotation></semantics></math>.
+Its prediction error variance is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>s</mi><mi>d</mi><mn>2</mn></msubsup><mo>+</mo><mi>t</mi><mo>+</mo><msub><mi>v</mi><mrow><mi mathvariant="normal">n</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">w</mi></mrow></msub></mrow><annotation encoding="application/x-tex">s_d^2+t+v_{\mathrm{new}}</annotation></semantics></math>.
+The corresponding interval is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>d</mi><mo accent="true">̂</mo></mover><mo>±</mo><msub><mi>z</mi><mn>.975</mn></msub><msqrt><mrow><msubsup><mi>s</mi><mi>d</mi><mn>2</mn></msubsup><mo>+</mo><mi>t</mi><mo>+</mo><msub><mi>v</mi><mrow><mi mathvariant="normal">n</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">w</mi></mrow></msub></mrow></msqrt><mi>.</mi></mrow><annotation encoding="application/x-tex">\widehat d\pm z_{.975}\sqrt{s_d^2+t+v_{\mathrm{new}}}.</annotation></semantics></math></p>
+<p>These three formulas are exact under the assumed known covariance
+model. In practice, we substitute fitted
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>t</mi><mo accent="true">̂</mo></mover><annotation encoding="application/x-tex">\widehat t</annotation></semantics></math>
+into
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>β</mi><mo accent="true">̂</mo></mover><annotation encoding="application/x-tex">\widehat\beta</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>V</mi><annotation encoding="application/x-tex">V</annotation></semantics></math>;
+then the uncertainty intervals are plug-in approximations. The new study
+must be independent of the existing network and exchangeable with the
+population of studies underlying the target contrast. If a planned
+future trial has estimated rather than known sampling variance, the last
+formula uses a planning assumption rather than an observed standard
+error.</p>
+<table>
+<colgroup>
+<col style="width: 30%" />
+<col style="width: 30%" />
+<col style="width: 40%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Interval</th>
+<th>Target</th>
+<th style="text-align: right;">Additional variance beyond
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>s</mi><mi>d</mi><mn>2</mn></msubsup><annotation encoding="application/x-tex">s_d^2</annotation></semantics></math></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Confidence interval</td>
+<td>Mean true relative effect
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math></td>
+<td style="text-align: right;">None</td>
+</tr>
+<tr class="even">
+<td>True-effect prediction</td>
+<td>New setting’s true effect</td>
+<td
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math></td>
+</tr>
+<tr class="odd">
+<td>Observed-estimate prediction</td>
+<td>New study’s estimate</td>
+<td
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>+</mo><msub><mi>v</mi><mrow><mi mathvariant="normal">n</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">w</mi></mrow></msub></mrow><annotation encoding="application/x-tex">t+v_{\mathrm{new}}</annotation></semantics></math></td>
+</tr>
+</tbody>
+</table>
+<p>When
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
+is zero, the first two intervals coincide numerically under the plug-in
+calculation. The third need not coincide unless its sampling variance is
+also zero. Even at zero estimated heterogeneity, the uncertainty of that
+estimate still matters. A future estimate’s prediction interval is not
+an individual-level reference interval.</p>
+<h2 id="worked-example-combination-therapy-and-placebo">9.5 Worked
+example: combination therapy and placebo</h2>
+<p>In the heterogeneous teaching network, the REML fit yields
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>d</mi><mo accent="true">̂</mo></mover><mo>=</mo><mi>−</mi><mn>7.8046</mn></mrow><annotation encoding="application/x-tex">\widehat d=-7.8046</annotation></semantics></math>
+mmHg,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mi>d</mi></msub><mo>=</mo><mn>3.1052</mn></mrow><annotation encoding="application/x-tex">s_d=3.1052</annotation></semantics></math>
+mmHg and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>τ</mi><mo accent="true">̂</mo></mover><mo>=</mo><mn>3.6815</mn></mrow><annotation encoding="application/x-tex">\widehat\tau=3.6815</annotation></semantics></math>
+mmHg. Lower mean change is favorable in this illustration. Taking
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>z</mi><mn>.975</mn></msub><mo>≈</mo><mn>1.960</mn></mrow><annotation encoding="application/x-tex">z_{.975}\approx1.960</annotation></semantics></math>,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">CI</mtext><mo>=</mo><mi>−</mi><mn>7.8046</mn><mo>±</mo><mn>1.960</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>3.1052</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo></mrow><annotation encoding="application/x-tex">\text{CI}=-7.8046\pm1.960(3.1052),</annotation></semantics></math></p>
+<p>which gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>13.8906</mn><mo>,</mo><mi>−</mi><mn>1.7185</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(-13.8906,-1.7185)</annotation></semantics></math>
+mmHg. The average contrast interval excludes zero, conditional on the
+plug-in approximation. The future true effect interval is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>7.8046</mn><mo>±</mo><mn>1.960</mn><msqrt><mrow><msup><mn>3.1052</mn><mn>2</mn></msup><mo>+</mo><msup><mn>3.6815</mn><mn>2</mn></msup></mrow></msqrt><mo>,</mo></mrow><annotation encoding="application/x-tex">-7.8046\pm1.960\sqrt{3.1052^2+3.6815^2},</annotation></semantics></math></p>
+<p>or approximately
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>17.2441</mn><mo>,</mo><mn>1.6350</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(-17.2441,1.6350)</annotation></semantics></math>
+mmHg. A new setting could plausibly have a true effect near zero or in
+the opposite direction under this model. The result does not prove that
+some identifiable setting will favor placebo. Now suppose the planned
+study’s sampling SE is 2 mmHg. The interval for its observed contrast
+becomes</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>7.8046</mn><mo>±</mo><mn>1.960</mn><msqrt><mrow><msup><mn>3.1052</mn><mn>2</mn></msup><mo>+</mo><msup><mn>3.6815</mn><mn>2</mn></msup><mo>+</mo><msup><mn>2</mn><mn>2</mn></msup></mrow></msqrt><mo>,</mo></mrow><annotation encoding="application/x-tex">-7.8046\pm1.960\sqrt{3.1052^2+3.6815^2+2^2},</annotation></semantics></math></p>
+<p>or approximately
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>18.0256</mn><mo>,</mo><mn>2.4165</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(-18.0256,2.4165)</annotation></semantics></math>
+mmHg. The signs and endpoints matter; saying only that heterogeneity is
+substantial obscures the specific scientific implication.</p>
+<figure>
+<img src="prediction-09-targets.png" style="width:96.0%"
+alt="Three intervals for combination minus placebo in the heterogeneous network, using the REML fit. Future sampling SE is 2 mmHg." />
+<figcaption aria-hidden="true">Three intervals for combination minus
+placebo in the heterogeneous network, using the REML fit. Future
+sampling SE is 2 mmHg.</figcaption>
+</figure>
+<p>For the original network, the combination-versus-thiazide CI is
+approximately
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>5.5005</mn><mo>,</mo><mi>−</mi><mn>2.1830</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(-5.5005,-2.1830)</annotation></semantics></math>
+and its plug-in true-effect prediction interval is identical. But the
+future observed-estimate interval at SE 2 is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>8.0982</mn><mo>,</mo><mn>0.4147</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(-8.0982,0.4147)</annotation></semantics></math>:
+a noisy future estimate can cross zero even when a fitted model assumes
+no heterogeneity. In the heterogeneous network, the same comparison has
+estimated mean approximately
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>0.0465</mn></mrow><annotation encoding="application/x-tex">-0.0465</annotation></semantics></math>;
+its true-effect interval is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>8.7152</mn><mo>,</mo><mn>8.6221</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(-8.7152,8.6221)</annotation></semantics></math>.
+It would be inappropriate to claim interchangeability merely because the
+average CI includes zero. Equivalence requires a scientifically
+specified margin and an appropriate analysis.</p>
+<h3 id="ratio-effects">Ratio effects</h3>
+<p>For an illustrative log odds ratio, assume
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>d</mi><mo accent="true">̂</mo></mover><mo>=</mo><mi>−</mi><mn>0.40</mn></mrow><annotation encoding="application/x-tex">\widehat d=-0.40</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mi>d</mi></msub><mo>=</mo><mn>0.15</mn></mrow><annotation encoding="application/x-tex">s_d=0.15</annotation></semantics></math>,
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>τ</mi><mo accent="true">̂</mo></mover><mo>=</mo><mn>0.30</mn></mrow><annotation encoding="application/x-tex">\widehat\tau=0.30</annotation></semantics></math>.
+The mean CI on the log scale is about
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>0.694</mn><mo>,</mo><mi>−</mi><mn>0.106</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(-0.694,-0.106)</annotation></semantics></math>;
+exponentiation yields
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.500</mn><mo>,</mo><mn>0.899</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0.500,0.899)</annotation></semantics></math>
+for the odds ratio. The true-effect prediction interval on the log scale
+is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>0.40</mn><mo>±</mo><mn>1.960</mn><msqrt><mrow><msup><mn>0.15</mn><mn>2</mn></msup><mo>+</mo><msup><mn>0.30</mn><mn>2</mn></msup></mrow></msqrt></mrow><annotation encoding="application/x-tex">-0.40\pm1.960\sqrt{0.15^2+0.30^2}</annotation></semantics></math>,
+or
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>1.057</mn><mo>,</mo><mn>0.257</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(-1.057,0.257)</annotation></semantics></math>.
+On the odds-ratio scale this is approximately
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.347</mn><mo>,</mo><mn>1.293</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0.347,1.293)</annotation></semantics></math>.
+We exponentiate the limits, rather than applying a symmetric additive
+interval to the odds ratio. If the future sampling SE on the log scale
+is 0.20, the observed-estimate prediction interval widens to
+approximately
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.312</mn><mo>,</mo><mn>1.441</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0.312,1.441)</annotation></semantics></math>
+on the ratio scale. The exponentiated average log effect is a geometric
+central effect on the ratio scale, not the arithmetic mean of future
+odds ratios. The null effect changes from zero on the log scale to one
+on the ratio scale.</p>
+<h2 id="uncertainty-from-estimating-heterogeneity">9.6 Uncertainty from
+estimating heterogeneity</h2>
+<p>The plug-in calculation conditions on the estimated covariance and
+fails to incorporate all variability from re-estimating
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>.
+In small samples, averaging over that estimation process can change the
+distribution of prediction errors. The heterogeneity estimator is
+constrained to be nonnegative, and its sampling distribution can have
+mass at zero. Thus a normal interval based entirely on
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>τ</mi><mo accent="true">̂</mo></mover><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\widehat\tau=0</annotation></semantics></math>
+may be too narrow when true heterogeneity is positive.</p>
+<p>A simple sensitivity calculation replaces 1.960 by a Student
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
+quantile with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ν</mi><annotation encoding="application/x-tex">\nu</annotation></semantics></math>
+degrees of freedom. In this network,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>t</mi><mrow><mn>8</mn><mo>,</mo><mn>.975</mn></mrow></msub><mo>=</mo><mn>2.306</mn></mrow><annotation encoding="application/x-tex">t_{8,.975}=2.306</annotation></semantics></math>.
+This heuristic widens the interval but is not an exact pivot for the
+random-effects network model; the estimator of heterogeneity and
+prediction-error variance are not generally independent in the way
+needed for an ordinary Student distribution. The appropriate
+small-sample adjustment depends on the model and inferential procedure.
+Alternative approaches include calibrated bootstrap procedures that
+simulate and refit the complete network, or a Bayesian posterior
+predictive interval that propagates uncertainty in heterogeneity under
+an explicit prior. Bayesian analysis also requires sensitivity to that
+prior and differs in interpretation (see Volume III).</p>
+<p>A Q-profile confidence set for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>
+can inform a sensitivity analysis: refit the network at each plausible
+heterogeneity value and examine how both the mean and interval width
+change. Simply plugging its upper endpoint into a prediction formula is
+not a calibrated 95% prediction interval, and holding the mean and
+standard error fixed while changing
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
+overlooks changes in weights. A prediction interval must specify its
+procedure and target rather than merely label itself 95%.</p>
+<h2 id="a-simulation-experiment">9.7 A simulation experiment</h2>
+<p>To understand frequentist coverage, we fix the original network
+design
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>,</mo><mi>S</mi><mo>,</mo><mi>H</mi></mrow><annotation encoding="application/x-tex">X,S,H</annotation></semantics></math>
+and use its common-effect fitted coefficients as the fixed generating
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math>.
+For each of four true heterogeneity SDs (0, 1, 3, and 6 mmHg), we
+generate 3,000 independent networks from
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>X</mi><mi>β</mi><mo>,</mo><mi>S</mi><mo>+</mo><msup><mi>τ</mi><mn>2</mn></msup><mi>H</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">N(X\beta,S+\tau^2H)</annotation></semantics></math>.
+In each replication we estimate heterogeneity with PM, refit GLS, and
+generate an independent true combination-minus-placebo contrast from
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>c</mi><mi>T</mi></msup><mi>β</mi><mo>,</mo><msup><mi>τ</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">N(c^T\beta,\tau^2)</annotation></semantics></math>
+together with a future observed contrast with sampling SE 2. The
+Q-profile set and all interval targets are recomputed. We count coverage
+relative to the actual fixed mean, generated future true effect, or
+future observed contrast respectively. An oracle comparison uses the
+true heterogeneity in GLS and the normal true-effect prediction
+interval.</p>
+<table>
+<colgroup>
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: right;">True
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math></th>
+<th style="text-align: right;">PM at zero</th>
+<th style="text-align: right;">Q-profile</th>
+<th style="text-align: right;">Mean CI</th>
+<th style="text-align: right;">True PI (normal)</th>
+<th style="text-align: right;">True PI
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mn>8</mn></msub><annotation encoding="application/x-tex">t_8</annotation></semantics></math>)</th>
+<th style="text-align: right;">Observed PI (normal)</th>
+<th style="text-align: right;">Oracle PI</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">.574</td>
+<td style="text-align: right;">.947</td>
+<td style="text-align: right;">.963</td>
+<td style="text-align: right;">.967</td>
+<td style="text-align: right;">.985</td>
+<td style="text-align: right;">.965</td>
+<td style="text-align: right;">.951</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">.269</td>
+<td style="text-align: right;">.950</td>
+<td style="text-align: right;">.937</td>
+<td style="text-align: right;">.909</td>
+<td style="text-align: right;">.940</td>
+<td style="text-align: right;">.956</td>
+<td style="text-align: right;">.951</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">.006</td>
+<td style="text-align: right;">.957</td>
+<td style="text-align: right;">.911</td>
+<td style="text-align: right;">.887</td>
+<td style="text-align: right;">.932</td>
+<td style="text-align: right;">.916</td>
+<td style="text-align: right;">.949</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">.000</td>
+<td style="text-align: right;">.950</td>
+<td style="text-align: right;">.913</td>
+<td style="text-align: right;">.910</td>
+<td style="text-align: right;">.951</td>
+<td style="text-align: right;">.916</td>
+<td style="text-align: right;">.953</td>
+</tr>
+</tbody>
+</table>
+<p>These are proportions, not percentages; 0.887 means 88.7% of future
+true effects fell in the nominal 95% intervals. The simulation shows
+that the oracle interval behaves as expected under the known-covariance
+Gaussian model, and that estimating heterogeneity can decrease coverage
+markedly. At true
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\tau=1</annotation></semantics></math>,
+more than one quarter of the PM estimates reach zero. The
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mn>8</mn></msub><annotation encoding="application/x-tex">t_8</annotation></semantics></math>
+heuristic improves some coverage estimates but overcovers under zero
+heterogeneity; no universal calibration can be inferred from these four
+scenarios. In particular, simulation results for PM should not be
+relabeled as results for REML. The worked example used REML; the
+coverage experiment uses PM to isolate a reproducible estimation
+procedure.</p>
+<figure>
+<img src="prediction-09-coverage.png" style="width:96.0%"
+alt="Empirical coverage of selected nominal 95% intervals, from 3,000 simulations per true heterogeneity value. The vertical scale is truncated to make coverage differences visible." />
+<figcaption aria-hidden="true">Empirical coverage of selected nominal
+95% intervals, from 3,000 simulations per true heterogeneity value. The
+vertical scale is truncated to make coverage differences
+visible.</figcaption>
+</figure>
+<p>At a true coverage of 0.95, the Monte Carlo standard error of a
+proportion based on 3,000 independent replications is approximately
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mrow><mn>0.95</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.05</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>3000</mn></mrow></msqrt><mo>=</mo><mn>0.0040</mn></mrow><annotation encoding="application/x-tex">\sqrt{0.95(0.05)/3000}=0.0040</annotation></semantics></math>.
+A difference of about 0.06 from the nominal level cannot plausibly be
+explained by ordinary simulation noise alone. However, generalization
+beyond this fixed design, covariance structure and generating
+distribution requires further experiments. The simulation treats
+sampling covariances as known; it does not model estimated SDs,
+selective publication, nonnormal true effects, incoherence or model
+selection.</p>
+<h2 id="leave-one-study-out-sensitivity">9.8 Leave-one-study-out
+sensitivity</h2>
+<p>Heterogeneity estimates can be influenced by individual studies. In
+NMA it is essential to remove whole studies, not individual contrasts
+from a multi-arm trial as if these were separate independent trials.
+Dropping one study changes the mean design matrix, the sampling
+covariance and the between-study covariance. If removal disconnects the
+network, the full-network relative effects are not estimable with the
+original reference parameterization; one must report this rather than
+silently fill in a missing estimate. Even in a connected network the
+residual degrees of freedom can decrease enough that estimation is
+unstable.</p>
+<p>The heterogeneous scenario has a baseline PM fit with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>τ</mi><mo accent="true">̂</mo></mover><mo>=</mo><mn>3.7083</mn></mrow><annotation encoding="application/x-tex">\widehat\tau=3.7083</annotation></semantics></math>
+mmHg and mean combination-minus-placebo contrast
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>7.8040</mn></mrow><annotation encoding="application/x-tex">-7.8040</annotation></semantics></math>
+mmHg. Selected reanalyses are:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Study omitted</th>
+<th style="text-align: right;">Residual df</th>
+<th style="text-align: right;">PM
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math></th>
+<th style="text-align: right;">Mean contrast (mmHg)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>None</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">3.708</td>
+<td style="text-align: right;">-7.804</td>
+</tr>
+<tr class="even">
+<td>cl03</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">3.559</td>
+<td style="text-align: right;">-9.255</td>
+</tr>
+<tr class="odd">
+<td>cl06</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">2.809</td>
+<td style="text-align: right;">-8.343</td>
+</tr>
+<tr class="even">
+<td>cl07</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">2.888</td>
+<td style="text-align: right;">-11.068</td>
+</tr>
+<tr class="odd">
+<td>cl11</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">3.939</td>
+<td style="text-align: right;">-6.062</td>
+</tr>
+</tbody>
+</table>
+<p>All 11 study deletions preserve connectivity here. The two-arm
+deletion cl07 changes both the mean and the heterogeneity estimate
+substantially. The multi-arm deletion cl11 reduces the residual df by
+two, not one. The effect of any deletion is a reason to examine study
+design, precision, data extraction, the network pathways affected and
+prespecified eligibility criteria; it is not a justification to remove a
+scientifically eligible study simply because its effect is
+inconvenient.</p>
+<figure>
+<img src="influence-09.png" style="width:96.0%"
+alt="Study-deletion sensitivity: re-estimated combination-minus-placebo mean contrast with normal approximate confidence intervals. The original full-network fit is the dashed comparison baseline." />
+<figcaption aria-hidden="true">Study-deletion sensitivity: re-estimated
+combination-minus-placebo mean contrast with normal approximate
+confidence intervals. The original full-network fit is the dashed
+comparison baseline.</figcaption>
+</figure>
+<h2 id="interpretation-and-transport-to-a-new-setting">9.9
+Interpretation and transport to a new setting</h2>
+<p>A predictive claim is conditional on the target population and
+exchangeability of the new study’s random effect with the modeled study
+effects. If the new site differs in effect-modifier distribution from
+the observed evidence, this assumption may not hold. Heterogeneity is
+unexplained dispersion; effect modification is systematic variation with
+a characteristic; incoherence is a disagreement between evidence
+pathways conditional on the chosen model. A large residual Q can be
+evidence of lack of fit but cannot uniquely identify its source. A small
+estimated variance does not certify transitivity or rule out biases.</p>
+<p>Consider a network of educational interventions delivered in schools.
+Some studies enroll predominantly first-year students; others include
+experienced learners. A difference between settings in their average
+response might be systematically related to learner preparation,
+duration of instruction, or control-group curriculum. A random-effects
+distribution summarizes residual variation in the included settings. It
+does not establish that a future school with a different composition is
+exchangeable. A carefully justified meta-regression may help investigate
+effect modification if data are adequate, but study-level covariates can
+introduce ecological bias. The later chapters develop these issues in
+greater detail.</p>
+<p>A reporting checklist: specify the outcome, scale, direction and
+treatment contrast; document the model, sampling covariance,
+heterogeneity estimator and interval method; show heterogeneity
+uncertainty in meaningful units; separate the mean and true-effect
+prediction target; if predicting an observed estimate, state the planned
+SE; describe the populations to which predictions apply; assess study
+influence, transitivity and incoherence; and present limitations
+honestly. Decisions must also consider outcome importance and
+uncertainty, not just whether intervals exclude zero.</p>
+<h2 id="reproducible-workflows-and-laboratory">9.10 Reproducible
+workflows and laboratory</h2>
+<p>The <a href="compute-09.py">Python script</a> uses NumPy, pandas,
+SciPy and Matplotlib; run <code>python compute-09.py</code> in the
+source directory. It reuses the Chapter 8 design and fit functions and
+generates all four tables and plots. The <a href="chapter-09.R">R
+script</a> uses the base R Chapter 8 functions and demonstrates
+Q-profile interval inversion, prediction targets and whole-study
+deletion. Run <code>Rscript chapter-09.R</code> from the same directory.
+The R script is provided for independent reproduction where R is
+installed; it does not contain the Python simulation. In JASP, pairwise
+random-effects analysis may be useful for illustrating the distinction
+between mean uncertainty and heterogeneity, but separate pairwise
+analyses do not reconstruct the multi-arm network covariance or the
+consistent NMA. Use the supplied network scripts for the complete
+analysis.</p>
+<p>Downloads: <a href="heterogeneity-09-profile.csv">Q-profile
+intervals</a>; <a href="prediction-09-results.csv">prediction
+results</a>; <a href="influence-09-results.csv">study deletion
+results</a>; <a href="prediction-09-simulation.csv">simulation
+results</a>. The two datasets are <a href="clinical.csv">original</a>
+and <a href="heterogeneous-08.csv">heterogeneous</a>.</p>
+<p>Open the self-contained <a href="prediction-09-lab.html">prediction
+laboratory</a>. It uses precomputed exact REML summaries for three
+selected contrasts, not a new model fit at every control change. Choose
+the data scenario and contrast, select the normal or illustrative
+Student critical value, and vary the future sampling SE. Observe which
+interval changes. Compare the Q-profile interval with the estimated
+heterogeneity, then inspect the PM-based simulation table. The lab’s
+Student option widens all three displayed interval targets for
+illustration; the simulation specifically assesses the Student heuristic
+for the true-effect PI only. No external service is required.</p>
+<h2 id="exercises">Exercises</h2>
+<ol type="1">
+<li>Explain why a heterogeneity estimate of zero can occur even if the
+true
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>
+is positive. Distinguish
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>
+from an individual-level SD and a pooled SE.</li>
+<li>A connected network of seven treatments contains 15 nonredundant
+within-study contrast coordinates. Calculate residual df. What is the df
+if an eligible four-arm trial is removed and connectivity is
+preserved?</li>
+<li>Show that the whitened residual projector is idempotent and derive
+its rank; use this to justify the chi-square pivot.</li>
+<li>For the original dataset, use the chi-square cutoffs and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">Q(0)</annotation></semantics></math>
+to explain why the lower Q-profile bound is zero while the upper bound
+is positive.</li>
+<li>Explain how to interpret the heterogeneous dataset’s Q-profile
+interval. What does an empty central Q-profile set indicate under the
+stated model?</li>
+<li>If
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>d</mi><mo accent="true">̂</mo></mover><mo>=</mo><mi>−</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">\widehat d=-4</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mi>d</mi></msub><mo>=</mo><mn>1.2</mn></mrow><annotation encoding="application/x-tex">s_d=1.2</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>τ</mi><mo accent="true">̂</mo></mover><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\widehat\tau=2</annotation></semantics></math>,
+and a new study is planned with sampling SE 1.5, calculate and label all
+three normal approximate 95% intervals.</li>
+<li>Calculate the true-effect prediction interval for a log risk ratio
+of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>0.25</mn></mrow><annotation encoding="application/x-tex">-0.25</annotation></semantics></math>
+with pooled SE 0.18 and heterogeneity SD 0.40. Transform the limits to
+the risk-ratio scale.</li>
+<li>In the lab, use the heterogeneous combination-versus-placebo
+scenario. Vary future SE from zero to four. Explain the changes in the
+three displayed intervals.</li>
+<li>For true
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">\tau=3</annotation></semantics></math>
+in the simulation, compare the normal true-effect prediction coverage
+with the oracle coverage. Calculate the Monte Carlo standard error of
+the normal coverage estimate.</li>
+<li>Use the study-deletion CSV to find the deletion producing the
+largest absolute mean shift for combination versus placebo. Compare the
+full PM estimate with the deletion estimate. Explain why a deletion is a
+sensitivity analysis rather than a rule for excluding data.</li>
+<li>Reproduce the Q-profile and prediction results with the Python or R
+script. Identify the modeling assumptions that make the central Q
+inversion exact in the simulation. Record the software version.</li>
+<li>Design a prediction analysis for a new school in the educational
+network. Define the outcome, target, scale, relevant effect modifiers,
+hypothetical future sampling SE and at least two sensitivity analyses;
+discuss when the exchangeability assumption could fail.</li>
+</ol>
+<h2 id="suggested-readings">Suggested readings</h2>
+<ul>
+<li><p>Viechtbauer, W. (2007). Confidence intervals for the amount of
+heterogeneity in meta-analysis. <em>Statistics in Medicine</em>, 26(1),
+37–52. <a href="https://doi.org/10.1002/sim.2514">DOI</a>.</p></li>
+<li><p>Higgins, J. P. T., Thompson, S. G., &amp; Spiegelhalter, D. J.
+(2009). A re-evaluation of random-effects meta-analysis. <em>Journal of
+the Royal Statistical Society: Series A</em>, 172(1), 137–159. <a
+href="https://doi.org/10.1111/j.1467-985X.2008.00552.x">DOI</a>.</p></li>
+<li><p>White, I. R., Barrett, J. K., Jackson, D., &amp; Higgins, J. P.
+T. (2012). Consistency and inconsistency in network meta-analysis: model
+estimation using multivariate meta-regression. <em>Research Synthesis
+Methods</em>, 3(2), 111–125. <a
+href="https://doi.org/10.1002/jrsm.1045">DOI</a>.</p></li>
+<li><p>Deeks, J. J., Higgins, J. P. T., &amp; Altman, D. G. (eds.).
+Chapter 10: Analysing data and undertaking meta-analyses. In
+<em>Cochrane Handbook for Systematic Reviews of Interventions</em>. <a
+href="https://www.cochrane.org/authors/handbooks-and-manuals/handbook/current/chapter-10">Chapter</a>.</p></li>
+<li><p>Chaimani, A., Caldwell, D. M., Li, T., Higgins, J. P. T., &amp;
+Salanti, G. Chapter 11: Undertaking network meta-analyses. In
+<em>Cochrane Handbook for Systematic Reviews of Interventions</em>. <a
+href="https://www.cochrane.org/authors/handbooks-and-manuals/handbook/current/chapter-11">Chapter</a>.</p></li>
+</ul>
+<div class="page-nav"><a href="chapter-08.html">← Previous</a><a href="chapter-10.html">Next →</a></div><footer>Abraham Ayebo · Meta-Analysis Made Practical, Volume IV · Reader review edition</footer></main></body></html>

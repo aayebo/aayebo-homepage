@@ -1,0 +1,1254 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Appendix A. Matrix Algebra and Probability Reference | Meta-Analysis Made Practical</title><link rel="stylesheet" href="book.css"></head><body><a class="skip" href="#content">Skip to content</a><aside><a class="brand" href="index.html">Meta-Analysis Made Practical<span>Volume V · Meta-Analytic Structural Equation Modeling</span></a><nav aria-label="Book contents"><section><h2>Start</h2><a href="index.html">Preface</a><a href="contents.html">Table of contents</a><a href="copyright.html">Publication information</a><a href="notation.html">Notation and abbreviations</a><a href="acknowledgments.html">Acknowledgments</a><a href="series.html">About the series</a></section><section><h2>Foundations of Structural Equation Modeling</h2><a href="part-1.html">Part introduction</a><a href="chapter-01.html">1. From Meta-Analysis to Structural Equation Modeling</a><a href="chapter-02.html">2. Correlation, Covariance and Matrix Algebra</a><a href="chapter-03.html">3. Path Analysis and Recursive Structural Models</a><a href="chapter-04.html">4. Latent Variables and Confirmatory Factor Analysis</a><a href="chapter-05.html">5. Identification, Estimation and Model Fit</a></section><section><h2>Synthesizing Correlation and Covariance Matrices</h2><a href="part-2.html">Part introduction</a><a href="chapter-06.html">6. Systematic Review and Data Extraction for MASEM</a><a href="chapter-07.html">7. Correlation Effect Sizes and Sampling Distributions</a><a href="chapter-08.html">8. Dependence Among Correlations</a><a href="chapter-09.html">9. Common-Effect Multivariate Meta-Analysis</a><a href="chapter-10.html">10. Random-Effects Multivariate Meta-Analysis and Missing Matrices</a></section><section><h2>Two-Stage and One-Stage MASEM</h2><a href="part-3.html">Part introduction</a><a href="chapter-11.html">11. Two-Stage MASEM: Stage 1, Common-Effect Synthesis</a><a href="chapter-12.html">12. Two-Stage MASEM: Stage 1, Random-Effects Synthesis</a><a href="chapter-13.html">13. Two-Stage MASEM: Stage 2, Structural Model Fitting</a><a href="chapter-14.html">14. One-Stage Meta-Analytic Structural Equation Modeling</a><a href="chapter-15.html">15. Comparing MASEM Estimators and Model Specifications</a></section><section><h2>Advanced Models and Robustness</h2><a href="part-4.html">Part introduction</a><a href="chapter-16.html">16. Meta-Analytic Mediation and Indirect Effects</a><a href="chapter-17.html">17. Moderation and Subgroup MASEM</a><a href="chapter-18.html">18. Meta-Analytic Factor Analysis and Measurement Invariance</a><a href="chapter-19.html">19. Multilevel Evidence, Overlapping Samples and Complex Dependence</a><a href="chapter-20.html">20. Model Diagnostics, Bias and Sensitivity Analysis</a></section><section><h2>Research Workflows and Reproducible Capstones</h2><a href="part-5.html">Part introduction</a><a href="chapter-21.html">21. Bayesian MASEM and Prior Sensitivity</a><a href="chapter-22.html">22. Educational Research Capstone: Motivation and Achievement</a><a href="chapter-23.html">23. Health and Behavioral Sciences Capstone: Psychosocial Pathways</a><a href="chapter-24.html">24. Reporting, Reproducibility and Independent Research Projects</a></section><section><h2>Appendices</h2><a href="appendix-a.html" aria-current="page">A. Matrix Algebra and Probability Reference</a><a href="appendix-b.html">B. SEM Notation, Identification and Fit</a><a href="appendix-c.html">C. Correlation Extraction and Harmonization Templates</a><a href="appendix-d.html">D. R, lavaan, OpenMx and metaSEM Setup</a><a href="appendix-e.html">E. Sampling Covariance and Simulation Reference</a><a href="appendix-f.html">F. TSSEM and One-Stage Modeling Workflow Recipes</a><a href="appendix-g.html">Appendix G: Bayesian and Sensitivity-Analysis Reference</a><a href="appendix-h.html">H. Reproducibility, Glossary and Reporting Checklist</a></section><section><h2>Resources</h2><a href="laboratories.html">Laboratory and resource directory</a><a href="glossary.html">Glossary</a><a href="references.html">Consolidated references</a><a href="subject-index.html">Subject index</a><a href="about-author.html">About the author</a></section></nav></aside><main id="content"><h1 id="appendix-a.-matrix-algebra-and-probability-reference">Appendix
+A. Matrix Algebra and Probability Reference</h1>
+<p>Meta-analytic structural equation modeling (MASEM) combines two
+mathematical problems: estimating a collection of related population
+moments from imperfect study reports, and fitting a structural model to
+those moments. The first problem is multivariate even when each reported
+effect appears to be a single number. The second involves matrix
+constraints, computational stability and transformations. This appendix
+collects the tools needed to move between these problems while
+preserving the estimand, coordinate system and uncertainty.</p>
+<p>The examples use three fictional variables,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Y</mi><annotation encoding="application/x-tex">Y</annotation></semantics></math>.
+Their labels suggest mediation, but correlations alone establish neither
+causal ordering nor mediation. We use a Gaussian population to derive a
+transparent sampling covariance reference. Non-Gaussian distributions,
+dependence across studies and incomplete samples require additional
+modeling rather than mechanical substitution into these formulas.</p>
+<h2 id="learning-objectives">Learning objectives</h2>
+<ol type="1">
+<li>Distinguish covariance, correlation, sample and population matrices
+and verify their dimensions and admissibility.</li>
+<li>Apply vectorization, half-vectorization, Kronecker products,
+selection, duplication and commutation.</li>
+<li>Derive admissible ranges of correlations and diagnose rank and
+conditioning.</li>
+<li>Use Schur complements to calculate residual and conditional
+covariances.</li>
+<li>Derive the sampling covariance of a sample covariance under
+independent Gaussian sampling.</li>
+<li>Propagate joint uncertainty through correlation and Fisher
+transformations using Jacobians.</li>
+<li>Select observed coordinates without confusing marginal and
+conditional precision.</li>
+<li>Check formulas using independent code and a reproducible
+simulation.</li>
+</ol>
+<h2 id="a.1-matrices-moments-and-dimensions">A.1 Matrices, moments and
+dimensions</h2>
+<p>Write a random column vector as
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>U</mi><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>U</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>U</mi><mi>p</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">U=(U_1,\ldots,U_p)^T</annotation></semantics></math>
+with mean
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>=</mo><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>U</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\mu=E(U)</annotation></semantics></math>.
+The population covariance matrix is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Σ</mi><mo>=</mo><mi>E</mi><mrow><mo stretchy="true" form="prefix">[</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>U</mi><mo>−</mo><mi>μ</mi><mo stretchy="true" form="postfix">)</mo></mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>U</mi><mo>−</mo><mi>μ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>T</mi></msup><mo stretchy="true" form="postfix">]</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>Σ</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mo>Cov</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>U</mi><mi>i</mi></msub><mo>,</mo><msub><mi>U</mi><mi>j</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\Sigma=E[(U-\mu)(U-\mu)^T],\qquad \Sigma_{ij}=\operatorname{Cov}(U_i,U_j).</annotation></semantics></math></p>
+<p>Its diagonal contains variances, not standard deviations. For
+independent identically distributed observations
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>U</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></msup><mo>,</mo><mi>…</mi><mo>,</mo><msup><mi>U</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></msup></mrow><annotation encoding="application/x-tex">U^{(1)},\ldots,U^{(n)}</annotation></semantics></math>,
+define</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>U</mi><mo accent="true">‾</mo></mover><mo>=</mo><mfrac><mn>1</mn><mi>n</mi></mfrac><munderover><mo>∑</mo><mrow><mo>ℓ</mo><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msup><mi>U</mi><mrow><mo stretchy="true" form="prefix">(</mo><mo>ℓ</mo><mo stretchy="true" form="postfix">)</mo></mrow></msup><mo>,</mo><mspace width="2.0em"></mspace><mi>S</mi><mo>=</mo><mfrac><mn>1</mn><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></mfrac><munderover><mo>∑</mo><mrow><mo>ℓ</mo><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>U</mi><mrow><mo stretchy="true" form="prefix">(</mo><mo>ℓ</mo><mo stretchy="true" form="postfix">)</mo></mrow></msup><mo>−</mo><mover><mi>U</mi><mo accent="true">‾</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>U</mi><mrow><mo stretchy="true" form="prefix">(</mo><mo>ℓ</mo><mo stretchy="true" form="postfix">)</mo></mrow></msup><mo>−</mo><mover><mi>U</mi><mo accent="true">‾</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mi>T</mi></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">\bar U=\frac{1}{n}\sum_{\ell=1}^{n}U^{(\ell)},\qquad
+S=\frac{1}{n-1}\sum_{\ell=1}^{n}(U^{(\ell)}-\bar U)(U^{(\ell)}-\bar U)^T.</annotation></semantics></math></p>
+<p>The divisor
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n-1</annotation></semantics></math>
+matters in the exact Gaussian calculation below. A definition using
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mi>n</mi></mrow><annotation encoding="application/x-tex">1/n</annotation></semantics></math>
+is not interchangeable without rescaling. An empirical covariance
+computed with one complete joint sample is a Gram matrix divided by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n-1</annotation></semantics></math>.
+Pairwise deletion instead uses different sets of rows for different
+entries and need not produce a Gram matrix.</p>
+<p>For strictly positive population variances define
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mi>σ</mi></msub><mo>=</mo><mo>diag</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>σ</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>σ</mi><mi>p</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">D_\sigma=\operatorname{diag}(\sigma_1,\ldots,\sigma_p)</annotation></semantics></math>,
+where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mi>i</mi></msub><mo>=</mo><msqrt><msub><mi>Σ</mi><mrow><mi>i</mi><mi>i</mi></mrow></msub></msqrt></mrow><annotation encoding="application/x-tex">\sigma_i=\sqrt{\Sigma_{ii}}</annotation></semantics></math>.
+Then</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>=</mo><msubsup><mi>D</mi><mi>σ</mi><mrow><mi>−</mi><mn>1</mn></mrow></msubsup><mi>Σ</mi><msubsup><mi>D</mi><mi>σ</mi><mrow><mi>−</mi><mn>1</mn></mrow></msubsup><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>ρ</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mfrac><msub><mi>Σ</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><msqrt><mrow><msub><mi>Σ</mi><mrow><mi>i</mi><mi>i</mi></mrow></msub><msub><mi>Σ</mi><mrow><mi>j</mi><mi>j</mi></mrow></msub></mrow></msqrt></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">R=D_\sigma^{-1}\Sigma D_\sigma^{-1},\qquad
+\rho_{ij}=\frac{\Sigma_{ij}}{\sqrt{\Sigma_{ii}\Sigma_{jj}}}.</annotation></semantics></math></p>
+<p>We reserve
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">r_{ij}</annotation></semantics></math>
+for sample correlations. There are
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>p</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">q=p(p-1)/2</annotation></semantics></math>
+distinct off-diagonal entries and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>=</mo><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>p</mi><mo>+</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">d=p(p+1)/2</annotation></semantics></math>
+unique covariance entries including the diagonal. For
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">p=6</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>15</mn></mrow><annotation encoding="application/x-tex">q=15</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>=</mo><mn>21</mn></mrow><annotation encoding="application/x-tex">d=21</annotation></semantics></math>.
+A sampling covariance for the correlations is therefore
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>15</mn><mo>×</mo><mn>15</mn></mrow><annotation encoding="application/x-tex">15\times15</annotation></semantics></math>,
+not
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6</mn><mo>×</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">6\times6</annotation></semantics></math>.
+The distinction is critical to a Stage 1 synthesis or Stage 2 weighted
+fit.</p>
+<p><strong>Table A.1. Common mathematical objects.</strong></p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Object</th>
+<th style="text-align: left;">Dimension</th>
+<th style="text-align: left;">Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Σ</mi><mo>,</mo><mi>R</mi><mo>,</mo><mi>S</mi></mrow><annotation encoding="application/x-tex">\Sigma,R,S</annotation></semantics></math></td>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>×</mo><mi>p</mi></mrow><annotation encoding="application/x-tex">p\times p</annotation></semantics></math></td>
+<td style="text-align: left;">Population covariance, correlation, sample
+covariance</td>
+</tr>
+<tr class="even">
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mo>vech</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>S</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">s=\operatorname{vech}(S)</annotation></semantics></math></td>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>×</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">d\times1</annotation></semantics></math></td>
+<td style="text-align: left;">Unique sample covariance entries</td>
+</tr>
+<tr class="odd">
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math></td>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>×</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">q\times1</annotation></semantics></math></td>
+<td style="text-align: left;">Distinct sample correlations</td>
+</tr>
+<tr class="even">
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>V</mi><mi>s</mi></msub><annotation encoding="application/x-tex">V_s</annotation></semantics></math></td>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>×</mo><mi>d</mi></mrow><annotation encoding="application/x-tex">d\times d</annotation></semantics></math></td>
+<td style="text-align: left;">Sampling covariance of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math></td>
+</tr>
+<tr class="odd">
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>V</mi><mi>r</mi></msub><annotation encoding="application/x-tex">V_r</annotation></semantics></math></td>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>×</mo><mi>q</mi></mrow><annotation encoding="application/x-tex">q\times q</annotation></semantics></math></td>
+<td style="text-align: left;">Sampling covariance of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math></td>
+</tr>
+<tr class="even">
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>J</mi><annotation encoding="application/x-tex">J</annotation></semantics></math></td>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>×</mo><mi>d</mi></mrow><annotation encoding="application/x-tex">q\times d</annotation></semantics></math></td>
+<td style="text-align: left;">Correlation Jacobian</td>
+</tr>
+<tr class="odd">
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math></td>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>×</mo><mi>q</mi></mrow><annotation encoding="application/x-tex">q\times q</annotation></semantics></math></td>
+<td style="text-align: left;">Between-study covariance on correlation
+coordinates</td>
+</tr>
+</tbody>
+</table>
+<p>For conformable matrices
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>A</mi><mi>B</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>T</mi></msup><mo>=</mo><msup><mi>B</mi><mi>T</mi></msup><msup><mi>A</mi><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">(AB)^T=B^TA^T</annotation></semantics></math>;
+multiplication is generally not commutative. For invertible square
+factors
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>A</mi><mi>B</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup><mo>=</mo><msup><mi>B</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><msup><mi>A</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup></mrow><annotation encoding="application/x-tex">(AB)^{-1}=B^{-1}A^{-1}</annotation></semantics></math>.
+For a square matrix
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>tr</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>A</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>A</mi><mrow><mi>i</mi><mi>i</mi></mrow></msub></mrow><annotation encoding="application/x-tex">\operatorname{tr}(A)=\sum_i A_{ii}</annotation></semantics></math>,
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>tr</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>A</mi><mi>B</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mo>tr</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>B</mi><mi>A</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\operatorname{tr}(AB)=\operatorname{tr}(BA)</annotation></semantics></math>
+when both products exist and are square. Trace cyclic permutation is
+useful in likelihood derivations, but arbitrary permutation of three or
+more factors is not justified.</p>
+<p>A quadratic form
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>v</mi><mi>T</mi></msup><mi>A</mi><mi>v</mi></mrow><annotation encoding="application/x-tex">v^TAv</annotation></semantics></math>
+is scalar. For a population covariance,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>v</mi><mi>T</mi></msup><mi>Σ</mi><mi>v</mi><mo>=</mo><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>v</mi><mi>T</mi></msup><mi>U</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>≥</mo><mn>0</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">v^T\Sigma v=\operatorname{Var}(v^TU)\geq0.</annotation></semantics></math></p>
+<p>This proves positive semidefiniteness (PSD). Positive definiteness
+(PD) means strict positivity for every nonzero
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math>.
+A PSD covariance may be singular, for example when a total score is
+included alongside components that sum exactly to that total. Its
+inverse then does not exist. Positive individual variances do not
+guarantee PD.</p>
+<p>The rank of a complete-sample covariance is at most
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>min</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>p</mi><mo>,</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\min(p,n-1)</annotation></semantics></math>
+because the centered data columns lie in the subspace perpendicular to
+the vector of ones. Even when
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>&gt;</mo><mi>p</mi></mrow><annotation encoding="application/x-tex">n&gt;p</annotation></semantics></math>,
+exact linear dependence may reduce the rank further. Rank and condition
+should be checked before using an estimated covariance as a weight.</p>
+<h3 id="worked-example-a.1-units-and-linear-transformations">Worked
+example A.1: units and linear transformations</h3>
+<p>Take the population correlation matrix and scale matrix</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>.60</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>.40</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>.60</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>.50</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>.40</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>.50</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="1.0em"></mspace><msub><mi>D</mi><mi>σ</mi></msub><mo>=</mo><mo>diag</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo>,</mo><mn>3</mn><mo>,</mo><mn>4</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">R=\begin{pmatrix}1&amp;.60&amp;.40\\.60&amp;1&amp;.50\\.40&amp;.50&amp;1\end{pmatrix},
+\quad D_\sigma=\operatorname{diag}(2,3,4).</annotation></semantics></math></p>
+<p>In original units,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Σ</mi><mo>=</mo><msub><mi>D</mi><mi>σ</mi></msub><mi>R</mi><msub><mi>D</mi><mi>σ</mi></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>4</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>3.6</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>3.2</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>3.6</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>9</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>6</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>3.2</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>6</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>16</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\Sigma=D_\sigma R D_\sigma=
+\begin{pmatrix}4&amp;3.6&amp;3.2\\3.6&amp;9&amp;6\\3.2&amp;6&amp;16\end{pmatrix}.</annotation></semantics></math></p>
+<p>For example,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Σ</mi><mn>23</mn></msub><mo>=</mo><mn>3</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>4</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>.50</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">\Sigma_{23}=3(4)(.50)=6</annotation></semantics></math>.
+Standardization recovers
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi><annotation encoding="application/x-tex">R</annotation></semantics></math>.
+If
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>U</mi><mo>*</mo></msup><mo>=</mo><mi>A</mi><mi>U</mi><mo>+</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">U^*=AU+b</annotation></semantics></math>
+for fixed
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>,</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">A,b</annotation></semantics></math>,
+its mean is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mi>μ</mi><mo>+</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">A\mu+b</annotation></semantics></math>
+and covariance is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mi>Σ</mi><msup><mi>A</mi><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">A\Sigma A^T</annotation></semantics></math>.
+For the original-unit difference
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi><mo>=</mo><msub><mi>U</mi><mi>X</mi></msub><mo>−</mo><msub><mi>U</mi><mi>M</mi></msub></mrow><annotation encoding="application/x-tex">W=U_X-U_M</annotation></semantics></math>,
+variance is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>+</mo><mn>9</mn><mo>−</mo><mn>2</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>3.6</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>5.8</mn></mrow><annotation encoding="application/x-tex">4+9-2(3.6)=5.8</annotation></semantics></math>.
+The variance of the corresponding standardized difference is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>+</mo><mn>1</mn><mo>−</mo><mn>2</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>.60</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>.80</mn></mrow><annotation encoding="application/x-tex">1+1-2(.60)=.80</annotation></semantics></math>,
+a different quantity.</p>
+<p>Reversing the middle scale multiplies both correlations involving
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>
+by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">-1</annotation></semantics></math>.
+Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mo>diag</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mi>−</mi><mn>1</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">F=\operatorname{diag}(1,-1,1)</annotation></semantics></math>.
+Then
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mi>R</mi><msup><mi>F</mi><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">FRF^T</annotation></semantics></math>
+has the same eigenvalues because
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>F</mi><mi>T</mi></msup><mo>=</mo><mi>F</mi><mo>=</mo><msup><mi>F</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup></mrow><annotation encoding="application/x-tex">F^T=F=F^{-1}</annotation></semantics></math>.
+On the distinct-correlation coordinates
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>X</mi><mi>M</mi><mo>,</mo><mi>X</mi><mi>Y</mi><mo>,</mo><mi>M</mi><mi>Y</mi><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(XM,XY,MY)</annotation></semantics></math>,
+use
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><mo>diag</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>1</mn><mo>,</mo><mn>1</mn><mo>,</mo><mi>−</mi><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">L=\operatorname{diag}(-1,1,-1)</annotation></semantics></math>.
+The sampling covariance becomes
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><msub><mi>V</mi><mi>r</mi></msub><msup><mi>L</mi><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">LV_rL^T</annotation></semantics></math>.
+Recoding estimates but not their covariance is inconsistent.</p>
+<h2 id="a.2-vectorization-and-the-coordinate-system">A.2 Vectorization
+and the coordinate system</h2>
+<p>The operator
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>vec</mo><annotation encoding="application/x-tex">\operatorname{vec}</annotation></semantics></math>
+stacks columns in order. The operator
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>vech</mo><annotation encoding="application/x-tex">\operatorname{vech}</annotation></semantics></math>
+stacks the lower triangle, including the diagonal, column by column. In
+our example,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>vec</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>Σ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>4</mn><mo>,</mo><mn>3.6</mn><mo>,</mo><mn>3.2</mn><mo>,</mo><mn>3.6</mn><mo>,</mo><mn>9</mn><mo>,</mo><mn>6</mn><mo>,</mo><mn>3.2</mn><mo>,</mo><mn>6</mn><mo>,</mo><mn>16</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>T</mi></msup><mo>,</mo></mrow><annotation encoding="application/x-tex">\operatorname{vec}(\Sigma)=(4,3.6,3.2,3.6,9,6,3.2,6,16)^T,</annotation></semantics></math>
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>vech</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>Σ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>4</mn><mo>,</mo><mn>3.6</mn><mo>,</mo><mn>3.2</mn><mo>,</mo><mn>9</mn><mo>,</mo><mn>6</mn><mo>,</mo><mn>16</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>T</mi></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">\operatorname{vech}(\Sigma)=(4,3.6,3.2,9,6,16)^T.</annotation></semantics></math></p>
+<p>The six positions are
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>X</mi><mi>X</mi><mo>,</mo><mi>M</mi><mi>X</mi><mo>,</mo><mi>Y</mi><mi>X</mi><mo>,</mo><mi>M</mi><mi>M</mi><mo>,</mo><mi>Y</mi><mi>M</mi><mo>,</mo><mi>Y</mi><mi>Y</mi><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(XX,MX,YX,MM,YM,YY)</annotation></semantics></math>;
+the distinct correlation labels are
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>X</mi><mi>M</mi><mo>,</mo><mi>X</mi><mi>Y</mi><mo>,</mo><mi>M</mi><mi>Y</mi><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(XM,XY,MY)</annotation></semantics></math>.
+Symmetry makes the values equal in swapped orientation, not the array
+positions. Different software may choose another order. Export labels
+with numerical values.</p>
+<p>The duplication matrix
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>D</mi><mi>p</mi></msub><annotation encoding="application/x-tex">D_p</annotation></semantics></math>
+has dimension
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>p</mi><mn>2</mn></msup><mo>×</mo><mi>d</mi></mrow><annotation encoding="application/x-tex">p^2\times d</annotation></semantics></math>
+and satisfies</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mi>p</mi></msub><mo>vech</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>A</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mo>vec</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>A</mi><mo stretchy="true" form="postfix">)</mo></mrow><mspace width="1.0em"></mspace><mrow><mtext mathvariant="normal">for symmetric </mtext><mspace width="0.333em"></mspace></mrow><mi>A</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">D_p\operatorname{vech}(A)=\operatorname{vec}(A)
+\quad\text{for symmetric }A.</annotation></semantics></math></p>
+<p>Its diagonal-coordinate columns place a one at one vector index. Its
+off-diagonal columns place a one at each of two symmetric indices. For
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">p=3</annotation></semantics></math>,
+the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mi>X</mi></mrow><annotation encoding="application/x-tex">MX</annotation></semantics></math>
+column has ones at positions 2 and 4. The elimination matrix
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>E</mi><mi>p</mi></msub><annotation encoding="application/x-tex">E_p</annotation></semantics></math>
+selects the lower triangle of any square matrix:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>E</mi><mi>p</mi></msub><mo>vec</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>A</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mo>vech</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>A</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">E_p\operatorname{vec}(A)=\operatorname{vech}(A).</annotation></semantics></math></p>
+<p>Thus
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>E</mi><mi>p</mi></msub><msub><mi>D</mi><mi>p</mi></msub><mo>=</mo><msub><mi>I</mi><mi>d</mi></msub></mrow><annotation encoding="application/x-tex">E_pD_p=I_d</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mi>p</mi></msub><msub><mi>E</mi><mi>p</mi></msub><mo>vec</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>A</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mo>vec</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>A</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">D_pE_p\operatorname{vec}(A)=\operatorname{vec}(A)</annotation></semantics></math>
+for symmetric
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>.
+The second identity does not hold for a general nonsymmetric matrix:
+duplication after elimination copies the lower triangle rather than
+averaging lower and upper values. The Moore–Penrose left inverse of the
+duplication matrix is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>D</mi><mi>p</mi><mo>+</mo></msubsup><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><msubsup><mi>D</mi><mi>p</mi><mi>T</mi></msubsup><msub><mi>D</mi><mi>p</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup><msubsup><mi>D</mi><mi>p</mi><mi>T</mi></msubsup><mi>.</mi></mrow><annotation encoding="application/x-tex">D_p^+=(D_p^TD_p)^{-1}D_p^T.</annotation></semantics></math></p>
+<p>The diagonal elements of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>D</mi><mi>p</mi><mi>T</mi></msubsup><msub><mi>D</mi><mi>p</mi></msub></mrow><annotation encoding="application/x-tex">D_p^TD_p</annotation></semantics></math>
+are one or two. Thus
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>D</mi><mi>p</mi><mo>+</mo></msubsup><annotation encoding="application/x-tex">D_p^+</annotation></semantics></math>
+preserves diagonal coordinates and averages paired off-diagonal entries.
+Consequently
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mi>p</mi></msub><msubsup><mi>D</mi><mi>p</mi><mo>+</mo></msubsup><mo>vec</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>A</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">D_pD_p^+\operatorname{vec}(A)</annotation></semantics></math>
+vectorizes
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>A</mi><mo>+</mo><msup><mi>A</mi><mi>T</mi></msup><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">(A+A^T)/2</annotation></semantics></math>.
+Elimination and the pseudoinverse agree on symmetric input but are
+different operators in general.</p>
+<p><strong>Table A.2. Operators for symmetric moments.</strong></p>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Operator</th>
+<th style="text-align: left;">Dimension</th>
+<th style="text-align: left;">Operation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>D</mi><mi>p</mi></msub><annotation encoding="application/x-tex">D_p</annotation></semantics></math></td>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>p</mi><mn>2</mn></msup><mo>×</mo><mi>d</mi></mrow><annotation encoding="application/x-tex">p^2\times d</annotation></semantics></math></td>
+<td style="text-align: left;">Duplicate symmetric entries</td>
+</tr>
+<tr class="even">
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>E</mi><mi>p</mi></msub><annotation encoding="application/x-tex">E_p</annotation></semantics></math></td>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>×</mo><msup><mi>p</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">d\times p^2</annotation></semantics></math></td>
+<td style="text-align: left;">Select lower triangle</td>
+</tr>
+<tr class="odd">
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>K</mi><mrow><mi>p</mi><mi>p</mi></mrow></msub><annotation encoding="application/x-tex">K_{pp}</annotation></semantics></math></td>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>p</mi><mn>2</mn></msup><mo>×</mo><msup><mi>p</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">p^2\times p^2</annotation></semantics></math></td>
+<td style="text-align: left;">Transpose after vectorization</td>
+</tr>
+<tr class="even">
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>D</mi><mi>p</mi><mo>+</mo></msubsup><annotation encoding="application/x-tex">D_p^+</annotation></semantics></math></td>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>×</mo><msup><mi>p</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">d\times p^2</annotation></semantics></math></td>
+<td style="text-align: left;">Average symmetric pairs</td>
+</tr>
+<tr class="odd">
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math></td>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>×</mo><mi>d</mi></mrow><annotation encoding="application/x-tex">q\times d</annotation></semantics></math></td>
+<td style="text-align: left;">Select off-diagonal coordinates</td>
+</tr>
+</tbody>
+</table>
+<p>The commutation matrix
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>K</mi><mrow><mi>p</mi><mi>p</mi></mrow></msub><annotation encoding="application/x-tex">K_{pp}</annotation></semantics></math>
+is a permutation matrix satisfying
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>K</mi><mrow><mi>p</mi><mi>p</mi></mrow></msub><mo>vec</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>A</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mo>vec</mo><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>A</mi><mi>T</mi></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">K_{pp}\operatorname{vec}(A)=\operatorname{vec}(A^T)</annotation></semantics></math>.
+On square arrays
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>K</mi><mrow><mi>p</mi><mi>p</mi></mrow><mi>T</mi></msubsup><mo>=</mo><msub><mi>K</mi><mrow><mi>p</mi><mi>p</mi></mrow></msub></mrow><annotation encoding="application/x-tex">K_{pp}^T=K_{pp}</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>K</mi><mrow><mi>p</mi><mi>p</mi></mrow><mn>2</mn></msubsup><mo>=</mo><msub><mi>I</mi><msup><mi>p</mi><mn>2</mn></msup></msub></mrow><annotation encoding="application/x-tex">K_{pp}^2=I_{p^2}</annotation></semantics></math>.
+The symmetrization operator
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>I</mi><msup><mi>p</mi><mn>2</mn></msup></msub><mo>+</mo><msub><mi>K</mi><mrow><mi>p</mi><mi>p</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">(I_{p^2}+K_{pp})/2</annotation></semantics></math>
+equals
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mi>p</mi></msub><msubsup><mi>D</mi><mi>p</mi><mo>+</mo></msubsup></mrow><annotation encoding="application/x-tex">D_pD_p^+</annotation></semantics></math>.</p>
+<p>The Kronecker product
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>⊗</mo><mi>B</mi></mrow><annotation encoding="application/x-tex">A\otimes B</annotation></semantics></math>
+replaces each entry
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>a</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">a_{ij}</annotation></semantics></math>
+by the block
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mi>B</mi></mrow><annotation encoding="application/x-tex">a_{ij}B</annotation></semantics></math>.
+If
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>
+is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>×</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">m\times n</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math>
+is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>×</mo><mi>t</mi></mrow><annotation encoding="application/x-tex">s\times t</annotation></semantics></math>,
+the result is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mi>s</mi><mo>×</mo><mi>n</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">ms\times nt</annotation></semantics></math>.
+For column stacking,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>vec</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>A</mi><mi>X</mi><mi>B</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>B</mi><mi>T</mi></msup><mo>⊗</mo><mi>A</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>vec</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>X</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\operatorname{vec}(AXB)=(B^T\otimes A)\operatorname{vec}(X).</annotation></semantics></math></p>
+<p>Indeed the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>i</mi><mo>,</mo><mi>j</mi><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(i,j)</annotation></semantics></math>
+entry of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mi>X</mi><mi>B</mi></mrow><annotation encoding="application/x-tex">AXB</annotation></semantics></math>
+is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mrow><mi>k</mi><mo>,</mo><mo>ℓ</mo></mrow></msub><msub><mi>A</mi><mrow><mi>i</mi><mi>k</mi></mrow></msub><msub><mi>X</mi><mrow><mi>k</mi><mo>ℓ</mo></mrow></msub><msub><mi>B</mi><mrow><mo>ℓ</mo><mi>j</mi></mrow></msub></mrow><annotation encoding="application/x-tex">\sum_{k,\ell}A_{ik}X_{k\ell}B_{\ell j}</annotation></semantics></math>.
+Each row of the Kronecker operator multiplies precisely the
+corresponding entries of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>vec</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>X</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\operatorname{vec}(X)</annotation></semantics></math>.
+The transpose of the right factor is necessary. In particular the
+covariance transformation uses
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>⊗</mo><mi>A</mi></mrow><annotation encoding="application/x-tex">A\otimes A</annotation></semantics></math>.
+For unique covariance entries it uses
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>A</mi><mo>⊗</mo><mi>A</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>D</mi></mrow><annotation encoding="application/x-tex">E(A\otimes A)D</annotation></semantics></math>,
+with conformable input and output dimensions.</p>
+<h3 id="worked-example-a.2-selection-and-permutation">Worked example
+A.2: selection and permutation</h3>
+<p>The selector mapping the six unique coordinates of a symmetric
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>×</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">3\times3</annotation></semantics></math>
+correlation matrix into its three distinct off-diagonal correlations
+is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">P=\begin{pmatrix}0&amp;1&amp;0&amp;0&amp;0&amp;0\\0&amp;0&amp;1&amp;0&amp;0&amp;0\\0&amp;0&amp;0&amp;0&amp;1&amp;0\end{pmatrix}.</annotation></semantics></math></p>
+<p>Apply it to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>vech</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>R</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\operatorname{vech}(R)</annotation></semantics></math>,
+not to the unstandardized
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>vech</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>Σ</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\operatorname{vech}(\Sigma)</annotation></semantics></math>.
+The result is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ρ</mi><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>.60</mn><mo>,</mo><mn>.40</mn><mo>,</mo><mn>.50</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">\rho=(.60,.40,.50)^T</annotation></semantics></math>.
+If a study reports only
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mi>M</mi></mrow><annotation encoding="application/x-tex">XM</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mi>Y</mi></mrow><annotation encoding="application/x-tex">MY</annotation></semantics></math>,
+define</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="1.0em"></mspace><mi>H</mi><mi>ρ</mi><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>.60</mn><mo>,</mo><mn>.50</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>T</mi></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">H=\begin{pmatrix}1&amp;0&amp;0\\0&amp;0&amp;1\end{pmatrix},\quad
+H\rho=(.60,.50)^T.</annotation></semantics></math></p>
+<p>Selection reduces dimension; permutation retains dimension and
+changes order. For a permutation
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Q</mi><annotation encoding="application/x-tex">Q</annotation></semantics></math>,
+transform both estimates and their covariance as
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mi>r</mi></mrow><annotation encoding="application/x-tex">Qr</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><msub><mi>V</mi><mi>r</mi></msub><msup><mi>Q</mi><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">QV_rQ^T</annotation></semantics></math>.
+For a selection
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>H</mi><annotation encoding="application/x-tex">H</annotation></semantics></math>
+use
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mi>r</mi></mrow><annotation encoding="application/x-tex">Hr</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><msub><mi>V</mi><mi>r</mi></msub><msup><mi>H</mi><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">HV_rH^T</annotation></semantics></math>.
+A selection is not invertible. Unreported coordinates have not been
+estimated by this multiplication.</p>
+<h2 id="a.3-admissibility-and-stability">A.3 Admissibility and
+stability</h2>
+<p>Symmetry and a unit diagonal are necessary but insufficient for a
+correlation matrix. Each pair must lie in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><mi>−</mi><mn>1</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[-1,1]</annotation></semantics></math>
+and the entire matrix must be PSD. For a symmetric matrix
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>,
+spectral decomposition gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><mi>Q</mi><mi>Λ</mi><msup><mi>Q</mi><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">A=Q\Lambda Q^T</annotation></semantics></math>
+with orthogonal
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Q</mi><annotation encoding="application/x-tex">Q</annotation></semantics></math>
+and real eigenvalues. PSD is equivalent to all eigenvalues nonnegative,
+PD to all positive. The determinant is the product of eigenvalues; a
+positive determinant alone does not establish PD in general
+dimensions.</p>
+<p>For three variables set
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><msub><mi>ρ</mi><mrow><mi>X</mi><mi>M</mi></mrow></msub></mrow><annotation encoding="application/x-tex">a=\rho_{XM}</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><msub><mi>ρ</mi><mrow><mi>X</mi><mi>Y</mi></mrow></msub></mrow><annotation encoding="application/x-tex">b=\rho_{XY}</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>=</mo><msub><mi>ρ</mi><mrow><mi>M</mi><mi>Y</mi></mrow></msub></mrow><annotation encoding="application/x-tex">c=\rho_{MY}</annotation></semantics></math>.
+Then</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo>,</mo><mi>c</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>a</mi></mtd><mtd columnalign="center" style="text-align: center"><mi>b</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>a</mi></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>c</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>b</mi></mtd><mtd columnalign="center" style="text-align: center"><mi>c</mi></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">R(a,b,c)=\begin{pmatrix}1&amp;a&amp;b\\a&amp;1&amp;c\\b&amp;c&amp;1\end{pmatrix}.</annotation></semantics></math></p>
+<p>Expanding the determinant,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>det</mo><mi>R</mi><mo>=</mo><mn>1</mn><mo>+</mo><mn>2</mn><mi>a</mi><mi>b</mi><mi>c</mi><mo>−</mo><msup><mi>a</mi><mn>2</mn></msup><mo>−</mo><msup><mi>b</mi><mn>2</mn></msup><mo>−</mo><msup><mi>c</mi><mn>2</mn></msup><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msup><mi>a</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msup><mi>b</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>c</mi><mo>−</mo><mi>a</mi><mi>b</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">\det R=1+2abc-a^2-b^2-c^2
+=(1-a^2)(1-b^2)-(c-ab)^2.</annotation></semantics></math></p>
+<p>When
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">|</mo><mi>a</mi><mo stretchy="true" form="postfix">|</mo></mrow><mo>,</mo><mrow><mo stretchy="true" form="prefix">|</mo><mi>b</mi><mo stretchy="true" form="postfix">|</mo></mrow><mo>≤</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">|a|,|b|\leq1</annotation></semantics></math>,
+PSD is equivalent to</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mi>b</mi><mo>−</mo><msqrt><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msup><mi>a</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msup><mi>b</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow></msqrt><mo>≤</mo><mi>c</mi><mo>≤</mo><mi>a</mi><mi>b</mi><mo>+</mo><msqrt><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msup><mi>a</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msup><mi>b</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow></msqrt><mi>.</mi></mrow><annotation encoding="application/x-tex">ab-\sqrt{(1-a^2)(1-b^2)}\leq c
+\leq ab+\sqrt{(1-a^2)(1-b^2)}.</annotation></semantics></math></p>
+<p>The Schur complement of the first diagonal entry is a
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>×</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">2\times2</annotation></semantics></math>
+matrix with nonnegative diagonal entries; its determinant yields exactly
+this condition. At equality the correlation matrix is singular. For
+strict interior values with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">|</mo><mi>a</mi><mo stretchy="true" form="postfix">|</mo></mrow><mo>,</mo><mrow><mo stretchy="true" form="prefix">|</mo><mi>b</mi><mo stretchy="true" form="postfix">|</mo></mrow><mo>&lt;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">|a|,|b|&lt;1</annotation></semantics></math>,
+it is PD.</p>
+<h3 id="worked-example-a.3-a-collision-of-plausible-correlations">Worked
+example A.3: a collision of plausible correlations</h3>
+<p>Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mn>.80</mn></mrow><annotation encoding="application/x-tex">a=.80</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><mn>.60</mn></mrow><annotation encoding="application/x-tex">b=.60</annotation></semantics></math>.
+The allowed interval for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>
+is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>.48</mn><mo>±</mo><mn>.48</mn></mrow><annotation encoding="application/x-tex">.48\pm.48</annotation></semantics></math>,
+or
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>.96</mn><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[0,.96]</annotation></semantics></math>.
+Although
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>.10</mn></mrow><annotation encoding="application/x-tex">-.10</annotation></semantics></math>
+lies in the range of a single correlation, it cannot be combined with
+the other two. The determinant is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>.106</mn></mrow><annotation encoding="application/x-tex">-.106</annotation></semantics></math>
+and smallest eigenvalue about
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>.04951</mn></mrow><annotation encoding="application/x-tex">-.04951</annotation></semantics></math>.
+The boundary
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">c=0</annotation></semantics></math>
+gives determinant zero and eigenvalues
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">0,1,2</annotation></semantics></math>.
+These are properties of the proposed matrices, not evidence about which
+estimate is faulty.</p>
+<figure>
+<img src="app-a-feasible.png"
+alt="Figure A.1. Admissible region for b and c when a=.80. The boundary and inadmissible example differ by only .10 in the third coordinate." />
+<figcaption aria-hidden="true">Figure A.1. Admissible region for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>
+when
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mn>.80</mn></mrow><annotation encoding="application/x-tex">a=.80</annotation></semantics></math>.
+The boundary and inadmissible example differ by only .10 in the third
+coordinate.</figcaption>
+</figure>
+<p>For a real report, first verify sample overlap, variable definitions,
+direction, rounding, extraction and the missing-data procedure. If the
+original matrix is unavailable, request clarification and report the
+uncertainty. A nearest-correlation calculation (Higham, 2002) may be
+used as a documented sensitivity procedure, but replaces the reported
+moments with different moments. Report the metric, constraints,
+modifications and consequences. Do not silently adjust one entry until
+the determinant becomes positive. A PSD projection also does not
+generate coherent sampling covariances or resolve dependence arising
+from different samples.</p>
+<h3 id="conditioning-and-numerical-precision">Conditioning and numerical
+precision</h3>
+<p>For PD
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>,
+its spectral condition number in Euclidean norm is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>κ</mi><mn>2</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>A</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mi>λ</mi><mo>max</mo></msub><mi>/</mi><msub><mi>λ</mi><mo>min</mo></msub></mrow><annotation encoding="application/x-tex">\kappa_2(A)=\lambda_{\max}/\lambda_{\min}</annotation></semantics></math>.
+Near-zero eigenvalues amplify perturbations. If
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mi>x</mi><mo>=</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">Ax=b</annotation></semantics></math>,
+a perturbation in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>
+produces a perturbation in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
+through
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>A</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><annotation encoding="application/x-tex">A^{-1}</annotation></semantics></math>.
+Even an admissible matrix may be unsuitable for a stable inversion.</p>
+<p>An equicorrelation matrix of order
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>
+with common off-diagonal
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>
+satisfies</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><msub><mi>I</mi><mi>p</mi></msub><mo>+</mo><mi>r</mi><mn>𝟏</mn><msup><mn>𝟏</mn><mi>T</mi></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">R=(1-r)I_p+r\mathbf{1}\mathbf{1}^T.</annotation></semantics></math></p>
+<p>The vector
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>𝟏</mn><annotation encoding="application/x-tex">\mathbf{1}</annotation></semantics></math>
+has eigenvalue
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>p</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>r</mi></mrow><annotation encoding="application/x-tex">1+(p-1)r</annotation></semantics></math>.
+Every perpendicular vector has eigenvalue
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mi>r</mi></mrow><annotation encoding="application/x-tex">1-r</annotation></semantics></math>.
+Therefore PD requires
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>1</mn><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>p</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>&lt;</mo><mi>r</mi><mo>&lt;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">-1/(p-1)&lt;r&lt;1</annotation></semantics></math>
+for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>&gt;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">p&gt;1</annotation></semantics></math>.
+At
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">p=3</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>.999</mn></mrow><annotation encoding="application/x-tex">r=.999</annotation></semantics></math>,
+the eigenvalues are
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>.001</mn><mo>,</mo><mn>.001</mn><mo>,</mo><mn>2.998</mn></mrow><annotation encoding="application/x-tex">.001,.001,2.998</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>κ</mi><mn>2</mn></msub><mo>=</mo><mn>2998</mn></mrow><annotation encoding="application/x-tex">\kappa_2=2998</annotation></semantics></math>,
+and determinant
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2.998</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>6</mn></mrow></msup></mrow><annotation encoding="application/x-tex">2.998\times10^{-6}</annotation></semantics></math>.</p>
+<figure>
+<img src="app-a-conditioning.png"
+alt="Figure A.2. The condition number grows rapidly near perfect positive equicorrelation. Both axes are logarithmic." />
+<figcaption aria-hidden="true">Figure A.2. The condition number grows
+rapidly near perfect positive equicorrelation. Both axes are
+logarithmic.</figcaption>
+</figure>
+<p><strong>Table A.3. Feasibility versus stability.</strong></p>
+<table>
+<thead>
+<tr class="header">
+<th
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo>,</mo><mi>c</mi><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(a,b,c)</annotation></semantics></math></th>
+<th style="text-align: right;">Determinant</th>
+<th style="text-align: right;">Smallest eigenvalue</th>
+<th style="text-align: left;">Diagnosis</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>.60</mn><mo>,</mo><mn>.40</mn><mo>,</mo><mn>.50</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(.60,.40,.50)</annotation></semantics></math></td>
+<td style="text-align: right;">.470000</td>
+<td style="text-align: right;">.382451</td>
+<td style="text-align: left;">PD</td>
+</tr>
+<tr class="even">
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>.80</mn><mo>,</mo><mn>.60</mn><mo>,</mo><mi>−</mi><mn>.10</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(.80,.60,-.10)</annotation></semantics></math></td>
+<td style="text-align: right;">-.106000</td>
+<td style="text-align: right;">-.049510</td>
+<td style="text-align: left;">Indefinite</td>
+</tr>
+<tr class="odd">
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>.80</mn><mo>,</mo><mn>.60</mn><mo>,</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(.80,.60,0)</annotation></semantics></math></td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: left;">Singular PSD</td>
+</tr>
+<tr class="even">
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>.999</mn><mo>,</mo><mn>.999</mn><mo>,</mo><mn>.999</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(.999,.999,.999)</annotation></semantics></math></td>
+<td style="text-align: right;">.000002998</td>
+<td style="text-align: right;">.001000</td>
+<td style="text-align: left;">PD, ill-conditioned</td>
+</tr>
+</tbody>
+</table>
+<p>Use a tolerance relative to matrix scale and numerical precision for
+eigenvalues near zero. Tiny negative computed values can reflect
+rounding. Distinguish exact singularity, near singularity and meaningful
+infeasibility. Condition numbers depend on scaling and are not universal
+rejection rules. Compare reported precision with relevant input
+uncertainty.</p>
+<h2 id="a.4-schur-complements-and-conditional-moments">A.4 Schur
+complements and conditional moments</h2>
+<p>Partition a symmetric covariance in block form with invertible PD
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Σ</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mi>A</mi></mtd><mtd columnalign="center" style="text-align: center"><mi>B</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msup><mi>B</mi><mi>T</mi></msup></mtd><mtd columnalign="center" style="text-align: center"><mi>C</mi></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>S</mi><mi>C</mi></msub><mo>=</mo><mi>C</mi><mo>−</mo><msup><mi>B</mi><mi>T</mi></msup><msup><mi>A</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>B</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">\Sigma=\begin{pmatrix}A&amp;B\\ B^T&amp;C\end{pmatrix},\qquad S_C=C-B^TA^{-1}B.</annotation></semantics></math></p>
+<p>Completing the square gives</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right"><msup><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mi>u</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>v</mi></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mi>T</mi></msup><mi>Σ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mi>u</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>v</mi></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>u</mi><mo>+</mo><msup><mi>A</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>B</mi><mi>v</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>T</mi></msup><mi>A</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>u</mi><mo>+</mo><msup><mi>A</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>B</mi><mi>v</mi><mo stretchy="true" form="postfix">)</mo></mrow></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"></mtd><mtd columnalign="left" style="text-align: left"><mspace width="1.0em"></mspace><mo>+</mo><msup><mi>v</mi><mi>T</mi></msup><msub><mi>S</mi><mi>C</mi></msub><mi>v</mi><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}
+\begin{pmatrix}u\\v\end{pmatrix}^T\Sigma\begin{pmatrix}u\\v\end{pmatrix}
+&amp;=(u+A^{-1}Bv)^TA(u+A^{-1}Bv)\\
+&amp;\quad+v^TS_Cv.
+\end{aligned}</annotation></semantics></math></p>
+<p>Therefore
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Σ</mi><annotation encoding="application/x-tex">\Sigma</annotation></semantics></math>
+is PSD (or PD) exactly when
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>S</mi><mi>C</mi></msub><annotation encoding="application/x-tex">S_C</annotation></semantics></math>
+is PSD (or PD). Block triangular elimination gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>det</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>Σ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mo>det</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>A</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>det</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>S</mi><mi>C</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\det(\Sigma)=\det(A)\det(S_C)</annotation></semantics></math>.
+When both inverses exist the lower-right block of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>Σ</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><annotation encoding="application/x-tex">\Sigma^{-1}</annotation></semantics></math>
+is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>S</mi><mi>C</mi><mrow><mi>−</mi><mn>1</mn></mrow></msubsup><annotation encoding="application/x-tex">S_C^{-1}</annotation></semantics></math>.</p>
+<p>For a random vector partitioned as
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>U</mi><mi>T</mi></msup><mo>,</mo><msup><mi>V</mi><mi>T</mi></msup><mo stretchy="true" form="postfix">)</mo></mrow><mi>T</mi></msup><annotation encoding="application/x-tex">(U^T,V^T)^T</annotation></semantics></math>
+with matching means, the covariance of the linear residual
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mo>−</mo><msub><mi>μ</mi><mi>V</mi></msub><mo>−</mo><msup><mi>B</mi><mi>T</mi></msup><msup><mi>A</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>U</mi><mo>−</mo><msub><mi>μ</mi><mi>U</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">V-\mu_V-B^TA^{-1}(U-\mu_U)</annotation></semantics></math>
+is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>S</mi><mi>C</mi></msub><annotation encoding="application/x-tex">S_C</annotation></semantics></math>.
+The residual is uncorrelated with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>U</mi><annotation encoding="application/x-tex">U</annotation></semantics></math>.
+This fact does not require normality. Under joint Gaussian sampling, the
+residual is also independent of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>U</mi><annotation encoding="application/x-tex">U</annotation></semantics></math>,
+and the conditional distribution of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>V</mi><annotation encoding="application/x-tex">V</annotation></semantics></math>
+given
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>U</mi><mo>=</mo><mi>u</mi></mrow><annotation encoding="application/x-tex">U=u</annotation></semantics></math>
+is normal with mean
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>μ</mi><mi>V</mi></msub><mo>+</mo><msup><mi>B</mi><mi>T</mi></msup><msup><mi>A</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>u</mi><mo>−</mo><msub><mi>μ</mi><mi>U</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\mu_V+B^TA^{-1}(u-\mu_U)</annotation></semantics></math>
+and covariance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>S</mi><mi>C</mi></msub><annotation encoding="application/x-tex">S_C</annotation></semantics></math>.
+Without Gaussian assumptions the conditional mean need not be linear,
+nor conditional variance constant. The Schur complement still describes
+linear residual covariance.</p>
+<h3 id="worked-example-a.4-partial-correlation">Worked example A.4:
+partial correlation</h3>
+<p>For the standardized reference matrix remove the linear associations
+of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>,</mo><mi>Y</mi></mrow><annotation encoding="application/x-tex">M,Y</annotation></semantics></math>
+with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math>.
+The Schur complement is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn><mo>−</mo><msup><mn>.60</mn><mn>2</mn></msup></mtd><mtd columnalign="center" style="text-align: center"><mn>.50</mn><mo>−</mo><mn>.60</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>.40</mn><mo stretchy="true" form="postfix">)</mo></mrow></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>.50</mn><mo>−</mo><mn>.60</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>.40</mn><mo stretchy="true" form="postfix">)</mo></mrow></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn><mo>−</mo><msup><mn>.40</mn><mn>2</mn></msup></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>.64</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>.26</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>.26</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>.84</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\begin{pmatrix}1-.60^2&amp;.50-.60(.40)\\.50-.60(.40)&amp;1-.40^2\end{pmatrix}
+=\begin{pmatrix}.64&amp;.26\\.26&amp;.84\end{pmatrix}.</annotation></semantics></math></p>
+<p>The partial correlation becomes</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ρ</mi><mrow><mi>M</mi><mi>Y</mi><mo>⋅</mo><mi>X</mi></mrow></msub><mo>=</mo><mfrac><mrow><mi>c</mi><mo>−</mo><mi>a</mi><mi>b</mi></mrow><msqrt><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msup><mi>a</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msup><mi>b</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow></msqrt></mfrac><mo>=</mo><mfrac><mn>.26</mn><msqrt><mrow><mn>.64</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>.84</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow></msqrt></mfrac><mo>≈</mo><mn>.354604</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">\rho_{MY\cdot X}=\frac{c-ab}{\sqrt{(1-a^2)(1-b^2)}}
+=\frac{.26}{\sqrt{.64(.84)}}\approx.354604.</annotation></semantics></math></p>
+<p>Its denominator is nonzero only for positive residual variances. This
+is a descriptive association, not a causal effect. Nor is it the
+coefficient of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>
+in a standardized regression of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Y</mi><annotation encoding="application/x-tex">Y</annotation></semantics></math>
+on both
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math>.
+The coefficient is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>c</mi><mo>−</mo><mi>a</mi><mi>b</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msup><mi>a</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>.40625</mn></mrow><annotation encoding="application/x-tex">(c-ab)/(1-a^2)=.40625</annotation></semantics></math>:
+the regression slope divides by the predictor residual variance instead
+of a geometric mean.</p>
+<p>In a weighted least-squares moment model with residual
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi><mo>=</mo><mi>r</mi><mo>−</mo><mi>ρ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">e=r-\rho(\theta)</annotation></semantics></math>
+and PD covariance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>V</mi><annotation encoding="application/x-tex">V</annotation></semantics></math>,
+the quadratic criterion is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mi>e</mi><mi>T</mi></msup><msup><mi>V</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>e</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">F(\theta)=e^TV^{-1}e.</annotation></semantics></math></p>
+<p>If
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mo>=</mo><mi>L</mi><msup><mi>L</mi><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">V=LL^T</annotation></semantics></math>
+with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math>
+lower triangular, solve
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mi>w</mi><mo>=</mo><mi>e</mi></mrow><annotation encoding="application/x-tex">Lw=e</annotation></semantics></math>
+and calculate
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>w</mi><mi>T</mi></msup><mi>w</mi></mrow><annotation encoding="application/x-tex">w^Tw</annotation></semantics></math>.
+This avoids explicitly forming the inverse. For a linear mean model
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mi>β</mi></mrow><annotation encoding="application/x-tex">X\beta</annotation></semantics></math>,
+whiten response and design then solve the ordinary least-squares
+problem, preferably by QR or a suitable rank-revealing decomposition.
+Forming normal equations can worsen conditioning. Neither numerical
+convergence nor a successful Cholesky factorization establishes
+identification.</p>
+<h2 id="a.5-probability-and-joint-sampling-moments">A.5 Probability and
+joint sampling moments</h2>
+<p>Expectation is linear and for fixed transformations</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Cov</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>L</mi><mi>A</mi><mo>,</mo><mi>M</mi><mi>B</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>L</mi><mo>Cov</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>A</mi><mo>,</mo><mi>B</mi><mo stretchy="true" form="postfix">)</mo></mrow><msup><mi>M</mi><mi>T</mi></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">\operatorname{Cov}(LA,MB)=L\operatorname{Cov}(A,B)M^T.</annotation></semantics></math></p>
+<p>Independence implies zero covariance when second moments exist; zero
+covariance does not generally imply independence. Joint Gaussian
+variables are an important special case. For a conditioning variable
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>G</mi><annotation encoding="application/x-tex">G</annotation></semantics></math>
+the law of total covariance is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Cov</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>A</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>E</mi><mrow><mo stretchy="true" form="prefix">[</mo><mo>Cov</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>A</mi><mo>∣</mo><mi>G</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow><mo>+</mo><mo>Cov</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>E</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>A</mi><mo>∣</mo><mi>G</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\operatorname{Cov}(A)=E[\operatorname{Cov}(A\mid G)]
++\operatorname{Cov}(E[A\mid G]).</annotation></semantics></math></p>
+<p>This separates within-group variability from variability in group
+means. In a random-effects summary model
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>i</mi></msub><mo>=</mo><msub><mi>η</mi><mi>i</mi></msub><mo>+</mo><msub><mi>ε</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">y_i=\eta_i+\varepsilon_i</annotation></semantics></math>,
+if
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>ε</mi><mi>i</mi></msub><mo>∣</mo><msub><mi>η</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">E(\varepsilon_i\mid\eta_i)=0</annotation></semantics></math>,
+the conditional covariance is fixed
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>V</mi><mi>i</mi></msub><annotation encoding="application/x-tex">V_i</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Cov</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>η</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>T</mi></mrow><annotation encoding="application/x-tex">\operatorname{Cov}(\eta_i)=T</annotation></semantics></math>,
+then
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Cov</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>T</mi><mo>+</mo><msub><mi>V</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">\operatorname{Cov}(y_i)=T+V_i</annotation></semantics></math>.
+Both covariances must describe the same coordinates and scale. A
+covariance of path coefficients cannot simply be added to a covariance
+of raw correlations.</p>
+<h3 id="multivariate-normal-moments">Multivariate normal moments</h3>
+<p>If
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>U</mi><mo>∼</mo><msub><mi>N</mi><mi>p</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>μ</mi><mo>,</mo><mi>Σ</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">U\sim N_p(\mu,\Sigma)</annotation></semantics></math>
+with PD
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Σ</mi><annotation encoding="application/x-tex">\Sigma</annotation></semantics></math>,
+its density is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>u</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mrow><mo>exp</mo><mrow><mo stretchy="true" form="prefix">[</mo><mi>−</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>u</mi><mo>−</mo><mi>μ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>T</mi></msup><msup><mi>Σ</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>u</mi><mo>−</mo><mi>μ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>2</mn><mo stretchy="true" form="postfix">]</mo></mrow></mrow><mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mi>π</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>p</mi><mi>/</mi><mn>2</mn></mrow></msup><msup><mrow><mo stretchy="true" form="prefix">|</mo><mi>Σ</mi><mo stretchy="true" form="postfix">|</mo></mrow><mrow><mn>1</mn><mi>/</mi><mn>2</mn></mrow></msup></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">f(u)=\frac{\exp[-(u-\mu)^T\Sigma^{-1}(u-\mu)/2]}
+{(2\pi)^{p/2}|\Sigma|^{1/2}}.</annotation></semantics></math></p>
+<p>A singular Gaussian still defines a distribution on a
+lower-dimensional affine space, but this density is not valid with
+respect to full
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>-dimensional
+volume. For a centered normal vector
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Z</mi><mo>=</mo><mi>U</mi><mo>−</mo><mi>μ</mi></mrow><annotation encoding="application/x-tex">Z=U-\mu</annotation></semantics></math>,
+the moment-generating function is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mrow><mo stretchy="true" form="prefix">[</mo><mo>exp</mo><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>t</mi><mi>T</mi></msup><mi>Z</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><mo>exp</mo><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>t</mi><mi>T</mi></msup><mi>Σ</mi><mi>t</mi><mi>/</mi><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">E[\exp(t^TZ)]=\exp(t^T\Sigma t/2).</annotation></semantics></math></p>
+<p>Differentiating at zero gives the second moments
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>Σ</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">\Sigma_{ij}</annotation></semantics></math>
+and the fourth-moment pairing identity (Isserlis, 1918):</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>Z</mi><mi>i</mi></msub><msub><mi>Z</mi><mi>j</mi></msub><msub><mi>Z</mi><mi>k</mi></msub><msub><mi>Z</mi><mi>l</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mi>Σ</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><msub><mi>Σ</mi><mrow><mi>k</mi><mi>l</mi></mrow></msub><mo>+</mo><msub><mi>Σ</mi><mrow><mi>i</mi><mi>k</mi></mrow></msub><msub><mi>Σ</mi><mrow><mi>j</mi><mi>l</mi></mrow></msub><mo>+</mo><msub><mi>Σ</mi><mrow><mi>i</mi><mi>l</mi></mrow></msub><msub><mi>Σ</mi><mrow><mi>j</mi><mi>k</mi></mrow></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">E(Z_iZ_jZ_kZ_l)=\Sigma_{ij}\Sigma_{kl}
++\Sigma_{ik}\Sigma_{jl}+\Sigma_{il}\Sigma_{jk}.</annotation></semantics></math></p>
+<p>There are three possible pairings of four index positions, with
+repeated indices allowed. When all indices are equal this gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><msubsup><mi>Z</mi><mi>i</mi><mn>4</mn></msubsup><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>3</mn><msubsup><mi>Σ</mi><mrow><mi>i</mi><mi>i</mi></mrow><mn>2</mn></msubsup></mrow><annotation encoding="application/x-tex">E(Z_i^4)=3\Sigma_{ii}^2</annotation></semantics></math>.
+Subtracting the product of expectations of the cross-products yields</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Cov</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>Z</mi><mi>i</mi></msub><msub><mi>Z</mi><mi>j</mi></msub><mo>,</mo><msub><mi>Z</mi><mi>k</mi></msub><msub><mi>Z</mi><mi>l</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mi>Σ</mi><mrow><mi>i</mi><mi>k</mi></mrow></msub><msub><mi>Σ</mi><mrow><mi>j</mi><mi>l</mi></mrow></msub><mo>+</mo><msub><mi>Σ</mi><mrow><mi>i</mi><mi>l</mi></mrow></msub><msub><mi>Σ</mi><mrow><mi>j</mi><mi>k</mi></mrow></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">\operatorname{Cov}(Z_iZ_j,Z_kZ_l)=
+\Sigma_{ik}\Sigma_{jl}+\Sigma_{il}\Sigma_{jk}.</annotation></semantics></math></p>
+<p>Even if the measurements are Gaussian their products are not
+generally Gaussian; this is an exact second-moment identity for the
+products. For non-Gaussian observations the fourth moments may differ.
+Finite fourth moments are needed for the corresponding covariance and
+conventional central limit calculation.</p>
+<h3 id="from-centered-observations-to-the-wishart-reference">From
+centered observations to the Wishart reference</h3>
+<p>Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Z</mi><annotation encoding="application/x-tex">Z</annotation></semantics></math>
+denote the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>×</mo><mi>p</mi></mrow><annotation encoding="application/x-tex">n\times p</annotation></semantics></math>
+matrix of observations centered around the population mean. For the
+sample covariance defined in A.1 set
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mi>n</mi></msub><mo>=</mo><msub><mi>I</mi><mi>n</mi></msub><mo>−</mo><mn>𝟏</mn><msup><mn>𝟏</mn><mi>T</mi></msup><mi>/</mi><mi>n</mi></mrow><annotation encoding="application/x-tex">C_n=I_n-\mathbf{1}\mathbf{1}^T/n</annotation></semantics></math>.
+Then
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>S</mi><mo>=</mo><msup><mi>Z</mi><mi>T</mi></msup><msub><mi>C</mi><mi>n</mi></msub><mi>Z</mi></mrow><annotation encoding="application/x-tex">(n-1)S=Z^TC_nZ</annotation></semantics></math>.
+An orthogonal transformation diagonalizes
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>C</mi><mi>n</mi></msub><annotation encoding="application/x-tex">C_n</annotation></semantics></math>
+into
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>diag</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mi>…</mi><mo>,</mo><mn>1</mn><mo>,</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\operatorname{diag}(1,\ldots,1,0)</annotation></semantics></math>.
+Under independent Gaussian sampling, the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n-1</annotation></semantics></math>
+nonzero contrast rows are independent
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>N</mi><mi>p</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mi>Σ</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">N_p(0,\Sigma)</annotation></semantics></math>
+vectors: the row transformation preserves the joint normal covariance
+and the distinct contrast rows are uncorrelated.</p>
+<p>Thus
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>S</mi></mrow><annotation encoding="application/x-tex">(n-1)S</annotation></semantics></math>
+is a sum of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n-1</annotation></semantics></math>
+independent outer products, denoted
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>W</mi><mi>p</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>Σ</mi><mo>,</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">W_p(\Sigma,n-1)</annotation></semantics></math>
+using scale matrix
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Σ</mi><annotation encoding="application/x-tex">\Sigma</annotation></semantics></math>
+and degrees of freedom
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n-1</annotation></semantics></math>.
+The mean and covariance are exactly</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>S</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mi>Σ</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>,</mo></mrow><annotation encoding="application/x-tex">E(S_{ij})=\Sigma_{ij},</annotation></semantics></math>
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Cov</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>S</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>,</mo><msub><mi>S</mi><mrow><mi>k</mi><mi>l</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mrow><msub><mi>Σ</mi><mrow><mi>i</mi><mi>k</mi></mrow></msub><msub><mi>Σ</mi><mrow><mi>j</mi><mi>l</mi></mrow></msub><mo>+</mo><msub><mi>Σ</mi><mrow><mi>i</mi><mi>l</mi></mrow></msub><msub><mi>Σ</mi><mrow><mi>j</mi><mi>k</mi></mrow></msub></mrow><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">\operatorname{Cov}(S_{ij},S_{kl})=
+\frac{\Sigma_{ik}\Sigma_{jl}+\Sigma_{il}\Sigma_{jk}}{n-1}.</annotation></semantics></math></p>
+<p>For
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>1</mn><mo>&lt;</mo><mi>p</mi></mrow><annotation encoding="application/x-tex">n-1&lt;p</annotation></semantics></math>
+the Wishart matrix is singular even when
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Σ</mi><annotation encoding="application/x-tex">\Sigma</annotation></semantics></math>
+is PD. The entrywise formula remains valid. In full column-stacked
+coordinates,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mrow><mo>vec</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>S</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow></msub><mo>=</mo><mfrac><mrow><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>I</mi><msup><mi>p</mi><mn>2</mn></msup></msub><mo>+</mo><msub><mi>K</mi><mrow><mi>p</mi><mi>p</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>Σ</mi><mo>⊗</mo><mi>Σ</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></mfrac><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>V</mi><mi>s</mi></msub><mo>=</mo><msub><mi>E</mi><mi>p</mi></msub><msub><mi>V</mi><mrow><mo>vec</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>S</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow></msub><msubsup><mi>E</mi><mi>p</mi><mi>T</mi></msubsup><mi>.</mi></mrow><annotation encoding="application/x-tex">V_{\operatorname{vec}(S)}=
+\frac{(I_{p^2}+K_{pp})(\Sigma\otimes\Sigma)}{n-1},\qquad
+V_s=E_p V_{\operatorname{vec}(S)}E_p^T.</annotation></semantics></math></p>
+<p>The full-vector covariance is singular along antisymmetric directions
+because each
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>S</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">S_{ij}</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>S</mi><mrow><mi>j</mi><mi>i</mi></mrow></msub><annotation encoding="application/x-tex">S_{ji}</annotation></semantics></math>
+is the same random variable. Elimination avoids carrying duplicate
+coordinates into a weighting matrix.</p>
+<h3 id="worked-example-a.5-covariance-uncertainty">Worked example A.5:
+covariance uncertainty</h3>
+<p>At
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">n=100</annotation></semantics></math>,
+using the covariance matrix from Example A.1,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>S</mi><mrow><mi>X</mi><mi>X</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mrow><mn>2</mn><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>4</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mrow><mn>99</mn></mfrac><mo>=</mo><mn>.323232</mn><mo>,</mo></mrow><annotation encoding="application/x-tex">\operatorname{Var}(S_{XX})=\frac{2(4)^2}{99}=.323232,</annotation></semantics></math>
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>S</mi><mrow><mi>X</mi><mi>M</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mrow><mn>4</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>9</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><msup><mn>3.6</mn><mn>2</mn></msup></mrow><mn>99</mn></mfrac><mo>=</mo><mn>.494545</mn><mo>,</mo></mrow><annotation encoding="application/x-tex">\operatorname{Var}(S_{XM})=\frac{4(9)+3.6^2}{99}=.494545,</annotation></semantics></math>
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Cov</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>S</mi><mrow><mi>X</mi><mi>M</mi></mrow></msub><mo>,</mo><msub><mi>S</mi><mrow><mi>X</mi><mi>Y</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mrow><mn>4</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>6</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mn>3.6</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>3.2</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mn>99</mn></mfrac><mo>=</mo><mn>.358788</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">\operatorname{Cov}(S_{XM},S_{XY})=
+\frac{4(6)+3.6(3.2)}{99}=.358788.</annotation></semantics></math></p>
+<p>The last term is positive because the two estimated cross-products
+share information and the measurements are associated. Independence
+across studies does not remove dependence among estimates from the same
+participants. These are population references, not known covariances in
+actual data analysis. Replacing
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Σ</mi><annotation encoding="application/x-tex">\Sigma</annotation></semantics></math>
+by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>
+produces estimated weights. Pairwise samples, clustering, longitudinal
+observations and shared participants across studies require a
+design-appropriate sampling model.</p>
+<h2 id="a.6-delta-method-transformations">A.6 Delta-method
+transformations</h2>
+<p>For a smooth map
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mo>:</mo><msup><mi>ℝ</mi><mi>d</mi></msup><mo>→</mo><msup><mi>ℝ</mi><mi>q</mi></msup></mrow><annotation encoding="application/x-tex">g:\mathbb{R}^d\to\mathbb{R}^q</annotation></semantics></math>,
+a first-order expansion about
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mn>0</mn></msub><annotation encoding="application/x-tex">s_0</annotation></semantics></math>
+is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>s</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>≈</mo><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>s</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mi>J</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>s</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>s</mi><mo>−</mo><msub><mi>s</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>J</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mfrac><mrow><mi>∂</mi><msub><mi>g</mi><mi>i</mi></msub></mrow><mrow><mi>∂</mi><msub><mi>s</mi><mi>j</mi></msub></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">g(s)\approx g(s_0)+J(s_0)(s-s_0),\qquad
+J_{ij}=\frac{\partial g_i}{\partial s_j}.</annotation></semantics></math></p>
+<p>Under regularity conditions, if
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mi>n</mi></msqrt><mrow><mo stretchy="true" form="prefix">(</mo><mi>s</mi><mo>−</mo><msub><mi>s</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\sqrt{n}(s-s_0)</annotation></semantics></math>
+converges in distribution to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mi>Ω</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">N(0,\Omega)</annotation></semantics></math>,
+then
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mi>n</mi></msqrt><mrow><mo stretchy="true" form="prefix">(</mo><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>s</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>s</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\sqrt{n}(g(s)-g(s_0))</annotation></semantics></math>
+converges to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mi>J</mi><mi>Ω</mi><msup><mi>J</mi><mi>T</mi></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">N(0,J\Omega J^T)</annotation></semantics></math>.
+For finite-sample reference propagation use</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mrow><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>s</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow></msub><mo>≈</mo><mi>J</mi><msub><mi>V</mi><mi>s</mi></msub><msup><mi>J</mi><mi>T</mi></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">V_{g(s)}\approx JV_sJ^T.</annotation></semantics></math></p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>V</mi><mi>s</mi></msub><annotation encoding="application/x-tex">V_s</annotation></semantics></math>
+is the sampling covariance of the estimate, whereas
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Ω</mi><annotation encoding="application/x-tex">\Omega</annotation></semantics></math>
+is the limiting covariance after multiplying error by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msqrt><mi>n</mi></msqrt><annotation encoding="application/x-tex">\sqrt{n}</annotation></semantics></math>.
+Do not divide by sample size again when
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>V</mi><mi>s</mi></msub><annotation encoding="application/x-tex">V_s</annotation></semantics></math>
+already includes
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">1/(n-1)</annotation></semantics></math>.</p>
+<p>For
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ρ</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><msub><mi>Σ</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mi>/</mi><msqrt><mrow><msub><mi>Σ</mi><mrow><mi>i</mi><mi>i</mi></mrow></msub><msub><mi>Σ</mi><mrow><mi>j</mi><mi>j</mi></mrow></msub></mrow></msqrt></mrow><annotation encoding="application/x-tex">\rho_{ij}=\Sigma_{ij}/\sqrt{\Sigma_{ii}\Sigma_{jj}}</annotation></semantics></math>,
+the nonzero derivatives in unique covariance coordinates are</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>∂</mi><msub><mi>ρ</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></mrow><mrow><mi>∂</mi><msub><mi>Σ</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></mrow></mfrac><mo>=</mo><mfrac><mn>1</mn><msqrt><mrow><msub><mi>Σ</mi><mrow><mi>i</mi><mi>i</mi></mrow></msub><msub><mi>Σ</mi><mrow><mi>j</mi><mi>j</mi></mrow></msub></mrow></msqrt></mfrac><mo>,</mo></mrow><annotation encoding="application/x-tex">\frac{\partial\rho_{ij}}{\partial\Sigma_{ij}}=
+\frac{1}{\sqrt{\Sigma_{ii}\Sigma_{jj}}},</annotation></semantics></math>
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>∂</mi><msub><mi>ρ</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></mrow><mrow><mi>∂</mi><msub><mi>Σ</mi><mrow><mi>i</mi><mi>i</mi></mrow></msub></mrow></mfrac><mo>=</mo><mi>−</mi><mfrac><msub><mi>ρ</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mrow><mn>2</mn><msub><mi>Σ</mi><mrow><mi>i</mi><mi>i</mi></mrow></msub></mrow></mfrac><mo>,</mo><mspace width="2.0em"></mspace><mfrac><mrow><mi>∂</mi><msub><mi>ρ</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></mrow><mrow><mi>∂</mi><msub><mi>Σ</mi><mrow><mi>j</mi><mi>j</mi></mrow></msub></mrow></mfrac><mo>=</mo><mi>−</mi><mfrac><msub><mi>ρ</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mrow><mn>2</mn><msub><mi>Σ</mi><mrow><mi>j</mi><mi>j</mi></mrow></msub></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">\frac{\partial\rho_{ij}}{\partial\Sigma_{ii}}=
+-\frac{\rho_{ij}}{2\Sigma_{ii}},\qquad
+\frac{\partial\rho_{ij}}{\partial\Sigma_{jj}}=
+-\frac{\rho_{ij}}{2\Sigma_{jj}}.</annotation></semantics></math></p>
+<p>The off-diagonal derivative occurs once in half-vectorization; it is
+not multiplied by two. The diagonal derivatives account for random
+standard deviations. Treating denominators as constants gives a
+different reference covariance. Combining the derivative with the
+Gaussian covariance formula yields
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mi>r</mi></msub><mo>≈</mo><mi>J</mi><msub><mi>V</mi><mi>s</mi></msub><msup><mi>J</mi><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">V_r\approx JV_sJ^T</annotation></semantics></math>.
+The diagonal simplifies to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msubsup><mi>ρ</mi><mrow><mi>i</mi><mi>j</mi></mrow><mn>2</mn></msubsup><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">(1-\rho_{ij}^2)^2/(n-1)</annotation></semantics></math>.
+This is first-order, not an exact finite-sample variance;
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n-1</annotation></semantics></math>
+follows the Wishart convention used here.</p>
+<h3
+id="worked-example-a.6-covariance-of-three-correlation-estimates">Worked
+example A.6: covariance of three correlation estimates</h3>
+<p>At
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">n=100</annotation></semantics></math>,
+in order
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>X</mi><mi>M</mi><mo>,</mo><mi>X</mi><mi>Y</mi><mo>,</mo><mi>M</mi><mi>Y</mi><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(XM,XY,MY)</annotation></semantics></math>,
+the reference is approximately</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mi>r</mi></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>.004137</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>.002145</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>.001227</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>.002145</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>.007127</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>.003343</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>.001227</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>.003343</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>.005682</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">V_r=\begin{pmatrix}.004137&amp;.002145&amp;.001227\\
+.002145&amp;.007127&amp;.003343\\.001227&amp;.003343&amp;.005682\end{pmatrix}.</annotation></semantics></math></p>
+<p>For Fisher
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>z</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mo>atanh</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>r</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">z_{ij}=\operatorname{atanh}(r_{ij})</annotation></semantics></math>,
+the derivative is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msubsup><mi>ρ</mi><mrow><mi>i</mi><mi>j</mi></mrow><mn>2</mn></msubsup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">1/(1-\rho_{ij}^2)</annotation></semantics></math>
+evaluated at the population correlation. Set
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>G</mi><annotation encoding="application/x-tex">G</annotation></semantics></math>
+diagonal with those derivatives. Then
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mi>z</mi></msub><mo>≈</mo><mi>G</mi><msub><mi>V</mi><mi>r</mi></msub><msup><mi>G</mi><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">V_z\approx GV_rG^T</annotation></semantics></math>.
+Its diagonals equal
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>.010101</mn></mrow><annotation encoding="application/x-tex">1/(n-1)=.010101</annotation></semantics></math>.
+The familiar separate univariate Fisher approximation uses
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo>−</mo><mn>3</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>.010309</mn></mrow><annotation encoding="application/x-tex">1/(n-3)=.010309</annotation></semantics></math>.
+Both are approximations. Substituting the latter just on the diagonal
+would change the joint covariance model without specifying a coherent
+off-diagonal rule.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mi>z</mi></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>.010101</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>.003991</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>.002557</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>.003991</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>.010101</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>.005307</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>.002557</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>.005307</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>.010101</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">V_z=\begin{pmatrix}.010101&amp;.003991&amp;.002557\\
+.003991&amp;.010101&amp;.005307\\.002557&amp;.005307&amp;.010101\end{pmatrix}.</annotation></semantics></math></p>
+<p>The first-order transformation preserves correlations among sampling
+errors because
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>G</mi><annotation encoding="application/x-tex">G</annotation></semantics></math>
+is positive diagonal. Finite-sample sampling correlations of the
+transformed estimates need not be identical. Fisher transformation
+cannot make dependent effects independent.</p>
+<figure>
+<img src="app-a-sampling-dependence.png"
+alt="Figure A.3. First-order sampling correlations on raw and Fisher scales. The equality follows from positive diagonal rescaling, not independence." />
+<figcaption aria-hidden="true">Figure A.3. First-order sampling
+correlations on raw and Fisher scales. The equality follows from
+positive diagonal rescaling, not independence.</figcaption>
+</figure>
+<p>Fisher transformation is finite only for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">|</mo><mi>r</mi><mo stretchy="true" form="postfix">|</mo></mrow><mo>&lt;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">|r|&lt;1</annotation></semantics></math>.
+Perfect correlations may signal duplicate variables, small samples or
+other design problems. Arbitrary clipping can materially alter the
+transformed result. Investigate and document the handling. The inverse
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>tanh</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>z</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\tanh(z)</annotation></semantics></math>
+ensures individual correlations lie in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>1</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(-1,1)</annotation></semantics></math>
+but does not guarantee that a collection of independently transformed
+entries forms a PSD matrix.</p>
+<h3
+id="worked-example-a.7-observed-covariance-is-not-conditional-precision">Worked
+example A.7: observed covariance is not conditional precision</h3>
+<p>Use the selector
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>H</mi><annotation encoding="application/x-tex">H</annotation></semantics></math>
+from A.2 to keep
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mi>M</mi></mrow><annotation encoding="application/x-tex">XM</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mi>Y</mi></mrow><annotation encoding="application/x-tex">MY</annotation></semantics></math>.
+Their marginal covariance is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mi>O</mi></msub><mo>=</mo><mi>H</mi><msub><mi>V</mi><mi>r</mi></msub><msup><mi>H</mi><mi>T</mi></msup><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>.00413737</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>.00122727</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>.00122727</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>.00568182</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">V_O=HV_rH^T=\begin{pmatrix}.00413737&amp;.00122727\\.00122727&amp;.00568182\end{pmatrix}.</annotation></semantics></math></p>
+<p>The correct precision for the observed-only Gaussian quadratic
+criterion is approximately</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>H</mi><msub><mi>V</mi><mi>r</mi></msub><msup><mi>H</mi><mi>T</mi></msup><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>258.246</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>55.781</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>55.781</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>188.049</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">(HV_rH^T)^{-1}=\begin{pmatrix}258.246&amp;-55.781\\-55.781&amp;188.049\end{pmatrix}.</annotation></semantics></math></p>
+<p>In contrast,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><msubsup><mi>V</mi><mi>r</mi><mrow><mi>−</mi><mn>1</mn></mrow></msubsup><msup><mi>H</mi><mi>T</mi></msup><mo>≈</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>287.382</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>15.428</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>15.428</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>243.936</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">HV_r^{-1}H^T\approx\begin{pmatrix}287.382&amp;-15.428\\-15.428&amp;243.936\end{pmatrix}.</annotation></semantics></math></p>
+<p>By the block-inverse identity, the latter is the inverse of the Schur
+complement of the omitted covariance block. Under joint normality it is
+conditional precision: it treats the omitted coordinate as known, rather
+than absent. It is not the marginal precision for observed coordinates.
+The two coincide if relevant cross-covariance blocks are zero. This
+assumes that the observed-subvector distribution is appropriately
+modeled; informative missingness can still bias inference.</p>
+<h3 id="products-of-estimated-coefficients">Products of estimated
+coefficients</h3>
+<p>A MASEM functional is a product
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>a</mi><mi>b</mi></mrow><annotation encoding="application/x-tex">h(a,b)=ab</annotation></semantics></math>.
+Its gradient is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>b</mi><mo>,</mo><mi>a</mi><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(b,a)</annotation></semantics></math>,
+so</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><mover><mi>a</mi><mo accent="true">̂</mo></mover><mover><mi>b</mi><mo accent="true">̂</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mo>≈</mo><msup><mi>b</mi><mn>2</mn></msup><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><mover><mi>a</mi><mo accent="true">̂</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><msup><mi>a</mi><mn>2</mn></msup><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><mover><mi>b</mi><mo accent="true">̂</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mn>2</mn><mi>a</mi><mi>b</mi><mo>Cov</mo><mrow><mo stretchy="true" form="prefix">(</mo><mover><mi>a</mi><mo accent="true">̂</mo></mover><mo>,</mo><mover><mi>b</mi><mo accent="true">̂</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\operatorname{Var}(\hat a\hat b)\approx
+b^2\operatorname{Var}(\hat a)+a^2\operatorname{Var}(\hat b)
++2ab\operatorname{Cov}(\hat a,\hat b).</annotation></semantics></math></p>
+<p>Take
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mn>.4</mn></mrow><annotation encoding="application/x-tex">a=.4</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><mn>.5</mn></mrow><annotation encoding="application/x-tex">b=.5</annotation></semantics></math>,
+marginal variances
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>.01</mn><mo>,</mo><mn>.0225</mn></mrow><annotation encoding="application/x-tex">.01,.0225</annotation></semantics></math>,
+and covariance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>.004</mn><annotation encoding="application/x-tex">.004</annotation></semantics></math>.
+The variance approximation is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>.0025</mn><mo>+</mo><mn>.0036</mn><mo>+</mo><mn>.0016</mn><mo>=</mo><mn>.0077</mn></mrow><annotation encoding="application/x-tex">.0025+.0036+.0016=.0077</annotation></semantics></math>
+and standard error
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>.08775</mn><annotation encoding="application/x-tex">.08775</annotation></semantics></math>.
+Omitting covariance gives variance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>.0061</mn><annotation encoding="application/x-tex">.0061</annotation></semantics></math>
+and standard error
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>.07810</mn><annotation encoding="application/x-tex">.07810</annotation></semantics></math>.
+The omission is not justified by having fit two equations separately.
+With negative covariance the independence shortcut might err in the
+opposite direction. Normal intervals for a product can be poor near zero
+or under substantial nonlinearity; use a suitable joint uncertainty
+procedure. This calculation alone does not identify mediation.</p>
+<h2 id="a.7-simulation-based-verification">A.7 Simulation-based
+verification</h2>
+<p>We generated 8,000 independent multivariate normal samples with mean
+zero and covariance from A.1 at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>30</mn></mrow><annotation encoding="application/x-tex">n=30</annotation></semantics></math>,
+and another 8,000 at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>200</mn></mrow><annotation encoding="application/x-tex">n=200</annotation></semantics></math>.
+Each replicate retained the six unique sample covariance entries and
+three correlations. Fisher transforms are computable from the
+correlations. The population was fixed; no study selection,
+heterogeneity or missingness was introduced. The seed was 27122026. All
+results are teaching calculations, not empirical health or educational
+evidence.</p>
+<p>For each scale compare the theoretical covariance to the empirical
+covariance across replicate estimates. The relative Frobenius
+discrepancy is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Δ</mi><mo>=</mo><mfrac><mrow><mo stretchy="false" form="postfix">∥</mo><msub><mover><mi>V</mi><mo accent="true">̂</mo></mover><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">m</mi><mi mathvariant="normal">p</mi></mrow></msub><mo>−</mo><msub><mi>V</mi><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">h</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">y</mi></mrow></msub><msub><mo stretchy="false" form="postfix">∥</mo><mi>F</mi></msub></mrow><mrow><mo stretchy="false" form="postfix">∥</mo><msub><mi>V</mi><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">h</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">y</mi></mrow></msub><msub><mo stretchy="false" form="postfix">∥</mo><mi>F</mi></msub></mrow></mfrac><mo>,</mo><mspace width="2.0em"></mspace><mo stretchy="false" form="postfix">∥</mo><mi>A</mi><msub><mo stretchy="false" form="postfix">∥</mo><mi>F</mi></msub><mo>=</mo><msqrt><mrow><munder><mo>∑</mo><mrow><mi>i</mi><mo>,</mo><mi>j</mi></mrow></munder><msubsup><mi>A</mi><mrow><mi>i</mi><mi>j</mi></mrow><mn>2</mn></msubsup></mrow></msqrt><mi>.</mi></mrow><annotation encoding="application/x-tex">\Delta=\frac{\|\widehat V_{\mathrm{emp}}-V_{\mathrm{theory}}\|_F}
+{\|V_{\mathrm{theory}}\|_F},\qquad
+\|A\|_F=\sqrt{\sum_{i,j}A_{ij}^2}.</annotation></semantics></math></p>
+<p>The sample covariance reference is exact in this Gaussian design; the
+correlation and Fisher references are first-order evaluated at the
+population. Even the exact formula has nonzero empirical discrepancy due
+to Monte Carlo variation. The measurement does not directly evaluate
+bias of the mean estimates or confidence interval coverage.</p>
+<p><strong>Table A.4. Simulation discrepancies (8,000 independent
+replicates per sample size).</strong></p>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Scale</th>
+<th
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>30</mn></mrow><annotation encoding="application/x-tex">n=30</annotation></semantics></math></th>
+<th
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>200</mn></mrow><annotation encoding="application/x-tex">n=200</annotation></semantics></math></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Sample covariance</td>
+<td style="text-align: right;">.02481</td>
+<td style="text-align: right;">.01088</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Sample correlation</td>
+<td style="text-align: right;">.06381</td>
+<td style="text-align: right;">.01196</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Fisher transform</td>
+<td style="text-align: right;">.08952</td>
+<td style="text-align: right;">.01600</td>
+</tr>
+</tbody>
+</table>
+<figure>
+<img src="app-a-simulation.png"
+alt="Figure A.4. Relative discrepancies in this seeded experiment. Larger samples reduce the observed discrepancy for the two transformed-scale references." />
+<figcaption aria-hidden="true">Figure A.4. Relative discrepancies in
+this seeded experiment. Larger samples reduce the observed discrepancy
+for the two transformed-scale references.</figcaption>
+</figure>
+<p>The comparison illustrates why exact covariance identities and
+approximations need distinct labels. The discrepancies fall for the
+transformed scales as sample size increases, consistent with first-order
+asymptotic reasoning. The exact covariance reference also shows a
+different discrepancy across the two sample sizes, due to Monte Carlo
+noise. This table is not a universal approximation-error bound for
+either sample size. Population correlation, dimension, design and
+sampling distribution matter.</p>
+<p>To reconstruct the comparison, use each row as a replicate, not a
+participant record. Within each sample size compute the covariance
+across replicate vectors on each scale. Keep the coordinate order and
+the sample covariance divisor consistent. The saved draws are sufficient
+to reproduce all empirical covariance tables. The Python generator in
+the production archive reproduces the simulation; the R script
+independently derives formulas and verifies the frozen draws.</p>
+<h2 id="a.8-implementation-and-laboratory">A.8 Implementation and
+laboratory</h2>
+<p>The accompanying reference script uses base R. It constructs the
+population matrices, verifies the operator identities, derives analytic
+covariance tables and compares the observed-only and conditional
+precisions. The following expression constructs the population
+covariance:</p>
+<pre><code>R &lt;- matrix(c(1,.6,.4, .6,1,.5, .4,.5,1), 3, 3)
+Ds &lt;- diag(c(2,3,4))
+Sigma &lt;- Ds %*% R %*% Ds
+eigen(R, symmetric=TRUE)$values
+cov2cor(Sigma)</code></pre>
+<p>R stacks columns with as.vector(A). Indexing with lower.tri(A,
+diag=TRUE) extracts the lower triangle in column-major order. In R
+chol(V) returns the upper triangular factor
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>U</mi><annotation encoding="application/x-tex">U</annotation></semantics></math>
+such that
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mo>=</mo><msup><mi>U</mi><mi>T</mi></msup><mi>U</mi></mrow><annotation encoding="application/x-tex">V=U^TU</annotation></semantics></math>;
+whiten by solving
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>U</mi><mi>T</mi></msup><mi>w</mi><mo>=</mo><mi>e</mi></mrow><annotation encoding="application/x-tex">U^Tw=e</annotation></semantics></math>.
+In NumPy the default Cholesky factor is lower triangular. Always check
+the convention used by your software.</p>
+<p>The <a href="appendix-a-lab.html">interactive matrix laboratory</a>
+allows readers to vary three correlations, inspect determinants and
+eigenvalues, compare the feasible interval with their choice, change
+sample size, examine the residual and partial correlation, and explore
+raw and Fisher sampling covariances and observed-coordinate selection.
+The sampling calculations are population-based first-order references,
+not model fits.</p>
+<p>Start at the reference preset. Switch to the incompatible matrix and
+explain why the individual correlation bounds are insufficient. Select
+the boundary and near-singular examples and compare their eigenvalues
+and determinants. Return to the reference and change
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
+from 100 to 200. The theoretical sampling covariance scales by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>99</mn><mi>/</mi><mn>199</mn></mrow><annotation encoding="application/x-tex">99/199</annotation></semantics></math>;
+the population correlation stays fixed. Finally omit each pair in turn
+and compare marginal versus conditional precision. Record each
+definition alongside its numbers.</p>
+<h2 id="formula-reference-and-diagnostic-checklist">Formula reference
+and diagnostic checklist</h2>
+<p><strong>Table A.5. Compact working reference.</strong></p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Task</th>
+<th style="text-align: left;">Calculation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Linear covariance transformation</td>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mi>Σ</mi><msup><mi>A</mi><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">A\Sigma A^T</annotation></semantics></math></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Covariance to correlation</td>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>D</mi><mi>σ</mi><mrow><mi>−</mi><mn>1</mn></mrow></msubsup><mi>Σ</mi><msubsup><mi>D</mi><mi>σ</mi><mrow><mi>−</mi><mn>1</mn></mrow></msubsup></mrow><annotation encoding="application/x-tex">D_\sigma^{-1}\Sigma D_\sigma^{-1}</annotation></semantics></math></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Unique moment dimensions</td>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>=</mo><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>p</mi><mo>+</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>2</mn><mo>,</mo><mspace width="0.222em"></mspace><mi>q</mi><mo>=</mo><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>p</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">d=p(p+1)/2,\ q=p(p-1)/2</annotation></semantics></math></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Sample covariance rank</td>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>rank</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>S</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>≤</mo><mo>min</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>p</mi><mo>,</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\operatorname{rank}(S)\leq\min(p,n-1)</annotation></semantics></math></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Schur complement</td>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>−</mo><msup><mi>B</mi><mi>T</mi></msup><msup><mi>A</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>B</mi></mrow><annotation encoding="application/x-tex">C-B^TA^{-1}B</annotation></semantics></math></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Exact joint Gaussian covariance</td>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>Σ</mi><mrow><mi>i</mi><mi>k</mi></mrow></msub><msub><mi>Σ</mi><mrow><mi>j</mi><mi>l</mi></mrow></msub><mo>+</mo><msub><mi>Σ</mi><mrow><mi>i</mi><mi>l</mi></mrow></msub><msub><mi>Σ</mi><mrow><mi>j</mi><mi>k</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">(\Sigma_{ik}\Sigma_{jl}+\Sigma_{il}\Sigma_{jk})/(n-1)</annotation></semantics></math></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Delta propagation</td>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi><msub><mi>V</mi><mi>s</mi></msub><msup><mi>J</mi><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">JV_sJ^T</annotation></semantics></math></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Fisher propagation</td>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><msub><mi>V</mi><mi>r</mi></msub><msup><mi>G</mi><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">GV_rG^T</annotation></semantics></math></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Coordinate selection</td>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mi>V</mi><msup><mi>H</mi><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">HVH^T</annotation></semantics></math></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Marginal observed precision</td>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>H</mi><mi>V</mi><msup><mi>H</mi><mi>T</mi></msup><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup><annotation encoding="application/x-tex">(HVH^T)^{-1}</annotation></semantics></math></td>
+</tr>
+</tbody>
+</table>
+<p>Before using these calculations in a synthesis, identify the sampling
+unit and overlap. Verify variable directions, units, moment labels and
+coordinate order. Check symmetry, range, positive diagonal, eigenvalues
+and rank. State whether covariance inputs are known, estimated, or
+working approximations, and define the sample covariance divisor.
+Confirm that estimates and their covariance are transformed together.
+For incomplete reports form the observed index vector and take the
+corresponding covariance subblock. State missing-data assumptions rather
+than replacing missing coordinates by zero. Check a numerical result
+independently and report any repairs.</p>
+<h2 id="exercises">Exercises</h2>
+<ol type="1">
+<li>A study reports a five-variable covariance matrix. Determine the
+dimensions of its unique covariance vector, distinct correlation vector,
+correlation Jacobian and sampling covariance of the correlations.</li>
+<li>Using Example A.1, calculate
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><msub><mi>U</mi><mi>X</mi></msub><mo>−</mo><msub><mi>U</mi><mi>Y</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\operatorname{Var}(2U_X-U_Y)</annotation></semantics></math>.
+Reverse the direction of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>
+in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi><annotation encoding="application/x-tex">R</annotation></semantics></math>
+and describe the correct transformation of the sampling covariance.</li>
+<li>Write
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>vec</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>R</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\operatorname{vec}(R)</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>vech</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>R</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\operatorname{vech}(R)</annotation></semantics></math>,
+and the selector for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mi>Y</mi><mo>,</mo><mi>M</mi><mi>Y</mi></mrow><annotation encoding="application/x-tex">XY,MY</annotation></semantics></math>.
+For a nonsymmetric matrix with unequal
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(1,2)</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(2,1)</annotation></semantics></math>
+entries, compare
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mn>3</mn></msub><msub><mi>E</mi><mn>3</mn></msub></mrow><annotation encoding="application/x-tex">D_3E_3</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mn>3</mn></msub><msubsup><mi>D</mi><mn>3</mn><mo>+</mo></msubsup></mrow><annotation encoding="application/x-tex">D_3D_3^+</annotation></semantics></math>.</li>
+<li>For
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mn>.70</mn><mo>,</mo><mi>b</mi><mo>=</mo><mn>.50</mn></mrow><annotation encoding="application/x-tex">a=.70,b=.50</annotation></semantics></math>,
+find the PSD interval for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>.
+Determine whether
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>=</mo><mn>.10</mn></mrow><annotation encoding="application/x-tex">c=.10</annotation></semantics></math>
+is PD and calculate the partial correlation. Explain why all positive
+marginal correlations can coexist with a negative partial
+correlation.</li>
+<li>For an equicorrelation matrix of order five find the allowable PSD
+range. At
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>.99</mn></mrow><annotation encoding="application/x-tex">r=.99</annotation></semantics></math>,
+calculate the smallest and largest eigenvalues and condition
+number.</li>
+<li>Under the Gaussian reference compute the exact variance of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>S</mi><mrow><mi>Y</mi><mi>Y</mi></mrow></msub><annotation encoding="application/x-tex">S_{YY}</annotation></semantics></math>
+and covariance of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>S</mi><mrow><mi>X</mi><mi>M</mi></mrow></msub><annotation encoding="application/x-tex">S_{XM}</annotation></semantics></math>
+with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>S</mi><mrow><mi>M</mi><mi>Y</mi></mrow></msub><annotation encoding="application/x-tex">S_{MY}</annotation></semantics></math>
+at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">n=100</annotation></semantics></math>.
+Explain why the formula is not automatically valid with partial
+participant overlap.</li>
+<li>Calculate the gradient row for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ρ</mi><mrow><mi>X</mi><mi>Y</mi></mrow></msub><annotation encoding="application/x-tex">\rho_{XY}</annotation></semantics></math>
+and verify the relevant diagonal of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>V</mi><mi>r</mi></msub><annotation encoding="application/x-tex">V_r</annotation></semantics></math>.
+Compare the reference Fisher variance at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>200</mn></mrow><annotation encoding="application/x-tex">n=200</annotation></semantics></math>
+with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo>−</mo><mn>3</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">1/(n-3)</annotation></semantics></math>.</li>
+<li>Repeat Example A.7 with reported pairs
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mi>M</mi><mo>,</mo><mi>X</mi><mi>Y</mi></mrow><annotation encoding="application/x-tex">XM,XY</annotation></semantics></math>.
+Compare the inverse of the observed covariance to the subblock of the
+full inverse. Explain their different meanings.</li>
+<li>Reconstruct the three empirical covariance matrices for each sample
+size from the frozen draws. Compute their discrepancies and explain the
+sources of approximation and Monte Carlo error.</li>
+<li>A correlation matrix reconstructed from rounded publication entries
+has a small negative eigenvalue. Propose a documented strategy
+distinguishing rounding, extraction and sample incompatibility from a
+deliberate sensitivity projection. Explain how you would report changes
+and check their effect on fitted paths.</li>
+</ol>
+<h2 id="references">References</h2>
+<p>Anderson, T. W. (2003). <em>An introduction to multivariate
+statistical analysis</em> (3rd ed.). Wiley. ISBN 9780471360919.</p>
+<p>Higham, N. J. (2002). Computing the nearest correlation matrix—a
+problem from finance. <em>IMA Journal of Numerical Analysis, 22</em>,
+329–343. <a href="https://doi.org/10.1093/imanum/22.3.329">DOI</a></p>
+<p>Isserlis, L. (1918). On a formula for the product-moment coefficient
+of any order of a normal frequency distribution in any number of
+variables. <em>Biometrika, 12</em>, 134–139. <a
+href="https://doi.org/10.2307/2331932">DOI</a></p>
+<p>Magnus, J. R., &amp; Neudecker, H. (2019). <em>Matrix differential
+calculus with applications in statistics and econometrics</em> (3rd
+ed.). Wiley. ISBN 9781119541165.</p>
+<h2 id="downloadable-resources">Downloadable resources</h2>
+<ul>
+<li><a href="appendix-a-matrix-cases.csv">Matrix cases</a> and <a
+href="appendix-a-matrix-reference.csv">matrix operators</a>.</li>
+<li><a href="appendix-a-covariance-reference.csv">Covariance and
+Jacobian tables</a> and <a
+href="appendix-a-selector-example.csv">observed-selection
+reference</a>.</li>
+<li><a href="appendix-a-simulation-draws.csv">Simulation draws</a>, <a
+href="appendix-a-simulation-covariances.csv">covariance comparisons</a>
+and <a href="appendix-a-simulation-summary.csv">simulation
+summary</a>.</li>
+<li><a href="appendix-a-DATA-DICTIONARY.md">Data dictionary</a>, <a
+href="appendix-a-environment.json">environment record</a> and <a
+href="appendix-a.R">R reference script</a>.</li>
+<li><a href="appendix-a-lab.html">Interactive matrix
+laboratory</a>.</li>
+</ul>
+<div class="page-nav"><a href="chapter-24.html">← Previous</a><a href="appendix-b.html">Next →</a></div><footer>Abraham Ayebo · Meta-Analysis Made Practical, Volume V · Reader review edition</footer></main></body></html>

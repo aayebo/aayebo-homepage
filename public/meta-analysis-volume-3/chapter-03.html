@@ -1,0 +1,519 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Prior, Likelihood and Posterior Distributions | Meta-Analysis Made Practical</title><link rel="stylesheet" href="book.css"></head><body><a class="skip" href="#content">Skip to content</a><aside><a class="brand" href="index.html">Meta-Analysis Made Practical<span>Volume III · Bayesian Meta-Analysis</span></a><nav aria-label="Book contents"><section><h2>Start</h2><a href="index.html">Preface</a></section><section><h2>Foundations of Bayesian Statistics</h2><a href="part-1.html">Part introduction</a><a href="chapter-01.html">1. Introduction to Bayesian Thinking</a><a href="chapter-02.html">2. Probability, Conditional Probability and Bayes&#x27; Theorem</a><a href="chapter-03.html" aria-current="page">3. Prior, Likelihood and Posterior Distributions</a><a href="chapter-04.html">4. Conjugate Priors and Analytical Bayesian Inference</a><a href="chapter-05.html">5. Credible Intervals, Prediction and Bayesian Decision-Making</a></section><section><h2>Bayesian Meta-Analysis Models</h2><a href="part-2.html">Part introduction</a><a href="chapter-06.html">6. Bayesian Common-Effect Meta-Analysis</a><a href="chapter-07.html">7. Bayesian Random-Effects Meta-Analysis</a><a href="chapter-08.html">8. Hierarchical Models and Partial Pooling</a><a href="chapter-09.html">9. Prior Distributions for Between-Study Heterogeneity</a><a href="chapter-10.html">10. Bayesian Prediction and Generalizability</a></section><section><h2>Bayesian Computation</h2><a href="part-3.html">Part introduction</a><a href="chapter-11.html">11. Numerical Integration and Monte Carlo Methods</a><a href="chapter-12.html">12. Markov Chain Monte Carlo</a><a href="chapter-13.html">13. Gibbs Sampling, Metropolis–Hastings and Hamiltonian Monte Carlo</a><a href="chapter-14.html">14. Convergence Diagnostics and Effective Sample Size</a></section><section><h2>Model Evaluation and Advanced Methods</h2><a href="part-4.html">Part introduction</a><a href="chapter-15.html">15. Prior and Posterior Predictive Checks</a><a href="chapter-16.html">16. Bayesian Model Comparison and Bayes Factors</a><a href="chapter-17.html">17. Prior Sensitivity and Robust Bayesian Inference</a><a href="chapter-18.html">18. Bayesian Meta-Regression and Dependent Effects</a></section><section><h2>Software and Research Applications</h2><a href="part-5.html">Part introduction</a><a href="chapter-19.html">19. Bayesian Meta-Analysis Using R and bayesmeta</a><a href="chapter-20.html">20. Bayesian Hierarchical Modeling Using brms and Stan</a><a href="chapter-21.html">21. Bayesian Meta-Analysis Using JASP</a><a href="chapter-22.html">22. Integrated Research Applications and Reproducible Reporting</a></section><section><h2>Resources</h2><a href="appendix-a.html">Probability Distributions for Bayesian Analysis</a><a href="appendix-b.html">Mathematical Foundations and Matrix Algebra</a><a href="appendix-c.html">Numerical Integration and Computational Algorithms</a><a href="appendix-d.html">Practical Guide to Bayesian Prior Selection</a><a href="appendix-e.html">Bayesian Meta-Analysis with R</a><a href="appendix-f.html">Stan Programming for Bayesian Meta-Analysis</a><a href="appendix-g.html">Bayesian Meta-Analysis with JASP</a><a href="appendix-h.html">Companion Datasets and Research Projects</a><a href="laboratories.html">Interactive laboratory gallery</a><a href="glossary.html">Glossary</a><a href="subject-index.html">Subject index</a><a href="chapter-reading.html">Chapter reading guide</a><a href="references.html">References</a></section></nav></aside><main id="content"><h1 id="prior-likelihood-and-posterior-distributions">Prior, Likelihood
+and Posterior Distributions</h1>
+<h2 id="motivating-question">Motivating question</h2>
+<p>Two researchers analyze the same hypothetical blood-pressure study.
+One expects little benefit; the other expects a substantial reduction.
+Can both analyses be scientifically defensible? Bayesian inference makes
+these assumptions explicit and permits readers to examine their
+consequences. All numerical examples in this chapter are synthetic.</p>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Distinguish a likelihood from a probability density for a parameter;
+derive a normalized posterior; elicit priors on meaningful effect
+scales; assess prior predictive implications and conflict; and report
+sensitivity to alternative priors.</p>
+<h2 id="the-three-components">3.1 The three components</h2>
+<p>Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>
+denote observed data and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math>
+an unknown effect. A prior
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>π</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\pi(\theta)</annotation></semantics></math>
+represents uncertainty before observing the current data. The sampling
+density
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>y</mi><mo>∣</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">f(y\mid\theta)</annotation></semantics></math>
+describes possible observations conditional on the parameter. Once the
+data are fixed, the same expression is a likelihood function
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo>;</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">L(\theta;y)</annotation></semantics></math>.</p>
+<p>A likelihood need not integrate to one over the parameter space. For
+example, a single Bernoulli success has likelihood
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>p</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>p</mi></mrow><annotation encoding="application/x-tex">L(p)=p</annotation></semantics></math>
+for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>≤</mo><mi>p</mi><mo>≤</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">0\le p\le1</annotation></semantics></math>;
+its integral is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">1/2</annotation></semantics></math>.
+With a uniform prior, the posterior density is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>p</mi></mrow><annotation encoding="application/x-tex">2p</annotation></semantics></math>.
+Its mean is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>/</mi><mn>3</mn></mrow><annotation encoding="application/x-tex">2/3</annotation></semantics></math>,
+not the maximum likelihood estimate of one.</p>
+<p>Bayes’ theorem gives</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>π</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo>∣</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mrow><mi>L</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo>;</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>π</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mi>m</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac><mo>,</mo><mspace width="2.0em"></mspace><mi>m</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mo>∫</mo><mi>L</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo>;</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>π</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mspace width="0.167em"></mspace><mi>d</mi><mi>t</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">\pi(\theta\mid y)=\frac{L(\theta;y)\pi(\theta)}{m(y)},\qquad m(y)=\int L(t;y)\pi(t)\,dt.</annotation></semantics></math></p>
+<p>The denominator is the marginal likelihood, or prior predictive
+density evaluated at the observation. It normalizes the posterior. It is
+not generally a probability of the exact observed value for continuous
+data. A likelihood multiplied by a positive data-dependent constant
+yields the same posterior, but marginal likelihood comparisons require
+consistently normalized sampling models.</p>
+<h2 id="choosing-a-prior">3.2 Choosing a prior</h2>
+<p>A skeptical prior concentrates around no effect. An informative prior
+encodes substantive information, possibly from external studies. A
+weakly informative prior constrains implausible values without imposing
+a highly precise expectation. These descriptions are relative to the
+measurement scale and likelihood; a standard deviation of two may be
+broad for standardized effects but narrow for blood pressure measured in
+mmHg.</p>
+<p>For a normal prior
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>m</mi><mn>0</mn></msub><mo>,</mo><msubsup><mi>s</mi><mn>0</mn><mn>2</mn></msubsup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">N(m_0,s_0^2)</annotation></semantics></math>,
+approximately 95% of prior mass lies between
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>m</mi><mn>0</mn></msub><mo>−</mo><mn>1.96</mn><msub><mi>s</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">m_0-1.96s_0</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>m</mi><mn>0</mn></msub><mo>+</mo><mn>1.96</mn><msub><mi>s</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">m_0+1.96s_0</annotation></semantics></math>.
+To encode a symmetric plausible range
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><mi>−</mi><mi>B</mi><mo>,</mo><mi>B</mi><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[-B,B]</annotation></semantics></math>
+with 95% probability, choose
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mn>0</mn></msub><mo>=</mo><mi>B</mi><mi>/</mi><mn>1.96</mn></mrow><annotation encoding="application/x-tex">s_0=B/1.96</annotation></semantics></math>
+when the prior mean is zero. This is an elicitation example, not a
+universal recommendation.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Effect scale</th>
+<th>Illustrative prior</th>
+<th>Central 95% prior range</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Blood pressure MD (mmHg)</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><msup><mn>5</mn><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">N(0,5^2)</annotation></semantics></math></td>
+<td>-9.80 to 9.80</td>
+</tr>
+<tr class="even">
+<td>Standardized MD</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><msup><mn>0.5</mn><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">N(0,0.5^2)</annotation></semantics></math></td>
+<td>-0.98 to 0.98</td>
+</tr>
+<tr class="odd">
+<td>Log risk ratio</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><msup><mn>0.35</mn><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">N(0,0.35^2)</annotation></semantics></math></td>
+<td>RR 0.504 to 1.986</td>
+</tr>
+<tr class="even">
+<td>Heterogeneity SD on log RR scale</td>
+<td>Half-normal(0.25)</td>
+<td>0.0078 to 0.560</td>
+</tr>
+</tbody>
+</table>
+<p>For a ratio measure, the null is one on the original scale and zero
+on the log scale. If
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>θ</mi><mo>=</mo><mo>log</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>R</mi><mi>R</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\theta=\log(RR)</annotation></semantics></math>,
+then
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mi>R</mi><mo>=</mo><msup><mi>e</mi><mi>θ</mi></msup></mrow><annotation encoding="application/x-tex">RR=e^\theta</annotation></semantics></math>.
+A normal prior on
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math>
+implies a lognormal prior on RR, with median
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>e</mi><msub><mi>m</mi><mn>0</mn></msub></msup><annotation encoding="application/x-tex">e^{m_0}</annotation></semantics></math>
+and mean
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>e</mi><mrow><msub><mi>m</mi><mn>0</mn></msub><mo>+</mo><msubsup><mi>s</mi><mn>0</mn><mn>2</mn></msubsup><mi>/</mi><mn>2</mn></mrow></msup><annotation encoding="application/x-tex">e^{m_0+s_0^2/2}</annotation></semantics></math>.
+These differ because exponentiation is nonlinear. A prior on a risk
+ratio must also be considered alongside baseline risk if the model is to
+generate valid absolute risks.</p>
+<h2 id="deriving-the-normal-posterior">3.3 Deriving the normal
+posterior</h2>
+<p>Suppose
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Y</mi><mo>∣</mo><mi>θ</mi><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo>,</mo><mi>v</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">Y\mid\theta\sim N(\theta,v)</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>θ</mi><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>m</mi><mn>0</mn></msub><mo>,</mo><msubsup><mi>s</mi><mn>0</mn><mn>2</mn></msubsup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\theta\sim N(m_0,s_0^2)</annotation></semantics></math>,
+with known
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">v&gt;0</annotation></semantics></math>.
+Multiplication of the two densities yields</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>π</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo>∣</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>∝</mo><mo>exp</mo><mrow><mo stretchy="true" form="prefix">[</mo><mi>−</mi><mfrac><mn>1</mn><mn>2</mn></mfrac><mrow><mo stretchy="true" form="prefix">{</mo><mfrac><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>y</mi><mo>−</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mi>v</mi></mfrac><mo>+</mo><mfrac><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo>−</mo><msub><mi>m</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><msubsup><mi>s</mi><mn>0</mn><mn>2</mn></msubsup></mfrac><mo stretchy="true" form="postfix">}</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\pi(\theta\mid y)\propto\exp\left[-\frac12\left\{\frac{(y-\theta)^2}{v}+\frac{(\theta-m_0)^2}{s_0^2}\right\}\right].</annotation></semantics></math></p>
+<p>Collect the quadratic and linear terms in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math>.
+Define
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><mn>1</mn><mi>/</mi><mi>v</mi><mo>+</mo><mn>1</mn><mi>/</mi><msubsup><mi>s</mi><mn>0</mn><mn>2</mn></msubsup></mrow><annotation encoding="application/x-tex">A=1/v+1/s_0^2</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>=</mo><mi>y</mi><mi>/</mi><mi>v</mi><mo>+</mo><msub><mi>m</mi><mn>0</mn></msub><mi>/</mi><msubsup><mi>s</mi><mn>0</mn><mn>2</mn></msubsup></mrow><annotation encoding="application/x-tex">B=y/v+m_0/s_0^2</annotation></semantics></math>.
+Completing the square gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><msup><mi>θ</mi><mn>2</mn></msup><mo>−</mo><mn>2</mn><mi>B</mi><mi>θ</mi><mo>=</mo><mi>A</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo>−</mo><mi>B</mi><mi>/</mi><mi>A</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo>−</mo><msup><mi>B</mi><mn>2</mn></msup><mi>/</mi><mi>A</mi></mrow><annotation encoding="application/x-tex">A\theta^2-2B\theta=A(\theta-B/A)^2-B^2/A</annotation></semantics></math>.
+The remaining terms are constant in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math>.
+Hence</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>θ</mi><mo>∣</mo><mi>y</mi><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>m</mi><mn>1</mn></msub><mo>,</mo><msubsup><mi>s</mi><mn>1</mn><mn>2</mn></msubsup><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="1.0em"></mspace><msubsup><mi>s</mi><mn>1</mn><mn>2</mn></msubsup><mo>=</mo><msup><mi>A</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mo>,</mo><mspace width="1.0em"></mspace><msub><mi>m</mi><mn>1</mn></msub><mo>=</mo><mi>B</mi><mi>/</mi><mi>A</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">\theta\mid y\sim N(m_1,s_1^2),\quad s_1^2=A^{-1},\quad m_1=B/A.</annotation></semantics></math></p>
+<p>The posterior precision is the sum of prior and data precisions.
+Equivalently,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>m</mi><mn>1</mn></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>w</mi><mo stretchy="true" form="postfix">)</mo></mrow><msub><mi>m</mi><mn>0</mn></msub><mo>+</mo><mi>w</mi><mi>y</mi><mo>,</mo><mspace width="2.0em"></mspace><mi>w</mi><mo>=</mo><mfrac><msubsup><mi>s</mi><mn>0</mn><mn>2</mn></msubsup><mrow><msubsup><mi>s</mi><mn>0</mn><mn>2</mn></msubsup><mo>+</mo><mi>v</mi></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">m_1=(1-w)m_0+wy,\qquad w=\frac{s_0^2}{s_0^2+v}.</annotation></semantics></math></p>
+<p>The more precise source receives greater weight. As
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mn>0</mn></msub><annotation encoding="application/x-tex">s_0</annotation></semantics></math>
+increases without bound, the posterior approaches the normalized
+likelihood in this model. An improper flat prior can yield a proper
+posterior here, but its arbitrary normalizing constant makes ordinary
+marginal likelihood comparisons undefined.</p>
+<h2 id="clinical-example-and-prior-sensitivity">3.4 Clinical example and
+prior sensitivity</h2>
+<p>Use the hypothetical study from Chapter 1:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mi>−</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">y=-4</annotation></semantics></math>
+mmHg,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mi>E</mi><mo>=</mo><mn>1.5</mn></mrow><annotation encoding="application/x-tex">SE=1.5</annotation></semantics></math>
+mmHg. Compare three zero-centered priors with standard deviations 1, 2
+and 5. The posterior means and intervals differ even though the data are
+identical.</p>
+<figure>
+<img src="prior-sensitivity.png" style="width:100.0%"
+alt="Prior sensitivity for the hypothetical blood-pressure study. All three analyses use the same likelihood." />
+<figcaption aria-hidden="true">Prior sensitivity for the hypothetical
+blood-pressure study. All three analyses use the same
+likelihood.</figcaption>
+</figure>
+<p>For the prior SD of 2,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>s</mi><mn>1</mn><mn>2</mn></msubsup><mo>=</mo><mn>1.44</mn></mrow><annotation encoding="application/x-tex">s_1^2=1.44</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>m</mi><mn>1</mn></msub><mo>=</mo><mi>−</mi><mn>2.56</mn></mrow><annotation encoding="application/x-tex">m_1=-2.56</annotation></semantics></math>.
+The posterior probability of a reduction of at least 3 mmHg is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Φ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>3</mn><mo>+</mo><mn>2.56</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>1.2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0.3569</mn></mrow><annotation encoding="application/x-tex">\Phi((-3+2.56)/1.2)=0.3569</annotation></semantics></math>.
+This is not a p-value. It is conditional on the prior and likelihood
+assumptions. The accompanying CSV contains the three posterior
+summaries.</p>
+<h2 id="prior-predictive-distributions-and-conflict">3.5 Prior
+predictive distributions and conflict</h2>
+<p>Before observing the study, the predictive density is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mo>∫</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>y</mi><mo>∣</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>π</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>d</mi><mi>θ</mi></mrow><annotation encoding="application/x-tex">m(y)=\int f(y\mid\theta)\pi(\theta)d\theta</annotation></semantics></math>.
+In the normal model, write
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Y</mi><mo>=</mo><mi>θ</mi><mo>+</mo><mi>ϵ</mi></mrow><annotation encoding="application/x-tex">Y=\theta+\epsilon</annotation></semantics></math>
+with independent
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ϵ</mi><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mi>v</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\epsilon\sim N(0,v)</annotation></semantics></math>.
+Then</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Y</mi><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>m</mi><mn>0</mn></msub><mo>,</mo><msubsup><mi>s</mi><mn>0</mn><mn>2</mn></msubsup><mo>+</mo><mi>v</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">Y\sim N(m_0,s_0^2+v).</annotation></semantics></math></p>
+<p>A prior predictive check asks whether the prior and sampling model
+together generate plausible observations. For the observed
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mi>−</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">y=-4</annotation></semantics></math>,
+prior mean zero and prior SD 1, the predictive standardized discrepancy
+is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>4</mn><mi>/</mi><msqrt><mn>3.25</mn></msqrt><mo>=</mo><mi>−</mi><mn>2.219</mn></mrow><annotation encoding="application/x-tex">-4/\sqrt{3.25}=-2.219</annotation></semantics></math>.
+The two-sided predictive tail area is approximately 0.0265. This flags
+tension, not proof that the prior is false. Model misspecification,
+unusual sampling variation or incompatible external evidence may also
+explain it.</p>
+<figure>
+<img src="prior-predictive.png" style="width:100.0%"
+alt="Prior predictive distributions under alternative prior scales, with the observed effect marked." />
+<figcaption aria-hidden="true">Prior predictive distributions under
+alternative prior scales, with the observed effect marked.</figcaption>
+</figure>
+<p>Prefer prior elicitation and predictive checks before seeing current
+outcomes. If a prior is revised after inspecting the data, disclose the
+revision and report the original analysis as a sensitivity comparison.
+Do not count the same study in both the prior and likelihood.</p>
+<h2 id="from-one-study-to-meta-analysis">3.6 From one study to
+meta-analysis</h2>
+<p>For independent estimates
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>i</mi></msub><mo>∣</mo><mi>μ</mi><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>μ</mi><mo>,</mo><msub><mi>v</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">y_i\mid\mu\sim N(\mu,v_i)</annotation></semantics></math>
+and a normal prior on
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math>,
+the posterior precision is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><msubsup><mi>s</mi><mn>0</mn><mn>2</mn></msubsup><mo>+</mo><msub><mo>∑</mo><mi>i</mi></msub><mn>1</mn><mi>/</mi><msub><mi>v</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">1/s_0^2+\sum_i1/v_i</annotation></semantics></math>,
+and the posterior mean is the precision-weighted combination of the
+prior mean and observed effects. With the four recurring clinical
+studies
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>4</mn><mo>,</mo><mi>−</mi><mn>7</mn><mo>,</mo><mi>−</mi><mn>2</mn><mo>,</mo><mi>−</mi><mn>5</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">y=(-4,-7,-2,-5)</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>4</mn><mo>,</mo><mn>2.25</mn><mo>,</mo><mn>4</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">v=(1,4,2.25,4)</annotation></semantics></math>,
+a
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><msup><mn>2</mn><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">N(0,2^2)</annotation></semantics></math>
+prior gives posterior mean
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>7.888889</mn><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1.944444</mn><mo>+</mo><mn>0.25</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>−</mi><mn>3.59494</mn></mrow><annotation encoding="application/x-tex">-7.888889/(1.944444+0.25)=-3.59494</annotation></semantics></math>
+and SD
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.67505</mn><annotation encoding="application/x-tex">0.67505</annotation></semantics></math>.
+This common-effect model assumes a single underlying effect.
+Random-effects models later allow study-specific effects and introduce a
+prior for heterogeneity.</p>
+<p>A half-normal prior for heterogeneity
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>
+has density
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mrow><mn>2</mn><mi>/</mi><mi>π</mi></mrow></msqrt><mspace width="0.167em"></mspace><msup><mi>a</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mo>exp</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><msup><mi>τ</mi><mn>2</mn></msup><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><msup><mi>a</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\sqrt{2/\pi}\,a^{-1}\exp(-\tau^2/(2a^2))</annotation></semantics></math>
+for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\tau\ge0</annotation></semantics></math>,
+with scale
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">a&gt;0</annotation></semantics></math>.
+Its 95th percentile is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.96</mn><mi>a</mi></mrow><annotation encoding="application/x-tex">1.96a</annotation></semantics></math>.
+This is a prior on the standard deviation, not on the variance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>τ</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\tau^2</annotation></semantics></math>.
+The induced variance prior differs by a change of variables.
+Heterogeneity priors will be examined in Chapter 9.</p>
+<h2 id="implementation-in-r">3.7 Implementation in R</h2>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>update_normal <span class="ot">&lt;-</span> <span class="cf">function</span>(y, se, m0, s0) {</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  v1 <span class="ot">&lt;-</span> <span class="dv">1</span> <span class="sc">/</span> (<span class="dv">1</span> <span class="sc">/</span> s0<span class="sc">^</span><span class="dv">2</span> <span class="sc">+</span> <span class="dv">1</span> <span class="sc">/</span> se<span class="sc">^</span><span class="dv">2</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  m1 <span class="ot">&lt;-</span> v1 <span class="sc">*</span> (m0 <span class="sc">/</span> s0<span class="sc">^</span><span class="dv">2</span> <span class="sc">+</span> y <span class="sc">/</span> se<span class="sc">^</span><span class="dv">2</span>)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="at">mean =</span> m1, <span class="at">sd =</span> <span class="fu">sqrt</span>(v1),</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">lower =</span> m1 <span class="sc">+</span> <span class="fu">qnorm</span>(.<span class="dv">025</span>) <span class="sc">*</span> <span class="fu">sqrt</span>(v1),</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">upper =</span> m1 <span class="sc">+</span> <span class="fu">qnorm</span>(.<span class="dv">975</span>) <span class="sc">*</span> <span class="fu">sqrt</span>(v1),</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">meaningful =</span> <span class="fu">pnorm</span>(<span class="sc">-</span><span class="dv">3</span>, m1, <span class="fu">sqrt</span>(v1)))</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="fu">sapply</span>(<span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">5</span>), <span class="cf">function</span>(s) <span class="fu">update_normal</span>(<span class="sc">-</span><span class="dv">4</span>, <span class="fl">1.5</span>, <span class="dv">0</span>, s))</span></code></pre></div>
+<p>The companion script also calculates prior predictive tail areas and
+the four-study posterior. No external R package is needed.</p>
+<h2 id="jasp-implementation-guidance">3.8 JASP implementation
+guidance</h2>
+<p>JASP’s Bayesian analyses use model-specific priors. A default
+Bayesian t-test prior on a standardized effect is not the same as the
+normal prior on a raw mean difference used here. Inspect the model,
+effect scale, prior family and reported interval before comparing
+results. Use the companion calculator or R for this exact known-variance
+example; do not assume that a particular JASP release supports arbitrary
+normal priors for summary effects. Later chapters will address Bayesian
+meta-analysis workflows and version-specific settings.</p>
+<h2 id="interactive-laboratory">3.9 Interactive laboratory</h2>
+<p>Open <a href="prior-lab.html">Prior sensitivity laboratory</a>. Vary
+the prior mean and SD, observed effect and standard error. Record the
+posterior mean, credible interval, probability of meaningful benefit and
+prior predictive tail area. Explain why a narrower posterior does not
+automatically imply a more credible model.</p>
+<h2 id="common-mistakes">Common mistakes</h2>
+<ul>
+<li>Treating the likelihood as a posterior without specifying a
+prior.</li>
+<li>Applying the same prior scale to raw and standardized effects.</li>
+<li>Confusing prior SD with prior variance.</li>
+<li>Selecting a prior solely because it produces a preferred
+conclusion.</li>
+<li>Interpreting a prior predictive tail area as a posterior probability
+of model correctness.</li>
+</ul>
+<h2 id="summary">Summary</h2>
+<p>Bayesian inference combines a sampling model and a prior into a
+normalized posterior. Prior predictive checks and sensitivity analyses
+make the assumptions visible. In normal models, precision addition
+provides an analytical bridge to inverse-variance meta-analysis.</p>
+<h2 id="exercises">Exercises</h2>
+<ol type="1">
+<li>Normalize the posterior for a Bernoulli failure under a uniform
+prior and find its mean.</li>
+<li>Elicit a zero-centered normal prior with central 95% range -6 to 6
+mmHg.</li>
+<li>Transform the central 95% interval of a
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><msup><mn>0.2</mn><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">N(0,0.2^2)</annotation></semantics></math>
+log RR prior to the RR scale.</li>
+<li>Derive the normal posterior for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mi>−</mi><mn>3</mn></mrow><annotation encoding="application/x-tex">y=-3</annotation></semantics></math>,
+SE 2, prior mean -1 and prior SD 1.</li>
+<li>Compute the prior predictive SD and two-sided tail area in Exercise
+4.</li>
+<li>Find the 95th percentile of a half-normal heterogeneity prior with
+scale 0.4.</li>
+<li>Recalculate the four-study common-effect posterior with prior SD
+5.</li>
+<li>Explain why a previous review containing the current studies should
+not be used uncritically to construct the prior.</li>
+<li>Compare the three priors in the clinical example using the
+probability of a reduction of at least 3 mmHg.</li>
+<li>Explain why a JASP Bayesian t-test and the normal summary-effect
+model need not agree.</li>
+</ol>
+<h2
+id="extended-workshop-eliciting-a-prior-from-scientific-knowledge">Extended
+workshop: eliciting a prior from scientific knowledge</h2>
+<p>Suppose an expert believes that a standardized educational effect
+lies between -0.4 and 0.8 with probability 0.95, and considers the
+midpoint most plausible. A symmetric normal prior matching these
+statements has mean 0.2 and standard deviation
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.6</mn><mi>/</mi><mn>1.96</mn><mo>=</mo><mn>0.3061</mn></mrow><annotation encoding="application/x-tex">0.6/1.96=0.3061</annotation></semantics></math>.
+This is an illustrative elicitation, not a recommendation for all
+educational interventions.</p>
+<p>A new study reports standardized effect 0.5 with standard error 0.2.
+Completing the square in the product of the prior and likelihood
+gives</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><msubsup><mi>s</mi><mn>0</mn><mrow><mi>−</mi><mn>2</mn></mrow></msubsup><mo>+</mo><msup><mi>s</mi><mrow><mi>−</mi><mn>2</mn></mrow></msup><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup><mo>,</mo><mspace width="2.0em"></mspace><mi>m</mi><mo>=</mo><mi>V</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>m</mi><mn>0</mn></msub><mi>/</mi><msubsup><mi>s</mi><mn>0</mn><mn>2</mn></msubsup><mo>+</mo><mi>y</mi><mi>/</mi><msup><mi>s</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">V=(s_0^{-2}+s^{-2})^{-1},\qquad m=V(m_0/s_0^2+y/s^2).</annotation></semantics></math></p>
+<p>The posterior mean is approximately 0.410 and the standard deviation
+is 0.167. The prior predictive distribution of the observed estimate is
+normal with mean 0.2 and variance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>0.3061</mn><mn>2</mn></msup><mo>+</mo><msup><mn>0.2</mn><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">0.3061^2+0.2^2</annotation></semantics></math>.
+It includes sampling uncertainty, whereas the prior on the true effect
+does not.</p>
+<figure>
+<img src="foundation-elicitation.png"
+alt="Elicited prior, likelihood and posterior on a common effect scale." />
+<figcaption aria-hidden="true">Elicited prior, likelihood and posterior
+on a common effect scale.</figcaption>
+</figure>
+<h3 id="transforming-priors">Transforming priors</h3>
+<p>For a log odds ratio
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>θ</mi><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><msup><mn>0.5</mn><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\theta\sim N(0,0.5^2)</annotation></semantics></math>,
+the odds ratio is lognormal. Its median is 1, but its mean is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>exp</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.125</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>1.133</mn></mrow><annotation encoding="application/x-tex">\exp(0.125)=1.133</annotation></semantics></math>.
+A central 95% interval is approximately (0.375, 2.664). Symmetry on the
+log scale is not symmetry on the ratio scale. The density transformation
+includes a Jacobian:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>R</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mi>p</mi><mi>θ</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mo>log</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mi>r</mi></mrow><annotation encoding="application/x-tex">p_R(r)=p_\theta(\log r)/r</annotation></semantics></math>
+for positive r.</p>
+<h3 id="guided-practice">Guided practice</h3>
+<ol type="1">
+<li>Elicit a normal prior from a central 95% interval of (-0.2,
+0.6).</li>
+<li>Recalculate the posterior in the example with a study standard error
+of 0.4.</li>
+<li>Explain why a uniform prior on an odds ratio is not uniform on its
+logarithm.</li>
+</ol>
+<h2
+id="research-workshop-ii-skeptical-priors-and-prior-data-conflict">Research
+workshop II: skeptical priors and prior-data conflict</h2>
+<p>A prior predictive distribution describes possible observations
+before seeing the study. For
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>θ</mi><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>m</mi><mn>0</mn></msub><mo>,</mo><msubsup><mi>s</mi><mn>0</mn><mn>2</mn></msubsup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\theta\sim N(m_0,s_0^2)</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Y</mi><mo>∣</mo><mi>θ</mi><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo>,</mo><mi>v</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">Y\mid\theta\sim N(\theta,v)</annotation></semantics></math>,
+write
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Y</mi><mo>=</mo><mi>θ</mi><mo>+</mo><mi>ϵ</mi></mrow><annotation encoding="application/x-tex">Y=\theta+\epsilon</annotation></semantics></math>
+with independent
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ϵ</mi><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mi>v</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\epsilon\sim N(0,v)</annotation></semantics></math>.
+The sum is normal, with mean
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>m</mi><mn>0</mn></msub><annotation encoding="application/x-tex">m_0</annotation></semantics></math>
+and variance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>s</mi><mn>0</mn><mn>2</mn></msubsup><mo>+</mo><mi>v</mi></mrow><annotation encoding="application/x-tex">s_0^2+v</annotation></semantics></math>.</p>
+<p>Consider a study reporting
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mi>−</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">y=-4</annotation></semantics></math>
+with SE 1.5. Compare skeptical prior SD 1 with broad prior SD 5, both
+centered at zero. The prior predictive standardized discrepancies are
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>4</mn><mi>/</mi><msqrt><mn>3.25</mn></msqrt></mrow><annotation encoding="application/x-tex">-4/\sqrt{3.25}</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>4</mn><mi>/</mi><msqrt><mn>27.25</mn></msqrt></mrow><annotation encoding="application/x-tex">-4/\sqrt{27.25}</annotation></semantics></math>
+respectively. The skeptical prior makes this observation less plausible.
+A discrepancy is a prompt to examine assumptions, not permission to
+choose a prior after seeing the result without disclosure.</p>
+<figure>
+<img src="second-prior-check.png"
+alt="Prior predictive distributions under two prior scales." />
+<figcaption aria-hidden="true">Prior predictive distributions under two
+prior scales.</figcaption>
+</figure>
+<h3 id="parameter-scale-and-scientific-interpretation">Parameter scale
+and scientific interpretation</h3>
+<p>If
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math>
+is a log odds ratio, a normal prior centered at zero with SD 0.5 implies
+a central 95% interval on the odds-ratio scale of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><mo>exp</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>0.98</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mo>exp</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.98</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[\exp(-0.98),\exp(0.98)]</annotation></semantics></math>,
+approximately [0.375, 2.664]. The median odds ratio is 1, but its mean
+is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>exp</mo><mrow><mo stretchy="true" form="prefix">(</mo><msup><mn>0.5</mn><mn>2</mn></msup><mi>/</mi><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>1.133</mn></mrow><annotation encoding="application/x-tex">\exp(0.5^2/2)=1.133</annotation></semantics></math>.
+A symmetric log-scale prior is not symmetric on the original scale. For
+a density transformation
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mo>exp</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">r=\exp(\theta)</annotation></semantics></math>,
+the Jacobian gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>R</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mi>p</mi><mi>θ</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mo>log</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mi>r</mi></mrow><annotation encoding="application/x-tex">p_R(r)=p_\theta(\log r)/r</annotation></semantics></math>
+for positive
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>.</p>
+<h3 id="practice">Practice</h3>
+<ol type="1">
+<li>Calculate the two standardized prior predictive discrepancies.</li>
+<li>Find the central 95% odds-ratio interval for log-scale SD 1.</li>
+<li>Explain why transforming a posterior mean does not generally yield
+the mean of the transformed posterior.</li>
+</ol>
+<h2 id="extended-lesson-priors-under-nonlinear-transformations">Extended
+lesson: priors under nonlinear transformations</h2>
+<p>A prior that is symmetric on the log odds ratio scale is not
+symmetric on the odds ratio scale. If
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><msup><mi>s</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">L\sim N(0,s^2)</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>=</mo><mo>exp</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>L</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">R=\exp(L)</annotation></semantics></math>,
+the change-of-variable formula gives</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>R</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mi>p</mi><mi>L</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mo>log</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">|</mo><mfrac><mrow><mi>d</mi><mo>log</mo><mi>r</mi></mrow><mrow><mi>d</mi><mi>r</mi></mrow></mfrac><mo stretchy="true" form="postfix">|</mo></mrow><mo>=</mo><mfrac><mn>1</mn><mrow><mi>r</mi><mi>s</mi><msqrt><mrow><mn>2</mn><mi>π</mi></mrow></msqrt></mrow></mfrac><mo>exp</mo><mrow><mo stretchy="true" form="prefix">[</mo><mi>−</mi><mfrac><msup><mrow><mo stretchy="true" form="prefix">(</mo><mo>log</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mrow><mn>2</mn><msup><mi>s</mi><mn>2</mn></msup></mrow></mfrac><mo stretchy="true" form="postfix">]</mo></mrow><mo>,</mo><mspace width="1.0em"></mspace><mi>r</mi><mo>&gt;</mo><mn>0</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">p_R(r)=p_L(\log r)\left|\frac{d\log r}{dr}\right|=\frac{1}{rs\sqrt{2\pi}}\exp\left[-\frac{(\log r)^2}{2s^2}\right],\quad r&gt;0.</annotation></semantics></math></p>
+<p>The factor
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mi>r</mi></mrow><annotation encoding="application/x-tex">1/r</annotation></semantics></math>
+is the Jacobian. Omitting it changes the distribution. A prior median
+odds ratio of one expresses symmetry between reciprocal odds ratios, not
+symmetry between equal additive deviations from one.</p>
+<p>Suppose experts judge that 95% of plausible odds ratios lie between
+0.5 and 2. A centered normal prior on the log scale has standard
+deviation
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>log</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>1.96</mn><mo>≈</mo><mn>0.354</mn></mrow><annotation encoding="application/x-tex">\log(2)/1.96\approx0.354</annotation></semantics></math>.
+If a study reports log odds ratio -0.4 with standard error 0.25, normal
+conjugacy gives posterior variance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mi>/</mi><msup><mi>s</mi><mn>2</mn></msup><mo>+</mo><mn>16</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup><annotation encoding="application/x-tex">(1/s^2+16)^{-1}</annotation></semantics></math>
+and mean
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>6.4</mn></mrow><annotation encoding="application/x-tex">-6.4</annotation></semantics></math>
+times that variance. Transform the posterior quantiles to obtain an
+equal-tailed credible interval for the odds ratio. Do not exponentiate
+the log-scale standard deviation and call it an odds-ratio standard
+deviation.</p>
+<figure>
+<img src="extended-transform.png"
+alt="Prior and posterior on the odds ratio scale." />
+<figcaption aria-hidden="true">Prior and posterior on the odds ratio
+scale.</figcaption>
+</figure>
+<h3 id="research-checkpoint">Research checkpoint</h3>
+<ol type="1">
+<li>Compute the posterior mean and SD on the log scale.</li>
+<li>Compute the posterior median and mean odds ratio.</li>
+<li>Explain why a uniform prior on odds ratio is not uniform on log odds
+ratio.</li>
+</ol>
+<h2 id="teaching-module-robust-prior-borrowing">Teaching module: robust
+prior borrowing</h2>
+<p>Historical evidence can be useful when a new study is small, but
+historical populations may differ from the current population. A mixture
+prior expresses uncertainty about whether the historical evidence is
+commensurate with the new setting. Consider</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>π</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0.7</mn><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>3</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mn>0.3</mn><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>16</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\pi(\theta)=0.7N(-3,1)+0.3N(0,16).</annotation></semantics></math></p>
+<p>The first component represents historical expectations and the second
+is a broad fallback. These weights and distributions are illustrative,
+not recommendations.</p>
+<h3 id="deriving-posterior-mixture-weights">Deriving posterior mixture
+weights</h3>
+<p>For
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Y</mi><mo>∣</mo><mi>θ</mi><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo>,</mo><mi>v</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">Y\mid\theta\sim N(\theta,v)</annotation></semantics></math>,
+each component has predictive density
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>g</mi><mi>j</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>ϕ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>y</mi><mo>;</mo><msub><mi>m</mi><mi>j</mi></msub><mo>,</mo><msubsup><mi>s</mi><mi>j</mi><mn>2</mn></msubsup><mo>+</mo><mi>v</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">g_j(y)=\phi(y;m_j,s_j^2+v)</annotation></semantics></math>.
+Bayes’ theorem applied to the component indicator gives</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mi>j</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mrow><msub><mi>w</mi><mi>j</mi></msub><msub><mi>g</mi><mi>j</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><munder><mo>∑</mo><mi>l</mi></munder><msub><mi>w</mi><mi>l</mi></msub><msub><mi>g</mi><mi>l</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">w_j(y)=\frac{w_jg_j(y)}{\sum_l w_lg_l(y)}.</annotation></semantics></math></p>
+<p>Within each component, the usual normal update applies. The resulting
+posterior is a mixture, not generally a normal distribution. Its mean is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mi>j</mi></msub><msub><mi>w</mi><mi>j</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><msub><mi>m</mi><mrow><mn>1</mn><mi>j</mi></mrow></msub></mrow><annotation encoding="application/x-tex">\sum_j w_j(y)m_{1j}</annotation></semantics></math>
+and its variance is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mi>j</mi></msub><msub><mi>w</mi><mi>j</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">[</mo><msub><mi>V</mi><mrow><mn>1</mn><mi>j</mi></mrow></msub><mo>+</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>m</mi><mrow><mn>1</mn><mi>j</mi></mrow></msub><mo>−</mo><mover><mi>m</mi><mo accent="true">‾</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">\sum_j w_j(y)[V_{1j}+(m_{1j}-\bar m)^2]</annotation></semantics></math>.</p>
+<h3 id="worked-example-agreement-and-conflict">Worked example: agreement
+and conflict</h3>
+<p>Use sampling variance 1. When
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mi>−</mi><mn>3</mn></mrow><annotation encoding="application/x-tex">y=-3</annotation></semantics></math>,
+the historical component receives more posterior weight because it
+predicts the observation well. When
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">y=3</annotation></semantics></math>,
+its predictive density is very small relative to the broad component.
+The data therefore change both the component-specific means and the
+relative component weights. The figure displays the prior and the two
+resulting posteriors.</p>
+<figure>
+<img src="teaching-03.png"
+alt="Mixture prior and posterior under agreement and conflict." />
+<figcaption aria-hidden="true">Mixture prior and posterior under
+agreement and conflict.</figcaption>
+</figure>
+<h3 id="implementation-in-r-1">Implementation in R</h3>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>m <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="sc">-</span><span class="dv">3</span>, <span class="dv">0</span>); v <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">16</span>); w <span class="ot">&lt;-</span> <span class="fu">c</span>(.<span class="dv">7</span>, .<span class="dv">3</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>update <span class="ot">&lt;-</span> <span class="cf">function</span>(y) {</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  a <span class="ot">&lt;-</span> w <span class="sc">*</span> <span class="fu">dnorm</span>(y, m, <span class="fu">sqrt</span>(v <span class="sc">+</span> <span class="dv">1</span>))</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  a <span class="ot">&lt;-</span> a <span class="sc">/</span> <span class="fu">sum</span>(a)</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  V <span class="ot">&lt;-</span> <span class="dv">1</span> <span class="sc">/</span> (<span class="dv">1</span><span class="sc">/</span>v <span class="sc">+</span> <span class="dv">1</span>)</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  M <span class="ot">&lt;-</span> V <span class="sc">*</span> (m<span class="sc">/</span>v <span class="sc">+</span> y)</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="at">historical_weight=</span>a[<span class="dv">1</span>], <span class="at">mean=</span><span class="fu">sum</span>(a<span class="sc">*</span>M),</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">variance=</span><span class="fu">sum</span>(a<span class="sc">*</span>(V<span class="sc">+</span>(M<span class="sc">-</span><span class="fu">sum</span>(a<span class="sc">*</span>M))<span class="sc">^</span><span class="dv">2</span>)))</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="fu">update</span>(<span class="sc">-</span><span class="dv">3</span>); <span class="fu">update</span>(<span class="dv">3</span>)</span></code></pre></div>
+<p>A mixture prior does not automatically detect every form of
+nonexchangeability. Its fallback component, prior weights and outcome
+scale require justification. Historical studies used to construct the
+prior must not be counted again as current likelihood contributions.</p>
+<h3 id="guided-exercises">Guided exercises</h3>
+<ol type="1">
+<li>Derive the component posterior variances.</li>
+<li>Compute the historical component weight at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">y=0</annotation></semantics></math>.</li>
+<li>Explain why replacing the mixture by a normal with the same mean and
+variance can alter tail probabilities.</li>
+</ol>
+<h2 id="suggested-readings">Suggested readings</h2>
+<p>Gelman et al. (2013), <em>Bayesian Data Analysis</em>, third edition;
+McElreath (2020), <em>Statistical Rethinking</em>, second edition; Röver
+(2020), Bayesian random-effects meta-analysis using the bayesmeta R
+package, <em>Journal of Statistical Software</em>. Bibliographic details
+will be reconciled in the volume-wide review.</p>
+<div class="page-nav"><a href="chapter-02.html">← Previous</a><a href="chapter-04.html">Next →</a></div><footer>Abraham Ayebo · Meta-Analysis Made Practical, Volume III · Reader review edition</footer></main></body></html>

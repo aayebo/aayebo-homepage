@@ -1,0 +1,390 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Common-Effect versus Fixed-Effects Estimands | Meta-Analysis Made Practical</title><link rel="stylesheet" href="book.css"></head><body><a class="skip" href="#content">Skip to content</a><aside><a class="brand" href="index.html">Meta-Analysis Made Practical<span>Volume II · Fixed and Random Effects</span></a><nav aria-label="Book contents"><section><h2>Start</h2><a href="index.html">Preface</a></section><section><h2>Preparing evidence</h2><a href="chapter-01.html">1. From Individual Studies to Evidence Synthesis</a><a href="chapter-02.html">2. Systematic Review Questions, Protocols and Eligibility</a><a href="chapter-03.html">3. Searching, Screening and Risk of Bias</a><a href="chapter-04.html">4. Data Extraction and Harmonization</a></section><section><h2>Common-effect synthesis</h2><a href="chapter-05.html">5. Inverse-Variance Pooling and Its Mathematical Derivation</a><a href="chapter-06.html" aria-current="page">6. Common-Effect versus Fixed-Effects Estimands</a><a href="chapter-07.html">7. Confidence Intervals and Statistical Inference</a></section><section><h2>Random effects and heterogeneity</h2><a href="chapter-08.html">8. Random-Effects Models and Hierarchical Intuition</a><a href="chapter-09.html">9. Estimating Between-Study Variance</a><a href="chapter-10.html">10. Random-Effects Inference: Wald and Hartung–Knapp Approaches</a><a href="chapter-11.html">11. Prediction Intervals and Generalizability</a><a href="chapter-12.html">12. Cochran&#x27;s Q, I-squared and Heterogeneity Interpretation</a></section><section><h2>Extensions and dependencies</h2><a href="chapter-13.html">13. Rare Events and Sparse Binary Data</a><a href="chapter-14.html">14. Subgroup Analysis and Tests of Interaction</a><a href="chapter-15.html">15. Meta-Regression and Ecological Bias</a><a href="chapter-16.html">16. Multilevel and Multivariate Meta-Analysis</a><a href="chapter-17.html">17. Robust Variance Estimation and Dependent Effects</a></section><section><h2>Reporting and assessment</h2><a href="chapter-18.html">18. Forest Plots and Transparent Reporting</a><a href="chapter-19.html">19. Small-Study Effects and Publication Bias</a><a href="chapter-20.html">20. Sensitivity, Influence and Specification Analysis</a><a href="chapter-21.html">21. Certainty of Evidence and Clinical Interpretation</a></section><section><h2>Software and integrated studies</h2><a href="chapter-22.html">22. Reproducible Meta-Analysis with R</a><a href="chapter-23.html">23. Meta-Analysis with JASP</a><a href="chapter-24.html">Chapter 24 — Individual Participant Data and Integrated Research Case Studies</a></section><section><h2>Capstones and resources</h2><a href="clinical-capstone.html">Clinical capstone: Exercise and systolic blood pressure</a><a href="education-capstone.html">Education capstone: Active learning and achievement</a><a href="public-health-capstone.html">Public health capstone: Prevention, sparse events and absolute benefit</a><a href="activity-gallery.html">Interactive activity gallery</a><a href="appendix-a.html">Mathematical and Statistical Foundations</a><a href="appendix-b.html">Matrix Algebra for Meta-Analysis</a><a href="appendix-c.html">Probability Distributions and Statistical Tables</a><a href="appendix-d.html">Meta-Analysis Formula Reference</a><a href="appendix-e.html">Statistical Decision Trees and Model Selection</a><a href="appendix-f.html">R and JASP Computational Reference</a><a href="appendix-g.html">Research Protocols, Reporting and Reproducibility Templates</a><a href="appendix-h.html">Companion Datasets and Data Dictionaries</a><a href="research-report.html">Reproducible meta-analysis: teaching report</a><a href="references.html">References</a></section></nav></aside><main id="content"><h1 id="common-effect-versus-fixed-effects-estimands">Common-Effect
+versus Fixed-Effects Estimands</h1>
+<h2 id="motivating-question">Motivating question</h2>
+<p>Imagine four exercise trials conducted in different clinical
+settings. A large hospital recruits patients with mild hypertension,
+whereas smaller specialist clinics recruit patients with more severe
+hypertension. Even if every trial is internally valid, their true
+treatment effects may differ. What population does a precision-weighted
+summary represent? Is it the average effect across clinics, the average
+effect across patients, or something else?</p>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Distinguish common and distinct fixed true effects; derive the
+conditional expectation and variance of a weighted estimator; identify
+the scientific target of alternative weighting schemes; quantify
+mismatch between estimands; distinguish conditional inference from
+generalization; and implement the calculations in R and JASP.</p>
+<h2 id="three-frameworks-three-interpretations">6.1 Three frameworks,
+three interpretations</h2>
+<p>Write
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Y</mi><mi>i</mi></msub><mo>=</mo><msub><mi>θ</mi><mi>i</mi></msub><mo>+</mo><msub><mi>ε</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">Y_i=\theta_i+\varepsilon_i</annotation></semantics></math>,
+with independent errors having mean zero and known variance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mi>i</mi></msub><annotation encoding="application/x-tex">v_i</annotation></semantics></math>.
+Normal errors are assumed for exact Wald intervals. In the common-effect
+model,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>θ</mi><mi>i</mi></msub><mo>=</mo><mi>μ</mi></mrow><annotation encoding="application/x-tex">\theta_i=\mu</annotation></semantics></math>
+for every study. In a distinct fixed-effects framework, each
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>θ</mi><mi>i</mi></msub><annotation encoding="application/x-tex">\theta_i</annotation></semantics></math>
+is an unknown constant; no probability distribution for these constants
+is required. In a random-effects model, true effects are modeled as
+draws from a distribution, often with mean
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math>
+and variance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>τ</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\tau^2</annotation></semantics></math>.</p>
+<p>Terminology varies across textbooks and software: fixed-effect
+(singular) is frequently used for the common-effect model. Here we
+explicitly name the estimand rather than infer assumptions from a
+software label.</p>
+<figure>
+<img src="estimands.png" style="width:95.0%"
+alt="Three conceptual frameworks. The fixed-effects panel represents distinct constants, not draws from a distribution." />
+<figcaption aria-hidden="true">Three conceptual frameworks. The
+fixed-effects panel represents distinct constants, not draws from a
+distribution.</figcaption>
+</figure>
+<h2 id="the-precision-weighted-fixed-effects-target">6.2 The
+precision-weighted fixed-effects target</h2>
+<p>Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mi>i</mi></msub><mo>=</mo><mn>1</mn><mi>/</mi><msub><mi>v</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">w_i=1/v_i</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi><mo>=</mo><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>w</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">W=\sum_iw_i</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mi>i</mi></msub><mo>=</mo><msub><mi>w</mi><mi>i</mi></msub><mi>/</mi><mi>W</mi></mrow><annotation encoding="application/x-tex">a_i=w_i/W</annotation></semantics></math>.
+Then</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>a</mi><mi>i</mi></msub><msub><mi>Y</mi><mi>i</mi></msub><mo>,</mo><mspace width="2.0em"></mspace><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>T</mi><mo>∣</mo><mi>𝛉</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>a</mi><mi>i</mi></msub><msub><mi>θ</mi><mi>i</mi></msub><mo>=</mo><msub><mi>θ</mi><mi>w</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">T=\sum_i a_iY_i,\qquad E(T\mid\boldsymbol\theta)=\sum_i a_i\theta_i=\theta_w.</annotation></semantics></math></p>
+<p>Under independent sampling errors,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>T</mi><mo>∣</mo><mi>𝛉</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><msubsup><mi>a</mi><mi>i</mi><mn>2</mn></msubsup><msub><mi>v</mi><mi>i</mi></msub><mo>=</mo><mn>1</mn><mi>/</mi><mi>W</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">\operatorname{Var}(T\mid\boldsymbol\theta)=\sum_i a_i^2v_i=1/W.</annotation></semantics></math></p>
+<p>Thus the same calculation from Chapter 5 is unbiased for a different
+target when true effects differ. With normal errors and known variances,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>±</mo><mn>1.96</mn><mi>/</mi><msqrt><mi>W</mi></msqrt></mrow><annotation encoding="application/x-tex">T\pm1.96/\sqrt W</annotation></semantics></math>
+has approximately 95% coverage of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>θ</mi><mi>w</mi></msub><annotation encoding="application/x-tex">\theta_w</annotation></semantics></math>,
+not necessarily of any individual true effect or an unweighted average.
+When variances are estimated or weights depend on outcomes, this exact
+conditional argument may not apply.</p>
+<h2 id="alternative-scientific-targets">6.3 Alternative scientific
+targets</h2>
+<p>For a prespecified target
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>θ</mi><mi>c</mi></msub><mo>=</mo><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>c</mi><mi>i</mi></msub><msub><mi>θ</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">\theta_c=\sum_i c_i\theta_i</annotation></semantics></math>
+with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>c</mi><mi>i</mi></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\sum_i c_i=1</annotation></semantics></math>,
+an unbiased linear estimator for arbitrary distinct effects is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mi>c</mi></msub><mo>=</mo><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>c</mi><mi>i</mi></msub><msub><mi>Y</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">T_c=\sum_i c_iY_i</annotation></semantics></math>.
+To see why, unbiasedness requires
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mi>i</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>a</mi><mi>i</mi></msub><mo>−</mo><msub><mi>c</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><msub><mi>θ</mi><mi>i</mi></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\sum_i(a_i-c_i)\theta_i=0</annotation></semantics></math>
+for every vector of true effects. Choosing vectors with one nonzero
+component proves
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mi>i</mi></msub><mo>=</mo><msub><mi>c</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">a_i=c_i</annotation></semantics></math>
+for every study.</p>
+<p>Consequently, the minimum-variance argument from Chapter 5 cannot
+justify changing weights while keeping an arbitrary fixed-effects
+estimand unchanged. Equal weights target the mean of the included study
+effects. Patient-count weights target a patient-count-weighted average
+of study effects, which is not automatically a causal effect in a target
+population. Transporting effects requires appropriate population
+information, compatible estimands and assumptions about effect
+modification.</p>
+<h2 id="worked-example-four-hypothetical-clinics">6.4 Worked example:
+four hypothetical clinics</h2>
+<p>Use the variances from Chapter 5 but posit distinct true effects for
+a simulation. These true values are known only because we specify them
+for teaching.</p>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Clinic</th>
+<th style="text-align: right;">True MD</th>
+<th style="text-align: right;">SE</th>
+<th style="text-align: right;">Precision weight (%)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">A</td>
+<td style="text-align: right;">-2</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">51.43</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">B</td>
+<td style="text-align: right;">-8</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">12.86</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">C</td>
+<td style="text-align: right;">-4</td>
+<td style="text-align: right;">1.5</td>
+<td style="text-align: right;">22.86</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">D</td>
+<td style="text-align: right;">-6</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">12.86</td>
+</tr>
+</tbody>
+</table>
+<p>The equal-clinic target is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>2</mn><mo>−</mo><mn>8</mn><mo>−</mo><mn>4</mn><mo>−</mo><mn>6</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>4</mn><mo>=</mo><mi>−</mi><mn>5</mn></mrow><annotation encoding="application/x-tex">(-2-8-4-6)/4=-5</annotation></semantics></math>.
+The precision-weighted target is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>3.742857</mn></mrow><annotation encoding="application/x-tex">-3.742857</annotation></semantics></math>.
+Its standard error is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mrow><mn>18</mn><mi>/</mi><mn>35</mn></mrow></msqrt><mo>=</mo><mn>0.717137</mn></mrow><annotation encoding="application/x-tex">\sqrt{18/35}=0.717137</annotation></semantics></math>.
+The equal-clinic estimator has standard error
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mrow><mn>11.25</mn><mi>/</mi><mn>16</mn></mrow></msqrt><mo>=</mo><mn>0.838525</mn></mrow><annotation encoding="application/x-tex">\sqrt{11.25/16}=0.838525</annotation></semantics></math>.</p>
+<figure>
+<img src="target-weights.png" style="width:90.0%"
+alt="Different weighting schemes define different targets." />
+<figcaption aria-hidden="true">Different weighting schemes define
+different targets.</figcaption>
+</figure>
+<p>The precision-weighted estimator is more precise, but it is not
+unbiased for the equal-clinic target. Its bias relative to that target
+is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1.257143</mn><annotation encoding="application/x-tex">1.257143</annotation></semantics></math>
+mmHg. The mean squared error relative to the equal-clinic target is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>18</mn><mi>/</mi><mn>35</mn><mo>+</mo><msup><mn>1.257143</mn><mn>2</mn></msup><mo>≈</mo><mn>2.095</mn></mrow><annotation encoding="application/x-tex">18/35+1.257143^2\approx2.095</annotation></semantics></math>,
+compared with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.703125</mn><annotation encoding="application/x-tex">0.703125</annotation></semantics></math>
+for the equal-weight estimator.</p>
+<h2 id="simulation-and-coverage">6.5 Simulation and coverage</h2>
+<p>Generate 10,000 independent repetitions from the four normal sampling
+distributions, with seed 2026 in Python. For each repetition compute
+both weighted means and their known-variance Wald intervals. The
+companion CSV preserves the simulated estimates. The R script repeats
+the experiment with its own random-number generator; its Monte Carlo
+results will differ slightly.</p>
+<figure>
+<img src="target-sampling.png" style="width:90.0%"
+alt="Sampling distributions centered at their respective targets." />
+<figcaption aria-hidden="true">Sampling distributions centered at their
+respective targets.</figcaption>
+</figure>
+<p>The theoretical coverage of a precision-weighted interval for the
+wrong target
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>θ</mi><mi>c</mi></msub><annotation encoding="application/x-tex">\theta_c</annotation></semantics></math>
+is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>θ</mi><mi>c</mi></msub><mo>∈</mo><mrow><mo stretchy="true" form="prefix">[</mo><mi>T</mi><mo>−</mo><mi>z</mi><mi>s</mi><mo>,</mo><mi>T</mi><mo>+</mo><mi>z</mi><mi>s</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>Φ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>z</mi><mo>−</mo><mi>δ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mi>Φ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mi>z</mi><mo>−</mo><mi>δ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo></mrow><annotation encoding="application/x-tex">P(\theta_c\in[T-zs,T+zs])=\Phi(z-\delta)-\Phi(-z-\delta),</annotation></semantics></math></p>
+<p>where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>1</mn><mi>/</mi><msqrt><mi>W</mi></msqrt></mrow><annotation encoding="application/x-tex">s=1/\sqrt W</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mn>1.96</mn></mrow><annotation encoding="application/x-tex">z=1.96</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>δ</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>θ</mi><mi>w</mi></msub><mo>−</mo><msub><mi>θ</mi><mi>c</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mi>s</mi></mrow><annotation encoding="application/x-tex">\delta=(\theta_w-\theta_c)/s</annotation></semantics></math>.
+This follows by standardizing
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>θ</mi><mi>w</mi></msub><mo>,</mo><msup><mi>s</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">T\sim N(\theta_w,s^2)</annotation></semantics></math>.
+Coverage is approximately 58.2% in this example, even though coverage of
+its own target is 95%. A narrow interval is not a guarantee that the
+intended scientific quantity is being estimated.</p>
+<h2 id="precision-and-effect-modification">6.6 Precision and effect
+modification</h2>
+<p>For equal-study expectation
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>E</mi><mi>k</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mi>k</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>x</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">E_k(x)=k^{-1}\sum_i x_i</annotation></semantics></math>,
+define
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>Cov</mo><mi>k</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>w</mi><mo>,</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mi>E</mi><mi>k</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>w</mi><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><msub><mi>E</mi><mi>k</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>w</mi><mo stretchy="true" form="postfix">)</mo></mrow><msub><mi>E</mi><mi>k</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\operatorname{Cov}_k(w,\theta)=E_k(w\theta)-E_k(w)E_k(\theta)</annotation></semantics></math>.
+Algebra gives</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>θ</mi><mi>w</mi></msub><mo>−</mo><mover><mi>θ</mi><mo accent="true">‾</mo></mover><mo>=</mo><mfrac><mrow><msub><mo>Cov</mo><mi>k</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>w</mi><mo>,</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><msub><mi>E</mi><mi>k</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>w</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">\theta_w-\bar\theta=\frac{\operatorname{Cov}_k(w,\theta)}{E_k(w)}.</annotation></semantics></math></p>
+<p>If precise studies tend to have less beneficial effects, the
+precision-weighted average can be less beneficial than the equal-study
+mean. This is a descriptive identity for the included studies, not
+evidence of causal effect modification. The association can also arise
+from differences in study design or risk of bias.</p>
+<h2 id="model-choice-and-generalizability">6.7 Model choice and
+generalizability</h2>
+<p>A nonsignificant heterogeneity test does not establish identical true
+effects, especially with few studies. Choose the target using the review
+question, clinical compatibility and protocol, not solely a test result.
+Distinct fixed effects permit conditional inference for the included
+studies but do not, by themselves, define a distribution of effects in
+future settings. Random-effects inference adds assumptions about
+exchangeability and the distribution of true effects. A random-effects
+mean is not automatically a patient-weighted mean or a prediction for a
+particular clinic.</p>
+<h2 id="r-implementation">6.8 R implementation</h2>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">&#39;estimand-data.csv&#39;</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>w <span class="ot">&lt;-</span> <span class="dv">1</span><span class="sc">/</span>d<span class="sc">$</span>vi</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(w<span class="sc">*</span>d<span class="sc">$</span>yi)<span class="sc">/</span><span class="fu">sum</span>(w)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">sqrt</span>(<span class="dv">1</span><span class="sc">/</span><span class="fu">sum</span>(w))</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(d<span class="sc">$</span>yi)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="fu">sqrt</span>(<span class="fu">sum</span>(d<span class="sc">$</span>vi))<span class="sc">/</span><span class="fu">nrow</span>(d)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Common-effect calculation; interpretation requires assumptions</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>metafor<span class="sc">::</span><span class="fu">rma</span>(yi, vi, <span class="at">data=</span>d, <span class="at">method=</span><span class="st">&#39;FE&#39;</span>)</span></code></pre></div>
+<p>The CSV uses one illustrative realization (the observed estimates
+from Chapter 5) alongside the hypothetical true effects. Never expect
+true effects to be available in real extracted data. The script
+<code>estimands.R</code> also simulates repeated sampling and compares
+coverage for the two targets.</p>
+<h2 id="jasp-implementation">6.9 JASP implementation</h2>
+<p>Import <code>estimand-data.csv</code>, set study as nominal and yi
+and sei as scale. In the meta-analysis module, choose the generic
+effect-size analysis, assign yi and sei to the effect and standard error
+fields, and select common/fixed-effect weighting (labels depend on
+version). Compare the estimate with the R calculation. Compute the
+equal-study mean and its known-variance standard error separately; a
+conventional one-sample t test on yi does not reproduce this conditional
+variance. Do not interpret the software model label as proof that true
+effects are identical.</p>
+<h2 id="interactive-laboratory">6.10 Interactive laboratory</h2>
+<p>Open <a href="estimand-lab.html">the estimand explorer</a>. Change
+the true effect or standard error of clinic A. Compare both targets,
+their standard errors, and the coverage of the precision-weighted
+interval for the equal-clinic target. Explain why changing precision can
+change the scientific target even when no true effect changes.</p>
+<h2 id="common-mistakes">Common mistakes</h2>
+<ul>
+<li>Treating a common-effect assumption as a consequence of a
+nonsignificant Q test.</li>
+<li>Calling precision weights population sampling weights.</li>
+<li>Comparing interval widths without checking whether the intervals
+target the same quantity.</li>
+<li>Treating fixed-effects conditional inference as prediction for a new
+setting.</li>
+</ul>
+<h2 id="practice-exercises">Practice exercises</h2>
+<ol type="1">
+<li>Define the common-effect estimand. 2. Define the distinct
+fixed-effects estimand. 3. Derive the expectation of T. 4. Derive its
+variance. 5. Calculate the four precision weights. 6. Calculate the
+equal-clinic target. 7. Calculate the precision-weighted target. 8.
+Calculate both standard errors. 9. Compute bias relative to the
+equal-clinic target. 10. Compare MSEs. 11. Explain why a nonsignificant
+Q does not prove equality. 12. Derive the covariance identity. 13.
+Explain why patient-count weighting need not transport effects. 14. In
+the lab, set all true effects equal and explain what happens to the
+targets.</li>
+</ol>
+<h2 id="summary">Summary</h2>
+<p>The same inverse-variance calculation can estimate a common effect or
+a weighted average of distinct fixed effects. Precision and scientific
+relevance are separate criteria. Specify the target before choosing
+weights and interpreting uncertainty.</p>
+<h2 id="suggested-readings">Suggested readings</h2>
+<p>Borenstein et al. (2009), <em>Introduction to Meta-Analysis</em>.
+Wiley. Hedges and Vevea (1998), Fixed- and random-effects models in
+meta-analysis, <em>Psychological Methods</em>, 3, 486–504. Rice, Higgins
+and Lumley (2018), A re-evaluation of fixed effect(s) meta-analysis,
+<em>Journal of the Royal Statistical Society: Series A</em>, 181,
+205–227. Bibliographic details to be verified during editorial
+review.</p>
+<h2 id="research-workshop-defining-a-target-population">6.8 Research
+workshop: defining a target population</h2>
+<h3 id="standardization-rather-than-precision-weighting">Standardization
+rather than precision weighting</h3>
+<p>Suppose two clinics have true effects -2 and -8 mmHg. A target
+population with proportion
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>
+in clinic A has mean effect</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>θ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>q</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>8</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>−</mi><mn>8</mn><mo>+</mo><mn>6</mn><mi>q</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">\theta(q)=q(-2)+(1-q)(-8)=-8+6q.</annotation></semantics></math></p>
+<p>This is a scientific target, not a statistical precision rule. At
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>0.8</mn></mrow><annotation encoding="application/x-tex">q=0.8</annotation></semantics></math>
+the target is -3.2; at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>0.2</mn></mrow><annotation encoding="application/x-tex">q=0.2</annotation></semantics></math>
+it is -6.8. Both can be correct for their respective populations. If
+independent clinic estimates have variances 1 and 4, the standardized
+estimator has variance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>q</mi><mn>2</mn></msup><mo>+</mo><mn>4</mn><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">q^2+4(1-q)^2</annotation></semantics></math>.
+Its minimum occurs at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>0.8</mn></mrow><annotation encoding="application/x-tex">q=0.8</annotation></semantics></math>,
+but choosing that value solely to minimize variance changes the target
+if the population proportion differs.</p>
+<figure>
+<img src="part2-target.png"
+alt="Target effects vary with population composition." />
+<figcaption aria-hidden="true">Target effects vary with population
+composition.</figcaption>
+</figure>
+<h3 id="uncertain-target-weights">Uncertain target weights</h3>
+<p>If an independent survey estimates
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>
+from
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>
+Bernoulli observations, the first-order delta-method variance is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>q</mi><mn>2</mn></msup><msub><mi>v</mi><mn>1</mn></msub><mo>+</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><msub><mi>v</mi><mn>2</mn></msub><mo>+</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>θ</mi><mn>1</mn></msub><mo>−</mo><msub><mi>θ</mi><mn>2</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mfrac><mrow><mi>q</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mi>N</mi></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">q^2v_1+(1-q)^2v_2+(\theta_1-\theta_2)^2\frac{q(1-q)}{N}.</annotation></semantics></math></p>
+<p>For
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>0.5</mn><mo>,</mo><mi>N</mi><mo>=</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">q=0.5,N=100</annotation></semantics></math>,
+the conditional variance is 1.25 and the additional term is 0.09. The
+approximate standard error is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mn>1.34</mn></msqrt><mo>=</mo><mn>1.158</mn></mrow><annotation encoding="application/x-tex">\sqrt{1.34}=1.158</annotation></semantics></math>.
+This approximation omits higher-order products of estimation errors;
+shared data require covariance terms. Transport also requires compatible
+treatment definitions and adequate representation of target
+subgroups.</p>
+<h3 id="educational-application">Educational application</h3>
+<p>An active-learning synthesis includes small seminar classes and large
+lectures. A precision-weighted mean may primarily reflect large
+lectures, while an equal-course mean represents a different policy
+question. Define whether the decision concerns a randomly selected
+student, course or institution before choosing weights. If randomization
+is at classroom level, use appropriately adjusted sampling
+variances.</p>
+<h3 id="additional-exercises">Additional exercises</h3>
+<p>6A. Compute the target at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>0.65</mn></mrow><annotation encoding="application/x-tex">q=0.65</annotation></semantics></math>.
+6B. Compute its conditional variance. 6C. Add target-weight uncertainty
+for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><mn>200</mn></mrow><annotation encoding="application/x-tex">N=200</annotation></semantics></math>.
+6D. Explain why selecting weights after observing results can invalidate
+inference.</p>
+<h2 id="second-pass-workshop-target-weighting-and-transport">Second-pass
+workshop: target weighting and transport</h2>
+<p>Suppose two clinics have true effects -2 and -8 mmHg. Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>
+denote the proportion of the intended target population represented by
+clinic A. The target is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>−</mi><mn>8</mn><mo>+</mo><mn>6</mn><mi>q</mi></mrow><annotation encoding="application/x-tex">\mu(q)=-8+6q</annotation></semantics></math>.
+This is not automatically the precision-weighted mean of the available
+studies.</p>
+<figure>
+<img src="depth2-target.png"
+alt="Target mean as a function of target population composition." />
+<figcaption aria-hidden="true">Target mean as a function of target
+population composition.</figcaption>
+</figure>
+<p>If the independent clinic estimates have variances 1 and 4, and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>
+is known, the estimator has variance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>q</mi><mn>2</mn></msup><mo>+</mo><mn>4</mn><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">q^2+4(1-q)^2</annotation></semantics></math>.
+If instead an independent target survey of size
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>
+estimates
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>
+by a binomial proportion
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>q</mi><mo accent="true">̂</mo></mover><annotation encoding="application/x-tex">\widehat q</annotation></semantics></math>,
+then the exact unconditional variance is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>q</mi><mn>2</mn></msup><mo>+</mo><mn>4</mn><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo>+</mo><mfrac><mrow><mi>q</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mi>N</mi></mfrac><mrow><mo stretchy="true" form="prefix">(</mo><mn>36</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>4</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">q^2+4(1-q)^2+\frac{q(1-q)}{N}(36+1+4).</annotation></semantics></math></p>
+<p>To derive this, condition on the estimated proportion. The
+conditional variance is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mover><mi>q</mi><mo accent="true">̂</mo></mover><mn>2</mn></msup><mo>+</mo><mn>4</mn><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mover><mi>q</mi><mo accent="true">̂</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">\widehat q^2+4(1-\widehat q)^2</annotation></semantics></math>;
+its expectation adds
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><mover><mi>q</mi><mo accent="true">̂</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">5\operatorname{Var}(\widehat q)</annotation></semantics></math>
+to the known-weight variance. The variance of the conditional mean adds
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>36</mn><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><mover><mi>q</mi><mo accent="true">̂</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">36\operatorname{Var}(\widehat q)</annotation></semantics></math>.
+The first-order delta approximation omits the product-uncertainty
+contribution of 5 times the proportion variance.</p>
+<p>For
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>0.6</mn></mrow><annotation encoding="application/x-tex">q=0.6</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">N=100</annotation></semantics></math>,
+the target is -4.4, known-weight variance is 1.0, and exact
+unconditional variance is 1.0984. The target survey must be independent
+of the clinic estimates for this calculation. Real transport analyses
+also require assumptions about comparability and effect modifiers.</p>
+<h3 id="research-interpretation">Research interpretation</h3>
+<p>In an educational review, the proportion of students in large lecture
+courses may differ from the proportion of studies conducted in those
+courses. Weighting by students, courses or institutions answers
+different policy questions. A target survey cannot repair confounding or
+outcome incompatibility. Document the population, time horizon, outcome
+scale and target weighting before analysis.</p>
+<h3 id="practice-and-research-tasks">Practice and research tasks</h3>
+<p>6B1. Calculate the target and known-weight variance for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>0.8</mn></mrow><annotation encoding="application/x-tex">q=0.8</annotation></semantics></math>.</p>
+<p>6B2. Calculate the exact unconditional variance for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>0.8</mn></mrow><annotation encoding="application/x-tex">q=0.8</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><mn>200</mn></mrow><annotation encoding="application/x-tex">N=200</annotation></semantics></math>.</p>
+<p>6B3. Explain the distinction between a precision-weighted estimate
+and a target-population estimate.</p>
+<p>6B4. Use the R workshop to reproduce the target calculations. In
+JASP, compare the common-effect fit with the externally computed target
+summary; do not label the default precision-weighted output as a
+transported effect.</p>
+<div class="page-nav"><a href="chapter-05.html">← Previous</a><a href="chapter-07.html">Next →</a></div><footer>Abraham Ayebo · Meta-Analysis Made Practical, Volume II · Reader review edition</footer></main></body></html>

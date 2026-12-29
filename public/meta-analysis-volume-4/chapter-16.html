@@ -1,0 +1,1348 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Small-Study Effects, Reporting Bias and Sensitivity Analysis | Meta-Analysis Made Practical</title><link rel="stylesheet" href="book.css"></head><body><a class="skip" href="#content">Skip to content</a><aside><a class="brand" href="index.html">Meta-Analysis Made Practical<span>Volume IV · Network Meta-Analysis</span></a><nav aria-label="Book contents"><section><h2>Start</h2><a href="index.html">Preface</a><a href="contents.html">Table of contents</a><a href="copyright.html">Publication information</a></section><section><h2>Foundations and Assumptions</h2><a href="part-1.html">Part introduction</a><a href="chapter-01.html">1. Introduction to Network Meta-Analysis</a><a href="chapter-02.html">2. From Pairwise Meta-Analysis to Networks of Evidence</a><a href="chapter-03.html">3. Network Geometry and Graphical Representation</a><a href="chapter-04.html">4. Direct, Indirect and Mixed Treatment Comparisons</a><a href="chapter-05.html">5. Transitivity, Consistency and Exchangeability</a></section><section><h2>Statistical Models</h2><a href="part-2.html">Part introduction</a><a href="chapter-06.html">6. Mathematical Foundations of Network Models</a><a href="chapter-07.html">7. Common-Effect Network Meta-Analysis</a><a href="chapter-08.html">8. Random-Effects Network Meta-Analysis</a><a href="chapter-09.html">9. Between-Study Heterogeneity and Prediction</a><a href="chapter-10.html">10. Multi-Arm Trials, Correlated Contrasts and Complex Designs</a><a href="chapter-11.html">11. Binary, Continuous and Survival Outcomes</a></section><section><h2>Model Evaluation and Interpretation</h2><a href="part-3.html">Part introduction</a><a href="chapter-12.html">12. Global Assessment of Inconsistency</a><a href="chapter-13.html">13. Local Inconsistency and Node-Splitting</a><a href="chapter-14.html">14. Treatment Ranking and Its Uncertainty</a><a href="chapter-15.html">15. Network Meta-Regression and Effect Modification</a><a href="chapter-16.html" aria-current="page">16. Small-Study Effects, Reporting Bias and Sensitivity Analysis</a><a href="chapter-17.html">17. Certainty of Evidence, Clinical Relevance and Decision-Making</a></section><section><h2>Computational Workflows</h2><a href="part-4.html">Part introduction</a><a href="chapter-18.html">18. Frequentist Network Meta-Analysis in R</a><a href="chapter-19.html">19. Bayesian Network Meta-Analysis</a><a href="chapter-20.html">20. Bayesian Computation, Diagnostics and Reproducible Workflows</a></section><section><h2>Applied Research and Reporting</h2><a href="part-5.html">Part introduction</a><a href="chapter-21.html">21. Planning, Reporting and Presenting a Network Meta-Analysis</a><a href="chapter-22.html">22. Integrated Clinical, Educational and Public Health Capstones</a></section><section><h2>Appendices</h2><a href="appendix-a.html">A. Graph Theory and Matrix Algebra</a><a href="appendix-b.html">B. Effect Sizes, Transformations and Covariance</a><a href="appendix-c.html">C. Software Setup and Reproducible Analysis</a><a href="appendix-d.html">D. Data Dictionaries and Extraction Templates</a><a href="appendix-e.html">E. Worked Numerical Reference Tables</a><a href="appendix-f.html">F. Reporting, Appraisal and Reproducibility Checklist</a><a href="appendix-g.html">G. Interactive Laboratory Guide</a><a href="appendix-h.html">H. Supplementary Exercises and Applied Projects</a></section><section><h2>Resources</h2><a href="laboratories.html">Interactive laboratory directory</a><a href="references.html">Consolidated references</a><a href="glossary.html">Glossary</a><a href="subject-index.html">Subject index</a><a href="about-author.html">About the author</a></section></nav></aside><main id="content"><h1
+id="small-study-effects-reporting-bias-and-sensitivity-analysis">16. Small-Study
+Effects, Reporting Bias and Sensitivity Analysis</h1>
+<h2 id="a-motivating-question">A motivating question</h2>
+<p>Imagine a network of trials comparing several treatments. The smaller
+trials appear to show especially large benefits, but the same pattern is
+much less evident among larger trials. Does this prove that unsuccessful
+small trials were never published? If some studies are missing, how much
+could their absence change the estimated treatment differences and the
+rankings produced by network meta-analysis?</p>
+<p>The distinction between an observed small-study effect and the
+mechanism that produced it is fundamental. A funnel plot or regression
+can identify an association between results and precision. It cannot
+identify all missing studies, distinguish all possible sources of
+asymmetry, or reconstruct the actual outcomes of unavailable studies.
+Furthermore, in a network, missing results on one comparison may affect
+estimates on several others through indirect evidence.</p>
+<p>This chapter combines diagnosis with transparent sensitivity
+analysis. We use a wholly synthetic six-treatment network drawn from the
+comparison topology in Chapter 12. Because we create both the complete
+universe and its selectively reported subset, we can investigate a
+process that is rarely fully observable in practice. All labels,
+outcomes, effects, reporting probabilities and rankings are fictional
+illustrations, not evidence about clinical treatments.</p>
+<h2 id="learning-objectives">Learning objectives</h2>
+<ol type="1">
+<li>Distinguish small-study effects, publication bias, selective outcome
+reporting and other sources of missing evidence.</li>
+<li>Explain how outcome-dependent availability can change observed
+contrast distributions.</li>
+<li>Construct ordinary and comparison-adjusted funnel plots, with a
+defensible orientation of effects.</li>
+<li>Derive a precision-related regression and distinguish diagnostic
+association from causal bias correction.</li>
+<li>Examine reporting patterns and the indirect propagation of bias in a
+treatment network.</li>
+<li>Evaluate restriction to large trials, SE-based sensitivity
+adjustment, and registry-based missing-result scenarios.</li>
+<li>Explain the principles and limitations of selection models and
+inverse-probability weighting.</li>
+<li>Quantify uncertainty in rankings and assess how conclusions depend
+on assumptions.</li>
+<li>Reproduce the examples in R and Python and explore them in an
+interactive laboratory.</li>
+</ol>
+<h2 id="what-is-missing-and-why">16.1 What is missing, and why?</h2>
+<p>A completed eligible randomized trial may have no accessible report,
+or its results may be accessible only after a long delay. An identified
+trial may omit a prespecified endpoint, a particular follow-up, an
+unfavorable treatment arm, or the necessary uncertainty estimates. A
+publication may emphasize a favorable statistical analysis chosen from
+many alternatives. These processes are related but not identical.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Concept</th>
+<th>Mechanism or observed pattern</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Publication bias</td>
+<td>Availability of whole studies depends on their findings.</td>
+</tr>
+<tr class="even">
+<td>Selective outcome reporting</td>
+<td>Availability of an eligible result within a study depends on the
+result.</td>
+</tr>
+<tr class="odd">
+<td>Time-lag bias</td>
+<td>Availability differs by time to release, related to findings.</td>
+</tr>
+<tr class="even">
+<td>Selective analysis reporting</td>
+<td>Choice among eligible analyses depends on results.</td>
+</tr>
+<tr class="odd">
+<td>Small-study effect</td>
+<td>Association of estimated effects with study size or precision.</td>
+</tr>
+</tbody>
+</table>
+<p>Risk of bias due to missing evidence concerns whether the effect
+estimate from a synthesis may be systematically different from the
+estimate that would have been produced by all eligible evidence. Unlike
+a data-entry omission, the unknown quantity may be the entire result. In
+a real review we often do not know the number, design, sample size or
+result of every missing trial. The causes cannot generally be inferred
+from the observed outcome distribution alone.</p>
+<p>A small-study effect is an empirical pattern, not a diagnosis.
+Smaller trials may enroll different populations, deliver different
+intervention intensities, have less rigorous blinding, or be carried out
+in different eras or settings. The upward or downward association can
+reflect true effect modification, selective availability, biased
+measurement, chance, mathematical coupling between effect and estimated
+SE, or several of these processes simultaneously. This is why Sterne and
+colleagues (2011) caution against equating funnel plot asymmetry with
+publication bias.</p>
+<p>In a network, publication incentives may vary across comparisons. For
+example, a hypothetical newer treatment may be compared with a placebo
+in early small trials and with another active treatment in later large
+trials. The placebo comparison might have a genuinely larger effect; a
+raw funnel plot pooling both comparisons can suggest a size-effect
+association even if all results are observed. Conversely, some
+comparisons could favor one direction under selective reporting and
+others the opposite direction, potentially cancelling in an overall
+diagnostic.</p>
+<h2 id="how-selection-distorts-an-effect-distribution">16.2 How
+selection distorts an effect distribution</h2>
+<p>Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>Y</mi><mi>i</mi></msub><annotation encoding="application/x-tex">Y_i</annotation></semantics></math>
+denote a study’s estimated effect on an additive scale,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mi>i</mi></msub><annotation encoding="application/x-tex">s_i</annotation></semantics></math>
+its sampling SE, and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>R</mi><mi>i</mi></msub><annotation encoding="application/x-tex">R_i</annotation></semantics></math>
+an indicator that the eligible result is available. Under a simple
+random-effects model, conditional on a comparison with mean effect
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Y</mi><mi>i</mi></msub><mo>∣</mo><msub><mi>s</mi><mi>i</mi></msub><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>d</mi><mo>,</mo><msubsup><mi>s</mi><mi>i</mi><mn>2</mn></msubsup><mo>+</mo><msup><mi>τ</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">Y_i\mid s_i\sim N(d,s_i^2+\tau^2).</annotation></semantics></math></p>
+<p>If availability is independent of the estimate given design and
+precision, then</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>y</mi><mo>∣</mo><mi>R</mi><mo>=</mo><mn>1</mn><mo>,</mo><mi>s</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>y</mi><mo>∣</mo><mi>s</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">f(y\mid R=1,s)=f(y\mid s).</annotation></semantics></math></p>
+<p>Different study sizes can still affect the precision of the summary,
+and results for distinct populations may answer different questions, but
+selection on size alone does not distort this particular conditional
+distribution. If the probability of availability depends on the result,
+write</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>π</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>y</mi><mo>,</mo><mi>s</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mo>Pr</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>R</mi><mo>=</mo><mn>1</mn><mo>∣</mo><mi>Y</mi><mo>=</mo><mi>y</mi><mo>,</mo><mi>s</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\pi(y,s)=\Pr(R=1\mid Y=y,s).</annotation></semantics></math></p>
+<p>Bayes’ rule gives the conditional density of a reported estimate:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>y</mi><mo>∣</mo><mi>R</mi><mo>=</mo><mn>1</mn><mo>,</mo><mi>s</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mrow><mi>π</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>y</mi><mo>,</mo><mi>s</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>y</mi><mo>∣</mo><mi>s</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mo>∫</mo><mi>π</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>u</mi><mo>,</mo><mi>s</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>u</mi><mo>∣</mo><mi>s</mi><mo stretchy="true" form="postfix">)</mo></mrow><mspace width="0.167em"></mspace><mi>d</mi><mi>u</mi></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+f(y\mid R=1,s)=
+\frac{\pi(y,s)f(y\mid s)}
+{\int \pi(u,s)f(u\mid s)\,du}.
+</annotation></semantics></math></p>
+<p>The denominator normalizes the distribution. A reporting mechanism
+that makes negative estimates more likely to be available changes both
+its location and shape.</p>
+<h3 id="a-worked-selection-calculation">A worked selection
+calculation</h3>
+<p>Orient effects so a negative value favors the hypothetical target
+treatment. Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">s=3</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mo>=</mo><mn>1.5</mn></mrow><annotation encoding="application/x-tex">\tau=1.5</annotation></semantics></math>,
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">d=0</annotation></semantics></math>.
+Suppose the reporting probability is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mn>1</mn></msub><mo>=</mo><mn>0.90</mn></mrow><annotation encoding="application/x-tex">p_1=0.90</annotation></semantics></math>
+if the observed estimate satisfies
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Y</mi><mo>&lt;</mo><mi>−</mi><mn>1.96</mn><mi>s</mi></mrow><annotation encoding="application/x-tex">Y&lt;-1.96s</annotation></semantics></math>,
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mn>0</mn></msub><mo>=</mo><mn>0.18</mn></mrow><annotation encoding="application/x-tex">p_0=0.18</annotation></semantics></math>
+otherwise. The threshold resembles a favorable result passing a
+two-sided normal test at the 5% level; the rule is synthetic, not an
+estimate of real publishing behavior.</p>
+<p>Write
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>σ</mi><mo>=</mo><msqrt><mrow><msup><mi>s</mi><mn>2</mn></msup><mo>+</mo><msup><mi>τ</mi><mn>2</mn></msup></mrow></msqrt></mrow><annotation encoding="application/x-tex">\sigma=\sqrt{s^2+\tau^2}</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>1.96</mn><mi>s</mi><mo>−</mo><mi>d</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mi>σ</mi></mrow><annotation encoding="application/x-tex">a=(-1.96s-d)/\sigma</annotation></semantics></math>,
+and let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ϕ</mi><annotation encoding="application/x-tex">\phi</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Φ</mi><annotation encoding="application/x-tex">\Phi</annotation></semantics></math>
+denote the standard normal density and distribution functions. Using the
+truncated normal identities,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Pr</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>R</mi><mo>=</mo><mn>1</mn><mo>∣</mo><mi>s</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mi>p</mi><mn>0</mn></msub><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>p</mi><mn>1</mn></msub><mo>−</mo><msub><mi>p</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>Φ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo></mrow><annotation encoding="application/x-tex">\Pr(R=1\mid s)=p_0+(p_1-p_0)\Phi(a),</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>Y</mi><mo>∣</mo><mi>R</mi><mo>=</mo><mn>1</mn><mo>,</mo><mi>s</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>d</mi><mo>−</mo><mfrac><mrow><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>p</mi><mn>1</mn></msub><mo>−</mo><msub><mi>p</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>σ</mi><mi>ϕ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><msub><mi>p</mi><mn>0</mn></msub><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>p</mi><mn>1</mn></msub><mo>−</mo><msub><mi>p</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>Φ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+E(Y\mid R=1,s)=d-
+\frac{(p_1-p_0)\sigma\phi(a)}
+{p_0+(p_1-p_0)\Phi(a)}.
+</annotation></semantics></math></p>
+<p>To derive the second expression, note
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mrow><mo stretchy="true" form="prefix">[</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>Y</mi><mo>−</mo><mi>d</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>I</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>Y</mi><mo>&lt;</mo><mi>−</mi><mn>1.96</mn><mi>s</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><mi>−</mi><mi>σ</mi><mi>ϕ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">E[(Y-d)I(Y&lt;-1.96s)]=-\sigma\phi(a)</annotation></semantics></math>.
+Multiply the lower-tail and complementary expectations by their
+reporting probabilities and divide by the total reporting probability.
+Here
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>σ</mi><mo>=</mo><mn>3.354</mn></mrow><annotation encoding="application/x-tex">\sigma=3.354</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mi>−</mi><mn>1.753</mn></mrow><annotation encoding="application/x-tex">a=-1.753</annotation></semantics></math>,
+and the marginal reporting probability is approximately 0.209. The
+expected reported estimate is about -0.993 although the true mean is
+zero. This is selection bias in expectation, not merely a misleading
+single realization.</p>
+<p>A larger true negative contrast makes favorable significance easier
+to achieve, so the same selection rule can yield quite different
+reporting rates across designs. Missing evidence need not be
+concentrated on the weakest or most effective treatment; the answer
+depends on contrast, precision, heterogeneity and incentives.</p>
+<h2 id="ordinary-funnel-plots-and-their-limitations">16.3 Ordinary
+funnel plots and their limitations</h2>
+<p>For a single comparison, plot
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>y</mi><mi>i</mi></msub><annotation encoding="application/x-tex">y_i</annotation></semantics></math>
+horizontally and its sampling SE
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mi>i</mi></msub><annotation encoding="application/x-tex">s_i</annotation></semantics></math>
+vertically on a reversed axis. High-precision studies appear toward the
+top; low-precision studies toward the bottom. Under a common-effect
+normal model with a known center
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>
+and no selection, approximately 95% of outcomes lie between</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>−</mo><mn>1.96</mn><msub><mi>s</mi><mi>i</mi></msub><mspace width="1.0em"></mspace><mtext mathvariant="normal">and</mtext><mspace width="1.0em"></mspace><mi>d</mi><mo>+</mo><mn>1.96</mn><msub><mi>s</mi><mi>i</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">d-1.96s_i\quad\text{and}\quad d+1.96s_i.</annotation></semantics></math></p>
+<p>The resulting reference region is funnel-shaped. It is a visual
+guide, not an inferential band for a fitted regression. If the true
+study effects vary, the marginal spread is instead related to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msqrt><mrow><msubsup><mi>s</mi><mi>i</mi><mn>2</mn></msubsup><mo>+</mo><msup><mi>τ</mi><mn>2</mn></msup></mrow></msqrt><annotation encoding="application/x-tex">\sqrt{s_i^2+\tau^2}</annotation></semantics></math>.
+If the center and heterogeneity are estimated, the visual reference
+lines do not have exact pointwise coverage. For ratio effects, plot log
+risk ratios or log odds ratios on their additive analysis scale, not raw
+ratios.</p>
+<p>Funnel plot asymmetry can arise from:</p>
+<ul>
+<li>outcome-dependent publication or outcome reporting;</li>
+<li>effect modification or differences in study design associated with
+precision;</li>
+<li>systematic differences in risk of bias between small and large
+trials;</li>
+<li>variable outcome definitions or event rates;</li>
+<li>random variation, particularly with few studies; and</li>
+<li>a statistical relationship between the effect-size estimator and its
+estimated SE.</li>
+</ul>
+<p>Contour-enhanced funnel plots can add regions corresponding to
+statistical significance against the null of the <em>original treatment
+contrast</em>, not the difference from an estimated pooled effect.
+Missing points in nonsignificant regions may support a reporting-bias
+hypothesis; gaps elsewhere may suggest other explanations. These
+observations remain diagnostic, not definitive. For network plots with
+comparison-specific centers, a single contour around zero-centered
+residuals does not correspond to the significance test for each original
+comparison.</p>
+<p>Cochrane’s guidance cautions that asymmetry tests are often
+uninformative with few studies, especially when precision does not vary.
+The familiar caution at fewer than about ten studies pertains to
+ordinary meta-analysis and is not a guarantee of adequacy for a network
+with many sparse designs. A well-powered diagnostic also needs
+within-design precision variation, a defensible common direction, and a
+valid dependence structure.</p>
+<h2 id="comparison-adjusted-funnel-plots">16.4 Comparison-adjusted
+funnel plots</h2>
+<p>A raw network funnel mixes true contrast means. Chaimani and
+colleagues (2013) propose comparison-adjusted funnel plots to compare
+study estimates after accounting for the comparison to which each
+belongs. A transparent construction for a two-arm network is as
+follows.</p>
+<ol type="1">
+<li>Choose a prespecified orientation of each contrast. It should
+reflect a scientifically meaningful hypothesized reporting direction,
+such as new versus established intervention, if this can be
+justified.</li>
+<li>For each direct comparison
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>,
+compute a comparison-specific pooled center
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mover><mi>d</mi><mo accent="true">̂</mo></mover><mi>c</mi></msub><annotation encoding="application/x-tex">\widehat d_c</annotation></semantics></math>
+on the analysis scale.</li>
+<li>Center each study effect:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mi>i</mi></msub><mo>=</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub><mover><mi>d</mi><mo accent="true">̂</mo></mover><mrow><mi>c</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>i</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow></msub></mrow><annotation encoding="application/x-tex">r_i=y_i-\widehat d_{c(i)}</annotation></semantics></math>.</li>
+<li>Plot
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mi>i</mi></msub><annotation encoding="application/x-tex">r_i</annotation></semantics></math>
+against
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mi>i</mi></msub><annotation encoding="application/x-tex">s_i</annotation></semantics></math>
+on the reversed vertical axis; distinguish comparisons by color or
+symbols.</li>
+</ol>
+<p>For our fixed residual heterogeneity model, the direct center is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>d</mi><mo accent="true">̂</mo></mover><mi>c</mi></msub><mo>=</mo><mfrac><mrow><munder><mo>∑</mo><mrow><mi>i</mi><mo>∈</mo><mi>c</mi></mrow></munder><msub><mi>w</mi><mi>i</mi></msub><msub><mi>y</mi><mi>i</mi></msub></mrow><mrow><munder><mo>∑</mo><mrow><mi>i</mi><mo>∈</mo><mi>c</mi></mrow></munder><msub><mi>w</mi><mi>i</mi></msub></mrow></mfrac><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>w</mi><mi>i</mi></msub><mo>=</mo><mfrac><mn>1</mn><mrow><msubsup><mi>s</mi><mi>i</mi><mn>2</mn></msubsup><mo>+</mo><msup><mi>τ</mi><mn>2</mn></msup></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">\widehat d_c=\frac{\sum_{i\in c} w_i y_i}
+{\sum_{i\in c} w_i},\qquad w_i=\frac1{s_i^2+\tau^2}.</annotation></semantics></math></p>
+<p>This centers on the direct comparison, not the coherent network
+prediction. Direct centers absorb any comparison-specific mean
+discrepancy; using a network-predicted center would also reflect
+inconsistency. Neither automatically eliminates bias. If outcomes are
+selectively reported, the direct center itself may be biased and the
+plot depicts deviations from this biased center.</p>
+<h3 id="why-orientation-matters">Why orientation matters</h3>
+<p>Suppose the target effect is B minus A and the estimate is -3, while
+its pooled center is -2. The adjusted effect is -1. Reversing only the
+observed estimate would give the meaningless residual
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>−</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">3-(-2)=5</annotation></semantics></math>.
+Correctly reversing both gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>−</mo><mn>2</mn><mo>=</mo><mi>+</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">3-2=+1</annotation></semantics></math>;
+the SE remains unchanged. A pooled test can cancel opposing associations
+if some designs are oriented in an inconsistent or arbitrary way.</p>
+<p>Choose orientation before inspecting results. Alphabetical treatment
+order alone is not a scientific hypothesis. In this chapter we impose an
+artificial order (Placebo, ACE inhibitor, ARB, CCB, Thiazide,
+Combination) and orient each contrast higher index minus lower index.
+This order is solely part of the simulated reporting mechanism; it does
+not represent chronology, comparative merit, or a clinical ordering of
+these treatments.</p>
+<h3 id="residual-dependence">Residual dependence</h3>
+<p>For independent studies with known marginal variances
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mi>i</mi></msub><mo>=</mo><msubsup><mi>s</mi><mi>i</mi><mn>2</mn></msubsup><mo>+</mo><msup><mi>τ</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">v_i=s_i^2+\tau^2</annotation></semantics></math>,
+the pooled direct center has variance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><msub><mi>W</mi><mi>c</mi></msub></mrow><annotation encoding="application/x-tex">1/W_c</annotation></semantics></math>,
+where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>W</mi><mi>c</mi></msub><mo>=</mo><msub><mo>∑</mo><mi>i</mi></msub><mn>1</mn><mi>/</mi><msub><mi>v</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">W_c=\sum_i 1/v_i</annotation></semantics></math>.
+Each included observation has covariance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><msub><mi>W</mi><mi>c</mi></msub></mrow><annotation encoding="application/x-tex">1/W_c</annotation></semantics></math>
+with its fitted center. Consequently,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub><mover><mi>d</mi><mo accent="true">̂</mo></mover><mi>c</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mi>v</mi><mi>i</mi></msub><mo>−</mo><mn>1</mn><mi>/</mi><msub><mi>W</mi><mi>c</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">\operatorname{Var}(y_i-\widehat d_c)=v_i-1/W_c.</annotation></semantics></math></p>
+<p>Two distinct centered residuals from the same comparison have
+covariance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>1</mn><mi>/</mi><msub><mi>W</mi><mi>c</mi></msub></mrow><annotation encoding="application/x-tex">-1/W_c</annotation></semantics></math>.
+Their weighted sum is exactly zero. Thus the residual points are not
+independent, and simply regressing the plotted residuals on SE with
+naive SEs and p-values is not a valid inferential procedure. Our
+regression below uses the uncentered observations with design intercepts
+and the full stated covariance rather than pretending the plotted
+residuals are independent.</p>
+<h3 id="multi-arm-trials">Multi-arm trials</h3>
+<p>A multi-arm study may contribute multiple correlated estimates. If A
+is the baseline, B minus A and C minus A share covariance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>s</mi><mi>A</mi><mn>2</mn></msubsup><mi>/</mi><msub><mi>n</mi><mi>A</mi></msub></mrow><annotation encoding="application/x-tex">s_A^2/n_A</annotation></semantics></math>
+for sampling errors, plus
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>τ</mi><mn>2</mn></msup><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">\tau^2/2</annotation></semantics></math>
+under the exchangeable random-arm model from Chapter 10. Reorienting a
+contrast changes the corresponding row and column signs in the
+covariance matrix. Plotting all possible pairwise contrasts can show
+patterns but creates redundant observations. Do not use them as
+independent rows in a regression or selection likelihood. Use
+nonredundant contrasts with their block covariance, or a carefully
+justified one-contrast-per-study diagnostic, acknowledging the latter
+discards information. Study-level selection can remove all comparisons
+of a multi-arm trial together; outcome-level selection can remove only
+certain endpoints. The primary worked example uses only two-arm trials
+to isolate reporting effects.</p>
+<h2 id="the-synthetic-network-and-its-missing-results">16.5 The
+synthetic network and its missing results</h2>
+<p>We use the nine two-arm designs of Chapter 12. Each design contains
+24 hypothetical trials, twelve small and twelve large, giving 216
+trials. Small trials have approximately 18–70 participants in their
+reference arm; large trials about 160–350. The comparison arm size
+differs slightly. The synthetic arm outcome SD is 10, giving
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mi>i</mi></msub><mo>=</mo><msqrt><mrow><mn>100</mn><mi>/</mi><msub><mi>n</mi><mrow><mi>i</mi><mi>a</mi></mrow></msub><mo>+</mo><mn>100</mn><mi>/</mi><msub><mi>n</mi><mrow><mi>i</mi><mi>b</mi></mrow></msub></mrow></msqrt></mrow><annotation encoding="application/x-tex">s_i=\sqrt{100/n_{ia}+100/n_{ib}}</annotation></semantics></math>.
+Residual between-trial contrast SD is fixed at 1.5 mmHg in the generator
+and primary analyses.</p>
+<p>The true basic mean differences relative to placebo are
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mi>−</mi><mn>7</mn><mo>,</mo><mi>−</mi><mn>6</mn><mo>,</mo><mi>−</mi><mn>8.6</mn><mo>,</mo><mi>−</mi><mn>7.8</mn><mo>,</mo><mi>−</mi><mn>8.0</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0,-7,-6,-8.6,-7.8,-8.0)</annotation></semantics></math>
+in the treatment order above. Each trial estimate equals the
+corresponding true contrast plus independent normal heterogeneity and
+sampling errors. Negative values favor the higher-index intervention in
+that directly oriented pair.</p>
+<p>Small trials with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>i</mi></msub><mi>/</mi><msub><mi>s</mi><mi>i</mi></msub><mo>&lt;</mo><mi>−</mi><mn>1.96</mn></mrow><annotation encoding="application/x-tex">y_i/s_i&lt;-1.96</annotation></semantics></math>
+are reported with probability .90; other small trials with probability
+.18. Large trials are reported independently of outcomes with
+probability .95. The generator uses seed 160426. Its complete data are
+for pedagogical benchmarking, not a reconstruction of hidden results in
+a real review.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Design</th>
+<th>Reference</th>
+<th>Comparison</th>
+<th style="text-align: right;">Small reported</th>
+<th style="text-align: right;">Large reported</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>cl01</td>
+<td>Placebo</td>
+<td>ACE inhibitor</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">12</td>
+</tr>
+<tr class="even">
+<td>cl02</td>
+<td>Placebo</td>
+<td>ARB</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">11</td>
+</tr>
+<tr class="odd">
+<td>cl03</td>
+<td>Placebo</td>
+<td>CCB</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">12</td>
+</tr>
+<tr class="even">
+<td>cl04</td>
+<td>ACE inhibitor</td>
+<td>ARB</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">12</td>
+</tr>
+<tr class="odd">
+<td>cl05</td>
+<td>ACE inhibitor</td>
+<td>Thiazide</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">11</td>
+</tr>
+<tr class="even">
+<td>cl06</td>
+<td>ARB</td>
+<td>CCB</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">11</td>
+</tr>
+<tr class="odd">
+<td>cl07</td>
+<td>ARB</td>
+<td>Combination</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">7</td>
+</tr>
+<tr class="even">
+<td>cl08</td>
+<td>CCB</td>
+<td>Thiazide</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">9</td>
+</tr>
+<tr class="odd">
+<td>cl09</td>
+<td>Thiazide</td>
+<td>Combination</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">11</td>
+</tr>
+</tbody>
+</table>
+<p>Twelve trials were generated per size class in each row. In the
+realized dataset, 42 of 108 small trials and 96 of 108 large trials are
+reported: 138 available and 78 missing. The reporting rates are
+approximately 39% and 89%, respectively. Some active-versus-active
+comparisons retain almost no small trials, creating very limited
+precision variation for those designs. Even if missingness operated only
+on study size, varying reporting rates would change the weights and
+geometry of the evidence. Here selection additionally depends on the
+observed result among small studies.</p>
+<figure>
+<img src="bias-16-reporting.png" style="width:94.0%"
+alt="Reported and missing trials by design and size category in the synthetic universe." />
+<figcaption aria-hidden="true">Reported and missing trials by design and
+size category in the synthetic universe.</figcaption>
+</figure>
+<p>Use <a href="bias-16-observed.csv">observed data</a> as the primary
+analysis dataset. The <a href="bias-16-registry.csv">registry
+inventory</a> contains study identifiers, design, sizes, SE estimates
+and availability indicators, but not withheld effects. In reality one
+might know less even about missing study precision. The <a
+href="bias-16-universe.csv">complete synthetic universe</a> contains the
+generated outcomes, known selection probabilities, and true effects for
+demonstration. Do not use those hidden outcomes in a purported
+observed-data analysis.</p>
+<h2 id="what-do-the-plots-reveal">16.6 What do the plots reveal?</h2>
+<p>The raw network funnel plot pools effects that have different means.
+Placebo contrasts are more negative than most active-comparator
+contrasts, regardless of size. A naive plot centered at one grand effect
+blends clinical differences with study size. Some designs also lose many
+smaller trials, changing the distribution of contrast types across
+precision levels.</p>
+<figure>
+<img src="bias-16-raw.png" style="width:96.0%"
+alt="Raw oriented effects versus sampling SE. Distinct comparison means are mixed in each panel." />
+<figcaption aria-hidden="true">Raw oriented effects versus sampling SE.
+Distinct comparison means are mixed in each panel.</figcaption>
+</figure>
+<p>The comparison-adjusted plot uses a direct mean for every design,
+estimated separately from the complete and reported datasets. For the
+reported data, for example, the center for placebo to CCB is -9.262,
+while the center for ACE inhibitor to ARB is +1.265. The centers remove
+these mean differences. Each study is shifted by its own comparison
+center.</p>
+<figure>
+<img src="bias-16-funnel.png" style="width:96.0%"
+alt="Comparison-centered effects by sampling SE. Colors denote designs; dashed lines show the common-effect sampling reference only." />
+<figcaption aria-hidden="true">Comparison-centered effects by sampling
+SE. Colors denote designs; dashed lines show the common-effect sampling
+reference only.</figcaption>
+</figure>
+<p>The reported subset is thinner among many smaller-study designs, but
+the reader should not expect an unambiguous textbook-shaped gap.
+Residual heterogeneity and biased direct means obscure patterns. A plot
+can show asymmetry without revealing which results are unavailable, and
+a visually symmetric plot does not prove complete evidence. This example
+intentionally lets us examine the simulated universe, a privilege
+unavailable in most empirical syntheses.</p>
+<p>The <a href="bias-16-funnel.csv">funnel coordinates</a> include the
+raw outcome, direct center, comparison-adjusted effect and precision.
+Recomputing weighted means confirms that each set of comparison-centered
+effects has weighted sum zero.</p>
+<h2 id="formal-assessment-of-precision-related-effects">16.7 Formal
+assessment of precision-related effects</h2>
+<p>For ordinary pairwise effects, Egger and colleagues (1997) introduced
+a regression of standardized effects on precision. In a simple normal
+common-effect setting,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><msub><mi>y</mi><mi>i</mi></msub><msub><mi>s</mi><mi>i</mi></msub></mfrac><mo>=</mo><mi>α</mi><mo>+</mo><mi>β</mi><mfrac><mn>1</mn><msub><mi>s</mi><mi>i</mi></msub></mfrac><mo>+</mo><msub><mi>ε</mi><mi>i</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">\frac{y_i}{s_i}=\alpha+\beta\frac1{s_i}+\varepsilon_i.</annotation></semantics></math></p>
+<p>Multiplying by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mi>i</mi></msub><annotation encoding="application/x-tex">s_i</annotation></semantics></math>
+gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>i</mi></msub><mo>=</mo><mi>β</mi><mo>+</mo><mi>α</mi><msub><mi>s</mi><mi>i</mi></msub><mo>+</mo><msub><mi>s</mi><mi>i</mi></msub><msub><mi>ε</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">y_i=\beta+\alpha s_i+s_i\varepsilon_i</annotation></semantics></math>.
+The intercept
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math>
+in the standardized regression corresponds to an SE slope in the
+unstandardized one. Under independent errors with variance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>s</mi><mi>i</mi><mn>2</mn></msubsup><annotation encoding="application/x-tex">s_i^2</annotation></semantics></math>,
+the latter can be fitted with weights
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><msubsup><mi>s</mi><mi>i</mi><mn>2</mn></msubsup></mrow><annotation encoding="application/x-tex">1/s_i^2</annotation></semantics></math>.
+The model and test must be appropriate to the effect measure, residual
+heterogeneity and SE-estimation properties. A significant coefficient is
+not inherently proof of missing results. Conversely, a nonsignificant
+coefficient is not evidence of no bias.</p>
+<h3 id="within-design-precision-regression">Within-design precision
+regression</h3>
+<p>For the synthetic two-arm network, allow an intercept for each
+directly observed design and one common precision-related slope:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>i</mi></msub><mo>=</mo><msub><mi>α</mi><mrow><mi>c</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>i</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow></msub><mo>+</mo><mi>γ</mi><msub><mi>s</mi><mi>i</mi></msub><mo>+</mo><msub><mi>u</mi><mi>i</mi></msub><mo>+</mo><msub><mi>e</mi><mi>i</mi></msub><mo>,</mo></mrow><annotation encoding="application/x-tex">y_i=\alpha_{c(i)}+\gamma s_i+u_i+e_i,</annotation></semantics></math></p>
+<p>where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>u</mi><mi>i</mi></msub><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><msup><mi>τ</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">u_i\sim N(0,\tau^2)</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>e</mi><mi>i</mi></msub><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><msubsup><mi>s</mi><mi>i</mi><mn>2</mn></msubsup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">e_i\sim N(0,s_i^2)</annotation></semantics></math>
+under the diagnostic working model. A negative
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>γ</mi><annotation encoding="application/x-tex">\gamma</annotation></semantics></math>
+indicates that larger SE is associated with more negative oriented
+estimates within design. With the full design-indicator matrix
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Z</mi><annotation encoding="application/x-tex">Z</annotation></semantics></math>
+and column
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>,
+set
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mi>Z</mi><mspace width="0.222em"></mspace><mi>s</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">A=[Z\ s]</annotation></semantics></math>,
+and apply the conditional GLS formula from Chapter 15:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>η</mi><mo accent="true">̂</mo></mover><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>A</mi><mi>⊤</mi></msup><mi>W</mi><mi>A</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup><msup><mi>A</mi><mi>⊤</mi></msup><mi>W</mi><mi>y</mi><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>V</mi><mi>η</mi></msub><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>A</mi><mi>⊤</mi></msup><mi>W</mi><mi>A</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">\widehat\eta=(A^\top WA)^{-1}A^\top Wy,\qquad
+V_\eta=(A^\top WA)^{-1}.</annotation></semantics></math></p>
+<p>This is a specified SE-regression diagnostic using design intercepts;
+it is not identical to every version of network Egger or funnel
+asymmetry testing. Lack of within-design variation means the SE column
+may be almost collinear with the design indicators. This produces weak
+identification; adding a common slope assumes a shared direction across
+designs and may hide comparison-specific associations.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Dataset</th>
+<th style="text-align: right;">Trials</th>
+<th style="text-align: right;">SE slope</th>
+<th style="text-align: right;">SE</th>
+<th style="text-align: right;">95% interval</th>
+<th style="text-align: right;">Conditional p</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Complete</td>
+<td style="text-align: right;">216</td>
+<td style="text-align: right;">+0.317</td>
+<td style="text-align: right;">.217</td>
+<td style="text-align: right;">(-.109, .742)</td>
+<td style="text-align: right;">.145</td>
+</tr>
+<tr class="even">
+<td>Reported</td>
+<td style="text-align: right;">138</td>
+<td style="text-align: right;">-.284</td>
+<td style="text-align: right;">.315</td>
+<td style="text-align: right;">(-.903, .334)</td>
+<td style="text-align: right;">.367</td>
+</tr>
+</tbody>
+</table>
+<p>The diagnostic shifts in the hypothesized negative direction after
+selection, but its reported-data interval includes zero. This is an
+especially important case: we know the generating process includes
+result-dependent reporting, yet the diagnostic is not statistically
+significant. Intervals and tests here condition on fixed residual
+heterogeneity and the variance model, which may itself be incorrect
+after selection. They are diagnostic working-model quantities, not exact
+inference about the reporting mechanism.</p>
+<p>Ascertainment from protocols and trial registries, distribution
+plots, and careful scrutiny of the evidence network are therefore
+essential even when a formal asymmetry test is negative.</p>
+<h2 id="a-repeated-sampling-investigation">16.8 A repeated-sampling
+investigation</h2>
+<p>One dataset cannot establish the operating characteristics of a
+diagnostic. We therefore repeat the experiment 1,000 times, keeping its
+216 designs and sampling SEs fixed. For each replicate, generate
+independent normal study effects with the same true means and residual
+SD 1.5. Use common outcomes and matched random uniforms to construct
+three sets:</p>
+<ul>
+<li>complete: every result observed;</li>
+<li>size-only missingness: small trials retained with probability .39
+and large trials .95, independent of outcomes;</li>
+<li>selective: the favorable-significance reporting mechanism described
+in Section 16.5.</li>
+</ul>
+<p>We fit the design-intercept SE regression and ordinary coherent NMA
+to each retained dataset. All 3,000 fits were estimable. The table
+summarizes the empirical mean slope, fraction of nominal two-sided
+diagnostic tests rejecting at .05, average estimated basic effects (the
+generating means for CCB and Combination are -8.6 and -8.0), and the
+fraction of replicates in which CCB has the smallest fitted mean
+effect.</p>
+<table>
+<colgroup>
+<col style="width: 13%" />
+<col style="width: 17%" />
+<col style="width: 17%" />
+<col style="width: 17%" />
+<col style="width: 17%" />
+<col style="width: 17%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Scenario</th>
+<th style="text-align: right;">Mean trials</th>
+<th style="text-align: right;">Mean slope</th>
+<th style="text-align: right;">Reject at .05</th>
+<th style="text-align: right;">Mean CCB</th>
+<th style="text-align: right;">Mean Combination</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Complete</td>
+<td style="text-align: right;">216.0</td>
+<td style="text-align: right;">-.002</td>
+<td style="text-align: right;">.044</td>
+<td style="text-align: right;">-8.604</td>
+<td style="text-align: right;">-8.000</td>
+</tr>
+<tr class="even">
+<td>Size-only</td>
+<td style="text-align: right;">144.5</td>
+<td style="text-align: right;">-.004</td>
+<td style="text-align: right;">.053</td>
+<td style="text-align: right;">-8.607</td>
+<td style="text-align: right;">-8.005</td>
+</tr>
+<tr class="odd">
+<td>Selective</td>
+<td style="text-align: right;">147.9</td>
+<td style="text-align: right;">-.658</td>
+<td style="text-align: right;">.560</td>
+<td style="text-align: right;">-8.816</td>
+<td style="text-align: right;">-8.336</td>
+</tr>
+</tbody>
+</table>
+<figure>
+<img src="bias-16-simulation.png" style="width:90.0%"
+alt="Monte Carlo distributions of the within-design SE slope across three reporting mechanisms." />
+<figcaption aria-hidden="true">Monte Carlo distributions of the
+within-design SE slope across three reporting mechanisms.</figcaption>
+</figure>
+<p>In the complete and size-only scenarios, the diagnostic rejection
+rates are near .05 in this particular known-covariance simulation.
+Selective reporting generates a negative mean slope, but 44% of the
+replicates do not reject. When results are selectively available the
+diagnostic model also does not generally have the same conditional
+variance; interpret the .560 as an empirical rejection frequency under
+this specific scenario, not a universal power calculation.</p>
+<p>CCB, the most negative generating mean, is the smallest estimated
+mean in 92.7% of complete-data replicates, 90.7% with size-only
+missingness and 85.2% with selective reporting. These are
+repeated-sampling frequencies of point-estimate orderings, not the
+posterior rank probabilities of Chapter 14. Note that selective
+availability changes both mean effect estimates and rank ordering
+performance. The difference between scenarios is influenced by sample
+loss and result-dependent selection.</p>
+<p>Monte Carlo uncertainty for an estimated rejection frequency of .560
+with 1,000 independent replicates is approximately
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mrow><mn>.56</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mn>.56</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>1000</mn></mrow></msqrt><mo>=</mo><mn>0.0157</mn></mrow><annotation encoding="application/x-tex">\sqrt{.56(1-.56)/1000}=0.0157</annotation></semantics></math>.
+The results should not be generalized to networks with other geometries,
+effect sizes, covariance values or selection mechanisms. The <a
+href="bias-16-simulation.csv">replicate-level data</a> and <a
+href="bias-16-simulation-summary.csv">simulation summary</a> enable
+readers to inspect dispersion and compute additional performance
+measures.</p>
+<h2 id="network-level-propagation-and-missing-evidence">16.9
+Network-level propagation and missing evidence</h2>
+<p>Missing evidence can influence both a direct estimate and
+unrelated-looking indirect comparisons. In a simple A–B–C path,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mrow><mi>C</mi><mi>A</mi></mrow></msub><mo>=</mo><msub><mi>d</mi><mrow><mi>B</mi><mi>A</mi></mrow></msub><mo>+</mo><msub><mi>d</mi><mrow><mi>C</mi><mi>B</mi></mrow></msub></mrow><annotation encoding="application/x-tex">d_{CA}=d_{BA}+d_{CB}</annotation></semantics></math>.
+If result-dependent reporting shifts the first estimated effect by -2
+and the second by -1, their indirect C-minus-A estimate is shifted by
+-3. If direct C-minus-A evidence is available, the mixed estimate
+combines direct and indirect routes; the consequences depend on the
+amount and precision of evidence along each route and on coherence
+assumptions.</p>
+<p>For ordinary coherent NMA with contrast design
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math>
+and fixed weights
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>W</mi><annotation encoding="application/x-tex">W</annotation></semantics></math>,
+the fitted basic vector is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>d</mi><mo accent="true">̂</mo></mover><mo>=</mo><mi>B</mi><mi>y</mi><mo>,</mo><mspace width="2.0em"></mspace><mi>B</mi><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>X</mi><mi>⊤</mi></msup><mi>W</mi><mi>X</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup><msup><mi>X</mi><mi>⊤</mi></msup><mi>W</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">\widehat d=By,\qquad B=(X^\top WX)^{-1}X^\top W.</annotation></semantics></math></p>
+<p>Suppose the observed study estimates differ systematically from the
+intended complete-data mean model by a vector
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>.
+The expected shift of the fitted basic effects, conditional on the
+design and weights, is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mi>b</mi></mrow><annotation encoding="application/x-tex">Bb</annotation></semantics></math>.
+A pairwise contrast
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>l</mi><mi>⊤</mi></msup><mover><mi>d</mi><mo accent="true">̂</mo></mover></mrow><annotation encoding="application/x-tex">l^\top\widehat d</annotation></semantics></math>
+has corresponding shift
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>l</mi><mi>⊤</mi></msup><mi>B</mi><mi>b</mi></mrow><annotation encoding="application/x-tex">l^\top Bb</annotation></semantics></math>.
+This linear identity explains how bias can travel across network paths.
+It does not supply
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>,
+and the actual selection mechanism may also change the study set and its
+weights. Signed GLS coefficients are not the same as percentages of
+evidence contribution; formal contribution approaches require a separate
+analysis.</p>
+<p>An isolated missing comparison may also disconnect or substantially
+weaken a network. A review should seek evidence on treatment pairs with
+no observed result, even when indirect estimates are possible. An
+apparently connected graph gives no assurance that all relevant direct
+evidence has been found.</p>
+<p>The ROB-MEN framework (Chiocchia et al., 2021) is specifically
+designed to assess risk of bias due to missing evidence in network
+meta-analysis. Conceptually, first examine missing evidence and likely
+bias direction for direct comparisons (including absent direct
+comparisons), then consider how these potential biases and small-study
+effects affect individual network estimates through their evidence
+contributions. The formal framework has detailed decision rules; use the
+published tool for an actual assessment rather than treating our
+teaching diagnostics as a complete ROB-MEN judgment. A concern about
+missing evidence is not interchangeable with study-level risk of bias in
+available trials, nor with statistical inconsistency.</p>
+<h2 id="sensitivity-analyses-for-the-observed-network">16.10 Sensitivity
+analyses for the observed network</h2>
+<p>No diagnostic can recover all unreported outcomes without additional
+assumptions. A sensitivity analysis asks how estimates would change
+under specified alternatives. Sensitivity parameters should be motivated
+by audit evidence, empirical research, knowledge of the setting or
+clearly stated hypothetical ranges, not chosen to produce a desired
+ranking.</p>
+<p>We compare five estimation targets/actions with the same residual SD
+of 1.5 where applicable:</p>
+<ol type="1">
+<li>Complete synthetic data: a pedagogical benchmark available only
+because we simulated every study.</li>
+<li>Reported data: the primary coherent fit that ignores selection.</li>
+<li>Large reported trials only: an analysis restricted by a prespecified
+simulated trial-size group.</li>
+<li>SE regression: add a common study-SE term to the oriented coherent
+contrast model, extrapolating to SE zero.</li>
+<li>Oracle inverse-probability weighting: reweight reported studies
+using their known simulated reporting probabilities, unavailable in a
+real review.</li>
+</ol>
+<figure>
+<img src="bias-16-models.png" style="width:96.0%"
+alt="Conditional effects versus placebo under five approaches. Oracle IPW uses approximate sandwich intervals; others condition on model covariance." />
+<figcaption aria-hidden="true">Conditional effects versus placebo under
+five approaches. Oracle IPW uses approximate sandwich intervals; others
+condition on model covariance.</figcaption>
+</figure>
+<table>
+<colgroup>
+<col style="width: 13%" />
+<col style="width: 17%" />
+<col style="width: 17%" />
+<col style="width: 17%" />
+<col style="width: 17%" />
+<col style="width: 17%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Treatment</th>
+<th style="text-align: right;">Complete</th>
+<th style="text-align: right;">Reported</th>
+<th style="text-align: right;">Large only</th>
+<th style="text-align: right;">SE regression</th>
+<th style="text-align: right;">Oracle IPW</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>ACE inhibitor</td>
+<td style="text-align: right;">-6.59</td>
+<td style="text-align: right;">-6.97</td>
+<td style="text-align: right;">-6.73</td>
+<td style="text-align: right;">-6.82</td>
+<td style="text-align: right;">-6.96</td>
+</tr>
+<tr class="even">
+<td>ARB</td>
+<td style="text-align: right;">-5.80</td>
+<td style="text-align: right;">-6.20</td>
+<td style="text-align: right;">-5.94</td>
+<td style="text-align: right;">-5.99</td>
+<td style="text-align: right;">-6.21</td>
+</tr>
+<tr class="odd">
+<td>CCB</td>
+<td style="text-align: right;">-8.73</td>
+<td style="text-align: right;">-9.02</td>
+<td style="text-align: right;">-8.78</td>
+<td style="text-align: right;">-8.77</td>
+<td style="text-align: right;">-9.05</td>
+</tr>
+<tr class="even">
+<td>Thiazide</td>
+<td style="text-align: right;">-8.10</td>
+<td style="text-align: right;">-8.75</td>
+<td style="text-align: right;">-8.69</td>
+<td style="text-align: right;">-8.41</td>
+<td style="text-align: right;">-8.32</td>
+</tr>
+<tr class="odd">
+<td>Combination</td>
+<td style="text-align: right;">-8.30</td>
+<td style="text-align: right;">-8.92</td>
+<td style="text-align: right;">-8.61</td>
+<td style="text-align: right;">-8.46</td>
+<td style="text-align: right;">-8.84</td>
+</tr>
+</tbody>
+</table>
+<p>Point estimates are relative to placebo on the synthetic mean-change
+scale (lower favorable). The full <a href="bias-16-models.csv">model
+results</a> include SEs, intervals and conditional P-scores. In the
+reported-data analysis the fit is more negative for every active
+treatment than the complete-data fit. The ordinary residual Q is 110.36
+on 133 degrees of freedom. A simple conditional chi-square tail is about
+.924, but after selection that reference distribution is not guaranteed.
+Even in a seemingly well-fitting coherent model, selective availability
+can shift the estimated effects.</p>
+<h3 id="restriction-to-larger-studies">Restriction to larger
+studies</h3>
+<p>The large-only fit uses 96 reported studies and remains connected. If
+large studies are less subject to reporting bias, this analysis can be
+informative. It may also reduce precision and discard valid evidence.
+The assumption that large studies are less biased is not automatically
+true: they may share sponsorship, methodological limitations, selected
+outcomes or different populations. Here we know large-trial selection
+was outcome-independent by construction. In empirical work, define the
+restriction in advance, ensure connectedness and assess how it changes
+the target population or treatment versions. Do not choose the cutoff by
+comparing which result is most favorable.</p>
+<h3
+id="coherent-mean-intercept-model-with-precision-nuisance-term">Coherent
+mean intercept model with precision nuisance term</h3>
+<p>With
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>i</mi></msub><annotation encoding="application/x-tex">x_i</annotation></semantics></math>
+the coherent basic-contrast row, consider</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>i</mi></msub><mo>=</mo><msubsup><mi>x</mi><mi>i</mi><mi>⊤</mi></msubsup><mi>d</mi><mo>+</mo><mi>γ</mi><msub><mi>s</mi><mi>i</mi></msub><mo>+</mo><msub><mi>ε</mi><mi>i</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">y_i=x_i^\top d+\gamma s_i+\varepsilon_i.</annotation></semantics></math></p>
+<p>All contrasts use the prespecified favored direction. Fit by GLS with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><mi>X</mi><mspace width="0.222em"></mspace><mi>s</mi><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[X\ s]</annotation></semantics></math>.
+The coefficient
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>
+describes the coherent mean contrasts when
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">s=0</annotation></semantics></math>,
+while the nuisance SE term can differ across paths (a study-specific
+bias representation, not a coherent treatment effect at a common nonzero
+SE for all pairs). Unlike the diagnostic regression of Section 16.7, the
+intercepts are constrained by the network. In this dataset the estimated
+common SE slope is -0.166 with SE .238. The coefficient covariance
+includes uncertainty about the slope. Combination’s SE-zero effect
+versus placebo is -8.46 with SE .84, larger than the reported-only SE
+.52.</p>
+<p>Extrapolating to zero sampling SE is generally beyond the observed
+studies; even large-study estimates have nonzero SE. This model assumes
+a linear SE association and a particular common direction. It does not
+distinguish selection from other causes or prove that the intercept is
+unbiased. A multi-arm extension requires a coherent arm-based bias
+structure or a justified design-level contrast representation with
+appropriate covariance. Do not add the same signed shift independently
+to every redundant contrast in a multi-arm study.</p>
+<h2 id="quantitative-sensitivity-to-the-magnitude-of-bias">16.11
+Quantitative sensitivity to the magnitude of bias</h2>
+<p>A simple transparent assumption is that every oriented reported
+estimate is shifted by an amount proportional to its sampling SE.
+Because lower effects favor the higher-index intervention in our
+hypothetical ordering, define an adjusted result</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>y</mi><mi>i</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>δ</mi><mo stretchy="true" form="postfix">)</mo></mrow></msubsup><mo>=</mo><msub><mi>y</mi><mi>i</mi></msub><mo>+</mo><mi>δ</mi><msub><mi>s</mi><mi>i</mi></msub><mo>,</mo><mspace width="2.0em"></mspace><mi>δ</mi><mo>≥</mo><mn>0</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">y_i^{(\delta)}=y_i+\delta s_i,\qquad \delta\ge0.</annotation></semantics></math></p>
+<p>Here
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>δ</mi><annotation encoding="application/x-tex">\delta</annotation></semantics></math>
+is not a fitted parameter; it is a hypothetical correction per sampling
+SE. For
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mi>i</mi></msub><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">s_i=3</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>δ</mi><mo>=</mo><mn>0.5</mn></mrow><annotation encoding="application/x-tex">\delta=0.5</annotation></semantics></math>,
+the result is shifted upward by 1.5 mmHg. At fixed study set, design and
+covariance,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mover><mi>d</mi><mo accent="true">̂</mo></mover><mrow><mo stretchy="true" form="prefix">(</mo><mi>δ</mi><mo stretchy="true" form="postfix">)</mo></mrow></msup><mo>=</mo><mi>B</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>y</mi><mo>+</mo><mi>δ</mi><mi>s</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mover><mi>d</mi><mo accent="true">̂</mo></mover><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow></msup><mo>+</mo><mi>δ</mi><mi>B</mi><mi>s</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">\widehat d^{(\delta)}=B(y+\delta s)
+=\widehat d^{(0)}+\delta Bs.</annotation></semantics></math></p>
+<p>Every fitted mean effect changes linearly with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>δ</mi><annotation encoding="application/x-tex">\delta</annotation></semantics></math>,
+and its conditional variance remains
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>X</mi><mi>⊤</mi></msup><mi>W</mi><mi>X</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup></mrow><annotation encoding="application/x-tex">V=(X^\top WX)^{-1}</annotation></semantics></math>.
+Because the correction was chosen rather than estimated, these intervals
+exclude uncertainty about
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>δ</mi><annotation encoding="application/x-tex">\delta</annotation></semantics></math>;
+they can look misleadingly precise if interpreted as fully corrected
+inference. Also, individual network comparisons need not all shift in
+the same direction or by the same amount, given signed indirect
+pathways.</p>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Shift per SE</th>
+<th style="text-align: right;">ACE inhibitor</th>
+<th style="text-align: right;">CCB</th>
+<th style="text-align: right;">Thiazide</th>
+<th style="text-align: right;">Combination</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">0.0</td>
+<td style="text-align: right;">-6.97</td>
+<td style="text-align: right;">-9.02</td>
+<td style="text-align: right;">-8.75</td>
+<td style="text-align: right;">-8.92</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">0.5</td>
+<td style="text-align: right;">-6.52</td>
+<td style="text-align: right;">-8.26</td>
+<td style="text-align: right;">-7.73</td>
+<td style="text-align: right;">-7.53</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">1.0</td>
+<td style="text-align: right;">-6.08</td>
+<td style="text-align: right;">-7.50</td>
+<td style="text-align: right;">-6.71</td>
+<td style="text-align: right;">-6.14</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">2.0</td>
+<td style="text-align: right;">-5.18</td>
+<td style="text-align: right;">-5.98</td>
+<td style="text-align: right;">-4.68</td>
+<td style="text-align: right;">-3.37</td>
+</tr>
+</tbody>
+</table>
+<figure>
+<img src="bias-16-sensitivity.png" style="width:96.0%"
+alt="Effect estimates and conditional P-scores as the hypothetical shift varies." />
+<figcaption aria-hidden="true">Effect estimates and conditional P-scores
+as the hypothetical shift varies.</figcaption>
+</figure>
+<p>Combination minus Thiazide changes from approximately -0.170 at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>δ</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\delta=0</annotation></semantics></math>
+to +0.201 at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>δ</mi><mo>=</mo><mn>.5</mn></mrow><annotation encoding="application/x-tex">\delta=.5</annotation></semantics></math>.
+Interpolating the linear contrast, its point-estimate crossing occurs
+near
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>δ</mi><mo>=</mo><mn>.229</mn></mrow><annotation encoding="application/x-tex">\delta=.229</annotation></semantics></math>.
+This is a tipping point for a particular estimated ordering under
+specified corrections, not proof of an actual bias magnitude or a
+clinical threshold. CCB remains highest by P-score throughout the grid,
+but Combination drops from .816 at zero to .674 at .5 and .253 at 2.
+Thiazide’s P-score goes from .718 to .755 to .619. Rankings change
+nonlinearly because the pairwise probabilities depend on all
+contrasts.</p>
+<p>At
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>δ</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\delta=2</annotation></semantics></math>
+the residual Q increases to 169.26, suggesting that a uniformly oriented
+correction can also worsen fit. This is not a reason to pick the
+correction that minimizes Q: a biased observed network can appear
+coherent, and the correction’s scientific plausibility matters more than
+its statistical convenience. The <a href="bias-16-sensitivity.csv">full
+sensitivity grid</a> spans 0 through 2 in steps of .1.</p>
+<p>A stronger sensitivity assessment could impose separate corrections
+by design, trial-size group or reporting-risk category, vary residual
+heterogeneity, or model plausible uncertainty distributions over shifts.
+The direction and magnitude should come from substantive evaluation, not
+the ranking one hopes to attain.</p>
+<h2 id="using-registry-information-missing-result-scenarios">16.12 Using
+registry information: missing-result scenarios</h2>
+<p>Suppose registries and protocols identify trials for which eligible
+outcomes are unavailable. Their existence and design can constrain the
+possible missing evidence. But study size and a registered outcome do
+not reveal the observed estimate. An explicit pattern-mixture-style
+scenario assigns plausible values to the missing estimates and refits
+the network.</p>
+<p>Our registry inventory supplies the sizes and sampling SEs (available
+because the data were generated). Use the reported direct mean for each
+design as an anchor and assign a missing result the hypothetical
+value</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>y</mi><mi>i</mi><mo>*</mo></msubsup><mo>=</mo><msub><mover><mi>d</mi><mo accent="true">̂</mo></mover><mrow><mi>c</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>i</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">d</mi></mrow></mrow></msub><mo>+</mo><mi>δ</mi><msub><mi>s</mi><mi>i</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">y_i^* = \widehat d_{c(i),\mathrm{reported}}+\delta s_i.</annotation></semantics></math></p>
+<p>Retain actual reported values and replace every unavailable result by
+this scenario value. This is not a claim that each missing trial equals
+its comparison mean. If unfavorable studies tend to be missing for the
+favored intervention, positive
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>δ</mi><annotation encoding="application/x-tex">\delta</annotation></semantics></math>
+represents a shift toward less favorable effects. Other patterns should
+be considered when the likely reporting direction differs.</p>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Shift</th>
+<th style="text-align: right;">ACE inhibitor</th>
+<th style="text-align: right;">CCB</th>
+<th style="text-align: right;">Thiazide</th>
+<th style="text-align: right;">Combination</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">-7.00</td>
+<td style="text-align: right;">-8.98</td>
+<td style="text-align: right;">-8.72</td>
+<td style="text-align: right;">-8.77</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">-7.03</td>
+<td style="text-align: right;">-8.61</td>
+<td style="text-align: right;">-7.96</td>
+<td style="text-align: right;">-7.58</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">-7.06</td>
+<td style="text-align: right;">-8.25</td>
+<td style="text-align: right;">-7.20</td>
+<td style="text-align: right;">-6.39</td>
+</tr>
+</tbody>
+</table>
+<figure>
+<img src="bias-16-registry.png" style="width:94.0%"
+alt="Registry-informed scenario estimates after substituting hypothetical values for unavailable outcomes." />
+<figcaption aria-hidden="true">Registry-informed scenario estimates
+after substituting hypothetical values for unavailable
+outcomes.</figcaption>
+</figure>
+<p>The modest change for ACE inhibitor in the opposite direction is
+possible because the network combines signed direct and indirect
+pathways; the shift is applied to missing observed contrast
+orientations, not each basic effect versus placebo. Combination’s
+estimate changes substantially across scenarios because multiple
+informative designs have many missing trials. At zero shift, refitting
+with the comparison centers does not exactly reproduce the reported
+coherent fit: adding studies changes design weights and the direct
+centers used for replacement are not necessarily identical to coherent
+model predictions.</p>
+<p>We show <strong>only scenario point estimates</strong> in the <a
+href="bias-16-registry-sensitivity.csv">registry sensitivity table</a>.
+Treating hypothetical filled values as if observed with ordinary
+sampling SEs would invent precision. A formal probabilistic missing-data
+model would propagate uncertainty about imputed results, missingness
+mechanisms, model parameters and perhaps the number of additional
+unknown studies. If registry precision is only approximated by target
+sample size or a borrowed outcome SD, sensitivity to that assumption is
+also necessary.</p>
+<p>This exercise differs from Section 16.11. The first keeps reported
+studies and modifies their estimates. The second preserves reported
+estimates and changes assumptions about explicitly missing trials. Both
+are useful because they ask complementary questions, but neither tells
+us what truly happened.</p>
+<h2 id="selection-models-and-inverse-probability-weighting">16.13
+Selection models and inverse-probability weighting</h2>
+<p>A selection model combines a model for the underlying estimates with
+a model for availability. For independent two-arm outcomes with coherent
+mean
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>x</mi><mi>i</mi><mi>⊤</mi></msubsup><mi>d</mi></mrow><annotation encoding="application/x-tex">x_i^\top d</annotation></semantics></math>
+and known
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mi>i</mi></msub><annotation encoding="application/x-tex">s_i</annotation></semantics></math>,
+conditional reported-result likelihood contributions have the form</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>L</mi><mi>i</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>d</mi><mo>,</mo><mi>τ</mi><mo>,</mo><mi>ψ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mrow><mi>π</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>,</mo><msub><mi>s</mi><mi>i</mi></msub><mo>;</mo><mi>ψ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mspace width="0.167em"></mspace><msub><mi>ϕ</mi><mrow><msubsup><mi>x</mi><mi>i</mi><mi>⊤</mi></msubsup><mi>d</mi><mo>,</mo><msubsup><mi>s</mi><mi>i</mi><mn>2</mn></msubsup><mo>+</mo><msup><mi>τ</mi><mn>2</mn></msup></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mo>∫</mo><mi>π</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>u</mi><mo>,</mo><msub><mi>s</mi><mi>i</mi></msub><mo>;</mo><mi>ψ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mspace width="0.167em"></mspace><msub><mi>ϕ</mi><mrow><msubsup><mi>x</mi><mi>i</mi><mi>⊤</mi></msubsup><mi>d</mi><mo>,</mo><msubsup><mi>s</mi><mi>i</mi><mn>2</mn></msubsup><mo>+</mo><msup><mi>τ</mi><mn>2</mn></msup></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>u</mi><mo stretchy="true" form="postfix">)</mo></mrow><mspace width="0.167em"></mspace><mi>d</mi><mi>u</mi></mrow></mfrac><mo>,</mo></mrow><annotation encoding="application/x-tex">
+L_i(d,\tau,\psi)=
+\frac{\pi(y_i,s_i;\psi)
+\,\phi_{x_i^\top d,s_i^2+\tau^2}(y_i)}
+{\int \pi(u,s_i;\psi)
+\,\phi_{x_i^\top d,s_i^2+\tau^2}(u)\,du},
+</annotation></semantics></math></p>
+<p>where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ψ</mi><annotation encoding="application/x-tex">\psi</annotation></semantics></math>
+parameterizes the selection mechanism and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ϕ</mi><mrow><mi>m</mi><mo>,</mo><mi>v</mi></mrow></msub><annotation encoding="application/x-tex">\phi_{m,v}</annotation></semantics></math>
+is the normal density of mean
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math>
+and variance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math>.
+If identified study availability is known, the likelihood of missing
+versus observed results can be modeled explicitly, integrating over
+unavailable outcomes. A multivariate study-level selection mechanism for
+multi-arm evidence must account for the joint distribution of correlated
+effects. Independent multiplication of edge-level selection
+probabilities is generally not defensible for a shared whole-study
+reporting event.</p>
+<p>Weight-function selection models may specify different reporting
+probabilities for ranges of significance, effect direction or study
+size. Complex models can be poorly identified even in sizable networks:
+a skewed observed distribution might reflect skewed true effects,
+different populations or selective availability. The assumed selection
+parameters often need external information, restrictions or priors, with
+sensitivity analysis.</p>
+<h3 id="oracle-inverse-probability-weighting">Oracle inverse-probability
+weighting</h3>
+<p>If the study-specific reporting probability were known and positive
+for every possible result, we could weight each available observation by
+the inverse probability of reporting. In the simulator these
+probabilities are known. Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>u</mi><mi>i</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>d</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mi>w</mi><mi>i</mi></msub><msub><mi>x</mi><mi>i</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><msubsup><mi>x</mi><mi>i</mi><mi>⊤</mi></msubsup><mi>d</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">u_i(d)=w_i x_i(y_i-x_i^\top d)</annotation></semantics></math>
+be the ordinary score contribution, conditional on fixed weights.
+Then</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mrow><mo stretchy="true" form="prefix">[</mo><mfrac><msub><mi>R</mi><mi>i</mi></msub><mrow><mi>π</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>,</mo><msub><mi>s</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac><msub><mi>u</mi><mi>i</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>d</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>∣</mo><msub><mi>y</mi><mi>i</mi></msub><mo>,</mo><msub><mi>s</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><msub><mi>u</mi><mi>i</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>d</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">E\left[\frac{R_i}{\pi(y_i,s_i)}u_i(d)\mid y_i,s_i\right]=u_i(d).</annotation></semantics></math></p>
+<p>This identity is the basis of inverse-probability weighting (IPW).
+Its estimating equation is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><mo>∑</mo><mi>i</mi></munder><mfrac><mrow><msub><mi>R</mi><mi>i</mi></msub><msub><mi>w</mi><mi>i</mi></msub></mrow><msub><mi>π</mi><mi>i</mi></msub></mfrac><msub><mi>x</mi><mi>i</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><msubsup><mi>x</mi><mi>i</mi><mi>⊤</mi></msubsup><mi>d</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">\sum_i \frac{R_i w_i}{\pi_i}x_i(y_i-x_i^\top d)=0.</annotation></semantics></math></p>
+<p>Despite unbiased score contributions under the specified mechanism,
+the finite-sample estimator need not equal the full-data fit, and
+weights can become unstable if reporting is very unlikely. In this
+example the oracle probabilities for recorded studies range from .18 to
+.95. The reweighted point estimate for Combination is -8.84 compared
+with -8.92 in the reported fit and -8.30 in the complete fit. Recovering
+known selection probabilities does not guarantee exact recovery in one
+sample.</p>
+<p>The naive inverse weighted information is not an appropriate sampling
+variance for IPW. Our demonstration uses an independent-study sandwich
+covariance, with a simple finite-sample multiplier
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo>−</mo><mi>p</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">n/(n-p)</annotation></semantics></math>:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">d</mi></mrow></msub><mo>≈</mo><msup><mi>A</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mrow><mo stretchy="true" form="prefix">(</mo><munder><mo>∑</mo><mrow><mi>i</mi><mo>:</mo><msub><mi>R</mi><mi>i</mi></msub><mo>=</mo><mn>1</mn></mrow></munder><msubsup><mover><mi>w</mi><mo accent="true">̃</mo></mover><mi>i</mi><mn>2</mn></msubsup><msub><mi>x</mi><mi>i</mi></msub><msubsup><mi>x</mi><mi>i</mi><mi>⊤</mi></msubsup><msubsup><mover><mi>e</mi><mo accent="true">̂</mo></mover><mi>i</mi><mn>2</mn></msubsup><mo stretchy="true" form="postfix">)</mo></mrow><msup><mi>A</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mfrac><mi>n</mi><mrow><mi>n</mi><mo>−</mo><mi>p</mi></mrow></mfrac><mo>,</mo></mrow><annotation encoding="application/x-tex">
+V_{\mathrm{sand}}\approx A^{-1}\left(
+\sum_{i:R_i=1}\widetilde w_i^2x_i x_i^\top\widehat e_i^2
+\right)A^{-1}\frac{n}{n-p},
+</annotation></semantics></math></p>
+<p>where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>w</mi><mo accent="true">̃</mo></mover><mi>i</mi></msub><mo>=</mo><msub><mi>w</mi><mi>i</mi></msub><mi>/</mi><msub><mi>π</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">\widetilde w_i=w_i/\pi_i</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><msub><mo>∑</mo><mrow><mi>i</mi><mo>:</mo><msub><mi>R</mi><mi>i</mi></msub><mo>=</mo><mn>1</mn></mrow></msub><msub><mover><mi>w</mi><mo accent="true">̃</mo></mover><mi>i</mi></msub><msub><mi>x</mi><mi>i</mi></msub><msubsup><mi>x</mi><mi>i</mi><mi>⊤</mi></msubsup></mrow><annotation encoding="application/x-tex">A=\sum_{i:R_i=1}\widetilde w_i x_i x_i^\top</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>e</mi><mo accent="true">̂</mo></mover><mi>i</mi></msub><mo>=</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><msubsup><mi>x</mi><mi>i</mi><mi>⊤</mi></msubsup><mover><mi>d</mi><mo accent="true">̂</mo></mover></mrow><annotation encoding="application/x-tex">\widehat e_i=y_i-x_i^\top\widehat d</annotation></semantics></math>.
+These are approximate working intervals with known selection
+probabilities and independent studies; they do not incorporate
+uncertainty about a selection model fitted from data. The corresponding
+P-scores use this approximate covariance. Small or highly variable
+weights can produce unstable normal approximations. In a real synthesis,
+if reporting depends on unavailable outcomes, the probabilities are
+generally unknown, so the oracle reweighting here is a teaching
+benchmark, not a practical default estimator.</p>
+<p>Trim-and-fill in a pairwise meta-analysis uses a symmetry assumption
+to estimate missing studies under particular circumstances. Do not
+interpret its imputed points as discovered studies, or apply separate
+fills to each pair and automatically combine them as though multi-arm
+dependencies and coherence were preserved. All corrective procedures
+depend on assumptions. Often a structured set of plausible scenarios is
+more honest than a single purportedly unbiased answer.</p>
+<h2 id="reproducible-analysis-in-r-and-python">16.14 Reproducible
+analysis in R and Python</h2>
+<p>Run <a href="compute-16.py">compute-16.py</a> from the source
+directory with NumPy, pandas, SciPy and Matplotlib. The script uses
+Chapter 12’s synthetic comparison geometry, generates the full universe
+and reported subset, and reproduces all tables, plots, scenario
+analyses, simulation replicates and the offline laboratory. The <a
+href="chapter-16.R">base R script</a> reproduces the principal model
+calculations and reference-invariance check independently. R execution
+remains pending in the current production environment.</p>
+<p>For an observed two-arm contrast dataset, the core Python GLS
+calculation is:</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co"># X: signed basic-effect design matrix; y and se: trial vectors</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>tau <span class="op">=</span> <span class="fl">1.5</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>w <span class="op">=</span> <span class="dv">1</span> <span class="op">/</span> (se<span class="op">**</span><span class="dv">2</span> <span class="op">+</span> tau<span class="op">**</span><span class="dv">2</span>)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>A <span class="op">=</span> X <span class="op">*</span> np.sqrt(w[:, <span class="va">None</span>])</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>v <span class="op">=</span> y <span class="op">*</span> np.sqrt(w)</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> np.linalg.matrix_rank(A) <span class="op">==</span> A.shape[<span class="dv">1</span>]</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>b <span class="op">=</span> np.linalg.lstsq(A, v, rcond<span class="op">=</span><span class="va">None</span>)[<span class="dv">0</span>]</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>V <span class="op">=</span> np.linalg.inv(A.T <span class="op">@</span> A)</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="co"># Hypothetical reported-result correction</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>delta <span class="op">=</span> <span class="fl">0.5</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>y_new <span class="op">=</span> y <span class="op">+</span> delta <span class="op">*</span> se</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>b_new <span class="op">=</span> np.linalg.lstsq(A, y_new <span class="op">*</span> np.sqrt(w),</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>                        rcond<span class="op">=</span><span class="va">None</span>)[<span class="dv">0</span>]</span></code></pre></div>
+<p>For the within-design diagnostic, replace X with the full design
+indicator matrix plus one SE column. For the coherent intercept
+SE-regression model, append SE to the coherent basic-effect design
+instead. These fit different intercept restrictions and answer different
+questions.</p>
+<p>The equivalent R calculation is:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>w <span class="ot">&lt;-</span> <span class="dv">1</span> <span class="sc">/</span> (se<span class="sc">^</span><span class="dv">2</span> <span class="sc">+</span> tau<span class="sc">^</span><span class="dv">2</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>A <span class="ot">&lt;-</span> X <span class="sc">*</span> <span class="fu">sqrt</span>(w)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">qr</span>(A)<span class="sc">$</span>rank <span class="sc">==</span> <span class="fu">ncol</span>(A))</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>b <span class="ot">&lt;-</span> <span class="fu">qr.solve</span>(A, y <span class="sc">*</span> <span class="fu">sqrt</span>(w))</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>V <span class="ot">&lt;-</span> <span class="fu">solve</span>(<span class="fu">crossprod</span>(A))</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>delta <span class="ot">&lt;-</span> <span class="fl">0.5</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>b_new <span class="ot">&lt;-</span> <span class="fu">qr.solve</span>(A, (y <span class="sc">+</span> delta <span class="sc">*</span> se) <span class="sc">*</span> <span class="fu">sqrt</span>(w))</span></code></pre></div>
+<p>Keep the complete-data benchmark separate from the observed-data
+workflow. A reported-data meta-analysis must never silently incorporate
+hidden outcomes from an unavailable study. The registry exercise uses
+only reporting status, design, SE and explicit assumptions to supply
+hypothetical values.</p>
+<h2 id="interactive-laboratory-explore-missing-evidence">16.15
+Interactive laboratory: explore missing evidence</h2>
+<p>Open the <a href="bias-16-lab.html">Small-Study Effects Explorer</a>
+offline in a browser. The explorer uses the precomputed synthetic
+dataset and sensitivity grid, conditional on residual SD 1.5. It is not
+a general publication-bias estimator.</p>
+<ol type="1">
+<li>Begin with the reported-only adjusted funnel plot. Compare with the
+raw plot, then switch to the complete synthetic benchmark. Consider why
+the large differences between comparison means disappear after
+centering.</li>
+<li>Read the within-design SE slope and interval. Why does its
+nonsignificant result not establish complete reporting?</li>
+<li>Move the correction slider from zero to .5, 1 and 2. Inspect
+Combination and Thiazide. Identify where their point-estimate ordering
+changes and compare conditional P-scores.</li>
+<li>Compare the corrected-reported estimate with the registry fill
+scenario at each shift. Explain the different estimands and why the
+registry scenario has no conventional confidence interval.</li>
+<li>Inspect design-specific small/large reporting counts. Find designs
+in which only one of twelve small trials is observed. How might they
+affect connectedness, uncertainty and the plausibility of the diagnostic
+slope?</li>
+<li>Inspect the simulation summary CSV. Explain what the rejection
+frequency .560 means and what it does not mean.</li>
+<li>Write a concise result that states the selection assumptions,
+distinguishes empirical diagnostics from a causal explanation, and
+explains which conclusions are sensitive.</li>
+</ol>
+<h2 id="reporting-and-practical-decisions">16.16 Reporting and practical
+decisions</h2>
+<p>A transparent assessment starts before synthesis. Search trial
+registers, regulatory records, protocols, conference reports, and other
+appropriate repositories; compare registered outcomes and analyses with
+available results. Seek missing summary data from investigators where
+feasible, documenting attempts and what remains missing. Evaluate likely
+availability by eligible comparison and outcome, whether the missingness
+may depend on results, and the direction of possible bias. Avoid
+conflating inaccessible studies with studies excluded for
+eligibility.</p>
+<p>Report flow and availability by direct comparison. Show network
+geometry before and after restrictions, describe orientation and
+centering of funnel plots, and specify the analysis scale and covariance
+assumptions. If a statistical test is used, report coefficient,
+interval, precision variation, sample size and limitations. Describe
+sensitivity assumptions, plausible ranges and their rationale. Present
+direct estimates, network estimates, intervals and rankings alongside
+evidence certainty, not merely changes in p-values.</p>
+<p>A responsible summary of our synthetic example could read:</p>
+<blockquote>
+<p>Of 216 simulated eligible trials, 138 results were available. The
+reported-data within-design SE slope was -0.284 (conditional 95%
+interval -0.903 to 0.334). Despite the nonsignificant association, the
+simulator imposed selective availability among small studies.
+Combination’s estimated mean difference versus placebo changed from
+-8.92 under the reported-data model to -7.53 with a hypothetical
+correction of 0.5 times the sampling SE. The registry-based scenario
+gave a different estimate, reflecting the distinct assumptions about
+missing outcomes. Ranking conclusions were sensitive to these
+assumptions, and no single adjustment identifies the actual missing
+outcomes. These are entirely hypothetical results.</p>
+</blockquote>
+<h2 id="exercises">Exercises</h2>
+<ol type="1">
+<li><strong>Classification.</strong> Distinguish selective publication
+of whole trials, selective outcome reporting, delayed availability and
+small-study effects. Give one plausible non-reporting cause of a
+small-study effect.</li>
+<li><strong>Selection derivation.</strong> Starting from the normal
+model and two-probability reporting rule in Section 16.2, derive the
+conditional density and mean. Calculate the mean when
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">d=0</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">s=3</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mo>=</mo><mn>1.5</mn></mrow><annotation encoding="application/x-tex">\tau=1.5</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mn>1</mn></msub><mo>=</mo><mn>.90</mn></mrow><annotation encoding="application/x-tex">p_1=.90</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mn>0</mn></msub><mo>=</mo><mn>.18</mn></mrow><annotation encoding="application/x-tex">p_0=.18</annotation></semantics></math>.</li>
+<li><strong>Orientation.</strong> A comparison has estimated effect -4,
+center -2.5 and SE 1.5. Compute its adjusted effect, then correctly
+reverse orientation. Why is changing only the raw estimate wrong?</li>
+<li><strong>Centering dependence.</strong> Two studies of one comparison
+have marginal variances 2 and 4. Find weights, variance of the weighted
+center, both residual variances, and their covariance. Explain why naive
+regression on centered residuals is inappropriate.</li>
+<li><strong>Diagnostic interpretation.</strong> Recalculate the z
+statistic and two-sided conditional p-value for the reported-data SE
+slope. Does a large p-value refute the known selection mechanism?</li>
+<li><strong>Multi-arm covariance.</strong> A three-arm trial has
+sampling arm mean variances 1, 2, 3 and residual contrast variance 2.25.
+Give the covariance of B-minus-A and C-minus-A and then reverse the
+first orientation.</li>
+<li><strong>Indirect evidence.</strong> In an A–B–C path, the mean
+effect B minus A is shifted by -1.5 and C minus B by +.4. Find the
+indirect bias shift in C minus A. Why might a larger connected network
+propagate shifts differently?</li>
+<li><strong>Tipping point.</strong> Combination minus Thiazide is
+-0.16986 at shift zero and +0.20096 at shift .5. Derive the
+point-estimate crossing and interpret its limitations.</li>
+<li><strong>Registry simulation.</strong> A withheld trial has SE 2 and
+its reported-comparison anchor is -1.5. Give imputed scenario values for
+shifts 0, .5 and 2. Explain why they should not be treated as observed
+outcomes.</li>
+<li><strong>Inverse-probability weighting.</strong> A study with
+ordinary weight .2 was reported with known probability .18. Calculate
+its inverse-probability weight. Show why the weighted score is
+conditionally unbiased if the selection probability is correct. Name one
+risk of using small probabilities.</li>
+<li><strong>Simulation.</strong> Using the simulation summary, calculate
+Monte Carlo SE of .560. Compare null size-only and selective reporting
+rejection rates and mean estimates. Why are these not universal
+diagnostic operating characteristics?</li>
+<li><strong>Research interpretation.</strong> Write a 150–200 word
+report describing comparison-adjusted funnel plots, reported and missing
+trials, model sensitivity and implications for rank interpretation.
+Include the limitations of the synthetic nature and fixed
+covariance.</li>
+</ol>
+<h2 id="chapter-summary">Chapter summary</h2>
+<p>Small-study effects are associations with precision, not proof of
+publication bias. Missing study and outcome evidence can shift direct
+effects and propagate along indirect routes through a network.
+Comparison-adjusted funnels account for different comparison means but
+require a prespecified orientation and careful interpretation.
+Regression diagnostics should account for design and covariance, and
+their failure to reject does not establish absence of selection. Size
+restrictions, SE corrections, registry scenarios and selection models
+answer different sensitivity questions. No single adjustment identifies
+unobserved outcomes without substantive assumptions. Report how
+assumptions affect the estimated effects, their uncertainty and
+rankings, and incorporate the potential for missing evidence into
+assessment of confidence in the synthesis. Chapter 17 integrates these
+issues with certainty of evidence and clinical relevance.</p>
+<h2 id="references">References</h2>
+<ul>
+<li>Chaimani, A., Higgins, J. P. T., Mavridis, D., Spyridonos, P., &amp;
+Salanti, G. (2013). Graphical tools for network meta-analysis in STATA.
+<em>PLOS ONE, 8</em>(10), e76654. <a
+href="https://doi.org/10.1371/journal.pone.0076654"
+class="uri">https://doi.org/10.1371/journal.pone.0076654</a></li>
+<li>Chiocchia, V., Nikolakopoulou, A., Higgins, J. P. T., Page, M. J.,
+Papakonstantinou, T., Cipriani, A., Furukawa, T. A., Siontis, G. C. M.,
+Egger, M., &amp; Salanti, G. (2021). ROB-MEN: A tool to assess risk of
+bias due to missing evidence in network meta-analysis. <em>BMC Medicine,
+19</em>, 304. <a href="https://doi.org/10.1186/s12916-021-02166-3"
+class="uri">https://doi.org/10.1186/s12916-021-02166-3</a></li>
+<li>Egger, M., Davey Smith, G., Schneider, M., &amp; Minder, C. (1997).
+Bias in meta-analysis detected by a simple, graphical test. <em>BMJ,
+315</em>, 629–634. <a href="https://doi.org/10.1136/bmj.315.7109.629"
+class="uri">https://doi.org/10.1136/bmj.315.7109.629</a></li>
+<li>Sterne, J. A. C., Sutton, A. J., Ioannidis, J. P. A., et al. (2011).
+Recommendations for examining and interpreting funnel plot asymmetry in
+meta-analyses of randomised controlled trials. <em>BMJ, 343</em>, d4002.
+<a href="https://doi.org/10.1136/bmj.d4002"
+class="uri">https://doi.org/10.1136/bmj.d4002</a></li>
+<li>Cochrane. <em>Cochrane Handbook for Systematic Reviews of
+Interventions</em>, Chapter 13: Assessing risk of bias due to missing
+evidence in a meta-analysis. <a
+href="https://www.cochrane.org/authors/handbooks-and-manuals/handbook/current/chapter-13"
+class="uri">https://www.cochrane.org/authors/handbooks-and-manuals/handbook/current/chapter-13</a></li>
+</ul>
+<div class="page-nav"><a href="chapter-15.html">← Previous</a><a href="chapter-17.html">Next →</a></div><footer>Abraham Ayebo · Meta-Analysis Made Practical, Volume IV · Reader review edition</footer></main></body></html>

@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>The Odds Ratio: Understanding One of the Most Misunderstood Effect Sizes | Meta-Analysis Made Practical</title><link rel="stylesheet" href="book.css"></head><body>
+<a class="skip" href="#content">Skip to content</a>
+<aside><a class="brand" href="index.html">Meta-Analysis Made Practical<span>Volume I · Effect Sizes</span></a><nav aria-label="Book contents"><section><h2>Start</h2><a href="index.html">Preface</a></section><section><h2>Foundations</h2><a href="chapter-01.html">1. Why Effect Sizes Matter</a><a href="chapter-02.html">2. Foundations of Effect Sizes</a><a href="chapter-03.html">3. Understanding Outcomes and Study Designs</a></section><section><h2>Binary and survival outcomes</h2><a href="chapter-04.html">4. Binary Outcomes: Risk, Odds, and Contingency Tables</a><a href="chapter-05.html">5. Relative Risk: Measuring Comparative Risk</a><a href="chapter-06.html" aria-current="page">6. The Odds Ratio: Understanding One of the Most Misunderstood Effect Sizes</a><a href="chapter-07.html">7. Absolute Measures of Effect: Quantifying Clinical Impact</a><a href="chapter-08.html">8. Hazard Ratios and Survival Outcomes</a></section><section><h2>Continuous and association outcomes</h2><a href="chapter-09.html">9. Mean Difference</a><a href="chapter-10.html">10. Standardized Mean Difference</a><a href="chapter-11.html">11. Paired and Repeated-Measures Effects</a><a href="chapter-12.html">12. Correlation and Fisher&#x27;s Transformation</a><a href="chapter-13.html">13. Regression-Based Effect Sizes</a></section><section><h2>Computation and synthesis</h2><a href="chapter-14.html">14. Selecting the Appropriate Effect Size</a><a href="chapter-15.html">15. Computing Effect Sizes from Published Studies</a><a href="chapter-16.html">16. Transformations of Effect Sizes</a><a href="chapter-17.html">17. Sampling Variance, Standard Errors, and Confidence Intervals</a><a href="chapter-18.html">18. Missing Information and Complex Study Designs</a><a href="chapter-19.html">19. Inverse-Variance Weighting and Pooling</a></section><section><h2>Interpretation and applications</h2><a href="chapter-20.html">20. Interpreting and Reporting Effect Sizes</a><a href="chapter-21.html">21. Common Misconceptions and Errors</a><a href="chapter-22.html">22. Comprehensive Research Case Studies</a></section><section><h2>Resources</h2><a href="laboratories.html">Interactive laboratory directory</a><a href="appendix-a.html">Effect-size formula reference</a><a href="appendix-b.html">Statistical foundations</a><a href="appendix-c.html">Selecting an effect size</a><a href="appendix-d.html">R quick start</a><a href="appendix-e.html">JASP quick start</a><a href="appendix-f.html">Extraction and audit templates</a><a href="appendix-g.html">Companion data and laboratories</a><a href="appendix-h.html">Glossary</a><a href="references.html">References</a><a href="subject-index.html">Subject index</a><a href="notation-index.html">Mathematical notation index</a></section></nav></aside>
+<main id="content"><h1
+id="the-odds-ratio-understanding-one-of-the-most-misunderstood-effect-sizes">The
+Odds Ratio: Understanding One of the Most Misunderstood Effect
+Sizes</h1>
+<p>All numerical scenarios are hypothetical teaching examples.</p>
+<h2 id="motivating-question">6.1 Motivating question</h2>
+<p>Imagine a headline announcing that coffee drinkers are 80% more
+likely to develop insomnia. The reported odds ratio is 1.80. Does the
+headline accurately describe the evidence? Not necessarily: the odds are
+80% higher, but the risk increase depends on baseline risk. Nor does an
+observational association alone establish that coffee causes
+insomnia.</p>
+<p><strong>Learning objectives.</strong> Calculate and interpret odds
+ratios; distinguish odds from risks; explain case-control sampling and
+logistic regression; derive log-scale sampling variance; construct
+confidence intervals; recognize noncollapsibility; and synthesize
+compatible estimates.</p>
+<h2 id="odds-and-the-cross-product-formula">6.2 Odds and the
+cross-product formula</h2>
+<p>For an event with probability
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>,
+odds equal
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">p/(1-p)</annotation></semantics></math>.
+If 20 of 100 patients experience infection, the risk is 0.20 and odds
+are 20/80 = 0.25: one event for every four non-events. Odds are not
+probabilities and may exceed one.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Group</th>
+<th style="text-align: right;">Event</th>
+<th style="text-align: right;">No event</th>
+<th style="text-align: right;">Total</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Treatment</td>
+<td
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mn>12</mn></mrow><annotation encoding="application/x-tex">a=12</annotation></semantics></math></td>
+<td
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><mn>88</mn></mrow><annotation encoding="application/x-tex">b=88</annotation></semantics></math></td>
+<td style="text-align: right;">100</td>
+</tr>
+<tr class="even">
+<td>Control</td>
+<td
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>=</mo><mn>20</mn></mrow><annotation encoding="application/x-tex">c=20</annotation></semantics></math></td>
+<td
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>=</mo><mn>80</mn></mrow><annotation encoding="application/x-tex">d=80</annotation></semantics></math></td>
+<td style="text-align: right;">100</td>
+</tr>
+</tbody>
+</table>
+<p>The population odds ratio compares two population odds. The sample
+estimate is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mrow><mi>O</mi><mi>R</mi></mrow><mo accent="true">̂</mo></mover><mo>=</mo><mfrac><mrow><mi>a</mi><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mo>+</mo><mi>b</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mi>b</mi><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mo>+</mo><mi>b</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac><mi minsize="2.4" maxsize="2.4">/</mi><mfrac><mrow><mi>c</mi><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>c</mi><mo>+</mo><mi>d</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mi>d</mi><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>c</mi><mo>+</mo><mi>d</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac><mo>=</mo><mfrac><mrow><mi>a</mi><mi>/</mi><mi>b</mi></mrow><mrow><mi>c</mi><mi>/</mi><mi>d</mi></mrow></mfrac><mo>=</mo><mfrac><mrow><mi>a</mi><mi>d</mi></mrow><mrow><mi>b</mi><mi>c</mi></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">\widehat{OR}=\frac{a/(a+b)}{b/(a+b)}\bigg/\frac{c/(c+d)}{d/(c+d)}=\frac{a/b}{c/d}=\frac{ad}{bc}.</annotation></semantics></math></p>
+<p>Here
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mi>R</mi><mo>=</mo><mn>960</mn><mi>/</mi><mn>1760</mn><mo>=</mo><mn>0.5455</mn></mrow><annotation encoding="application/x-tex">OR=960/1760=0.5455</annotation></semantics></math>.
+The treatment group has about 45.5% lower observed odds, not 45.5% lower
+risk. The risk ratio is 0.60 and the risk difference is -0.08. All three
+describe the same table but answer different questions. The null odds
+ratio is one. Reversing either group or event coding reciprocates the
+OR; reversing both preserves it.</p>
+<h2 id="risk-ratios-and-baseline-risk">6.3 Risk ratios and baseline
+risk</h2>
+<p>Write
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mn>1</mn></msub><annotation encoding="application/x-tex">p_1</annotation></semantics></math>
+for exposed risk and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mn>0</mn></msub><annotation encoding="application/x-tex">p_0</annotation></semantics></math>
+for unexposed risk. Algebra gives</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mi>R</mi><mo>=</mo><mi>R</mi><mi>R</mi><mfrac><mrow><mn>1</mn><mo>−</mo><msub><mi>p</mi><mn>0</mn></msub></mrow><mrow><mn>1</mn><mo>−</mo><msub><mi>p</mi><mn>1</mn></msub></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">OR=RR\frac{1-p_0}{1-p_1}.</annotation></semantics></math></p>
+<p>When both risks are small, the second factor is close to one. For
+risks 0.02 and 0.01, RR = 2 and OR = 2.0204. For risks 0.80 and 0.60, RR
+= 1.333 and OR = 2.667. The odds ratio is farther from one, but is not
+biased merely because it differs from RR.</p>
+<p>Solving the odds equation for exposed risk yields</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mn>1</mn></msub><mo>=</mo><mfrac><mrow><mi>O</mi><mi>R</mi><mspace width="0.167em"></mspace><msub><mi>p</mi><mn>0</mn></msub></mrow><mrow><mn>1</mn><mo>−</mo><msub><mi>p</mi><mn>0</mn></msub><mo>+</mo><mi>O</mi><mi>R</mi><mspace width="0.167em"></mspace><msub><mi>p</mi><mn>0</mn></msub></mrow></mfrac><mo>,</mo><mspace width="2.0em"></mspace><mi>R</mi><mi>R</mi><mo>=</mo><mfrac><mrow><mi>O</mi><mi>R</mi></mrow><mrow><mn>1</mn><mo>−</mo><msub><mi>p</mi><mn>0</mn></msub><mo>+</mo><mi>O</mi><mi>R</mi><mspace width="0.167em"></mspace><msub><mi>p</mi><mn>0</mn></msub></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">p_1=\frac{OR\,p_0}{1-p_0+OR\,p_0},\qquad RR=\frac{OR}{1-p_0+OR\,p_0}.</annotation></semantics></math></p>
+<p>For the insomnia headline, OR = 1.8 and baseline risk 0.10 imply
+exposed risk 0.167 and RR = 1.667. With baseline risk 0.50, exposed risk
+is 0.643 and RR = 1.286. A single OR does not determine an absolute
+risk. Conversion requires a compatible baseline risk and estimand;
+plugging a marginal baseline risk into a conditional adjusted OR is not
+generally valid.</p>
+<figure>
+<img src="figures/ch06-baseline.png"
+alt="Risk ratios implied by constant odds ratios at different baseline risks." />
+<figcaption aria-hidden="true">Risk ratios implied by constant odds
+ratios at different baseline risks.</figcaption>
+</figure>
+<h2 id="why-case-control-studies-use-odds-ratios">6.4 Why case-control
+studies use odds ratios</h2>
+<p>In a conventional unmatched case-control design, participants are
+sampled according to outcome status. Suppose the source population has
+cell counts
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>,</mo><mi>B</mi><mo>,</mo><mi>C</mi><mo>,</mo><mi>D</mi></mrow><annotation encoding="application/x-tex">A,B,C,D</annotation></semantics></math>
+and cases and noncases are sampled with probabilities
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mn>1</mn></msub><mo>,</mo><msub><mi>s</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">s_1,s_0</annotation></semantics></math>
+independent of exposure within outcome strata. The expected sampled cell
+counts are
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mn>1</mn></msub><mi>A</mi><mo>,</mo><msub><mi>s</mi><mn>0</mn></msub><mi>B</mi><mo>,</mo><msub><mi>s</mi><mn>1</mn></msub><mi>C</mi><mo>,</mo><msub><mi>s</mi><mn>0</mn></msub><mi>D</mi></mrow><annotation encoding="application/x-tex">s_1 A,s_0 B,s_1 C,s_0 D</annotation></semantics></math>.
+Their cross-product ratio is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>s</mi><mn>1</mn></msub><mi>A</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>s</mi><mn>0</mn></msub><mi>D</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>s</mi><mn>0</mn></msub><mi>B</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>s</mi><mn>1</mn></msub><mi>C</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac><mo>=</mo><mfrac><mrow><mi>A</mi><mi>D</mi></mrow><mrow><mi>B</mi><mi>C</mi></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">\frac{(s_1 A)(s_0 D)}{(s_0 B)(s_1 C)}=\frac{AD}{BC}.</annotation></semantics></math></p>
+<p>The sampling factors cancel. This is an argument about the underlying
+sampling probabilities, not a claim that every realized sample OR equals
+the population OR. Sampled case fractions are determined by design and
+cannot directly estimate population disease risks. Matching requires
+matched analysis; incidence-density sampling can target a rate ratio
+under appropriate conditions without requiring rare disease. Selection
+bias and confounding remain possible.</p>
+<h2 id="logistic-regression-and-adjusted-odds-ratios">6.5 Logistic
+regression and adjusted odds ratios</h2>
+<p>For binary outcome
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Y</mi><annotation encoding="application/x-tex">Y</annotation></semantics></math>,
+a logistic model with exposure
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math>
+and covariate
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Z</mi><annotation encoding="application/x-tex">Z</annotation></semantics></math>
+is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>log</mo><mfrac><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>Y</mi><mo>=</mo><mn>1</mn><mo>∣</mo><mi>X</mi><mo>,</mo><mi>Z</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mn>1</mn><mo>−</mo><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>Y</mi><mo>=</mo><mn>1</mn><mo>∣</mo><mi>X</mi><mo>,</mo><mi>Z</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac><mo>=</mo><msub><mi>β</mi><mn>0</mn></msub><mo>+</mo><msub><mi>β</mi><mn>1</mn></msub><mi>X</mi><mo>+</mo><msub><mi>β</mi><mn>2</mn></msub><mi>Z</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">\log\frac{P(Y=1\mid X,Z)}{1-P(Y=1\mid X,Z)}=\beta_0+\beta_1 X+\beta_2 Z.</annotation></semantics></math></p>
+<p>Holding
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Z</mi><annotation encoding="application/x-tex">Z</annotation></semantics></math>
+fixed, increasing binary
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math>
+from zero to one changes log odds by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>β</mi><mn>1</mn></msub><annotation encoding="application/x-tex">\beta_1</annotation></semantics></math>.
+Thus
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>exp</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>β</mi><mn>1</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\exp(\beta_1)</annotation></semantics></math>
+is the conditional OR. If an interaction
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>β</mi><mn>3</mn></msub><mi>X</mi><mi>Z</mi></mrow><annotation encoding="application/x-tex">\beta_3 XZ</annotation></semantics></math>
+is present, the conditional OR becomes
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>exp</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>β</mi><mn>1</mn></msub><mo>+</mo><msub><mi>β</mi><mn>3</mn></msub><mi>Z</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\exp(\beta_1+\beta_3 Z)</annotation></semantics></math>.
+For a continuous predictor, specify the unit: a five-unit contrast has
+OR
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>exp</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>5</mn><msub><mi>β</mi><mn>1</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\exp(5\beta_1)</annotation></semantics></math>
+in a linear logit model. Adjusted estimates require careful comparison
+of covariates, outcome definitions, and target contrasts across
+studies.</p>
+<h2 id="noncollapsibility-is-not-confounding">6.6 Noncollapsibility is
+not confounding</h2>
+<p>Suppose treatment is randomized equally across two equally prevalent
+prognostic strata. Control risks are 0.10 and 0.60, and the conditional
+OR is 2 in both strata. Treatment risks are 0.1818 and 0.75. The
+marginal control risk is 0.35 and treatment risk is 0.4659. The marginal
+OR is approximately 1.62, despite no treatment imbalance across strata.
+The conditional and marginal ORs differ because odds are nonlinear. This
+is noncollapsibility, not evidence of confounding. Do not pool
+conditional and marginal estimates indiscriminately. Standardization of
+predicted risks can target a marginal contrast when the model and target
+population are appropriate.</p>
+<h2 id="logarithms-and-sampling-variance">6.7 Logarithms and sampling
+variance</h2>
+<p>Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mo>log</mo><mrow><mo stretchy="true" form="prefix">(</mo><mover><mrow><mi>O</mi><mi>R</mi></mrow><mo accent="true">̂</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">y=\log(\widehat{OR})</annotation></semantics></math>.
+Reciprocal ORs have opposite log values:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>log</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0.6931</mn></mrow><annotation encoding="application/x-tex">\log(2)=0.6931</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>log</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.5</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>−</mi><mn>0.6931</mn></mrow><annotation encoding="application/x-tex">\log(0.5)=-0.6931</annotation></semantics></math>.
+The log scale has null zero and permits approximate normal
+inference.</p>
+<p>For an independent binomial group of size
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><mover><mi>p</mi><mo accent="true">̂</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mi>n</mi></mrow><annotation encoding="application/x-tex">\operatorname{Var}(\hat p)=p(1-p)/n</annotation></semantics></math>.
+Define
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>p</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mo>log</mo><mrow><mo stretchy="true" form="prefix">[</mo><mi>p</mi><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">h(p)=\log[p/(1-p)]</annotation></semantics></math>.
+Differentiating gives</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>p</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mn>1</mn><mi>p</mi></mfrac><mo>+</mo><mfrac><mn>1</mn><mrow><mn>1</mn><mo>−</mo><mi>p</mi></mrow></mfrac><mo>=</mo><mfrac><mn>1</mn><mrow><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">h&#39;(p)=\frac1p+\frac1{1-p}=\frac1{p(1-p)}.</annotation></semantics></math></p>
+<p>The first-order delta method gives</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Var</mo><mrow><mo stretchy="true" form="prefix">[</mo><mi>h</mi><mrow><mo stretchy="true" form="prefix">(</mo><mover><mi>p</mi><mo accent="true">̂</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow><mo>≈</mo><msup><mrow><mo stretchy="true" form="prefix">[</mo><mi>h</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>p</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow><mn>2</mn></msup><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><mover><mi>p</mi><mo accent="true">̂</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mn>1</mn><mrow><mi>n</mi><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">\operatorname{Var}[h(\hat p)]\approx [h&#39;(p)]^2\operatorname{Var}(\hat p)=\frac1{np(1-p)}.</annotation></semantics></math></p>
+<p>Substitute
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>p</mi><mo accent="true">̂</mo></mover><mo>=</mo><mi>a</mi><mi>/</mi><mi>n</mi></mrow><annotation encoding="application/x-tex">\hat p=a/n</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mi>a</mi><mo>+</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">n=a+b</annotation></semantics></math>
+to obtain
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mo>+</mo><mi>b</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mi>b</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>1</mn><mi>/</mi><mi>a</mi><mo>+</mo><mn>1</mn><mi>/</mi><mi>b</mi></mrow><annotation encoding="application/x-tex">(a+b)/(ab)=1/a+1/b</annotation></semantics></math>.
+Independent groups contribute additive variances even though their
+logits are subtracted:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>=</mo><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>≈</mo><mfrac><mn>1</mn><mi>a</mi></mfrac><mo>+</mo><mfrac><mn>1</mn><mi>b</mi></mfrac><mo>+</mo><mfrac><mn>1</mn><mi>c</mi></mfrac><mo>+</mo><mfrac><mn>1</mn><mi>d</mi></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">v=\operatorname{Var}(y)\approx\frac1a+\frac1b+\frac1c+\frac1d.</annotation></semantics></math></p>
+<p>This is the conventional large-sample variance for an unadjusted
+independent-groups OR. It does not apply unchanged to matched, clustered
+or adjusted estimates.</p>
+<h2 id="confidence-intervals">6.8 Confidence intervals</h2>
+<p>For the cardiovascular example,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mo>log</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.5455</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>−</mi><mn>0.6061</mn></mrow><annotation encoding="application/x-tex">y=\log(0.5455)=-0.6061</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>=</mo><mn>1</mn><mi>/</mi><mn>12</mn><mo>+</mo><mn>1</mn><mi>/</mi><mn>88</mn><mo>+</mo><mn>1</mn><mi>/</mi><mn>20</mn><mo>+</mo><mn>1</mn><mi>/</mi><mn>80</mn><mo>=</mo><mn>0.1572</mn></mrow><annotation encoding="application/x-tex">v=1/12+1/88+1/20+1/80=0.1572</annotation></semantics></math>,
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mi>E</mi><mo>=</mo><mn>0.3965</mn></mrow><annotation encoding="application/x-tex">SE=0.3965</annotation></semantics></math>.
+The approximate 95% interval is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">[</mo><mo>exp</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>y</mi><mo>−</mo><mn>1.96</mn><mi>S</mi><mi>E</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mo>exp</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>y</mi><mo>+</mo><mn>1.96</mn><mi>S</mi><mi>E</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow><mo>≈</mo><mrow><mo stretchy="true" form="prefix">[</mo><mn>0.251</mn><mo>,</mo><mn>1.187</mn><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\left[\exp(y-1.96SE),\exp(y+1.96SE)\right]\approx[0.251,1.187].</annotation></semantics></math></p>
+<p>The interval includes one; the data remain compatible with no odds
+difference under the model. This does not establish equivalence.
+Repeated application of the interval procedure under its assumptions has
+approximately 95% coverage. For adjusted ORs reported with log-Wald
+confidence limits
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>,</mo><mi>U</mi></mrow><annotation encoding="application/x-tex">L,U</annotation></semantics></math>,
+recover
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mi>E</mi><mo>≈</mo><mrow><mo stretchy="true" form="prefix">[</mo><mo>log</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>U</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mo>log</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>L</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo>×</mo><mn>1.96</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">SE\approx[\log(U)-\log(L)]/(2\times1.96)</annotation></semantics></math>;
+check rounding and the original interval method.</p>
+<h2 id="sparse-data-and-zero-cells">6.9 Sparse data and zero cells</h2>
+<p>A zero cell makes the usual log OR or variance undefined. Adding 0.5
+to all four cells in a study with a zero cell is one historical
+approach, not a universal solution. It can distort estimates, especially
+with unequal group sizes. Double-zero event studies provide no direct
+within-study odds contrast under the usual conditional approach. Exact
+conditional methods, Mantel-Haenszel approaches, penalized logistic
+regression and suitable likelihood-based models may be alternatives,
+depending on design and estimand. Prespecify the method and perform
+sensitivity analyses; never silently delete studies.</p>
+<h2 id="synthesis-of-independent-studies">6.10 Synthesis of independent
+studies</h2>
+<p>Consider three hypothetical prevention trials with event/non-event
+counts A (12,88;20,80), B (18,132;30,120), C (25,175;35,165). Compute
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>i</mi></msub><mo>=</mo><mo>log</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>O</mi><msub><mi>R</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">y_i=\log(OR_i)</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mi>i</mi></msub><annotation encoding="application/x-tex">v_i</annotation></semantics></math>
+as above. Under a common-effect model,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mi>i</mi></msub><mo>=</mo><mn>1</mn><mi>/</mi><msub><mi>v</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">w_i=1/v_i</annotation></semantics></math>
+and</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>μ</mi><mo accent="true">̂</mo></mover><mo>=</mo><mfrac><mrow><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>w</mi><mi>i</mi></msub><msub><mi>y</mi><mi>i</mi></msub></mrow><mrow><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>w</mi><mi>i</mi></msub></mrow></mfrac><mo>,</mo><mspace width="2.0em"></mspace><mi>S</mi><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><mover><mi>μ</mi><mo accent="true">̂</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msqrt><mrow><mn>1</mn><mi>/</mi><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>w</mi><mi>i</mi></msub></mrow></msqrt><mi>.</mi></mrow><annotation encoding="application/x-tex">\hat\mu=\frac{\sum_i w_i y_i}{\sum_i w_i},\qquad SE(\hat\mu)=\sqrt{1/\sum_i w_i}.</annotation></semantics></math></p>
+<p>Back-transform the estimate and confidence limits. The common-effect
+assumption is substantive, not a consequence of a nonsignificant
+heterogeneity test. Mantel-Haenszel and other pooling approaches need
+not yield identical estimates.</p>
+<figure>
+<img src="figures/ch06-forest.png"
+alt="Common-effect synthesis of hypothetical odds ratios." />
+<figcaption aria-hidden="true">Common-effect synthesis of hypothetical
+odds ratios.</figcaption>
+</figure>
+<h2 id="implementation-in-r">6.11 Implementation in R</h2>
+<p>The companion CSV includes raw counts and calculated log ORs and
+standard errors. Run the following in the project directory.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>s <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">&quot;chapter-06-studies.csv&quot;</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>s<span class="sc">$</span>yi <span class="ot">&lt;-</span> <span class="fu">with</span>(s, <span class="fu">log</span>(a<span class="sc">*</span>d<span class="sc">/</span>(b<span class="sc">*</span>c)))</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>s<span class="sc">$</span>vi <span class="ot">&lt;-</span> <span class="fu">with</span>(s, <span class="dv">1</span><span class="sc">/</span>a<span class="sc">+</span><span class="dv">1</span><span class="sc">/</span>b<span class="sc">+</span><span class="dv">1</span><span class="sc">/</span>c<span class="sc">+</span><span class="dv">1</span><span class="sc">/</span>d)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>w <span class="ot">&lt;-</span> <span class="dv">1</span><span class="sc">/</span>s<span class="sc">$</span>vi</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>mu <span class="ot">&lt;-</span> <span class="fu">weighted.mean</span>(s<span class="sc">$</span>yi,w)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>se <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(<span class="dv">1</span><span class="sc">/</span><span class="fu">sum</span>(w))</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="fu">exp</span>(mu <span class="sc">+</span> <span class="fu">c</span>(<span class="dv">0</span>,<span class="sc">-</span><span class="fl">1.96</span>,<span class="fl">1.96</span>)<span class="sc">*</span>se)</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Optional: install.packages(&quot;metafor&quot;)</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="co"># metafor::rma(yi=yi, vi=vi, data=s, method=&quot;FE&quot;)</span></span></code></pre></div>
+<p>For a fitted logistic model in R, use
+<code>glm(y ~ exposure + age, family=binomial(), data=dat)</code> and
+exponentiate the relevant coefficient. Here <code>dat</code> denotes a
+separate individual-level dataset; the study-level CSV is not
+appropriate for this model.</p>
+<h2 id="implementation-in-jasp">6.12 Implementation in JASP</h2>
+<p><strong>Ready-to-import teaching data.</strong> <a
+href="jasp-chapter-06.csv">jasp-chapter-06.csv</a>. Use study as nominal
+labels, yi as the analysis-scale effect and sei as its standard error;
+vi is the variance, not the SE. Compare with the <a
+href="jasp-reference-results.csv">independently calculated reference
+results</a>. These are prepared inputs, not JASP-verified output.</p>
+<p>Import the companion CSV. In a classical meta-analysis workflow,
+select <code>yi</code> as the effect estimate and <code>sei</code> as
+its standard error (not its variance). Select a common/fixed-effect
+model for comparison with the manual calculation. Interpret the output
+on the log scale unless an explicit exponentiation option is selected.
+For logistic regression use individual-level binary outcomes and
+predictors, and request odds ratios if supported. Menu names and options
+vary by version; this workflow is conceptual and has not been tested in
+JASP here.</p>
+<h2 id="interactive-laboratory">6.13 Interactive laboratory</h2>
+<p>Open the <a href="lab-06.html">Odds Ratio Explorer</a>. Hold OR
+constant at two while increasing baseline risk. Record the implied RR
+and risk difference. Then change OR to 0.5 and explain the direction of
+the association. Why does a constant OR not imply a constant number of
+events prevented?</p>
+<h2 id="integrated-type-1-diabetes-case-study">6.14 Integrated type 1
+diabetes case study</h2>
+<p>A hypothetical cohort records cardiovascular events in 40 of 1,000
+adults with type 1 diabetes and 20 of 1,000 comparison adults over the
+same follow-up period. RR = 2, OR = (40×980)/(960×20) = 2.042, and RD =
+0.02. The OR is close to RR because both risks are small. Age, smoking
+and other confounders may affect the association. An adjusted
+conditional OR should not be described as a causal risk ratio. Extract
+follow-up duration, outcome definition, adjustment variables, effect
+scale, uncertainty, and overlap of cohorts before synthesis.</p>
+<h2 id="reporting-and-common-mistakes">6.15 Reporting and common
+mistakes</h2>
+<p>Report the reference group, event definition, follow-up where
+relevant, estimate, confidence interval, and adjustment set. Say “the
+odds were 45% lower” rather than “45% less likely” for OR 0.55. Avoid
+interpreting a confidence interval as the probability that the parameter
+lies within it. Do not use raw ORs with log-scale standard errors.
+Distinguish a prognostic association from a causal treatment
+contrast.</p>
+<h2 id="exercises">6.16 Exercises</h2>
+<ol type="1">
+<li>Convert risk 0.30 to odds and odds 3 to risk.</li>
+<li>Calculate OR, RR and RD for 15/100 versus 25/100.</li>
+<li>Reverse the groups in Exercise 2. What happens to OR?</li>
+<li>With OR 2 and baseline risk 0.20, calculate exposed risk and
+RR.</li>
+<li>Repeat Exercise 4 with baseline risk 0.60 and compare.</li>
+<li>Explain why case-control sample disease proportions do not estimate
+population risks.</li>
+<li>Interpret a logistic coefficient of 0.4 for a one-unit
+increase.</li>
+<li>Derive the delta-method variance for one group log odds.</li>
+<li>Calculate the approximate 95% OR interval for Exercise 2.</li>
+<li>Explain why a zero cell creates difficulties and propose a
+sensitivity analysis.</li>
+<li>Use the CSV to reproduce the common-effect synthesis.</li>
+<li>Explain noncollapsibility using the two-stratum example.</li>
+</ol>
+<h2 id="summary-and-suggested-readings">6.17 Summary and suggested
+readings</h2>
+<p>Odds ratios compare odds rather than probabilities. Their
+cross-product symmetry and log-scale properties make them useful in
+epidemiology and evidence synthesis. Interpretation depends on design,
+baseline risk, adjustment and target estimand. The next chapter examines
+absolute measures of effect.</p>
+<ul>
+<li>Agresti, A. (2013). <em>Categorical Data Analysis</em>, 3rd
+ed. Wiley.</li>
+<li>Borenstein, M., Hedges, L. V., Higgins, J. P. T., &amp; Rothstein,
+H. R. (2009). <em>Introduction to Meta-Analysis</em>. Wiley.</li>
+<li>Rothman, K. J., Greenland, S., &amp; Lash, T. L. (2008). <em>Modern
+Epidemiology</em>, 3rd ed. Lippincott Williams &amp; Wilkins.</li>
+<li>Cochrane Handbook for Systematic Reviews of Interventions, Chapter
+6: Choosing effect measures and computing estimates of effect.</li>
+</ul>
+<h2 id="advanced-study-and-research-laboratory">Advanced study and
+research laboratory</h2>
+<h3
+id="mathematical-insight-logistic-regression-and-noncollapsibility">Mathematical
+insight: logistic regression and noncollapsibility</h3>
+<p>A logistic model writes
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>log</mo><mrow><mo stretchy="true" form="prefix">[</mo><mi>p</mi><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><mi>α</mi><mo>+</mo><mi>β</mi><mi>x</mi></mrow><annotation encoding="application/x-tex">\log[p/(1-p)]=\alpha+\beta x</annotation></semantics></math>.
+For binary exposure x, subtracting the two log odds gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math>,
+hence
+OR=<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>e</mi><mi>β</mi></msup><annotation encoding="application/x-tex">e^\beta</annotation></semantics></math>.
+For a covariate-adjusted model, this is a conditional OR at fixed
+covariate values (assuming no interaction).</p>
+<p>Consider two equally common strata with control risks .10 and .50.
+Suppose treatment is randomized independently of stratum and the
+conditional OR is 2 in each stratum. The treated risks are
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>.1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mn>.1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>.1818</mn></mrow><annotation encoding="application/x-tex">2(.1)/(1+.1)=.1818</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>.5</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mn>.5</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>.6667</mn></mrow><annotation encoding="application/x-tex">2(.5)/(1+.5)=.6667</annotation></semantics></math>.
+Marginal risks are .30 and .42424. The marginal OR is approximately
+1.719, not 2, despite no confounding. This is noncollapsibility:
+conditional and marginal odds ratios can differ simply because they
+target different quantities.</p>
+<figure>
+<img src="figures/expanded-06.png"
+alt="A fixed odds ratio implies different risk ratios at different reference risks." />
+<figcaption aria-hidden="true">A fixed odds ratio implies different risk
+ratios at different reference risks.</figcaption>
+</figure>
+<h3 id="case-control-sampling-derivation">Case-control sampling
+derivation</h3>
+<p>If cases are sampled with probability
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mn>1</mn></msub><annotation encoding="application/x-tex">s_1</annotation></semantics></math>
+and noncases with probability
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mn>0</mn></msub><annotation encoding="application/x-tex">s_0</annotation></semantics></math>,
+independently of exposure within outcome strata, expected cell counts
+become
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mn>1</mn></msub><mi>a</mi><mo>,</mo><msub><mi>s</mi><mn>0</mn></msub><mi>b</mi><mo>,</mo><msub><mi>s</mi><mn>1</mn></msub><mi>c</mi><mo>,</mo><msub><mi>s</mi><mn>0</mn></msub><mi>d</mi></mrow><annotation encoding="application/x-tex">s_1a,s_0b,s_1c,s_0d</annotation></semantics></math>.
+The cross-product ratio cancels both sampling factors. This explains the
+usefulness of the OR under conventional case-control sampling; the
+finite-sample estimate still varies. Incidence-density sampling has a
+different interpretation and may estimate a rate ratio.</p>
+<h3 id="guided-computation">Guided computation</h3>
+<p>In R use
+<code>glm(event ~ exposure + stratum, family=binomial(), data=dat)</code>
+on individual-level data; exponentiate the exposure coefficient. In JASP
+use binary logistic regression with event as outcome and exposure and
+stratum as predictors; verify the reference categories and request odds
+ratios. Compare with the unadjusted model rather than interpreting their
+difference as proof of confounding.</p>
+<p><strong>Practice:</strong> Derive the OR-to-RR conversion; compute
+the marginal OR above; explain why adjustment sets matter in
+pooling.</p>
+<p><a href="binary-survival-lab.html">Interactive binary and survival
+laboratory</a></p>
+<h2 id="linked-scholarly-readings">Linked scholarly readings</h2>
+<p>For further study: <span class="citation"
+data-cites="agresti2013 borenstein2009 rothman2008 cochrane2019">(Agresti
+2013; Borenstein et al. 2009; Rothman, Greenland, and Lash 2008; Higgins
+et al. 2019)</span>.</p>
+<h2 id="research-transfer-assessment">Research transfer assessment</h2>
+<p><strong>Odds ratio.</strong> Using the same counts, compute OR.</p>
+<p>Explain the assumptions, identify the analysis scale and describe one
+circumstance in which the calculation would be misleading.</p>
+<div class="page-nav"><a href="chapter-05.html">← Previous</a><a href="chapter-07.html">Next →</a></div><footer>Abraham Ayebo · Meta-Analysis Made Practical, Volume I · Reader review edition</footer></main></body></html>

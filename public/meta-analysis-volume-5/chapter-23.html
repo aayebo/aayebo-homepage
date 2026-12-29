@@ -1,0 +1,2063 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Chapter 23. Health and Behavioral Sciences Capstone: Psychosocial Pathways | Meta-Analysis Made Practical</title><link rel="stylesheet" href="book.css"></head><body><a class="skip" href="#content">Skip to content</a><aside><a class="brand" href="index.html">Meta-Analysis Made Practical<span>Volume V · Meta-Analytic Structural Equation Modeling</span></a><nav aria-label="Book contents"><section><h2>Start</h2><a href="index.html">Preface</a><a href="contents.html">Table of contents</a><a href="copyright.html">Publication information</a><a href="notation.html">Notation and abbreviations</a><a href="acknowledgments.html">Acknowledgments</a><a href="series.html">About the series</a></section><section><h2>Foundations of Structural Equation Modeling</h2><a href="part-1.html">Part introduction</a><a href="chapter-01.html">1. From Meta-Analysis to Structural Equation Modeling</a><a href="chapter-02.html">2. Correlation, Covariance and Matrix Algebra</a><a href="chapter-03.html">3. Path Analysis and Recursive Structural Models</a><a href="chapter-04.html">4. Latent Variables and Confirmatory Factor Analysis</a><a href="chapter-05.html">5. Identification, Estimation and Model Fit</a></section><section><h2>Synthesizing Correlation and Covariance Matrices</h2><a href="part-2.html">Part introduction</a><a href="chapter-06.html">6. Systematic Review and Data Extraction for MASEM</a><a href="chapter-07.html">7. Correlation Effect Sizes and Sampling Distributions</a><a href="chapter-08.html">8. Dependence Among Correlations</a><a href="chapter-09.html">9. Common-Effect Multivariate Meta-Analysis</a><a href="chapter-10.html">10. Random-Effects Multivariate Meta-Analysis and Missing Matrices</a></section><section><h2>Two-Stage and One-Stage MASEM</h2><a href="part-3.html">Part introduction</a><a href="chapter-11.html">11. Two-Stage MASEM: Stage 1, Common-Effect Synthesis</a><a href="chapter-12.html">12. Two-Stage MASEM: Stage 1, Random-Effects Synthesis</a><a href="chapter-13.html">13. Two-Stage MASEM: Stage 2, Structural Model Fitting</a><a href="chapter-14.html">14. One-Stage Meta-Analytic Structural Equation Modeling</a><a href="chapter-15.html">15. Comparing MASEM Estimators and Model Specifications</a></section><section><h2>Advanced Models and Robustness</h2><a href="part-4.html">Part introduction</a><a href="chapter-16.html">16. Meta-Analytic Mediation and Indirect Effects</a><a href="chapter-17.html">17. Moderation and Subgroup MASEM</a><a href="chapter-18.html">18. Meta-Analytic Factor Analysis and Measurement Invariance</a><a href="chapter-19.html">19. Multilevel Evidence, Overlapping Samples and Complex Dependence</a><a href="chapter-20.html">20. Model Diagnostics, Bias and Sensitivity Analysis</a></section><section><h2>Research Workflows and Reproducible Capstones</h2><a href="part-5.html">Part introduction</a><a href="chapter-21.html">21. Bayesian MASEM and Prior Sensitivity</a><a href="chapter-22.html">22. Educational Research Capstone: Motivation and Achievement</a><a href="chapter-23.html" aria-current="page">23. Health and Behavioral Sciences Capstone: Psychosocial Pathways</a><a href="chapter-24.html">24. Reporting, Reproducibility and Independent Research Projects</a></section><section><h2>Appendices</h2><a href="appendix-a.html">A. Matrix Algebra and Probability Reference</a><a href="appendix-b.html">B. SEM Notation, Identification and Fit</a><a href="appendix-c.html">C. Correlation Extraction and Harmonization Templates</a><a href="appendix-d.html">D. R, lavaan, OpenMx and metaSEM Setup</a><a href="appendix-e.html">E. Sampling Covariance and Simulation Reference</a><a href="appendix-f.html">F. TSSEM and One-Stage Modeling Workflow Recipes</a><a href="appendix-g.html">Appendix G: Bayesian and Sensitivity-Analysis Reference</a><a href="appendix-h.html">H. Reproducibility, Glossary and Reporting Checklist</a></section><section><h2>Resources</h2><a href="laboratories.html">Laboratory and resource directory</a><a href="glossary.html">Glossary</a><a href="references.html">Consolidated references</a><a href="subject-index.html">Subject index</a><a href="about-author.html">About the author</a></section></nav></aside><main id="content"><h1
+id="chapter-23.-health-and-behavioral-sciences-capstone-psychosocial-pathways">Chapter
+23. Health and Behavioral Sciences Capstone: Psychosocial Pathways</h1>
+<p>A researcher studying psychosocial well-being may have a plausible
+theory about the relationships among perceived stress, social support,
+coping and psychological distress. However, primary studies frequently
+measure only part of this theoretical system. Some report stress and
+distress but not support; others report the measures but withhold one or
+more correlations. Studies differ in participant characteristics,
+context and measurement instruments. A meta-analysis that pools each
+pair separately without attending to these differences may produce a
+matrix that represents no coherent population. This capstone
+demonstrates how to formulate, estimate and scrutinize a multivariate
+synthesis of the four constructs while retaining partially reported
+studies.</p>
+<p>The entire example is fictional. No patient records,
+participant-level observations, published empirical correlations,
+diagnoses or clinical intervention outcomes are used. All 72 study
+records, sample sizes, group labels, study mean ages, correlation
+summaries and missingness patterns were created for teaching. The
+results are not evidence about mental health or recommendations for
+care. The structural paths are standardized statistical associations,
+not identified causal effects.</p>
+<p>The study-level model in this chapter permits incomplete moment
+vectors, a binary study setting covariate, and a continuous study mean
+age covariate. We calculate partial regression and indirect associations
+at representative mean matrices, compare competing restrictions, assess
+missing-moment assumptions, and examine how residual dependence can
+change the decomposition without changing the observed correlation
+matrix. This last step is particularly important: an apparently strong
+indirect association may be a consequence of an untestable structural
+assumption. The calculations are deliberately auditable using a
+known-covariance Gaussian summary benchmark, rather than claims of
+equivalence to a particular MASEM software implementation.</p>
+<h2 id="learning-objectives">Learning objectives</h2>
+<ol type="1">
+<li>Translate a psychosocial framework into a four-construct association
+model with correlated predictors.</li>
+<li>Harmonize scale directions, distinguish missing correlations from
+zero correlations, and document study-level covariates.</li>
+<li>Fit multivariate GLS using only the observed coordinates of each
+study and full within-study covariance.</li>
+<li>Compare unadjusted, covariate-adjusted and complete-case syntheses
+and distinguish study-level contrasts from individual-level
+effects.</li>
+<li>Derive simultaneous regression paths, conditional total and indirect
+associations, and their joint uncertainty.</li>
+<li>Fit structural restrictions at common covariate values, using the
+covariance of the anchor estimates and profiling the nuisance age
+slope.</li>
+<li>Distinguish uncertainty under an assumed reporting model from
+sensitivity to unidentified missing moments and residual
+confounding.</li>
+<li>Reproduce the analysis from the data ledger and communicate results
+without clinical or causal overstatement.</li>
+</ol>
+<h2 id="define-the-constructs-and-the-target">23.1 Define the constructs
+and the target</h2>
+<h3 id="a-four-construct-association-framework">A four-construct
+association framework</h3>
+<p>Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math>
+denote perceived stress,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>
+perceived social support,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>
+adaptive coping, and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Y</mi><annotation encoding="application/x-tex">Y</annotation></semantics></math>
+psychological distress. The direction of each standardized variable is
+an essential part of its definition. Larger values indicate more of the
+named construct. For example, a score that increases with social
+isolation is reversed only if its measurement content is defensibly
+aligned with perceived support. A reverse sign cannot turn a measure of
+social contact frequency into a measure of perceived support, or a
+measure of distress into a diagnosis.</p>
+<p>Consider the following standardized linear representation:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>=</mo><msub><mi>a</mi><mi>X</mi></msub><mi>X</mi><mo>+</mo><msub><mi>a</mi><mi>S</mi></msub><mi>S</mi><mo>+</mo><msub><mi>ε</mi><mi>M</mi></msub><mo>,</mo></mrow><annotation encoding="application/x-tex">
+M=a_X X+a_S S+\varepsilon_M,
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Y</mi><mo>=</mo><msub><mi>c</mi><mi>X</mi></msub><mi>X</mi><mo>+</mo><msub><mi>c</mi><mi>S</mi></msub><mi>S</mi><mo>+</mo><mi>b</mi><mi>M</mi><mo>+</mo><msub><mi>ε</mi><mi>Y</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+Y=c_X X+c_S S+bM+\varepsilon_Y.
+</annotation></semantics></math></p>
+<p>The exogenous predictors have unit variances and correlation
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mo>Cor</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>X</mi><mo>,</mo><mi>S</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">r=\operatorname{Cor}(X,S)</annotation></semantics></math>.
+Initially the disturbance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ε</mi><mi>M</mi></msub><annotation encoding="application/x-tex">\varepsilon_M</annotation></semantics></math>
+is uncorrelated with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>,</mo><mi>S</mi></mrow><annotation encoding="application/x-tex">X,S</annotation></semantics></math>,
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ε</mi><mi>Y</mi></msub><annotation encoding="application/x-tex">\varepsilon_Y</annotation></semantics></math>
+is uncorrelated with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>,</mo><mi>S</mi><mo>,</mo><mi>M</mi></mrow><annotation encoding="application/x-tex">X,S,M</annotation></semantics></math>.
+These are the conditions of a sequential regression representation. They
+are not established by observing correlations. Later we relax the
+condition of zero residual dependence and examine how much the
+structural decomposition can change.</p>
+<p>In this model
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>a</mi><mi>X</mi></msub><annotation encoding="application/x-tex">a_X</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>a</mi><mi>S</mi></msub><annotation encoding="application/x-tex">a_S</annotation></semantics></math>
+are partial regression associations with coping,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>
+is the association of coping with distress after adjustment for both
+exogenous predictors, and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mi>X</mi></msub><mo>,</mo><msub><mi>c</mi><mi>S</mi></msub></mrow><annotation encoding="application/x-tex">c_X,c_S</annotation></semantics></math>
+are the corresponding direct regression associations. Define</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>I</mi><mi>X</mi></msub><mo>=</mo><msub><mi>a</mi><mi>X</mi></msub><mi>b</mi><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>I</mi><mi>S</mi></msub><mo>=</mo><msub><mi>a</mi><mi>S</mi></msub><mi>b</mi><mo>,</mo></mrow><annotation encoding="application/x-tex">
+I_X=a_Xb,\qquad I_S=a_Sb,
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mi>X</mi></msub><mo>=</mo><msub><mi>c</mi><mi>X</mi></msub><mo>+</mo><msub><mi>I</mi><mi>X</mi></msub><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>D</mi><mi>S</mi></msub><mo>=</mo><msub><mi>c</mi><mi>S</mi></msub><mo>+</mo><msub><mi>I</mi><mi>S</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+D_X=c_X+I_X,\qquad D_S=c_S+I_S.
+</annotation></semantics></math></p>
+<p>The products are indirect associations within the chosen
+representation. The quantities
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mi>X</mi></msub><mo>,</mo><msub><mi>D</mi><mi>S</mi></msub></mrow><annotation encoding="application/x-tex">D_X,D_S</annotation></semantics></math>
+are the coefficients of the regression of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Y</mi><annotation encoding="application/x-tex">Y</annotation></semantics></math>
+on the two correlated predictors, omitting
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>.
+They are not necessarily the zero-order correlations of the predictors
+with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Y</mi><annotation encoding="application/x-tex">Y</annotation></semantics></math>.
+They are not the effects of intervening on stress or support.</p>
+<p>The six free mean-model parameters
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>,</mo><msub><mi>a</mi><mi>X</mi></msub><mo>,</mo><msub><mi>a</mi><mi>S</mi></msub><mo>,</mo><mi>b</mi><mo>,</mo><msub><mi>c</mi><mi>X</mi></msub><mo>,</mo><msub><mi>c</mi><mi>S</mi></msub></mrow><annotation encoding="application/x-tex">r,a_X,a_S,b,c_X,c_S</annotation></semantics></math>
+can reproduce all six off-diagonal correlations of a positive definite
+four-variable correlation matrix. Thus the unconstrained anchor model is
+saturated. Fit indices alone cannot corroborate the proposed direction
+of the relationships. The diagram is a convenient organizing framework;
+alternative orderings and latent common causes may generate exactly the
+same covariance matrix.</p>
+<h3 id="study-level-covariates-and-the-anchor-estimand">Study-level
+covariates and the anchor estimand</h3>
+<p>The artificial studies have a setting label
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">g=0</annotation></semantics></math>
+for community-based research and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">g=1</annotation></semantics></math>
+for outpatient-based research. The labels describe fictional recruitment
+contexts, not categories of participant illness. The second covariate is
+the average age in years within a study, centered at 40 and scaled in
+decades:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>z</mi><mi>i</mi></msub><mo>=</mo><mfrac><mrow><msub><mover><mtext mathvariant="normal">age</mtext><mo accent="true">¯</mo></mover><mi>i</mi></msub><mo>−</mo><mn>40</mn></mrow><mn>10</mn></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+z_i=\frac{\overline{\text{age}}_i-40}{10}.
+</annotation></semantics></math></p>
+<p>A change of one unit in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>
+corresponds to a ten-year difference in the mean age of a study. It is
+not the effect of aging an individual by ten years. In a real review,
+participant-level age variation and study-level mean age would require
+different data and models. Their associations may even have opposite
+directions, so neither the context contrast nor the age coefficient is
+interpreted as an individual-level modifier.</p>
+<p>We focus on the structural association at the conditional mean
+correlation vector at a specified setting and study mean age. The
+primary anchor is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">z=0</annotation></semantics></math>,
+or a study mean age of 40 years, which lies within the observed age
+ranges of both settings. Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>I</mi><mi>X</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>g</mi><mo>,</mo><mi>z</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">I_X(g,z)</annotation></semantics></math>
+denote the stress product at this matrix and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>I</mi><mi>S</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>g</mi><mo>,</mo><mi>z</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">I_S(g,z)</annotation></semantics></math>
+the support product. Primary contextual contrasts are</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Δ</mi><mi>X</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>z</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mi>I</mi><mi>X</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mi>z</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><msub><mi>I</mi><mi>X</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mi>z</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>Δ</mi><mi>S</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>z</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mi>I</mi><mi>S</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mi>z</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><msub><mi>I</mi><mi>S</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mi>z</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\Delta_X(z)=I_X(1,z)-I_X(0,z),\qquad
+\Delta_S(z)=I_S(1,z)-I_S(0,z).
+</annotation></semantics></math></p>
+<p>They are differences in representative structural associations at the
+same study mean age. They are not treatment effects, not a difference
+caused by setting, and not the average of study-specific pathway
+products. A product obtained from a mean correlation matrix generally
+differs from a mean taken over products from underlying study
+matrices.</p>
+<table>
+<caption>Table 23.1. Distinct targets in the psychosocial
+capstone.</caption>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Target</th>
+<th style="text-align: left;">Definition</th>
+<th style="text-align: left;">Interpretation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Conditional mean moments</td>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>g</mi><mo>,</mo><mi>z</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">r(g,z)</annotation></semantics></math></td>
+<td style="text-align: left;">Representative vector at setting and
+age</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Stress product</td>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>I</mi><mi>X</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>g</mi><mo>,</mo><mi>z</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mi>a</mi><mi>X</mi></msub><mi>b</mi></mrow><annotation encoding="application/x-tex">I_X(g,z)=a_Xb</annotation></semantics></math></td>
+<td style="text-align: left;">Statistical indirect association</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Support product</td>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>I</mi><mi>S</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>g</mi><mo>,</mo><mi>z</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mi>a</mi><mi>S</mi></msub><mi>b</mi></mrow><annotation encoding="application/x-tex">I_S(g,z)=a_Sb</annotation></semantics></math></td>
+<td style="text-align: left;">Statistical indirect association</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Contextual contrast</td>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>I</mi><mi>j</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><msub><mi>I</mi><mi>j</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">I_j(1,0)-I_j(0,0)</annotation></semantics></math></td>
+<td style="text-align: left;">At the same study mean age</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Total regression association</td>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mi>j</mi></msub><mo>=</mo><msub><mi>c</mi><mi>j</mi></msub><mo>+</mo><msub><mi>I</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">D_j=c_j+I_j</annotation></semantics></math></td>
+<td style="text-align: left;">Conditional on the other predictor</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Residual sensitivity</td>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>I</mi><mi>j</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>ρ</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">I_j(\rho)</annotation></semantics></math></td>
+<td style="text-align: left;">Alternative observationally equivalent
+decomposition</td>
+</tr>
+</tbody>
+</table>
+<h2 id="from-a-review-protocol-to-observed-coordinates">23.2 From a
+review protocol to observed coordinates</h2>
+<h3 id="eligibility-and-harmonization">Eligibility and
+harmonization</h3>
+<p>A genuine review must prespecify population criteria, acceptable
+designs, the definition and direction of each measure, permitted
+correlation estimators, and how each study-level covariate is extracted.
+For this didactic review assume that all 72 independent fictional
+studies meet a common protocol and that duplicate reports have already
+been resolved. Unlike Chapter 22, the main methodological challenge is
+incomplete reporting within eligible studies, not the initial exclusion
+counts.</p>
+<p>A real protocol might permit a validated measure of perceived
+distress while distinguishing distress from a diagnostic classification.
+It should document whether age was calculated on all recruited
+participants or the analyzed subgroup. A correlation between
+residualized scores should not be combined with a zero-order correlation
+unless a scientifically justified common estimand has been established.
+Even after harmonizing directions, a scale’s reliability, measurement
+invariance and time frame remain substantive matters.</p>
+<p>The supplied extraction ledger contains the study identifier,
+setting, mean age, analyzed sample size, original scale signs, a
+reporting-pattern label and the six reported zero-order moment
+summaries. The order of the vector is fixed:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>i</mi></msub><mo>=</mo><msubsup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>r</mi><mrow><mi>X</mi><mi>S</mi></mrow></msub><mo>,</mo><msub><mi>r</mi><mrow><mi>X</mi><mi>M</mi></mrow></msub><mo>,</mo><msub><mi>r</mi><mrow><mi>X</mi><mi>Y</mi></mrow></msub><mo>,</mo><msub><mi>r</mi><mrow><mi>S</mi><mi>M</mi></mrow></msub><mo>,</mo><msub><mi>r</mi><mrow><mi>S</mi><mi>Y</mi></mrow></msub><mo>,</mo><msub><mi>r</mi><mrow><mi>M</mi><mi>Y</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>i</mi><mi>𝖳</mi></msubsup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+y_i=(r_{XS},r_{XM},r_{XY},r_{SM},r_{SY},r_{MY})_i^{\mathsf T}.
+</annotation></semantics></math></p>
+<p>A scale multiplier
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mi>A</mi></msub><mo>∈</mo><mo stretchy="false" form="prefix">{</mo><mi>−</mi><mn>1</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">s_A\in\{-1,1\}</annotation></semantics></math>
+maps a reported variable
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>
+to the target direction. Given a Pearson correlation, the harmonized
+value is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mrow><mi>A</mi><mi>B</mi></mrow></msub><mo>=</mo><msub><mi>s</mi><mi>A</mi></msub><msub><mi>s</mi><mi>B</mi></msub><msubsup><mi>r</mi><mrow><mi>A</mi><mi>B</mi></mrow><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">w</mi></mrow></msubsup></mrow><annotation encoding="application/x-tex">r_{AB}=s_As_Br_{AB}^{\mathrm{raw}}</annotation></semantics></math>.
+When a complete sampling covariance is supplied on the original scale,
+its harmonization is not performed entry by entry using only the
+corresponding correlation signs. Define</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mi>i</mi></msub><mo>=</mo><mo>diag</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>s</mi><mi>X</mi></msub><msub><mi>s</mi><mi>S</mi></msub><mo>,</mo><msub><mi>s</mi><mi>X</mi></msub><msub><mi>s</mi><mi>M</mi></msub><mo>,</mo><msub><mi>s</mi><mi>X</mi></msub><msub><mi>s</mi><mi>Y</mi></msub><mo>,</mo><msub><mi>s</mi><mi>S</mi></msub><msub><mi>s</mi><mi>M</mi></msub><mo>,</mo><msub><mi>s</mi><mi>S</mi></msub><msub><mi>s</mi><mi>Y</mi></msub><mo>,</mo><msub><mi>s</mi><mi>M</mi></msub><msub><mi>s</mi><mi>Y</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+D_i=\operatorname{diag}(s_Xs_S,s_Xs_M,s_Xs_Y,
+s_Ss_M,s_Ss_Y,s_Ms_Y).
+</annotation></semantics></math></p>
+<p>The covariance transforms as
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mi>i</mi></msub><mo>=</mo><msub><mi>D</mi><mi>i</mi></msub><msubsup><mi>V</mi><mi>i</mi><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">w</mi></mrow></msubsup><msubsup><mi>D</mi><mi>i</mi><mi>𝖳</mi></msubsup></mrow><annotation encoding="application/x-tex">V_i=D_i V_i^{\mathrm{raw}}D_i^{\mathsf T}</annotation></semantics></math>.
+In this benchmark the covariance is already constructed on the
+harmonized scale. Apply the sign transformation to the extraction ledger
+only once. If the original data are standardized after negation, the
+correlation changes sign but its variance does not. Covariances of two
+correlations can change sign.</p>
+<h3 id="worked-example-23.1-harmonize-study-h01">Worked example 23.1:
+harmonize study H01</h3>
+<p>Study H01 has
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>330</mn></mrow><annotation encoding="application/x-tex">n=330</annotation></semantics></math>,
+setting 0 and mean age 45.6823. Its stress scale is reversed, while the
+other scales are aligned:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mi>X</mi></msub><mo>=</mo><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">s_X=-1</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mi>S</mi></msub><mo>=</mo><msub><mi>s</mi><mi>M</mi></msub><mo>=</mo><msub><mi>s</mi><mi>Y</mi></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">s_S=s_M=s_Y=1</annotation></semantics></math>.
+The raw stress-support and stress-coping correlations are 0.314196 and
+0.346536. After harmonization,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mrow><mi>X</mi><mi>S</mi></mrow></msub><mo>=</mo><mi>−</mi><mn>0.314196</mn><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>r</mi><mrow><mi>X</mi><mi>M</mi></mrow></msub><mo>=</mo><mi>−</mi><mn>0.346536</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
+r_{XS}=-0.314196,\qquad r_{XM}=-0.346536.
+</annotation></semantics></math></p>
+<p>Its
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mi>Y</mi></mrow><annotation encoding="application/x-tex">XY</annotation></semantics></math>
+correlation was not reported. Multiplying a missing value by a sign
+leaves it missing; one must not substitute zero. The entries
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mrow><mi>S</mi><mi>M</mi></mrow></msub><mo>=</mo><mn>0.514531</mn></mrow><annotation encoding="application/x-tex">r_{SM}=0.514531</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mrow><mi>S</mi><mi>Y</mi></mrow></msub><mo>=</mo><mi>−</mi><mn>0.441689</mn></mrow><annotation encoding="application/x-tex">r_{SY}=-0.441689</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mrow><mi>M</mi><mi>Y</mi></mrow></msub><mo>=</mo><mi>−</mi><mn>0.468788</mn></mrow><annotation encoding="application/x-tex">r_{MY}=-0.468788</annotation></semantics></math>
+remain unchanged. From these values alone the full four-variable matrix
+and its eigenvalues are not known. The artificial complete value is
+retained in a separately named oracle column for sensitivity exercises,
+not used in the primary observed-data estimate.</p>
+<h3 id="reporting-patterns-and-age-support">Reporting patterns and age
+support</h3>
+<p>Exactly 36 studies report all six correlations; 18 omit the three
+correlations involving
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>;
+12 omit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mi>Y</mi></mrow><annotation encoding="application/x-tex">MY</annotation></semantics></math>;
+and six omit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mi>Y</mi></mrow><annotation encoding="application/x-tex">XY</annotation></semantics></math>.
+The omissions occur in both settings. This yields 360 observed summary
+coordinates out of 432 possible, from 19,408 synthetic study
+participants in total, with study sample sizes between 101 and 448.
+There are no participant-level files.</p>
+<table>
+<caption>Table 23.2. Artificial reporting-pattern accounting.</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Reporting pattern</th>
+<th style="text-align: right;">Studies</th>
+<th style="text-align: right;">Coordinates per study</th>
+<th style="text-align: right;">Total observed</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">All six reported</td>
+<td style="text-align: right;">36</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">216</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Support block absent</td>
+<td style="text-align: right;">18</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">54</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Coping-distress absent</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">60</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Stress-distress absent</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">30</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Total</td>
+<td style="text-align: right;">72</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">360</td>
+</tr>
+</tbody>
+</table>
+<p>Within each setting the patterns were assigned by ranks of study mean
+age, not the generated effects. Specifically, the nine youngest studies
+omit the support block, the next six omit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mi>Y</mi></mrow><annotation encoding="application/x-tex">MY</annotation></semantics></math>,
+and the three oldest omit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mi>Y</mi></mrow><annotation encoding="application/x-tex">XY</annotation></semantics></math>.
+The other 18 report all six. The generator thus makes missingness
+conditional on observed design information; the primary model is aligned
+with the synthetic mechanism. In a real review, the absence of a
+correlation may reflect measurement omission, significance-dependent
+reporting, selective outcome availability, or decisions unrelated to the
+results. That mechanism cannot generally be established from the
+reported data alone.</p>
+<p>Setting 0 has mean study age 34.93 and range 25.13 to 45.68 years;
+setting 1 has mean study age 44.58 and range 34.47 to 54.94. Their
+observed overlap is therefore approximately 34.47 to 45.68, not the
+entire union of the ranges. The comparable age interval becomes narrower
+if one restricts attention to the fully reported studies. The full
+dataset permits evaluation at 40 years, but the reporting patterns can
+weaken direct information about particular mean moments in particular
+covariate regions. A fitted line extending outside a setting’s range is
+extrapolation under the assumed model, not new evidence. In planning a
+real synthesis, examine support before fitting subgroup comparisons or
+continuous moderators.</p>
+<figure>
+<img src="ch23-design.png" style="width:100.0%"
+alt="Figure 23.1. Left: four-construct association representation. Right: teal cells indicate observed moment coordinates; gold cells indicate unavailable coordinates. The white line separates the two settings." />
+<figcaption aria-hidden="true">Figure 23.1. Left: four-construct
+association representation. Right: teal cells indicate observed moment
+coordinates; gold cells indicate unavailable coordinates. The white line
+separates the two settings.</figcaption>
+</figure>
+<h2 id="the-synthetic-gaussian-moment-benchmark">23.3 The synthetic
+Gaussian moment benchmark</h2>
+<h3 id="representative-means-and-residual-covariance">Representative
+means and residual covariance</h3>
+<p>Rather than simulate actual sample correlation matrices, we generate
+raw-correlation-coordinate summaries from a controlled Gaussian model.
+This distinction matters: finite-sample Pearson correlations have
+bounded and joint nonlinear sampling distributions. The Gaussian summary
+model is a mathematical teaching approximation here; the reference
+sampling covariance and between-study covariance are known by
+construction. No artificial summary is claimed to be a sample
+correlation computed from respondent data.</p>
+<p>Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>I</mi><mn>6</mn></msub><annotation encoding="application/x-tex">I_6</annotation></semantics></math>
+denote the six-dimensional identity matrix,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>
+a sampling covariance constant, and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>
+a positive definite heterogeneity shape. The independent study model
+is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>θ</mi><mi>i</mi></msub><mo>∣</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>g</mi><mi>i</mi></msub><mo>,</mo><msub><mi>z</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>∼</mo><msub><mi>N</mi><mn>6</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>μ</mi><mi>i</mi></msub><mo>,</mo><mi>T</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>y</mi><mi>i</mi></msub><mo>∣</mo><msub><mi>θ</mi><mi>i</mi></msub><mo>∼</mo><msub><mi>N</mi><mn>6</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>θ</mi><mi>i</mi></msub><mo>,</mo><msub><mi>V</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo></mrow><annotation encoding="application/x-tex">
+\theta_i\mid(g_i,z_i)\sim N_6(\mu_i,T),\qquad
+y_i\mid\theta_i\sim N_6(\theta_i,V_i),
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>μ</mi><mi>i</mi></msub><mo>=</mo><msub><mi>β</mi><mn>0</mn></msub><mo>+</mo><msub><mi>g</mi><mi>i</mi></msub><msub><mi>β</mi><mi>g</mi></msub><mo>+</mo><msub><mi>z</mi><mi>i</mi></msub><msub><mi>β</mi><mi>z</mi></msub><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>V</mi><mi>i</mi></msub><mo>=</mo><mi>A</mi><mi>/</mi><msub><mi>n</mi><mi>i</mi></msub><mo>,</mo><mspace width="2.0em"></mspace><mi>T</mi><mo>=</mo><msup><mi>τ</mi><mn>2</mn></msup><mi>K</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\mu_i=\beta_0+g_i\beta_g+z_i\beta_z,\qquad
+V_i=A/n_i,\qquad T=\tau^2K.
+</annotation></semantics></math></p>
+<p>Here each
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math>
+is a six-vector. The two setting-specific means at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">z=0</annotation></semantics></math>
+were constructed from structural models with paths
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>.29</mn><mo>,</mo><mn>.36</mn><mo>,</mo><mi>−</mi><mn>.38</mn><mo>,</mo><mn>.30</mn><mo>,</mo><mi>−</mi><mn>.12</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(-.29,.36,-.38,.30,-.12)</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>.34</mn><mo>,</mo><mn>.40</mn><mo>,</mo><mi>−</mi><mn>.46</mn><mo>,</mo><mn>.28</mn><mo>,</mo><mi>−</mi><mn>.10</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(-.34,.40,-.46,.28,-.10)</annotation></semantics></math>
+for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>a</mi><mi>X</mi></msub><mo>,</mo><msub><mi>a</mi><mi>S</mi></msub><mo>,</mo><mi>b</mi><mo>,</mo><msub><mi>c</mi><mi>X</mi></msub><mo>,</mo><msub><mi>c</mi><mi>S</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(a_X,a_S,b,c_X,c_S)</annotation></semantics></math>,
+and stress-support correlations
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>.26</mn></mrow><annotation encoding="application/x-tex">-.26</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>.20</mn></mrow><annotation encoding="application/x-tex">-.20</annotation></semantics></math>.
+The common moment slope per decade is
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>β</mi><mi>z</mi></msub><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>.025</mn><mo>,</mo><mn>.035</mn><mo>,</mo><mn>.04</mn><mo>,</mo><mi>−</mi><mn>.035</mn><mo>,</mo><mi>−</mi><mn>.025</mn><mo>,</mo><mn>.025</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>𝖳</mi></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\beta_z=(.025,.035,.04,-.035,-.025,.025)^{\mathsf T}.
+</annotation></semantics></math></p>
+<p>Thus the linearity assumption applies to correlation coordinates, not
+to each transformed path product. All realized complete vectors are
+positive definite, with smallest individual observed-matrix eigenvalue
+0.1713. Gaussian moment distributions themselves are not supported only
+on the admissible correlation region; one must check each realized
+vector and the fitted anchors rather than infer admissibility from a
+Gaussian likelihood.</p>
+<p>The heterogeneity scale is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mo>=</mo><mn>.048</mn></mrow><annotation encoding="application/x-tex">\tau=.048</annotation></semantics></math>
+with known shape</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>=</mo><mn>.75</mn><msub><mi>I</mi><mn>6</mn></msub><mo>+</mo><mn>.25</mn><mi>v</mi><msup><mi>v</mi><mi>𝖳</mi></msup><mo>,</mo><mspace width="2.0em"></mspace><mi>v</mi><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mi>−</mi><mn>1</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>1</mn><mo>,</mo><mi>−</mi><mn>1</mn><mo>,</mo><mi>−</mi><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>𝖳</mi></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+K=.75I_6+.25vv^{\mathsf T},\qquad
+v=(1,-1,1,1,-1,-1)^{\mathsf T}.
+</annotation></semantics></math></p>
+<p>Its diagonal is one, so the marginal between-study standard deviation
+of each coordinate is .048. Off-diagonal signs are intentional in this
+example; they describe correlated deviations in reported moments across
+the fictional studies. The eigenvalues are
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>.75</mn><annotation encoding="application/x-tex">.75</annotation></semantics></math>
+with multiplicity five and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>2.25</mn><annotation encoding="application/x-tex">2.25</annotation></semantics></math>
+along
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math>.
+This is a restrictive structure. An unstructured
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6</mn><mo>×</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">6\times6</annotation></semantics></math>
+covariance would require 21 free variance and covariance parameters,
+some of which may be weakly identified when pairs of moments are not
+reported jointly. Neither the known shape nor its scalar scale should be
+adopted in empirical work solely because it simplifies computation.</p>
+<h3 id="reference-sampling-covariance">Reference sampling
+covariance</h3>
+<p>Chapter 8 derived the Gaussian correlation influence function. For a
+standardized Gaussian vector
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>W</mi><annotation encoding="application/x-tex">W</annotation></semantics></math>
+with correlation matrix
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>R</mi><mo>*</mo></msub><annotation encoding="application/x-tex">R_*</annotation></semantics></math>,
+the first-order perturbation of correlation
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mrow><mi>A</mi><mi>B</mi></mrow></msub><annotation encoding="application/x-tex">r_{AB}</annotation></semantics></math>
+is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>h</mi><mrow><mi>A</mi><mi>B</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>W</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mi>W</mi><mi>A</mi></msub><msub><mi>W</mi><mi>B</mi></msub><mo>−</mo><mfrac><msub><mi>r</mi><mrow><mi>A</mi><mi>B</mi></mrow></msub><mn>2</mn></mfrac><mrow><mo stretchy="true" form="prefix">(</mo><msubsup><mi>W</mi><mi>A</mi><mn>2</mn></msubsup><mo>+</mo><msubsup><mi>W</mi><mi>B</mi><mn>2</mn></msubsup><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+h_{AB}(W)=W_AW_B-
+\frac{r_{AB}}{2}(W_A^2+W_B^2).
+</annotation></semantics></math></p>
+<p>The constant
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>
+is the covariance of the six influence functions under the reference
+Gaussian distribution. Equivalently, write
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>h</mi><mi>j</mi></msub><mo>=</mo><msup><mi>W</mi><mi>𝖳</mi></msup><msub><mi>G</mi><mi>j</mi></msub><mi>W</mi></mrow><annotation encoding="application/x-tex">h_j=W^{\mathsf T}G_jW</annotation></semantics></math>,
+with off-diagonal entries of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>G</mi><mi>j</mi></msub><annotation encoding="application/x-tex">G_j</annotation></semantics></math>
+equal to one half in the pair’s positions and the corresponding diagonal
+entries equal to minus one half the reference correlation. For zero-mean
+jointly Gaussian
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>W</mi><annotation encoding="application/x-tex">W</annotation></semantics></math>,
+the covariance of two quadratic forms is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>A</mi><mrow><mi>j</mi><mi>l</mi></mrow></msub><mo>=</mo><mn>2</mn><mo>tr</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>G</mi><mi>j</mi></msub><msub><mi>R</mi><mo>*</mo></msub><msub><mi>G</mi><mi>l</mi></msub><msub><mi>R</mi><mo>*</mo></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+A_{jl}=2\operatorname{tr}(G_jR_*G_lR_*).
+</annotation></semantics></math></p>
+<p>This yields the known covariance constant by choosing
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>R</mi><mo>*</mo></msub><annotation encoding="application/x-tex">R_*</annotation></semantics></math>
+as the average of the two generating anchor matrices. In practice,
+reference covariance estimators may be plug-in estimates from the
+reported correlations and depend on the actual joint sampling scheme;
+this benchmark isolates downstream calculations by fixing the reference
+and specifying independent studies. When different correlations within a
+study use different participants, a common sample size and the displayed
+formula are not automatically correct.</p>
+<table>
+<caption>Table 23.3. Diagonal elements of the reference sampling
+covariance constant; the supplied matrix includes all
+covariances.</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Moment</th>
+<th
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>A</mi><mrow><mi>j</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">A_{jj}</annotation></semantics></math></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mi>S</mi></mrow><annotation encoding="application/x-tex">XS</annotation></semantics></math></td>
+<td style="text-align: right;">.89700</td>
+</tr>
+<tr class="even">
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mi>M</mi></mrow><annotation encoding="application/x-tex">XM</annotation></semantics></math></td>
+<td style="text-align: right;">.70318</td>
+</tr>
+<tr class="odd">
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mi>Y</mi></mrow><annotation encoding="application/x-tex">XY</annotation></semantics></math></td>
+<td style="text-align: right;">.58476</td>
+</tr>
+<tr class="even">
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mi>M</mi></mrow><annotation encoding="application/x-tex">SM</annotation></semantics></math></td>
+<td style="text-align: right;">.63356</td>
+</tr>
+<tr class="odd">
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mi>Y</mi></mrow><annotation encoding="application/x-tex">SY</annotation></semantics></math></td>
+<td style="text-align: right;">.74830</td>
+</tr>
+<tr class="even">
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mi>Y</mi></mrow><annotation encoding="application/x-tex">MY</annotation></semantics></math></td>
+<td style="text-align: right;">.43134</td>
+</tr>
+</tbody>
+</table>
+<h3
+id="worked-example-23.2-why-diagonal-weights-are-insufficient">Worked
+example 23.2: why diagonal weights are insufficient</h3>
+<p>For a hypothetical study of size
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>200</mn><annotation encoding="application/x-tex">200</annotation></semantics></math>
+the sampling variance of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mrow><mi>X</mi><mi>M</mi></mrow></msub><annotation encoding="application/x-tex">r_{XM}</annotation></semantics></math>
+is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>.70317744</mn><mi>/</mi><mn>200</mn><mo>=</mo><mn>.00351589</mn></mrow><annotation encoding="application/x-tex">.70317744/200=.00351589</annotation></semantics></math>.
+The total variance is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>.00351589</mn><mo>+</mo><msup><mn>.048</mn><mn>2</mn></msup><mo>=</mo><mn>.00581989</mn></mrow><annotation encoding="application/x-tex">.00351589+.048^2=.00581989</annotation></semantics></math>.
+The sampling covariance between
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mi>M</mi></mrow><annotation encoding="application/x-tex">XM</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mi>Y</mi></mrow><annotation encoding="application/x-tex">XY</annotation></semantics></math>
+is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>.32808341</mn><mi>/</mi><mn>200</mn><mo>=</mo><mi>−</mi><mn>.00164042</mn></mrow><annotation encoding="application/x-tex">-.32808341/200=-.00164042</annotation></semantics></math>.
+The corresponding between-study covariance is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>.25</mn><mrow><mo stretchy="true" form="prefix">(</mo><msup><mn>.048</mn><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>−</mi><mn>.000576</mn></mrow><annotation encoding="application/x-tex">-.25(.048^2)=-.000576</annotation></semantics></math>.
+Hence the marginal covariance is approximately
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>.00221642</mn></mrow><annotation encoding="application/x-tex">-.00221642</annotation></semantics></math>.
+Treating these moments as independent would discard a sizable negative
+covariance.</p>
+<p>For comparison, the variance of the sum
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mi>M</mi><mo>+</mo><mi>X</mi><mi>Y</mi></mrow><annotation encoding="application/x-tex">XM+XY</annotation></semantics></math>
+is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mrow><mi>X</mi><mi>M</mi></mrow></msub><mo>+</mo><msub><mi>y</mi><mrow><mi>X</mi><mi>Y</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mi>M</mi><mrow><mi>X</mi><mi>M</mi><mo>,</mo><mi>X</mi><mi>M</mi></mrow></msub><mo>+</mo><msub><mi>M</mi><mrow><mi>X</mi><mi>Y</mi><mo>,</mo><mi>X</mi><mi>Y</mi></mrow></msub><mo>+</mo><mn>2</mn><msub><mi>M</mi><mrow><mi>X</mi><mi>M</mi><mo>,</mo><mi>X</mi><mi>Y</mi></mrow></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\operatorname{Var}(y_{XM}+y_{XY})=
+M_{XM,XM}+M_{XY,XY}+2M_{XM,XY}.
+</annotation></semantics></math></p>
+<p>A positive covariance would increase this variance and a negative
+covariance decreases it, relative to a diagonal working covariance. The
+sign depends on the specific contrast. Consequently, diagonal weighting
+need not produce uniformly conservative inference. It changes the
+estimator under unequal precision and can distort both individual path
+uncertainties and their contrasts.</p>
+<h2 id="stage-1-handling-incomplete-moment-vectors">23.4 Stage 1:
+handling incomplete moment vectors</h2>
+<h3 id="observation-operators">Observation operators</h3>
+<p>Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>K</mi><mi>i</mi></msub><annotation encoding="application/x-tex">K_i</annotation></semantics></math>
+be the rows of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>I</mi><mn>6</mn></msub><annotation encoding="application/x-tex">I_6</annotation></semantics></math>
+corresponding to coordinates reported by study
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>.
+Do not confuse the study-specific selector
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>K</mi><mi>i</mi></msub><annotation encoding="application/x-tex">K_i</annotation></semantics></math>
+with the heterogeneity shape
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>.
+If a study reports only
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mi>M</mi><mo>,</mo><mi>X</mi><mi>Y</mi><mo>,</mo><mi>M</mi><mi>Y</mi></mrow><annotation encoding="application/x-tex">XM,XY,MY</annotation></semantics></math>,
+its selector has three rows. For all studies we model</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>y</mi><mi>i</mi><mi>o</mi></msubsup><mo>=</mo><msub><mi>K</mi><mi>i</mi></msub><msub><mi>y</mi><mi>i</mi></msub><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>K</mi><mi>i</mi></msub><msub><mi>F</mi><mi>i</mi></msub><mi>β</mi><mo>,</mo><msub><mi>B</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>B</mi><mi>i</mi></msub><mo>=</mo><msub><mi>K</mi><mi>i</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>V</mi><mi>i</mi></msub><mo>+</mo><mi>T</mi><mo stretchy="true" form="postfix">)</mo></mrow><msubsup><mi>K</mi><mi>i</mi><mi>𝖳</mi></msubsup><mo>,</mo></mrow><annotation encoding="application/x-tex">
+y_i^o=K_i y_i\sim N(K_iF_i\beta,B_i),\qquad
+B_i=K_i(V_i+T)K_i^{\mathsf T},
+</annotation></semantics></math></p>
+<p>where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><msubsup><mi>β</mi><mn>0</mn><mi>𝖳</mi></msubsup><mo>,</mo><msubsup><mi>β</mi><mi>g</mi><mi>𝖳</mi></msubsup><mo>,</mo><msubsup><mi>β</mi><mi>z</mi><mi>𝖳</mi></msubsup><mo stretchy="true" form="postfix">)</mo></mrow><mi>𝖳</mi></msup></mrow><annotation encoding="application/x-tex">\beta=(\beta_0^{\mathsf T},\beta_g^{\mathsf T},\beta_z^{\mathsf T})^{\mathsf T}</annotation></semantics></math>
+and</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>F</mi><mi>i</mi></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><msub><mi>I</mi><mn>6</mn></msub><mspace width="1.0em"></mspace><msub><mi>g</mi><mi>i</mi></msub><msub><mi>I</mi><mn>6</mn></msub><mspace width="1.0em"></mspace><msub><mi>z</mi><mi>i</mi></msub><msub><mi>I</mi><mn>6</mn></msub><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+F_i=[I_6\quad g_i I_6\quad z_i I_6].
+</annotation></semantics></math></p>
+<p>There are 18 mean parameters. The correct covariance for the observed
+coordinates is a marginal submatrix of the original covariance.
+Selecting rows and columns of the inverse full covariance is not the
+same operation: the inverse subblock corresponds to a conditional
+precision with missing coordinates hypothetically known. Ignoring this
+difference overstates information.</p>
+<p>The primary model uses
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>B</mi><mi>i</mi></msub><annotation encoding="application/x-tex">B_i</annotation></semantics></math>
+in the Gaussian likelihood. If the reporting process is independent of
+unobserved effects conditional on modeled information and the
+distinctness and likelihood assumptions hold, we can use the
+observed-coordinate contribution without imputing the missing entries.
+This is an assumption about the reporting mechanism. It is not
+demonstrated by the fact that a statistical program can use incomplete
+matrices.</p>
+<h3 id="derive-the-estimator">Derive the estimator</h3>
+<p>At known covariance, the quadratic discrepancy is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>β</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><msup><mrow><mo stretchy="true" form="prefix">(</mo><msubsup><mi>y</mi><mi>i</mi><mi>o</mi></msubsup><mo>−</mo><msub><mi>K</mi><mi>i</mi></msub><msub><mi>F</mi><mi>i</mi></msub><mi>β</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>𝖳</mi></msup><msubsup><mi>B</mi><mi>i</mi><mrow><mi>−</mi><mn>1</mn></mrow></msubsup><mrow><mo stretchy="true" form="prefix">(</mo><msubsup><mi>y</mi><mi>i</mi><mi>o</mi></msubsup><mo>−</mo><msub><mi>K</mi><mi>i</mi></msub><msub><mi>F</mi><mi>i</mi></msub><mi>β</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+Q(\beta)=\sum_i (y_i^o-K_iF_i\beta)^{\mathsf T}
+ B_i^{-1}(y_i^o-K_iF_i\beta).
+</annotation></semantics></math></p>
+<p>Setting the gradient to zero gives</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><msubsup><mi>F</mi><mi>i</mi><mi>𝖳</mi></msubsup><msubsup><mi>K</mi><mi>i</mi><mi>𝖳</mi></msubsup><msubsup><mi>B</mi><mi>i</mi><mrow><mi>−</mi><mn>1</mn></mrow></msubsup><msub><mi>K</mi><mi>i</mi></msub><msub><mi>F</mi><mi>i</mi></msub><mo>,</mo><mspace width="2.0em"></mspace><mi>h</mi><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><msubsup><mi>F</mi><mi>i</mi><mi>𝖳</mi></msubsup><msubsup><mi>K</mi><mi>i</mi><mi>𝖳</mi></msubsup><msubsup><mi>B</mi><mi>i</mi><mrow><mi>−</mi><mn>1</mn></mrow></msubsup><msubsup><mi>y</mi><mi>i</mi><mi>o</mi></msubsup><mo>,</mo></mrow><annotation encoding="application/x-tex">
+H=\sum_i F_i^{\mathsf T}K_i^{\mathsf T}B_i^{-1}K_iF_i,
+\qquad
+h=\sum_i F_i^{\mathsf T}K_i^{\mathsf T}B_i^{-1}y_i^o,
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>β</mi><mo accent="true">̂</mo></mover><mo>=</mo><msup><mi>H</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>h</mi><mo>,</mo><mspace width="2.0em"></mspace><mi>C</mi><mo>=</mo><msup><mi>H</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\widehat\beta=H^{-1}h,\qquad C=H^{-1}.
+</annotation></semantics></math></p>
+<p>These expressions require a full-rank observed design. Conceptually,
+each study contributes the rows of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>F</mi><mi>i</mi></msub><annotation encoding="application/x-tex">F_i</annotation></semantics></math>
+corresponding to its reported coordinates. Sufficient variation in
+covariates and sufficient coordinate overlap are necessary; an apparent
+large total sample size does not ensure identifiability. In software,
+accumulate cross-products through linear solves or whiten and use QR
+rather than explicitly invert large or ill-conditioned matrices. The
+independent audit uses the latter approach.</p>
+<p>For a chosen setting and age define the matrix
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>g</mi><mo>,</mo><mi>z</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><msub><mi>I</mi><mn>6</mn></msub><mspace width="1.0em"></mspace><mi>g</mi><msub><mi>I</mi><mn>6</mn></msub><mspace width="1.0em"></mspace><mi>z</mi><msub><mi>I</mi><mn>6</mn></msub><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">L(g,z)=[I_6\quad gI_6\quad zI_6]</annotation></semantics></math>.
+Then</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>r</mi><mo accent="true">̂</mo></mover><mrow><mo stretchy="true" form="prefix">(</mo><mi>g</mi><mo>,</mo><mi>z</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>L</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>g</mi><mo>,</mo><mi>z</mi><mo stretchy="true" form="postfix">)</mo></mrow><mover><mi>β</mi><mo accent="true">̂</mo></mover><mo>,</mo><mspace width="2.0em"></mspace><mi>U</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>g</mi><mo>,</mo><mi>z</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>L</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>g</mi><mo>,</mo><mi>z</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>C</mi><mi>L</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>g</mi><mo>,</mo><mi>z</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>𝖳</mi></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\widehat r(g,z)=L(g,z)\widehat\beta,\qquad
+U(g,z)=L(g,z)C L(g,z)^{\mathsf T}.
+</annotation></semantics></math></p>
+<p>Two anchor estimates at the same reference age are correlated because
+they share the estimated intercept and slope structure. Their
+cross-covariance is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mi>z</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>C</mi><mi>L</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mi>z</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>𝖳</mi></msup></mrow><annotation encoding="application/x-tex">L(0,z)C L(1,z)^{\mathsf T}</annotation></semantics></math>.
+Treating them as independent would be a mistake even though the primary
+studies are independent.</p>
+<p>The primary adjusted model has 360 observed moment coordinates and 18
+free mean parameters. Its known-covariance discrepancy is 335.003567
+with 342 residual degrees of freedom. Under the exact Gaussian summary
+model with fixed covariance and a full-rank linear mean design, the
+discrepancy has a chi-square reference distribution. This reference does
+not carry over unchanged to estimated covariance structures or unmodeled
+dependence.</p>
+<table>
+<caption>Table 23.4. Predicted moment vectors at study mean age 40 and
+adjusted moment slopes per decade.</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Moment</th>
+<th style="text-align: right;">Setting 0</th>
+<th style="text-align: right;">Setting 1</th>
+<th style="text-align: right;">Age slope</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mi>S</mi></mrow><annotation encoding="application/x-tex">XS</annotation></semantics></math></td>
+<td style="text-align: right;">-.24990</td>
+<td style="text-align: right;">-.21491</td>
+<td style="text-align: right;">.03605</td>
+</tr>
+<tr class="even">
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mi>M</mi></mrow><annotation encoding="application/x-tex">XM</annotation></semantics></math></td>
+<td style="text-align: right;">-.34898</td>
+<td style="text-align: right;">-.42562</td>
+<td style="text-align: right;">.05526</td>
+</tr>
+<tr class="odd">
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mi>Y</mi></mrow><annotation encoding="application/x-tex">XY</annotation></semantics></math></td>
+<td style="text-align: right;">.47498</td>
+<td style="text-align: right;">.49367</td>
+<td style="text-align: right;">.02823</td>
+</tr>
+<tr class="even">
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mi>M</mi></mrow><annotation encoding="application/x-tex">SM</annotation></semantics></math></td>
+<td style="text-align: right;">.43656</td>
+<td style="text-align: right;">.46305</td>
+<td style="text-align: right;">-.04590</td>
+</tr>
+<tr class="odd">
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mi>Y</mi></mrow><annotation encoding="application/x-tex">SY</annotation></semantics></math></td>
+<td style="text-align: right;">-.36775</td>
+<td style="text-align: right;">-.34048</td>
+<td style="text-align: right;">-.02479</td>
+</tr>
+<tr class="even">
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mi>Y</mi></mrow><annotation encoding="application/x-tex">MY</annotation></semantics></math></td>
+<td style="text-align: right;">-.52025</td>
+<td style="text-align: right;">-.63025</td>
+<td style="text-align: right;">.05325</td>
+</tr>
+</tbody>
+</table>
+<h3 id="covariate-adjustment-alternatives-and-model-checking">Covariate
+adjustment, alternatives, and model checking</h3>
+<p>Compare four nested or overlapping linear mean designs: a common
+vector, setting alone, age alone, and both covariates. All four use the
+identical reported coordinates and known covariance, permitting
+interpretable differences in quadratic discrepancy. A common model
+contains neither moderator. Setting alone summarizes a mixture of the
+age distributions within settings. Age alone ignores any setting
+differences. With both terms included, the setting contrast is defined
+at the same observed age under a common linear moment slope.</p>
+<table>
+<caption>Table 23.5. Mean-model comparisons on the same observed
+dataset.</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Mean model</th>
+<th style="text-align: right;">Parameters</th>
+<th
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>Q</mi><mn>1</mn></msub><annotation encoding="application/x-tex">Q_1</annotation></semantics></math></th>
+<th style="text-align: right;">Residual df</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Common</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">430.705</td>
+<td style="text-align: right;">354</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Setting only</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">400.078</td>
+<td style="text-align: right;">348</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Age only</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">377.465</td>
+<td style="text-align: right;">348</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Setting and age</td>
+<td style="text-align: right;">18</td>
+<td style="text-align: right;">335.004</td>
+<td style="text-align: right;">342</td>
+</tr>
+</tbody>
+</table>
+<p>The incremental discrepancy for including age given setting is
+65.0746 on six degrees of freedom; introducing setting given age reduces
+the discrepancy by 42.4618 on six degrees of freedom. Both are
+conditional mathematical comparisons, not proof that age or setting
+causes differences. The setting-only and age-only models are not nested
+within one another; subtracting their discrepancies and assigning a
+chi-square reference based solely on their parameter counts is
+unjustified. Comparison of the adjusted model with either reduced model
+is nested.</p>
+<p>The model assumes linear conditional mean moments in age and no
+setting-by-age interaction. One could investigate nonlinear terms or
+interactions, but the overlap of the settings and reporting patterns
+limits support. A detailed analysis plan should distinguish prespecified
+from exploratory covariates and avoid repeatedly selecting
+specifications only because they yield favorable results.</p>
+<h3 id="estimating-the-heterogeneity-scale">Estimating the heterogeneity
+scale</h3>
+<p>Having used the known generating
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>,
+we now emulate estimation. For each trial
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">t\geq0</annotation></semantics></math>,
+replace
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math>
+by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>t</mi><mn>2</mn></msup><mi>K</mi></mrow><annotation encoding="application/x-tex">t^2K</annotation></semantics></math>
+and profile the mean vector. Ignoring terms constant in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>,
+the negative twice log likelihood is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ℒ</mi><mrow><mi>M</mi><mi>L</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mi>Q</mi><mi>t</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mover><mi>β</mi><mo accent="true">̂</mo></mover><mi>t</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><munder><mo>∑</mo><mi>i</mi></munder><mo>log</mo><mrow><mo stretchy="true" form="prefix">|</mo><msub><mi>B</mi><mi>i</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">|</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\mathcal L_{ML}(t)=Q_t(\widehat\beta_t)+
+\sum_i\log|B_i(t)|.
+</annotation></semantics></math></p>
+<p>The restricted version adds
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>log</mo><mrow><mo stretchy="true" form="prefix">|</mo><msub><mi>H</mi><mi>t</mi></msub><mo stretchy="true" form="postfix">|</mo></mrow></mrow><annotation encoding="application/x-tex">\log|H_t|</annotation></semantics></math>
+to account for estimation of the 18 mean parameters for the fixed
+design. The estimated ML and REML scales are .04188 and .04420,
+respectively. REML is somewhat larger in this instance, but that
+ordering is not a theorem for every multivariate model and dataset. The
+known .048 remains the primary benchmark. Intervals from treating REML
+as fixed are plug-in approximations, not exact unconditional
+intervals.</p>
+<p>Unrestricted maximum likelihood or REML with unknown covariance shape
+requires checking parameter admissibility and boundary solutions. An
+estimated zero scale could reflect little information or an
+inappropriate structure; it is not definitive evidence that the true
+effects are identical. Different structures can change inference
+differently when reported moment subsets vary.</p>
+<h2 id="derive-the-representative-structural-paths">23.5 Derive the
+representative structural paths</h2>
+<h3 id="correlated-exogenous-variables">Correlated exogenous
+variables</h3>
+<p>Partition the representative
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>×</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">4\times4</annotation></semantics></math>
+correlation matrix in the order
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>X</mi><mo>,</mo><mi>S</mi><mo>,</mo><mi>M</mi><mo>,</mo><mi>Y</mi><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(X,S,M,Y)</annotation></semantics></math>:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mi>E</mi></mtd><mtd columnalign="center" style="text-align: center"><mi>u</mi></mtd><mtd columnalign="center" style="text-align: center"><mi>v</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msup><mi>u</mi><mi>𝖳</mi></msup></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>w</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msup><mi>v</mi><mi>𝖳</mi></msup></mtd><mtd columnalign="center" style="text-align: center"><mi>w</mi></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mi>E</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>r</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>r</mi></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+R=\begin{pmatrix}
+E&amp;u&amp;v\\
+u^{\mathsf T}&amp;1&amp;w\\
+v^{\mathsf T}&amp;w&amp;1
+\end{pmatrix},\qquad
+E=\begin{pmatrix}1&amp;r\\r&amp;1\end{pmatrix}.
+</annotation></semantics></math></p>
+<p>Here
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>r</mi><mrow><mi>X</mi><mi>M</mi></mrow></msub><mo>,</mo><msub><mi>r</mi><mrow><mi>S</mi><mi>M</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>𝖳</mi></msup></mrow><annotation encoding="application/x-tex">u=(r_{XM},r_{SM})^{\mathsf T}</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>r</mi><mrow><mi>X</mi><mi>Y</mi></mrow></msub><mo>,</mo><msub><mi>r</mi><mrow><mi>S</mi><mi>Y</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>𝖳</mi></msup></mrow><annotation encoding="application/x-tex">v=(r_{XY},r_{SY})^{\mathsf T}</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo>=</mo><msub><mi>r</mi><mrow><mi>M</mi><mi>Y</mi></mrow></msub></mrow><annotation encoding="application/x-tex">w=r_{MY}</annotation></semantics></math>.
+Positive definiteness of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi><annotation encoding="application/x-tex">R</annotation></semantics></math>
+implies
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>E</mi><annotation encoding="application/x-tex">E</annotation></semantics></math>
+is invertible. First project
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Y</mi><annotation encoding="application/x-tex">Y</annotation></semantics></math>
+on the two predictors:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><msup><mi>E</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>u</mi><mo>,</mo><mspace width="2.0em"></mspace><mi>d</mi><mo>=</mo><msup><mi>E</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>v</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+a=E^{-1}u,\qquad d=E^{-1}v.
+</annotation></semantics></math></p>
+<p>The residual variance of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>
+conditional on
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>,</mo><mi>S</mi></mrow><annotation encoding="application/x-tex">X,S</annotation></semantics></math>
+and the residual covariance of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>,</mo><mi>Y</mi></mrow><annotation encoding="application/x-tex">M,Y</annotation></semantics></math>
+after accounting for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>,</mo><mi>S</mi></mrow><annotation encoding="application/x-tex">X,S</annotation></semantics></math>
+are</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ψ</mi><mi>M</mi></msub><mo>=</mo><mn>1</mn><mo>−</mo><msup><mi>u</mi><mi>𝖳</mi></msup><msup><mi>E</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>u</mi><mo>,</mo><mspace width="2.0em"></mspace><mi>q</mi><mo>=</mo><mi>w</mi><mo>−</mo><msup><mi>u</mi><mi>𝖳</mi></msup><msup><mi>E</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>v</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\psi_M=1-u^{\mathsf T}E^{-1}u,\qquad
+q=w-u^{\mathsf T}E^{-1}v.
+</annotation></semantics></math></p>
+<p>By the partitioned regression identity,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><mi>q</mi><mi>/</mi><msub><mi>ψ</mi><mi>M</mi></msub><mo>,</mo><mspace width="2.0em"></mspace><mi>c</mi><mo>=</mo><mi>d</mi><mo>−</mo><mi>a</mi><mi>b</mi><mo>,</mo></mrow><annotation encoding="application/x-tex">
+b=q/\psi_M,\qquad c=d-ab,
+</annotation></semantics></math></p>
+<p>where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>a</mi><mi>X</mi></msub><mo>,</mo><msub><mi>a</mi><mi>S</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>𝖳</mi></msup></mrow><annotation encoding="application/x-tex">a=(a_X,a_S)^{\mathsf T}</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>c</mi><mi>X</mi></msub><mo>,</mo><msub><mi>c</mi><mi>S</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>𝖳</mi></msup></mrow><annotation encoding="application/x-tex">c=(c_X,c_S)^{\mathsf T}</annotation></semantics></math>.
+The variance of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Y</mi><annotation encoding="application/x-tex">Y</annotation></semantics></math>
+after accounting for all three predictors is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>ψ</mi><mi>Y</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow></msubsup><mo>=</mo><mn>1</mn><mo>−</mo><msup><mi>v</mi><mi>𝖳</mi></msup><msup><mi>E</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>v</mi><mo>−</mo><msup><mi>q</mi><mn>2</mn></msup><mi>/</mi><msub><mi>ψ</mi><mi>M</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\psi_Y^{(0)}=1-v^{\mathsf T}E^{-1}v-q^2/\psi_M.
+</annotation></semantics></math></p>
+<p>Thus admissibility can be assessed using the Schur complement;
+positive definite
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi><annotation encoding="application/x-tex">R</annotation></semantics></math>
+ensures both residual variances are positive. These calculations
+reproduce the mean correlation matrix exactly because six parameters are
+free. The decomposition does not provide overidentifying
+restrictions.</p>
+<h3
+id="worked-example-23.3-calculate-stress-and-support-paths-at-age-40">Worked
+example 23.3: calculate stress and support paths at age 40</h3>
+<p>In the community-based setting,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mi>−</mi><mn>.249903</mn></mrow><annotation encoding="application/x-tex">r=-.249903</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>.348980</mn><mo>,</mo><mn>.436562</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>𝖳</mi></msup></mrow><annotation encoding="application/x-tex">u=(-.348980,.436562)^{\mathsf T}</annotation></semantics></math>.
+Since</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>E</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msup><mi>r</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>−</mi><mi>r</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mi>r</mi></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo></mrow><annotation encoding="application/x-tex">
+E^{-1}=(1-r^2)^{-1}\begin{pmatrix}1&amp;-r\\-r&amp;1\end{pmatrix},
+</annotation></semantics></math></p>
+<p>we obtain
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mi>X</mi></msub><mo>=</mo><mi>−</mi><mn>.255860</mn></mrow><annotation encoding="application/x-tex">a_X=-.255860</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mi>S</mi></msub><mo>=</mo><mn>.372622</mn></mrow><annotation encoding="application/x-tex">a_S=.372622</annotation></semantics></math>.
+The marginal regression vector is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>.408596</mn><mo>,</mo><mi>−</mi><mn>.265636</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>𝖳</mi></msup></mrow><annotation encoding="application/x-tex">d=(.408596,-.265636)^{\mathsf T}</annotation></semantics></math>.
+The conditional residual variance of coping is .748038. Substituting
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo>=</mo><mi>−</mi><mn>.520251</mn></mrow><annotation encoding="application/x-tex">w=-.520251</annotation></semantics></math>
+and the computed
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>u</mi><mi>𝖳</mi></msup><mi>d</mi></mrow><annotation encoding="application/x-tex">u^{\mathsf T}d</annotation></semantics></math>
+yields</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><mi>−</mi><mn>.349838</mn><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>I</mi><mi>X</mi></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>.255860</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>.349838</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>.089510</mn><mo>,</mo></mrow><annotation encoding="application/x-tex">
+b=-.349838,\qquad
+I_X=(-.255860)(-.349838)=.089510,
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>I</mi><mi>S</mi></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>.372622</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>.349838</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>−</mi><mn>.130357</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
+I_S=(.372622)(-.349838)=-.130357.
+</annotation></semantics></math></p>
+<p>Finally,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mi>X</mi></msub><mo>=</mo><mn>.408596</mn><mo>−</mo><mn>.089510</mn><mo>=</mo><mn>.319087</mn></mrow><annotation encoding="application/x-tex">c_X=.408596-.089510=.319087</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mi>S</mi></msub><mo>=</mo><mi>−</mi><mn>.265636</mn><mo>−</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>.130357</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>−</mi><mn>.135279</mn></mrow><annotation encoding="application/x-tex">c_S=-.265636-(-.130357)=-.135279</annotation></semantics></math>,
+subject to rounding. The stress total regression association .408596 is
+not the stress-distress correlation .474980. Because stress and support
+covary, their zero-order correlations with distress combine the two
+predictor contributions:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>=</mo><mi>E</mi><mi>d</mi><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>r</mi><mrow><mi>X</mi><mi>Y</mi></mrow></msub><mo>=</mo><msub><mi>D</mi><mi>X</mi></msub><mo>+</mo><mi>r</mi><msub><mi>D</mi><mi>S</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+v=Ed,\qquad r_{XY}=D_X+rD_S.
+</annotation></semantics></math></p>
+<p>This distinction is easy to overlook when transferring
+single-predictor mediation formulas to a model with correlated
+predictors. In a substantive report, explicitly identify the variables
+held fixed.</p>
+<h3 id="joint-uncertainty">Joint uncertainty</h3>
+<p>Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">f(r)</annotation></semantics></math>
+be the ten-vector consisting of the correlation
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mrow><mi>X</mi><mi>S</mi></mrow></msub><annotation encoding="application/x-tex">r_{XS}</annotation></semantics></math>,
+five paths, two products and two total regression associations. The
+Jacobian
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi><mo>=</mo><mi>∂</mi><mi>f</mi><mi>/</mi><mi>∂</mi><msup><mi>r</mi><mi>𝖳</mi></msup></mrow><annotation encoding="application/x-tex">J=\partial f/\partial r^{\mathsf T}</annotation></semantics></math>
+propagates moment uncertainty. An analytic derivation can use
+differentials of the regression normal equations:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mi>a</mi><mo>=</mo><msup><mi>E</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>d</mi><mi>u</mi><mo>−</mo><mi>d</mi><mi>E</mi><mspace width="0.167em"></mspace><mi>a</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mi>d</mi><mi>d</mi><mo>=</mo><msup><mi>E</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>d</mi><mi>v</mi><mo>−</mo><mi>d</mi><mi>E</mi><mspace width="0.167em"></mspace><mi>d</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo></mrow><annotation encoding="application/x-tex">
+da=E^{-1}(du-dE\,a),\qquad
+dd=E^{-1}(dv-dE\,d),
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><msub><mi>ψ</mi><mi>M</mi></msub><mo>=</mo><mi>−</mi><mi>d</mi><msup><mi>u</mi><mi>𝖳</mi></msup><mi>a</mi><mo>−</mo><msup><mi>u</mi><mi>𝖳</mi></msup><mi>d</mi><mi>a</mi><mo>,</mo><mspace width="2.0em"></mspace><mi>d</mi><mi>q</mi><mo>=</mo><mi>d</mi><mi>w</mi><mo>−</mo><mi>d</mi><msup><mi>u</mi><mi>𝖳</mi></msup><mi>d</mi><mo>−</mo><msup><mi>u</mi><mi>𝖳</mi></msup><mi>d</mi><mi>d</mi><mo>,</mo></mrow><annotation encoding="application/x-tex">
+d\psi_M=-du^{\mathsf T}a-u^{\mathsf T}da,
+\qquad dq=dw-du^{\mathsf T}d-u^{\mathsf T}dd,
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mi>b</mi><mo>=</mo><mfrac><mrow><mi>d</mi><mi>q</mi><mo>−</mo><mi>b</mi><mspace width="0.167em"></mspace><mi>d</mi><msub><mi>ψ</mi><mi>M</mi></msub></mrow><msub><mi>ψ</mi><mi>M</mi></msub></mfrac><mo>,</mo><mspace width="1.0em"></mspace><mi>d</mi><mi>I</mi><mo>=</mo><mi>b</mi><mspace width="0.167em"></mspace><mi>d</mi><mi>a</mi><mo>+</mo><mi>a</mi><mspace width="0.167em"></mspace><mi>d</mi><mi>b</mi><mo>,</mo><mspace width="1.0em"></mspace><mi>d</mi><mi>c</mi><mo>=</mo><mi>d</mi><mi>d</mi><mo>−</mo><mi>d</mi><mi>I</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+db=\frac{dq-b\,d\psi_M}{\psi_M},\quad
+dI=b\,da+a\,db,\quad dc=dd-dI.
+</annotation></semantics></math></p>
+<p>On the right of each differential expression,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>
+without an argument denotes the total regression vector. Each basis
+perturbation of one of the six correlations supplies one column of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>J</mi><annotation encoding="application/x-tex">J</annotation></semantics></math>.
+The executable generator evaluates centered numerical derivatives and
+the independent audit derives the derivative through matrix normal
+equations. They agree to numerical precision on the primary anchors.
+This is a useful verification practice when hand-derived nonlinear
+gradients become lengthy.</p>
+<p>With
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>g</mi><mo>,</mo><mi>z</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>J</mi><mrow><mo stretchy="true" form="prefix">(</mo><mover><mi>r</mi><mo accent="true">̂</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mi>L</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>g</mi><mo>,</mo><mi>z</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">D(g,z)=J(\widehat r)L(g,z)</annotation></semantics></math>,
+the delta-method path covariance is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mo>Var</mo><mo accent="true">̂</mo></mover><mrow><mo stretchy="true" form="prefix">(</mo><mi>f</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>D</mi><mi>C</mi><msup><mi>D</mi><mi>𝖳</mi></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\widehat{\operatorname{Var}}(f)=DCD^{\mathsf T}.
+</annotation></semantics></math></p>
+<p>For differences at the same age the joint derivative is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mi>z</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mi>D</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mi>z</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">D(1,z)-D(0,z)</annotation></semantics></math>,
+so the covariance is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><mover><mi>Δ</mi><mo accent="true">̂</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>D</mi><mn>1</mn></msub><mo>−</mo><msub><mi>D</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>C</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>D</mi><mn>1</mn></msub><mo>−</mo><msub><mi>D</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>𝖳</mi></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\operatorname{Var}(\widehat\Delta)=
+(D_1-D_0)C(D_1-D_0)^{\mathsf T}.
+</annotation></semantics></math></p>
+<p>The expression retains shared uncertainty, including cross-covariance
+between the two anchor estimates. It is conditional on the known
+Gaussian covariance approximation, and potentially unstable near
+singular
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>E</mi><annotation encoding="application/x-tex">E</annotation></semantics></math>
+or near
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ψ</mi><mi>M</mi></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\psi_M=0</annotation></semantics></math>.
+Check conditioning before reporting standard errors.</p>
+<table>
+<caption>Table 23.6. Representative standardized associations at mean
+age 40. Intervals are conditional pointwise delta-method
+intervals.</caption>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Parameter</th>
+<th style="text-align: left;">Setting 0 (95% delta interval)</th>
+<th style="text-align: left;">Setting 1 (95% delta interval)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>a</mi><mi>X</mi></msub><annotation encoding="application/x-tex">a_X</annotation></semantics></math></td>
+<td style="text-align: left;">-.256 [-.285, -.227]</td>
+<td style="text-align: left;">-.342 [-.372, -.312]</td>
+</tr>
+<tr class="even">
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>a</mi><mi>S</mi></msub><annotation encoding="application/x-tex">a_S</annotation></semantics></math></td>
+<td style="text-align: left;">.373 [.343, .402]</td>
+<td style="text-align: left;">.390 [.350, .429]</td>
+</tr>
+<tr class="odd">
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math></td>
+<td style="text-align: left;">-.350 [-.382, -.317]</td>
+<td style="text-align: left;">-.488 [-.529, -.446]</td>
+</tr>
+<tr class="even">
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>c</mi><mi>X</mi></msub><annotation encoding="application/x-tex">c_X</annotation></semantics></math></td>
+<td style="text-align: left;">.319 [.288, .350]</td>
+<td style="text-align: left;">.274 [.244, .304]</td>
+</tr>
+<tr class="odd">
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>c</mi><mi>S</mi></msub><annotation encoding="application/x-tex">c_S</annotation></semantics></math></td>
+<td style="text-align: left;">-.135 [-.170, -.101]</td>
+<td style="text-align: left;">-.056 [-.103, -.009]</td>
+</tr>
+<tr class="even">
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>I</mi><mi>X</mi></msub><annotation encoding="application/x-tex">I_X</annotation></semantics></math></td>
+<td style="text-align: left;">.090 [.077, .102]</td>
+<td style="text-align: left;">.167 [.147, .187]</td>
+</tr>
+<tr class="odd">
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>I</mi><mi>S</mi></msub><annotation encoding="application/x-tex">I_S</annotation></semantics></math></td>
+<td style="text-align: left;">-.130 [-.146, -.115]</td>
+<td style="text-align: left;">-.190 [-.215, -.165]</td>
+</tr>
+<tr class="even">
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>D</mi><mi>X</mi></msub><annotation encoding="application/x-tex">D_X</annotation></semantics></math></td>
+<td style="text-align: left;">.409 [.378, .439]</td>
+<td style="text-align: left;">.441 [.413, .468]</td>
+</tr>
+<tr class="odd">
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>D</mi><mi>S</mi></msub><annotation encoding="application/x-tex">D_S</annotation></semantics></math></td>
+<td style="text-align: left;">-.266 [-.297, -.234]</td>
+<td style="text-align: left;">-.246 [-.287, -.205]</td>
+</tr>
+</tbody>
+</table>
+<h2 id="contextual-contrasts-and-age-moderation">23.6 Contextual
+contrasts and age moderation</h2>
+<h3
+id="worked-example-23.4-compare-indirect-associations-at-a-common-age">Worked
+example 23.4: compare indirect associations at a common age</h3>
+<p>At study mean age 40 the stress product is .089510 in setting 0 and
+.166777 in setting 1. The difference is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>Δ</mi><mo accent="true">̂</mo></mover><mi>X</mi></msub><mo>=</mo><mn>.166777</mn><mo>−</mo><mn>.089510</mn><mo>=</mo><mn>.077267</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\widehat\Delta_X=.166777-.089510=.077267.
+</annotation></semantics></math></p>
+<p>The standard error from the joint derivative is .012975 and the
+approximate 95% interval is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>.077267</mn><mo>±</mo><mn>1.96</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>.012975</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mn>.051837</mn><mo>,</mo><mn>.102698</mn><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+.077267\pm1.96(.012975)=[.051837,.102698].
+</annotation></semantics></math></p>
+<p>The support product contrast is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>.059674</mn></mrow><annotation encoding="application/x-tex">-.059674</annotation></semantics></math>
+with standard error .016586 and interval
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><mi>−</mi><mn>.092183</mn><mo>,</mo><mi>−</mi><mn>.027164</mn><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[-.092183,-.027164]</annotation></semantics></math>.
+This does not establish a difference in effects of stress or support
+interventions. It describes the fitted conditional mean-matrix
+association under our chosen ordering and covariance.</p>
+<p>The unadjusted setting-only synthesis instead yields a stress-product
+contrast of .031497 and support-product contrast of -.010878. This is a
+useful demonstration of how altering the mean design alters the target.
+Because the age distributions are different across settings and the
+conditional mean moments vary by age, the setting-only contrast combines
+context and age distributions. Age adjustment does not establish
+exchangeability across settings; even within this synthetic benchmark it
+is an adjustment in the mean-moment model, not participant-level causal
+control.</p>
+<h3 id="continuous-age-and-nonlinear-transformed-paths">Continuous age
+and nonlinear transformed paths</h3>
+<p>Since the mean moments are linear in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>
+but the structural map uses matrix inversion and ratios, the indirect
+association is generally nonlinear as a function of study mean age. The
+derivative with respect to age in years is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>∂</mi><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>g</mi><mo>,</mo><mi>z</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mi>∂</mi><mover><mtext mathvariant="normal">age</mtext><mo accent="true">¯</mo></mover></mrow></mfrac><mo>=</mo><mfrac><mn>1</mn><mn>10</mn></mfrac><mi>J</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>g</mi><mo>,</mo><mi>z</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow><msub><mi>β</mi><mi>z</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\frac{\partial f(r(g,z))}{\partial\overline{\text{age}}}
+=\frac{1}{10}J(r(g,z))\beta_z.
+</annotation></semantics></math></p>
+<p>Distinguish a common age slope in moment space from an equal age
+slope for each structural association. Even if
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>β</mi><mi>z</mi></msub><annotation encoding="application/x-tex">\beta_z</annotation></semantics></math>
+does not interact with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math>,
+the Jacobian changes with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>g</mi><mo>,</mo><mi>z</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">r(g,z)</annotation></semantics></math>,
+and the representative indirect contrasts may vary with age. A direct
+interpretation of the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mi>M</mi></mrow><annotation encoding="application/x-tex">XM</annotation></semantics></math>
+slope as moderation of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>a</mi><mi>X</mi></msub><annotation encoding="application/x-tex">a_X</annotation></semantics></math>
+would ignore the simultaneously changing stress-support and
+support-coping correlations.</p>
+<table>
+<caption>Table 23.7. Model-based contrasts at selected age values. Ages
+30 and 50 require extrapolation for one setting; only the age-40 anchor
+lies in both observed ranges.</caption>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Mean age</th>
+<th style="text-align: left;">Stress product contrast</th>
+<th style="text-align: left;">Support product contrast</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">30 years</td>
+<td style="text-align: left;">.1049 [.0640, .1459]</td>
+<td style="text-align: left;">-.0794 [-.1323, -.0266]</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">40 years</td>
+<td style="text-align: left;">.0773 [.0518, .1027]</td>
+<td style="text-align: left;">-.0597 [-.0922, -.0272]</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">50 years</td>
+<td style="text-align: left;">.0576 [.0406, .0745]</td>
+<td style="text-align: left;">-.0456 [-.0676, -.0236]</td>
+</tr>
+</tbody>
+</table>
+<figure>
+<img src="ch23-moderation.png" style="width:100.0%"
+alt="Figure 23.2. Representative path products by study mean age. Shading represents pointwise delta intervals; dashed portions indicate extrapolation outside a setting’s observed range. The pale central band marks overlap of setting age ranges." />
+<figcaption aria-hidden="true">Figure 23.2. Representative path products
+by study mean age. Shading represents pointwise delta intervals; dashed
+portions indicate extrapolation outside a setting’s observed range. The
+pale central band marks overlap of setting age ranges.</figcaption>
+</figure>
+<p>The figure demonstrates both nonlinear transformation and the
+limitations of model-based comparisons outside observed support.
+Pointwise intervals at a series of ages are not simultaneous confidence
+bands for the entire curve. A formal inference about a difference over
+an age range requires a prespecified function or multiple-comparison
+procedure, preferably with validation under the actual design. A
+sensible interpretation prioritizes the prespecified age-40 anchor.</p>
+<h3 id="a-plug-in-normal-simulation-check">A plug-in normal simulation
+check</h3>
+<p>To visualize product uncertainty, draw 30,000 vectors from
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>N</mi><mn>18</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><mover><mi>β</mi><mo accent="true">̂</mo></mover><mo>,</mo><mi>C</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">N_{18}(\widehat\beta,C)</annotation></semantics></math>,
+calculate the representative moments and the nonlinear structural map
+for each draw, and save empirical percentiles. One draw contains all
+setting and age coefficients so it preserves the joint dependence
+between anchors. All sampled age-40 matrices in this run were
+admissible. In a less stable model, the frequency of inadmissible draws
+must be reported and a defensible parameterization considered rather
+than silently discarding them. These simulations are an approximation to
+the sampling uncertainty of the transformed mean estimates, not a
+nonparametric bootstrap, posterior distribution, or prediction
+distribution for a new study.</p>
+<table>
+<caption>Table 23.8. Normal simulation and first-order intervals.
+Numbers reflect the controlled fixed-covariance summary model.</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Target</th>
+<th style="text-align: left;">Delta 95% interval</th>
+<th style="text-align: left;">Normal-draw 95% range</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Setting 0 stress product</td>
+<td style="text-align: left;">[.0771, .1019]</td>
+<td style="text-align: left;">[.0775, .1024]</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Setting 1 stress product</td>
+<td style="text-align: left;">[.1470, .1865]</td>
+<td style="text-align: left;">[.1475, .1872]</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Stress contrast</td>
+<td style="text-align: left;">[.0518, .1027]</td>
+<td style="text-align: left;">[.0519, .1030]</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Setting 0 support product</td>
+<td style="text-align: left;">[-.1462, -.1145]</td>
+<td style="text-align: left;">[-.1467, -.1149]</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Setting 1 support product</td>
+<td style="text-align: left;">[-.2152, -.1648]</td>
+<td style="text-align: left;">[-.2163, -.1659]</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Support contrast</td>
+<td style="text-align: left;">[-.0922, -.0272]</td>
+<td style="text-align: left;">[-.0931, -.0279]</td>
+</tr>
+</tbody>
+</table>
+<p>The two interval approaches give similar results here, where the mean
+matrices are comparatively well conditioned. This agreement is a
+numerical check for the current benchmark, not a general demonstration
+of interval coverage.</p>
+<h2
+id="alternative-structural-restrictions-and-the-study-level-likelihood">23.7
+Alternative structural restrictions and the study-level likelihood</h2>
+<h3 id="translate-path-restrictions-to-expected-moments">Translate path
+restrictions to expected moments</h3>
+<p>Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>,</mo><mi>c</mi></mrow><annotation encoding="application/x-tex">a,c</annotation></semantics></math>
+be two-vectors and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>E</mi><annotation encoding="application/x-tex">E</annotation></semantics></math>
+the exogenous correlation matrix. Under the zero-residual-dependence
+representation the implied six-vector is obtained from</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><mi>E</mi><mi>a</mi><mo>,</mo><mspace width="2.0em"></mspace><mi>v</mi><mo>=</mo><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>c</mi><mo>+</mo><mi>a</mi><mi>b</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mi>w</mi><mo>=</mo><mi>b</mi><mo>+</mo><msup><mi>u</mi><mi>𝖳</mi></msup><mi>c</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+u=Ea,\qquad v=E(c+ab),\qquad
+w=b+u^{\mathsf T}c.
+</annotation></semantics></math></p>
+<p>The last identity uses
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>M</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\operatorname{Var}(M)=1</annotation></semantics></math>.
+It follows from taking the covariance of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>
+with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Y</mi><annotation encoding="application/x-tex">Y</annotation></semantics></math>.
+Positivity of the predictor matrix and disturbance variances must still
+be checked. It is possible to fit a numerical moment expression that
+corresponds to an inadmissible matrix or negative residual variance if
+the optimizer is unconstrained. In the supplied calculation we check all
+fitted anchor matrices and extrapolation endpoints over the observed
+study age span; these checks are not a substitute for a general
+constrained estimator.</p>
+<p>We compare five structural models at mean age 40, leaving the common
+moment age slope free as a nuisance vector in every model. The partial
+model permits all six anchor parameters in each setting. The no-direct
+model restricts both direct paths to zero in both settings. The
+no-support-direct model sets only
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mi>S</mi></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">c_S=0</annotation></semantics></math>
+in each setting. The
+shared-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>
+model restricts
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>b</mi><mn>0</mn></msub><mo>=</mo><msub><mi>b</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">b_0=b_1</annotation></semantics></math>.
+The shared-paths model equates all five regression paths but leaves the
+exogenous correlation free across settings. Equality at the anchor does
+not imply equality at every study mean age, since age slopes in moment
+space remain free and the structural map is nonlinear.</p>
+<h3 id="profile-out-the-age-slope-properly">Profile out the age slope
+properly</h3>
+<p>Stack the two predicted moment vectors at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">z=0</annotation></semantics></math>
+as
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mi>A</mi></msub><mo>=</mo><mi>G</mi><mi>β</mi></mrow><annotation encoding="application/x-tex">r_A=G\beta</annotation></semantics></math>,
+where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>G</mi><annotation encoding="application/x-tex">G</annotation></semantics></math>
+is the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>12</mn><mo>×</mo><mn>18</mn></mrow><annotation encoding="application/x-tex">12\times18</annotation></semantics></math>
+matrix containing
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">L(0,0)</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">L(1,0)</annotation></semantics></math>.
+Its covariance is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>U</mi><mi>A</mi></msub><mo>=</mo><mi>G</mi><mi>C</mi><msup><mi>G</mi><mi>𝖳</mi></msup></mrow><annotation encoding="application/x-tex">U_A=GCG^{\mathsf T}</annotation></semantics></math>.
+If a structural restriction yields
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>m</mi><mi>A</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>η</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">m_A(\eta)</annotation></semantics></math>,
+minimize</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Q</mi><mn>2</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>η</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>G</mi><mover><mi>β</mi><mo accent="true">̂</mo></mover><mo>−</mo><msub><mi>m</mi><mi>A</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>η</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow><mi>𝖳</mi></msup><msubsup><mi>U</mi><mi>A</mi><mrow><mi>−</mi><mn>1</mn></mrow></msubsup><mrow><mo stretchy="true" form="prefix">(</mo><mi>G</mi><mover><mi>β</mi><mo accent="true">̂</mo></mover><mo>−</mo><msub><mi>m</mi><mi>A</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>η</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+Q_2(\eta)=(G\widehat\beta-m_A(\eta))^{\mathsf T}
+ U_A^{-1}(G\widehat\beta-m_A(\eta)).
+</annotation></semantics></math></p>
+<p>This uses the full covariance of the anchor estimates, not separate
+diagonal weights. Moreover, it accounts for profiling the unrestricted
+nuisance age slope. To see why, expand the primary quadratic around the
+unrestricted estimate using the normal equations:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>β</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mi>Q</mi><mn>1</mn></msub><mo>+</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>β</mi><mo>−</mo><mover><mi>β</mi><mo accent="true">̂</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mi>𝖳</mi></msup><mi>H</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>β</mi><mo>−</mo><mover><mi>β</mi><mo accent="true">̂</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+Q(\beta)=Q_1+(\beta-\widehat\beta)^{\mathsf T}
+ H(\beta-\widehat\beta).
+</annotation></semantics></math></p>
+<p>Minimize the second term subject to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><mi>β</mi><mo>=</mo><mi>m</mi></mrow><annotation encoding="application/x-tex">G\beta=m</annotation></semantics></math>.
+The Lagrange multiplier equations give</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>β</mi><mo accent="true">̃</mo></mover><mo>=</mo><mover><mi>β</mi><mo accent="true">̂</mo></mover><mo>+</mo><mi>C</mi><msup><mi>G</mi><mi>𝖳</mi></msup><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>G</mi><mi>C</mi><msup><mi>G</mi><mi>𝖳</mi></msup><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>m</mi><mo>−</mo><mi>G</mi><mover><mi>β</mi><mo accent="true">̂</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\widetilde\beta=\widehat\beta+
+ CG^{\mathsf T}(GCG^{\mathsf T})^{-1}(m-G\widehat\beta).
+</annotation></semantics></math></p>
+<p>The resulting increase in discrepancy is exactly the anchor
+quadratic. Hence direct study-level estimation with the same fixed
+covariance and the same restrictions on the anchor moments gives</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Q</mi><mtext mathvariant="normal">study</mtext></msub><mo>=</mo><msub><mi>Q</mi><mn>1</mn></msub><mo>+</mo><msub><mi>Q</mi><mn>2</mn></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+Q_{\text{study}}=Q_1+Q_2.
+</annotation></semantics></math></p>
+<p>This is an algebraic identity within the specific Gaussian-summary
+experiment and the nuisance slope profile, not an assertion that all
+TSSEM and OSMASEM implementations agree in finite samples. The
+independent numerical audit fits the restricted study-level models
+directly using whitened residuals, without importing the generator’s
+profiled-anchor objective. The results agree. If a model requires
+restrictions over the entire age continuum, or estimates heterogeneity
+under each structural model, this specific reduction may no longer
+apply.</p>
+<table>
+<caption>Table 23.9. Fixed-covariance structural restrictions on both
+age-40 mean matrices.</caption>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Anchor model</th>
+<th style="text-align: right;">Free anchor parameters</th>
+<th style="text-align: right;">Mean df</th>
+<th
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>Q</mi><mn>2</mn></msub><annotation encoding="application/x-tex">Q_2</annotation></semantics></math></th>
+<th style="text-align: right;">Study-level
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Q</mi><annotation encoding="application/x-tex">Q</annotation></semantics></math></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Partial</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">.000</td>
+<td style="text-align: right;">335.004</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">No direct paths</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">944.658</td>
+<td style="text-align: right;">1279.661</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">No support direct</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">74.130</td>
+<td style="text-align: right;">409.134</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Shared
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math></td>
+<td style="text-align: right;">11</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">21.799</td>
+<td style="text-align: right;">356.803</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Shared regression paths</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">42.412</td>
+<td style="text-align: right;">377.415</td>
+</tr>
+</tbody>
+</table>
+<h3 id="worked-example-23.5-interpret-restriction-fit">Worked example
+23.5: interpret restriction fit</h3>
+<p>Consider the no-support-direct restriction. It removes two free
+anchor parameters and increases the discrepancy by 74.1304. Under a
+regular, correctly specified nonlinear mean restriction and known
+covariance, the approximate chi-square reference has two degrees of
+freedom; here the restriction is strongly incompatible with the
+synthetic mean moments. The no-direct restriction is still more
+restrictive and shows a very large discrepancy. The
+shared-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>
+model requires equal partial coping-distress associations across
+settings at the anchor; its discrepancy is 21.7992 on one approximate
+degree of freedom. These comparisons do not show that a particular
+psychosocial theory is true. They show that specific restrictions poorly
+reproduce the generated moment structure under the stated model.</p>
+<p>The saturated partial model has zero mean discrepancy by
+construction. Its total study-level discrepancy is not zero, since the
+study estimates still vary around the fitted mean vectors. Separating
+these discrepancies helps distinguish within-model heterogeneity from
+lack of fit of structural restrictions on means. Reporting zero
+saturated-model discrepancy as proof of a good explanation of mechanisms
+would misuse the result.</p>
+<figure>
+<img src="ch23-restrictions.png" style="width:100.0%"
+alt="Figure 23.3. Left: profiled anchor discrepancy for competing mean restrictions. Right: raw moment residuals for the no-direct model, illustrating which correlation coordinates are not reproduced." />
+<figcaption aria-hidden="true">Figure 23.3. Left: profiled anchor
+discrepancy for competing mean restrictions. Right: raw moment residuals
+for the no-direct model, illustrating which correlation coordinates are
+not reproduced.</figcaption>
+</figure>
+<p>A real model may include measurement factors, latent variables,
+reliability corrections, additional covariates, ordinal indicators, or
+unequal factor loadings. Those extensions can introduce restrictions
+that are informative about model fit, but they also require sufficiently
+rich data. The observed four-construct summary matrix here cannot
+identify measurement invariance across studies.</p>
+<h2 id="sensitivity-to-reporting-and-covariance-assumptions">23.8
+Sensitivity to reporting and covariance assumptions</h2>
+<h3 id="compare-the-primary-estimate-with-other-analyses">Compare the
+primary estimate with other analyses</h3>
+<p>The benchmark makes the complete simulated summaries available as an
+oracle, but they are not legitimate primary observations. In real work
+one cannot reconstruct the hidden correlations to check the result. We
+compare the primary observed-data synthesis with the complete oracle,
+fully reported studies only, diagonal working covariance, zero and
+double heterogeneity scales, and the REML plug-in analysis.</p>
+<table>
+<caption>Table 23.10. Conditional contrasts and delta intervals at age
+40 under several analysis conditions. The complete oracle is a synthetic
+validation reference only.</caption>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Analysis</th>
+<th style="text-align: left;">Stress product contrast</th>
+<th style="text-align: left;">Support product contrast</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Primary observed GLS</td>
+<td style="text-align: left;">.0773 [.0518, .1027]</td>
+<td style="text-align: left;">-.0597 [-.0922, -.0272]</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Setting only</td>
+<td style="text-align: left;">.0315 [.0125, .0505]</td>
+<td style="text-align: left;">-.0109 [-.0335, .0118]</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Complete oracle</td>
+<td style="text-align: left;">.0806 [.0576, .1036]</td>
+<td style="text-align: left;">-.0605 [-.0874, -.0336]</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Complete cases</td>
+<td style="text-align: left;">.0678 [.0200, .1157]</td>
+<td style="text-align: left;">-.0336 [-.0894, .0221]</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Diagonal covariance</td>
+<td style="text-align: left;">.0765 [.0499, .1031]</td>
+<td style="text-align: left;">-.0564 [-.0939, -.0190]</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Zero heterogeneity</td>
+<td style="text-align: left;">.0794 [.0618, .0970]</td>
+<td style="text-align: left;">-.0568 [-.0775, -.0361]</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Double heterogeneity</td>
+<td style="text-align: left;">.0760 [.0359, .1161]</td>
+<td style="text-align: left;">-.0618 [-.1153, -.0083]</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">REML plug-in</td>
+<td style="text-align: left;">.0774 [.0530, .1019]</td>
+<td style="text-align: left;">-.0594 [-.0905, -.0284]</td>
+</tr>
+</tbody>
+</table>
+<p>The primary and oracle point estimates are similar, but the oracle
+benefits from additional known coordinates. Complete cases discard half
+of the independent studies and narrow covariate support to an overlap of
+approximately 42.54 to 43.88 years; the age-40 complete-case contrast
+therefore extrapolates for setting 1. In this example the support
+contrast becomes less precise and substantially smaller. The primary
+analysis exploits partial information without inventing missing
+coordinates. Under the correctly specified conditional mean and
+reporting design, the complete-case estimator can still estimate the
+model parameters if its design is full rank. Its estimates differ
+because of the particular data subset and uncertainty; the table is not
+evidence that complete-case estimation is universally biased.</p>
+<p>The zero-heterogeneity analysis produces unusually narrow intervals
+here, but its primary quadratic is 733.509 on 342 degrees of freedom
+under the hypothetical covariance. The double-scale analysis yields
+broad intervals and a smaller quadratic. Do not select a heterogeneity
+variance simply because it produces a favorable hypothesis test or a
+discrepancy close to its degrees of freedom. Use substantive and
+statistical grounds, assess covariance fit, and transparently report
+plausible alternatives.</p>
+<h3 id="conditional-completion-as-a-sensitivity-device">Conditional
+completion as a sensitivity device</h3>
+<p>Partition the full marginal covariance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>M</mi><mi>i</mi></msub><mo>=</mo><msub><mi>V</mi><mi>i</mi></msub><mo>+</mo><mi>T</mi></mrow><annotation encoding="application/x-tex">M_i=V_i+T</annotation></semantics></math>
+into the observed and missing coordinates
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>o</mi><mo>,</mo><mi>m</mi></mrow><annotation encoding="application/x-tex">o,m</annotation></semantics></math>.
+Under the fitted joint Gaussian model, a conditional expected value of
+missing coordinates is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mover><mi>y</mi><mo accent="true">̂</mo></mover><mi>i</mi><mi>m</mi></msubsup><mo>=</mo><msubsup><mover><mi>μ</mi><mo accent="true">̂</mo></mover><mi>i</mi><mi>m</mi></msubsup><mo>+</mo><msub><mi>M</mi><mrow><mi>m</mi><mi>o</mi></mrow></msub><msubsup><mi>M</mi><mrow><mi>o</mi><mi>o</mi></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msubsup><mrow><mo stretchy="true" form="prefix">(</mo><msubsup><mi>y</mi><mi>i</mi><mi>o</mi></msubsup><mo>−</mo><msubsup><mover><mi>μ</mi><mo accent="true">̂</mo></mover><mi>i</mi><mi>o</mi></msubsup><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\widehat y_i^m=\widehat\mu_i^m+
+ M_{mo}M_{oo}^{-1}(y_i^o-\widehat\mu_i^o).
+</annotation></semantics></math></p>
+<p>This uses both the predicted study mean and the study’s observed
+residuals. It is a conditional expectation, not the actual missing
+value. Conditional covariance is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>M</mi><mrow><mi>m</mi><mi>m</mi></mrow></msub><mo>−</mo><msub><mi>M</mi><mrow><mi>m</mi><mi>o</mi></mrow></msub><msubsup><mi>M</mi><mrow><mi>o</mi><mi>o</mi></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msubsup><msub><mi>M</mi><mrow><mi>o</mi><mi>m</mi></mrow></msub></mrow><annotation encoding="application/x-tex">M_{mm}-M_{mo}M_{oo}^{-1}M_{om}</annotation></semantics></math>,
+which is positive definite for invertible
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>M</mi><mi>i</mi></msub><annotation encoding="application/x-tex">M_i</annotation></semantics></math>
+and must not be ignored when attempting inference from imputed data.</p>
+<p>For H01, the fitted conditional expectation of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mi>Y</mi></mrow><annotation encoding="application/x-tex">XY</annotation></semantics></math>
+is .507234, whereas the hidden synthetic oracle value is .568909. The
+difference illustrates why conditional expectations are not observed
+effects. However, if all missing coordinates are deterministically
+filled using these conditional means at the observed-data optimum and
+the same known covariance is retained, a GLS refit reproduces the
+original point estimate. Indeed, the precision-weighted residual for the
+filled vector is zero on the missing coordinates and equals the
+observed-data precision-weighted residual on the observed coordinates.
+Consequently, the completed and observed-data scores at the original
+optimum agree. The covariance computed as if completed values were real
+would generally be overly optimistic.</p>
+<p>We explore an explicitly unidentified pattern-mixture shift: for
+missing
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mi>Y</mi></mrow><annotation encoding="application/x-tex">MY</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mi>Y</mi></mrow><annotation encoding="application/x-tex">SY</annotation></semantics></math>,
+or
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mi>Y</mi></mrow><annotation encoding="application/x-tex">XY</annotation></semantics></math>,
+shift only the corresponding unavailable coordinates by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>δ</mi><annotation encoding="application/x-tex">\delta</annotation></semantics></math>.
+Keep observed values unchanged and refit the full-vector model at known
+covariance. The shift grid consists of 17 equally spaced values from
+-.16 to .16 for each family. We save estimates only, without interval
+claims. Three 17-point families are presented independently; combining
+several shifts would form a different sensitivity design. All completed
+artificial matrices remain admissible in this grid; the smallest
+eigenvalue is .12567. Larger shifts could violate positive definiteness,
+in which case simply projecting to the nearest matrix would change the
+intended sensitivity assumption.</p>
+<table>
+<caption>Table 23.11. Point-only sensitivity of the stress indirect
+contrast to a shifted conditional expectation for an unavailable
+coordinate.</caption>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Shift family</th>
+<th
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>Δ</mi><mi>X</mi></msub><annotation encoding="application/x-tex">\Delta_X</annotation></semantics></math>
+at -.16</th>
+<th
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>Δ</mi><mi>X</mi></msub><annotation encoding="application/x-tex">\Delta_X</annotation></semantics></math>
+at 0</th>
+<th
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>Δ</mi><mi>X</mi></msub><annotation encoding="application/x-tex">\Delta_X</annotation></semantics></math>
+at .16</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Missing
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mi>Y</mi></mrow><annotation encoding="application/x-tex">MY</annotation></semantics></math></td>
+<td style="text-align: right;">.0940</td>
+<td style="text-align: right;">.0773</td>
+<td style="text-align: right;">.0606</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Missing
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mi>Y</mi></mrow><annotation encoding="application/x-tex">SY</annotation></semantics></math></td>
+<td style="text-align: right;">.0632</td>
+<td style="text-align: right;">.0773</td>
+<td style="text-align: right;">.0913</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Missing
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mi>Y</mi></mrow><annotation encoding="application/x-tex">XY</annotation></semantics></math></td>
+<td style="text-align: right;">.0746</td>
+<td style="text-align: right;">.0773</td>
+<td style="text-align: right;">.0799</td>
+</tr>
+</tbody>
+</table>
+<p>The displayed contrast remains positive over these deliberately
+selected shift scenarios, but a real reporting mechanism could involve
+different patterns, setting-specific shifts, larger shifts, selection on
+significance, or unaccounted measurement differences. Robustness within
+a limited grid does not exclude more consequential departures. The
+baseline zero-shift point is a verification of score equivalence, not
+evidence that the missingness mechanism is correctly specified.</p>
+<h3 id="whole-study-influence">Whole-study influence</h3>
+<p>Omit one entire independent study at a time and refit the primary
+adjusted model with the same known covariance. This assesses influence
+in the conditional mean estimation; it does not test the truth of any
+study. Omitting individual correlations would instead change the
+reporting pattern and obscure the dependence of the other correlations
+from the same study.</p>
+<p>Among the 72 omissions, the largest absolute change in the age-40
+stress contrast is approximately .00382, caused by omission of study
+H43. Its reported coordinates omit the support block. The contrast
+changes from .07727 to .07345. This example illustrates that partially
+reported studies may still influence derived paths: they contribute
+correlated information to the stress, coping and distress mean vectors
+and the study-level covariate design. Studies should not be dropped
+simply because they are influential. Investigate coding, design
+eligibility and precision and distinguish planned sensitivity analyses
+from post hoc exclusions.</p>
+<h2
+id="residual-dependence-and-limits-of-a-mediation-interpretation">23.9
+Residual dependence and limits of a mediation interpretation</h2>
+<p>An excellent fit of a covariance model does not establish that the
+path decomposition represents a causal mechanism. Temporal precedence,
+confounder control, selection and measurement assumptions must be
+defensible. Causal mediation methods distinguish definition,
+identification, estimation and sensitivity (Imai, Keele, &amp; Tingley,
+2010). For a correlation synthesis involving studies with different
+designs, the assumptions can be especially difficult to establish.</p>
+<p>Here we present a narrow algebraic demonstration of observational
+equivalence; it is not a full causal mediation analysis. We allow the
+disturbances of coping and distress to be correlated after accounting
+for the exogenous predictors. Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ρ</mi><mo>∈</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>1</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\rho\in(-1,1)</annotation></semantics></math>
+denote their assumed residual correlation, not the observed
+stress-support correlation. Retain
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>
+as defined in Section 23.5. Under this alternative representation,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Cov</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>ε</mi><mi>M</mi></msub><mo>,</mo><msub><mi>ε</mi><mi>Y</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>ω</mi><mo>=</mo><mi>ρ</mi><msqrt><mrow><msub><mi>ψ</mi><mi>M</mi></msub><msub><mi>ψ</mi><mi>Y</mi></msub></mrow></msqrt><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\operatorname{Cov}(\varepsilon_M,\varepsilon_Y)=\omega
+=\rho\sqrt{\psi_M\psi_Y}.
+</annotation></semantics></math></p>
+<p>The conditional covariance of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>,</mo><mi>Y</mi></mrow><annotation encoding="application/x-tex">M,Y</annotation></semantics></math>
+after removing
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>,</mo><mi>S</mi></mrow><annotation encoding="application/x-tex">X,S</annotation></semantics></math>
+is still
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>,
+and the conditional variance of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Y</mi><annotation encoding="application/x-tex">Y</annotation></semantics></math>
+after removing
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>,</mo><mi>S</mi></mrow><annotation encoding="application/x-tex">X,S</annotation></semantics></math>
+is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mi>Y</mi></msub><mo>=</mo><mn>1</mn><mo>−</mo><msup><mi>v</mi><mi>𝖳</mi></msup><msup><mi>E</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>v</mi></mrow><annotation encoding="application/x-tex">v_Y=1-v^{\mathsf T}E^{-1}v</annotation></semantics></math>.
+Expanding the structural relation gives</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><msub><mi>b</mi><mi>ρ</mi></msub><msub><mi>ψ</mi><mi>M</mi></msub><mo>+</mo><mi>ω</mi><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>v</mi><mi>Y</mi></msub><mo>=</mo><msubsup><mi>b</mi><mi>ρ</mi><mn>2</mn></msubsup><msub><mi>ψ</mi><mi>M</mi></msub><mo>+</mo><msub><mi>ψ</mi><mi>Y</mi></msub><mo>+</mo><mn>2</mn><msub><mi>b</mi><mi>ρ</mi></msub><mi>ω</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+q=b_\rho\psi_M+\omega,\qquad
+v_Y=b_\rho^2\psi_M+\psi_Y+2b_\rho\omega.
+</annotation></semantics></math></p>
+<p>Eliminating
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>b</mi><mi>ρ</mi></msub><annotation encoding="application/x-tex">b_\rho</annotation></semantics></math>
+yields</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mi>Y</mi></msub><mo>−</mo><msup><mi>q</mi><mn>2</mn></msup><mi>/</mi><msub><mi>ψ</mi><mi>M</mi></msub><mo>=</mo><msub><mi>ψ</mi><mi>Y</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msup><mi>ρ</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+v_Y-q^2/\psi_M=\psi_Y(1-\rho^2).
+</annotation></semantics></math></p>
+<p>Write
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>s</mi><mi>Y</mi><mn>2</mn></msubsup><mo>=</mo><msub><mi>v</mi><mi>Y</mi></msub><mo>−</mo><msup><mi>q</mi><mn>2</mn></msup><mi>/</mi><msub><mi>ψ</mi><mi>M</mi></msub><mo>=</mo><msubsup><mi>ψ</mi><mi>Y</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow></msubsup></mrow><annotation encoding="application/x-tex">s_Y^2=v_Y-q^2/\psi_M=\psi_Y^{(0)}</annotation></semantics></math>.
+This produces the family</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ψ</mi><mi>Y</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>ρ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><msubsup><mi>s</mi><mi>Y</mi><mn>2</mn></msubsup><mrow><mn>1</mn><mo>−</mo><msup><mi>ρ</mi><mn>2</mn></msup></mrow></mfrac><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>b</mi><mi>ρ</mi></msub><mo>=</mo><msub><mi>b</mi><mn>0</mn></msub><mo>−</mo><mi>ρ</mi><msqrt><mfrac><msubsup><mi>s</mi><mi>Y</mi><mn>2</mn></msubsup><mrow><msub><mi>ψ</mi><mi>M</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msup><mi>ρ</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac></msqrt><mo>,</mo></mrow><annotation encoding="application/x-tex">
+\psi_Y(\rho)=\frac{s_Y^2}{1-\rho^2},\qquad
+b_\rho=b_0-\rho\sqrt{\frac{s_Y^2}{\psi_M(1-\rho^2)}},
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mi>ρ</mi></msub><mo>=</mo><mi>d</mi><mo>−</mo><mi>a</mi><msub><mi>b</mi><mi>ρ</mi></msub><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>I</mi><mi>ρ</mi></msub><mo>=</mo><mi>a</mi><msub><mi>b</mi><mi>ρ</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+c_\rho=d-ab_\rho,\qquad I_\rho=ab_\rho.
+</annotation></semantics></math></p>
+<p>For every selected
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ρ</mi><annotation encoding="application/x-tex">\rho</annotation></semantics></math>
+the same observed correlation matrix results. The data cannot choose
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ρ</mi><annotation encoding="application/x-tex">\rho</annotation></semantics></math>
+from within this observationally equivalent family. Variance and
+residual covariance constraints are satisfied when
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ψ</mi><mi>M</mi></msub><annotation encoding="application/x-tex">\psi_M</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>s</mi><mi>Y</mi><mn>2</mn></msubsup><annotation encoding="application/x-tex">s_Y^2</annotation></semantics></math>
+are positive and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">|</mo><mi>ρ</mi><mo stretchy="true" form="postfix">|</mo></mrow><mo>&lt;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">|\rho|&lt;1</annotation></semantics></math>.
+If the model were expanded to permit residual correlations with the
+exogenous variables as well, an even broader range of equivalent
+decompositions could arise.</p>
+<h3
+id="worked-example-23.6-a-reversal-without-a-covariance-change">Worked
+example 23.6: a reversal without a covariance change</h3>
+<p>At the community-based setting anchor,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>b</mi><mn>0</mn></msub><mo>=</mo><mi>−</mi><mn>.349838</mn></mrow><annotation encoding="application/x-tex">b_0=-.349838</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ψ</mi><mi>M</mi></msub><mo>=</mo><mn>.748038</mn></mrow><annotation encoding="application/x-tex">\psi_M=.748038</annotation></semantics></math>,
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>s</mi><mi>Y</mi><mn>2</mn></msubsup><mo>=</mo><mn>.616689</mn></mrow><annotation encoding="application/x-tex">s_Y^2=.616689</annotation></semantics></math>.
+If the assumed residual correlation is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ρ</mi><mo>=</mo><mi>−</mi><mn>.40</mn></mrow><annotation encoding="application/x-tex">\rho=-.40</annotation></semantics></math>,
+then</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>b</mi><mrow><mi>−</mi><mn>.4</mn></mrow></msub><mo>=</mo><mi>−</mi><mn>.349838</mn><mo>+</mo><mn>.4</mn><msqrt><mfrac><mn>.616689</mn><mrow><mn>.748038</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msup><mn>.4</mn><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac></msqrt><mo>≈</mo><mn>.046432</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
+b_{-.4}=-.349838+.4
+\sqrt{\frac{.616689}{.748038(1-.4^2)}}
+\approx .046432.
+</annotation></semantics></math></p>
+<p>The stress product changes from .08951 to approximately -.01188 and
+the support product changes from -.13036 to approximately .01730.
+Meanwhile, the total conditional regression associations
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mi>X</mi></msub><mo>=</mo><mn>.40860</mn></mrow><annotation encoding="application/x-tex">D_X=.40860</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mi>S</mi></msub><mo>=</mo><mi>−</mi><mn>.26564</mn></mrow><annotation encoding="application/x-tex">D_S=-.26564</annotation></semantics></math>
+do not change. The direct regression components adjust correspondingly.
+The tipping value at which
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>b</mi><mi>ρ</mi></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">b_\rho=0</annotation></semantics></math>
+is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ρ</mi><mo>*</mo></msub><mo>=</mo><mfrac><msub><mi>b</mi><mn>0</mn></msub><msqrt><mrow><msubsup><mi>b</mi><mn>0</mn><mn>2</mn></msubsup><mo>+</mo><msubsup><mi>s</mi><mi>Y</mi><mn>2</mn></msubsup><mi>/</mi><msub><mi>ψ</mi><mi>M</mi></msub></mrow></msqrt></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\rho_* =\frac{b_0}{\sqrt{b_0^2+s_Y^2/\psi_M}}.
+</annotation></semantics></math></p>
+<p>It is approximately -.360 in setting 0 and -.479 in setting 1. These
+values do not quantify what confounding actually exists: they are
+assumed values in an unidentifiable family. They illustrate sensitivity
+to the zero-residual-correlation condition. A causal explanation of
+residual dependence would require further assumptions, including a
+concrete account of the common causes and timing.</p>
+<figure>
+<img src="ch23-sensitivity.png" style="width:100.0%"
+alt="Figure 23.4. Left: missing-moment shift scenarios for the stress indirect contrast. Right: stress product across assumed residual correlations at the two age-40 anchors. The right panel shows that distinct decompositions reproduce the same covariance moments." />
+<figcaption aria-hidden="true">Figure 23.4. Left: missing-moment shift
+scenarios for the stress indirect contrast. Right: stress product across
+assumed residual correlations at the two age-40 anchors. The right panel
+shows that distinct decompositions reproduce the same covariance
+moments.</figcaption>
+</figure>
+<p>Notice how the two sensitivity analyses answer different questions.
+The left panel changes hypothetical unreported correlations and
+therefore changes the target mean matrices. The right panel keeps the
+fitted observed mean matrices fixed and changes the decomposition of
+those matrices under alternative residual assumptions. Stability in the
+first exercise cannot guarantee stability in the second. Neither curve
+provides a probability distribution over sensitivity assumptions. A
+researcher must explain why any selected ranges are relevant and whether
+alternative assumptions and designs would change the scientific
+interpretation.</p>
+<h2 id="a-reproducible-workflow-in-r">23.10 A reproducible workflow in
+R</h2>
+<p>The supplied <a href="chapter-23.R">base R workflow</a> reads the
+extraction ledger, reconstructs the harmonized vectors, preserves
+missing values, verifies the known covariance constants and reproduces
+the observed-coordinate GLS and anchor models. The Python generator and
+independent audit are supplied in the private production archive, and
+their CSV outputs are distributed with the chapter. No real clinical
+data or external network call is needed for these calculations.</p>
+<p>The central R calculation uses the study-specific design and
+covariance subblocks:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>ok <span class="ot">&lt;-</span> <span class="sc">!</span><span class="fu">is.na</span>(y[i, ])</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>Fi <span class="ot">&lt;-</span> <span class="fu">cbind</span>(<span class="fu">diag</span>(<span class="dv">6</span>), g[i] <span class="sc">*</span> <span class="fu">diag</span>(<span class="dv">6</span>),</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>            z[i] <span class="sc">*</span> <span class="fu">diag</span>(<span class="dv">6</span>))[ok, , drop <span class="ot">=</span> <span class="cn">FALSE</span>]</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>Bi <span class="ot">&lt;-</span> (A <span class="sc">/</span> n[i] <span class="sc">+</span> tau<span class="sc">^</span><span class="dv">2</span> <span class="sc">*</span> K)[ok, ok, drop <span class="ot">=</span> <span class="cn">FALSE</span>]</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>WiF <span class="ot">&lt;-</span> <span class="fu">solve</span>(Bi, Fi)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>H <span class="ot">&lt;-</span> H <span class="sc">+</span> <span class="fu">crossprod</span>(Fi, WiF)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>h <span class="ot">&lt;-</span> h <span class="sc">+</span> <span class="fu">crossprod</span>(Fi, <span class="fu">solve</span>(Bi, y[i, ok]))</span></code></pre></div>
+<p>The full script avoids using oracle columns in the primary estimate,
+keeps same-sample covariances, reports shape and scale parameters,
+calculates numerical delta intervals and compares its results with
+supplied precision reference files. It then explores completion shifts
+and residual correlation sensitivity. The script is a first-principles
+benchmark; it does not claim that package-specific defaults yield the
+same estimates.</p>
+<p>Cheung and Chan (2005) introduced a unified two-stage SEM approach to
+meta-analysis of correlation matrices. Jak and Cheung (2020) describe
+one-stage MASEM for study-level moderation with incomplete study
+matrices. These are valuable starting points for method-specific
+workflows beyond the simplified known-covariance calculations used here.
+For a genuine review, compare software estimator definitions, scale,
+heterogeneity structures, missing-moment support, identification
+constraints, optimizer options and uncertainty methods before attempting
+to match reference estimates. Supply session information and package
+versions in the replication files.</p>
+<h3 id="a-rigorous-research-checklist">A rigorous research
+checklist</h3>
+<ol type="1">
+<li>Freeze a protocol and record construct and metric eligibility and
+handling of duplicate samples.</li>
+<li>Extract study-level setting and covariates with their exact
+operational definitions, assessed population and missingness
+patterns.</li>
+<li>Preserve raw signs and paths to data sources. Verify every
+transformed value and covariance order.</li>
+<li>Describe and justify the study-level sampling covariance; document
+when zero-order correlations are not measured on the same people.</li>
+<li>Diagnose observed design rank, overlap of covariates, matrix
+admissibility and sensitivity to the heterogeneity structure.</li>
+<li>Specify mean and structural models before fitting. Separate
+representative anchor targets from averages of study-specific paths and
+predictions.</li>
+<li>Preserve the full covariance matrix of estimates and report all
+prespecified model comparisons and uncertainty.</li>
+<li>Evaluate influence and planned missing-moment and
+residual-dependence sensitivity. Do not overclaim causal
+identification.</li>
+<li>Share a versioned analysis, data dictionary, inputs, generated
+tables, code, seed information, session information, and a record of
+unresolved limitations.</li>
+</ol>
+<p>The workflow yields an auditable demonstration; it cannot replace a
+systematic search, protocol registration, duplicate coding, risk of bias
+appraisal, measurement review or external validation. The final product
+is intended to teach research practice. A real clinical or behavioral
+manuscript would require independent subject-matter and methods
+review.</p>
+<h2 id="write-a-paper-style-capstone-report">23.11 Write a paper-style
+capstone report</h2>
+<h3 id="illustrative-title">Illustrative title</h3>
+<p>Psychosocial pathways across study settings: a reproducible synthetic
+meta-analytic structural equation modeling demonstration.</p>
+<h3 id="research-objective-and-methods">Research objective and
+methods</h3>
+<p>We investigated differences in representative standardized
+statistical associations among perceived stress, social support, coping
+and distress in two fictional research settings at a common study mean
+age. The synthetic review comprised 72 independent records with 360
+observed and 72 missing coordinates. The primary model used a Gaussian
+summary likelihood with known full sampling covariance and correlated,
+fixed-shape heterogeneity. Age and setting were study-level covariates,
+and the prespecified anchor was mean age 40. We calculated a sequential
+regression decomposition from the predicted mean matrices, with joint
+delta-method and normal-simulation intervals. We compared five anchor
+restrictions, repeated analysis with alternative covariance and
+reporting assumptions, and examined observationally equivalent
+decompositions.</p>
+<h3 id="results">Results</h3>
+<p>At the age-40 anchor the synthetic representative stress product was
+.090 (95% delta interval [.077, .102]) in setting 0 and .167 ([.147,
+.187]) in setting 1, giving a contrast .077 ([.052, .103]). The support
+product contrast was -.060 ([-.092, -.027]). Unadjusted and
+complete-case estimates differed, highlighting the importance of mean
+design and reporting patterns. The no-direct restriction had
+substantially greater discrepancy than the saturated partial anchor
+model. Under the synthetic data model, the direct study-level and
+profiled-anchor discrepancies agreed when covariance and restrictions
+were identical. The missing-moment shift exercise retained a positive
+stress contrast over the chosen range; under an assumed residual
+correlation of -.40, the setting-0 stress pathway product reversed even
+though the modeled correlation matrix was unchanged.</p>
+<h3 id="interpretation">Interpretation</h3>
+<p>The controlled Gaussian-summary exercise illustrates how multivariate
+synthesis can respect incomplete study reports, preserve sampling
+dependence and assess covariate-conditional mean-matrix structural
+associations. Covariate adjustment and sensitivity analyses define the
+scope of the result rather than establish causal mechanisms. A
+statistically nonzero contrast does not show that changing care setting,
+stress, social support or coping would alter a person’s psychological
+distress.</p>
+<h3 id="limitations-and-future-work">Limitations and future work</h3>
+<p>The records and their data-generating assumptions are synthetic. The
+analysis does not validate finite-sample Gaussian approximation,
+empirical reporting ignorability or a specific MASEM package. Age is a
+study-level mean; some fitted age values require extrapolation.
+Measurement equivalence and participant-level confounding are not
+addressed, and the primary covariance is fixed by design. The estimated
+heterogeneity sensitivity uses a fixed shape and plug-in uncertainty.
+The shifts in unavailable coordinates are deterministic point-estimate
+scenarios, not multiple imputation. Residual-dependence sensitivity is
+restricted to one family of equivalent covariance decompositions. The
+supplied files give readers the means to reproduce the benchmark and
+investigate alternative model structures, but not to make clinical or
+policy recommendations.</p>
+<h2 id="interactive-laboratory">23.12 Interactive laboratory</h2>
+<p>Open the <a href="chapter-23-lab.html">psychosocial pathway capstone
+laboratory</a> in a modern browser. It uses embedded, precomputed
+reference results and does not require an internet connection. The four
+panels cover different aspects of the capstone.</p>
+<p>First inspect the extraction record and conditional completion for a
+chosen study. The raw and harmonized reported moments remain explicitly
+labeled, and missing values remain missing in the primary analysis. The
+comparison with the oracle is a teaching feature, not a source of real
+data.</p>
+<p>Next select the primary, setting-only, complete-case, oracle,
+diagonal, zero-scale, doubled-scale or REML fit and a mean age of 30, 40
+or 50. Inspect the representative paths and both indirect contrasts; the
+laboratory flags whether the chosen reference point lies within both
+observed setting ranges. Then compare the five structural restrictions,
+including the profile discrepancy, direct study-level discrepancy and
+raw anchor residuals.</p>
+<p>Finally explore missing-moment shifts and the assumed residual
+correlation. The first control changes a sensitivity point estimate by
+shifting only an unavailable moment; the second changes the structural
+decomposition while retaining the anchor moments. Compare what changes
+and what remains invariant. The laboratory also displays the effect of
+omitting any of the 72 fictional independent studies. The results are
+fully determined by the accompanying CSVs.</p>
+<h2 id="chapter-summary">Chapter summary</h2>
+<p>A four-construct psychosocial MASEM analysis introduces correlated
+exogenous predictors, multiple indirect associations and incomplete
+reporting. In our known-covariance Gaussian summary benchmark,
+observed-coordinate GLS uses an appropriate marginal covariance
+submatrix for each study. A covariate-adjusted mean-moment model allows
+representative associations to be evaluated at a common study mean age.
+The path map is nonlinear, so a shared linear moment slope does not
+imply shared linear path slopes. The contrast covariance must retain
+dependence between the two anchor estimates. Profiling free age slopes
+yields consistent two-stage and direct study-level discrepancies for the
+chosen structural restrictions. Deterministic missing-moment shifts test
+the effect of assumptions about unavailable data; residual-dependence
+sensitivity instead demonstrates that the very same observed correlation
+matrix can support different statistical decompositions. Neither
+establishes a clinical mechanism or causal treatment effect.</p>
+<h2 id="exercises">Exercises</h2>
+<ol type="1">
+<li><strong>Direction harmonization.</strong> Use the extraction ledger
+to find H01. Construct its sign multiplier vector, transform each
+available correlation and explain why the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mi>Y</mi></mrow><annotation encoding="application/x-tex">XY</annotation></semantics></math>
+coordinate must remain missing. If the sampling covariance were provided
+on the raw scale, write its transformation.</li>
+<li><strong>Reporting patterns.</strong> Reconstruct Table 23.2.
+Calculate the percentage of potential correlations observed, the
+proportion of independent studies with full matrices, and the number of
+missing coordinates. Discuss why the observation unit is the independent
+study rather than each available correlation.</li>
+<li><strong>Sampling covariance.</strong> For a hypothetical study with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>200</mn></mrow><annotation encoding="application/x-tex">n=200</annotation></semantics></math>,
+use the reference sampling and heterogeneity matrices to calculate the
+variance of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mi>M</mi><mo>+</mo><mi>X</mi><mi>Y</mi></mrow><annotation encoding="application/x-tex">XM+XY</annotation></semantics></math>
+under the full and diagonal marginal covariances. Explain the direction
+of the difference.</li>
+<li><strong>Observed GLS.</strong> Write the observation selector for a
+study missing the support block. Derive its contribution to the normal
+equations. Explain why selecting a block of the full inverse covariance
+is not the same as inverting the marginal covariance.</li>
+<li><strong>Mean moderators.</strong> Reproduce the four mean models.
+Compute the discrepancy differences for inclusion of age given setting,
+inclusion of setting given age, and improvement over a common mean.
+Identify which comparisons are nested.</li>
+<li><strong>Four-construct path mapping.</strong> Using the setting-1
+anchor moment vector, calculate
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>E</mi><annotation encoding="application/x-tex">E</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>,
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ψ</mi><mi>M</mi></msub><annotation encoding="application/x-tex">\psi_M</annotation></semantics></math>;
+then determine
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>I</mi><mi>X</mi></msub><annotation encoding="application/x-tex">I_X</annotation></semantics></math>,
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>I</mi><mi>S</mi></msub><annotation encoding="application/x-tex">I_S</annotation></semantics></math>.
+Confirm that the total stress regression association is different from
+the zero-order stress-distress correlation.</li>
+<li><strong>Joint inference.</strong> Derive the covariance of the
+difference of two representative path vectors evaluated at the same
+study mean age. Use the full Stage 1 covariance and numerical or
+analytic derivatives to reproduce both age-40 indirect contrast
+intervals. Explain why independent studies do not imply independent
+fitted anchor estimates.</li>
+<li><strong>Anchor restriction.</strong> Starting from the quadratic
+expansion of the GLS likelihood, obtain the constrained optimum for a
+specified pair of anchor matrices. Show algebraically why the
+discrepancy increase equals the quadratic of their difference weighted
+by the inverse anchor covariance. Calculate the increase in the
+no-support-direct model and explain the limitations of its chi-square
+reference.</li>
+<li><strong>Extrapolation.</strong> Identify the range of overlapping
+mean ages in the original study set and in the complete-case set.
+Explain why an age-30 or age-50 contrast implies extrapolation even if a
+conditional interval is narrow. Suggest one design change that would
+improve common support.</li>
+<li><strong>Unavailable moments.</strong> Derive the conditional mean of
+the missing coordinates. Verify the conditional expectation for H01.
+Explain why a deterministic completion with zero shift reproduces the
+observed-data estimator but should not be treated as if all completed
+coordinates were observed.</li>
+<li><strong>Observational equivalence.</strong> At the setting-1 anchor,
+compute the residual-dependence tipping value for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>b</mi><mi>ρ</mi></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">b_\rho=0</annotation></semantics></math>.
+Using
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ρ</mi><mo>=</mo><mi>−</mi><mn>.50</mn></mrow><annotation encoding="application/x-tex">\rho=-.50</annotation></semantics></math>,
+calculate the stress product and confirm that the total regression
+association has not changed. Explain why a good fit cannot pick the
+residual correlation.</li>
+<li><strong>Careful interpretation.</strong> Compare the unadjusted,
+adjusted, complete-case and largest-deletion stress contrast. Write a
+short results paragraph and a limitations paragraph that distinguish an
+adjusted statistical association from a clinical mechanism.</li>
+</ol>
+<h2 id="applied-research-capstone-project">Applied research capstone
+project</h2>
+<p>Prepare a short paper-style report using the supplied artificial
+ledger, with a reproducibility supplement. Document the eligibility
+rules and study-level construct definitions, how signs and unavailable
+coordinates are handled, the age overlap, the marginal covariance used
+for each observed subset, the estimated conditional means and their full
+covariance, two anchor products, a comparison of competing models, and
+planned sensitivity analyses. Provide a figure of conditional products
+across age with common support clearly identified. Include a separate
+section explaining how missing-moment assumptions differ from
+residual-dependence assumptions.</p>
+<p>For an extension, propose a new covariate or measurement model that
+could be investigated in a real review. Describe the study-level and
+participant-level information required for identification, how
+overlapping samples would be handled, and which assumptions could be
+verified. Prespecify what criteria would trigger a revised model or a
+limitation rather than a claim. Implement at least one alternative
+reproducible model and save both code and comparison results. Do not
+substitute the hidden synthetic oracle for unavailable empirical
+correlations.</p>
+<p>In peer review, assign one team member to audit the extraction and
+harmonization independently, another to reproduce the GLS and path
+calculations, and a third to assess interpretation and sensitivity. The
+final report should distinguish numerical agreement, statistical
+assumptions and substantive evidence. Archive the input data, output
+tables, figures, code, version and seed information. Chapter 24 will
+formalize this reproducibility workflow and connect it with the
+independent article-based projects in Volume VII.</p>
+<h2 id="references">References</h2>
+<p>Cheung, M. W.-L., &amp; Chan, W. (2005). Meta-analytic structural
+equation modeling: A two-stage approach. <em>Psychological Methods,
+10</em>, 40-64. <a
+href="https://doi.org/10.1037/1082-989X.10.1.40">DOI</a></p>
+<p>Imai, K., Keele, L., &amp; Tingley, D. (2010). A general approach to
+causal mediation analysis. <em>Psychological Methods, 15</em>, 309-334.
+<a href="https://doi.org/10.1037/a0020761">DOI</a></p>
+<p>Jak, S., &amp; Cheung, M. W.-L. (2020). Meta-analytic structural
+equation modeling with moderating effects on SEM parameters.
+<em>Psychological Methods, 25</em>, 430-455. <a
+href="https://doi.org/10.1037/met0000245">DOI</a></p>
+<h2 id="downloadable-resources">Downloadable resources</h2>
+<ul>
+<li><a href="chapter-23-extraction.csv">Extraction ledger</a> and <a
+href="chapter-23-harmonized.csv">harmonized summary data</a>.</li>
+<li><a href="chapter-23-DATA-DICTIONARY.md">Data dictionary</a>, <a
+href="chapter-23-design.csv">generating design</a>, <a
+href="chapter-23-sampling-constant.csv">sampling constant</a>, <a
+href="chapter-23-reference-correlation.csv">reference correlation
+matrix</a> and <a
+href="chapter-23-heterogeneity-shape.csv">heterogeneity shape</a>.</li>
+<li><a href="chapter-23-stage1-fit.csv">Stage 1 fits</a>, <a
+href="chapter-23-stage1-coefficients.csv">coefficient estimates</a>, <a
+href="chapter-23-stage1-covariance.csv">full covariance matrices</a>, <a
+href="chapter-23-heterogeneity.csv">heterogeneity profiles</a> and <a
+href="chapter-23-anchor-moments.csv">anchor moments</a>.</li>
+<li><a href="chapter-23-path-estimates.csv">Path estimates</a>, <a
+href="chapter-23-contrasts.csv">contrasts</a>, <a
+href="chapter-23-simulation-intervals.csv">simulation intervals</a>, <a
+href="chapter-23-structural-fits.csv">structural fits</a>, <a
+href="chapter-23-structural-paths.csv">fitted paths</a> and <a
+href="chapter-23-structural-residuals.csv">structural
+residuals</a>.</li>
+<li><a href="chapter-23-conditional-completion.csv">Conditional
+completion</a>, <a
+href="chapter-23-missing-sensitivity.csv">missing-moment
+sensitivity</a>, <a href="chapter-23-residual-confounding.csv">residual
+dependence sensitivity</a>, and <a
+href="chapter-23-influence.csv">whole-study influence</a>.</li>
+<li><a href="chapter-23.R">R workflow</a>, <a
+href="chapter-23-report.md">report template</a> and <a
+href="chapter-23-lab.html">interactive laboratory</a>.</li>
+</ul>
+<div class="page-nav"><a href="chapter-22.html">← Previous</a><a href="chapter-24.html">Next →</a></div><footer>Abraham Ayebo · Meta-Analysis Made Practical, Volume V · Reader review edition</footer></main></body></html>

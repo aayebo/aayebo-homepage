@@ -1,0 +1,155 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Introduction to Network Meta-Analysis | Meta-Analysis Made Practical</title><link rel="stylesheet" href="book.css"></head><body><a class="skip" href="#content">Skip to content</a><aside><a class="brand" href="index.html">Meta-Analysis Made Practical<span>Volume IV · Network Meta-Analysis</span></a><nav aria-label="Book contents"><section><h2>Start</h2><a href="index.html">Preface</a><a href="contents.html">Table of contents</a><a href="copyright.html">Publication information</a></section><section><h2>Foundations and Assumptions</h2><a href="part-1.html">Part introduction</a><a href="chapter-01.html" aria-current="page">1. Introduction to Network Meta-Analysis</a><a href="chapter-02.html">2. From Pairwise Meta-Analysis to Networks of Evidence</a><a href="chapter-03.html">3. Network Geometry and Graphical Representation</a><a href="chapter-04.html">4. Direct, Indirect and Mixed Treatment Comparisons</a><a href="chapter-05.html">5. Transitivity, Consistency and Exchangeability</a></section><section><h2>Statistical Models</h2><a href="part-2.html">Part introduction</a><a href="chapter-06.html">6. Mathematical Foundations of Network Models</a><a href="chapter-07.html">7. Common-Effect Network Meta-Analysis</a><a href="chapter-08.html">8. Random-Effects Network Meta-Analysis</a><a href="chapter-09.html">9. Between-Study Heterogeneity and Prediction</a><a href="chapter-10.html">10. Multi-Arm Trials, Correlated Contrasts and Complex Designs</a><a href="chapter-11.html">11. Binary, Continuous and Survival Outcomes</a></section><section><h2>Model Evaluation and Interpretation</h2><a href="part-3.html">Part introduction</a><a href="chapter-12.html">12. Global Assessment of Inconsistency</a><a href="chapter-13.html">13. Local Inconsistency and Node-Splitting</a><a href="chapter-14.html">14. Treatment Ranking and Its Uncertainty</a><a href="chapter-15.html">15. Network Meta-Regression and Effect Modification</a><a href="chapter-16.html">16. Small-Study Effects, Reporting Bias and Sensitivity Analysis</a><a href="chapter-17.html">17. Certainty of Evidence, Clinical Relevance and Decision-Making</a></section><section><h2>Computational Workflows</h2><a href="part-4.html">Part introduction</a><a href="chapter-18.html">18. Frequentist Network Meta-Analysis in R</a><a href="chapter-19.html">19. Bayesian Network Meta-Analysis</a><a href="chapter-20.html">20. Bayesian Computation, Diagnostics and Reproducible Workflows</a></section><section><h2>Applied Research and Reporting</h2><a href="part-5.html">Part introduction</a><a href="chapter-21.html">21. Planning, Reporting and Presenting a Network Meta-Analysis</a><a href="chapter-22.html">22. Integrated Clinical, Educational and Public Health Capstones</a></section><section><h2>Appendices</h2><a href="appendix-a.html">A. Graph Theory and Matrix Algebra</a><a href="appendix-b.html">B. Effect Sizes, Transformations and Covariance</a><a href="appendix-c.html">C. Software Setup and Reproducible Analysis</a><a href="appendix-d.html">D. Data Dictionaries and Extraction Templates</a><a href="appendix-e.html">E. Worked Numerical Reference Tables</a><a href="appendix-f.html">F. Reporting, Appraisal and Reproducibility Checklist</a><a href="appendix-g.html">G. Interactive Laboratory Guide</a><a href="appendix-h.html">H. Supplementary Exercises and Applied Projects</a></section><section><h2>Resources</h2><a href="laboratories.html">Interactive laboratory directory</a><a href="references.html">Consolidated references</a><a href="glossary.html">Glossary</a><a href="subject-index.html">Subject index</a><a href="about-author.html">About the author</a></section></nav></aside><main id="content"><h1 id="introduction-to-network-meta-analysis">1. Introduction to Network
+Meta-Analysis</h1>
+<h2 id="a-motivating-question">A motivating question</h2>
+<p>A clinician must choose among six interventions for hypertension. A
+review of placebo-controlled trials can establish whether each
+intervention lowers blood pressure relative to placebo, but the
+clinician also needs to know how active treatments compare. A network
+meta-analysis (NMA) combines randomized comparisons across a connected
+set of interventions. It does not create new randomized evidence: its
+indirect conclusions depend on the comparability of the trials.</p>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>After this chapter, readers should be able to identify direct and
+indirect evidence, describe a connected treatment network, calculate an
+indirect contrast and its uncertainty, explain transitivity, and
+distinguish relative effectiveness from treatment ranking.</p>
+<h2 id="from-pairs-to-networks">1.1 From pairs to networks</h2>
+<p>A conventional pairwise synthesis estimates a contrast between two
+interventions. With six interventions there are
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>6</mn><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>2</mn><mo>=</mo><mn>15</mn></mrow><annotation encoding="application/x-tex">6(6-1)/2=15</annotation></semantics></math>
+possible unordered comparisons. Trials need not cover all fifteen. A
+connected network permits estimation of every relative contrast under a
+consistency model, although some estimates may be very imprecise.</p>
+<figure>
+<img src="network.png"
+alt="Synthetic six-treatment network. Edge width represents the number of trials contributing a direct comparison; a multi-arm trial contributes several edges but remains one trial." />
+<figcaption aria-hidden="true">Synthetic six-treatment network. Edge
+width represents the number of trials contributing a direct comparison;
+a multi-arm trial contributes several edges but remains one
+trial.</figcaption>
+</figure>
+<p>A node denotes an intervention, not an individual trial. An edge
+denotes at least one direct randomized comparison. A path connects
+treatments through intermediate comparators. A disconnected component
+cannot be compared with another component without additional assumptions
+or external information.</p>
+<h2 id="define-the-estimand-before-calculating">1.2 Define the estimand
+before calculating</h2>
+<p>Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mrow><mi>X</mi><mi>Y</mi></mrow></msub><annotation encoding="application/x-tex">d_{XY}</annotation></semantics></math>
+denote the population mean under X minus the population mean under Y.
+For systolic blood pressure, negative differences favor X. For
+achievement scores, positive differences favor X. For smoking cessation,
+a positive log odds ratio favors X. Define outcome timing, population
+and treatment versions before combining trials.</p>
+<p>The consistency equations follow from differences of treatment
+locations:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mrow><mi>B</mi><mi>C</mi></mrow></msub><mo>=</mo><msub><mi>d</mi><mrow><mi>B</mi><mi>A</mi></mrow></msub><mo>−</mo><msub><mi>d</mi><mrow><mi>C</mi><mi>A</mi></mrow></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">d_{BC}=d_{BA}-d_{CA}.</annotation></semantics></math></p>
+<p>This identity is algebraic for a common target population. Its
+application to estimates from different trials requires substantive
+assumptions.</p>
+<h2 id="worked-example-an-indirect-comparison">1.3 Worked example: an
+indirect comparison</h2>
+<p>Suppose independent trial sets estimate B versus A as -5 mmHg (SE 1),
+and C versus A as -2 mmHg (SE 1.5). Then the indirect B versus C
+estimate is -3 mmHg. For independent estimates,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mover><mi>d</mi><mo accent="true">̂</mo></mover><mrow><mi>B</mi><mi>C</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mn>1</mn><mn>2</mn></msup><mo>+</mo><msup><mn>1.5</mn><mn>2</mn></msup><mo>=</mo><mn>3.25</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">\operatorname{Var}(\widehat d_{BC})=1^2+1.5^2=3.25.</annotation></semantics></math></p>
+<p>The standard error is 1.803 and the approximate 95% confidence
+interval is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>3</mn><mo>±</mo><mn>1.96</mn><msqrt><mn>3.25</mn></msqrt><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>6.533</mn><mo>,</mo><mn>0.533</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">-3\pm1.96\sqrt{3.25}=(-6.533,0.533).</annotation></semantics></math></p>
+<p>The point estimate favors B for blood pressure, but the interval
+includes zero. It does not establish equivalence. The general variance
+formula subtracts twice the covariance; independence must not be assumed
+for contrasts sharing a trial arm.</p>
+<figure>
+<img src="indirect.png"
+alt="Direct estimates and the derived indirect comparison, with approximate 95% confidence intervals." />
+<figcaption aria-hidden="true">Direct estimates and the derived indirect
+comparison, with approximate 95% confidence intervals.</figcaption>
+</figure>
+<h2 id="combining-direct-and-indirect-evidence">1.4 Combining direct and
+indirect evidence</h2>
+<p>Suppose a separate B versus C trial estimates -1 with SE 1.2. Under a
+common-effect consistency model and independence of the direct and
+indirect estimates, inverse-variance weighting gives</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>d</mi><mo accent="true">̂</mo></mover><mo>=</mo><mfrac><mrow><mi>−</mi><mn>3</mn><mi>/</mi><mn>3.25</mn><mo>−</mo><mn>1</mn><mi>/</mi><mn>1.44</mn></mrow><mrow><mn>1</mn><mi>/</mi><mn>3.25</mn><mo>+</mo><mn>1</mn><mi>/</mi><mn>1.44</mn></mrow></mfrac><mo>=</mo><mi>−</mi><mn>1.614</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">\widehat d=\frac{-3/3.25-1/1.44}{1/3.25+1/1.44}=-1.614.</annotation></semantics></math></p>
+<p>The standard error is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mrow><mn>1</mn><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mi>/</mi><mn>3.25</mn><mo>+</mo><mn>1</mn><mi>/</mi><mn>1.44</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow></msqrt><mo>=</mo><mn>0.999</mn></mrow><annotation encoding="application/x-tex">\sqrt{1/(1/3.25+1/1.44)}=0.999</annotation></semantics></math>.
+The approximate interval is (-3.572, 0.344). The direct-minus-indirect
+discrepancy is 2, with SE
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mrow><mn>1.44</mn><mo>+</mo><mn>3.25</mn></mrow></msqrt><mo>=</mo><mn>2.166</mn></mrow><annotation encoding="application/x-tex">\sqrt{1.44+3.25}=2.166</annotation></semantics></math>.
+This simple loop example is not a substitute for a general network model
+with correlated contrasts.</p>
+<h2 id="transitivity-and-consistency">1.5 Transitivity and
+consistency</h2>
+<p>Transitivity is a substantive assumption: the distributions of
+important effect modifiers should permit meaningful indirect
+comparisons. For example, if B versus A trials enroll patients with
+severe hypertension but C versus A trials enroll patients with mild
+hypertension, baseline severity may modify treatment effects. A common
+comparator alone is insufficient. Consistency (also called coherence)
+concerns agreement of direct and indirect evidence under the model. A
+nonsignificant inconsistency test does not prove transitivity,
+particularly in sparse networks.</p>
+<h2 id="treatment-rankings-are-not-treatment-decisions">1.6 Treatment
+rankings are not treatment decisions</h2>
+<p>Ranking probabilities depend on estimated effects and their
+uncertainty. A highly ranked treatment may have only a trivial
+advantage, substantial adverse effects, high costs, or low certainty of
+evidence. Report relative effects, absolute outcomes where appropriate,
+uncertainty and evidence certainty alongside rankings.</p>
+<h2 id="companion-datasets">1.7 Companion datasets</h2>
+<p>The three CSV files contain synthetic arm-level observations for 11
+trials each, including two three-arm trials. They share a connected
+topology but use different outcomes: blood pressure (continuous),
+achievement (continuous), and cessation (binary). The education file
+contains arm means and SDs, not precomputed Hedges’ g. The modifier is a
+synthetic study-level proportion. These are teaching data, not evidence
+for actual treatment recommendations. The generator uses fixed treatment
+locations and study baselines; heterogeneity and inconsistency scenarios
+will be introduced separately in later chapters.</p>
+<h2 id="r-implementation">1.8 R implementation</h2>
+<p>Run the following in base R; no packages are required. The complete
+script also calculates the mixed estimate.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>ba <span class="ot">&lt;-</span> <span class="sc">-</span><span class="dv">5</span>; ca <span class="ot">&lt;-</span> <span class="sc">-</span><span class="dv">2</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>v <span class="ot">&lt;-</span> <span class="dv">1</span><span class="sc">^</span><span class="dv">2</span> <span class="sc">+</span> <span class="fl">1.5</span><span class="sc">^</span><span class="dv">2</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>indirect <span class="ot">&lt;-</span> ba <span class="sc">-</span> ca</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>indirect <span class="sc">+</span> <span class="fu">c</span>(<span class="sc">-</span><span class="dv">1</span>, <span class="dv">1</span>) <span class="sc">*</span> <span class="fu">qnorm</span>(.<span class="dv">975</span>) <span class="sc">*</span> <span class="fu">sqrt</span>(v)</span></code></pre></div>
+<p><a href="indirect-lab.html">Open the interactive indirect-comparison
+laboratory</a>.</p>
+<h2 id="common-mistakes">1.9 Common mistakes</h2>
+<p>Do not reverse a contrast without reversing its sign. Do not combine
+raw odds ratios by subtraction; use log odds ratios. Do not count a
+three-arm trial as three independent trials. Do not infer transitivity
+solely from a network diagram. Do not interpret a confidence interval
+containing zero as proof of no effect.</p>
+<h2 id="exercises">Exercises</h2>
+<ol type="1">
+<li>How many unordered contrasts exist among eight treatments? Explain
+why fewer direct comparisons can suffice.</li>
+<li>If B minus A is -4 (SE 1.2) and C minus A is -1 (SE 0.9), calculate
+the indirect estimate and 95% interval.</li>
+<li>Repeat exercise 2 if the covariance is 0.3. Explain why the result
+differs.</li>
+<li>Describe a plausible effect modifier in each of the three companion
+research contexts.</li>
+<li>Explain why a disconnected network prevents estimation of some
+contrasts.</li>
+<li>If the direct B minus C estimate in Section 1.4 were -5 rather than
+-1, calculate the mixed estimate and discuss disagreement.</li>
+<li>Inspect the clinical CSV. Count unique studies, arms and three-arm
+trials. Explain why the number of edges is not the number of independent
+studies.</li>
+</ol>
+<h2 id="suggested-readings">Suggested readings</h2>
+<ul>
+<li>Bucher et al. (1997), <em>The results of direct and indirect
+treatment comparisons in meta-analysis of randomized controlled
+trials</em>.</li>
+<li>Salanti (2012), <em>Indirect and mixed-treatment comparison,
+network, or multiple-treatments meta-analysis: many names, many
+benefits, many concerns for the next generation evidence synthesis
+tool</em>.</li>
+<li>Cochrane Handbook, chapter on network meta-analysis.</li>
+</ul>
+<div class="page-nav"><a href="part-1.html">← Previous</a><a href="chapter-02.html">Next →</a></div><footer>Abraham Ayebo · Meta-Analysis Made Practical, Volume IV · Reader review edition</footer></main></body></html>

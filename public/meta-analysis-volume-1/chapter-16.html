@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Transformations of Effect Sizes | Meta-Analysis Made Practical</title><link rel="stylesheet" href="book.css"></head><body>
+<a class="skip" href="#content">Skip to content</a>
+<aside><a class="brand" href="index.html">Meta-Analysis Made Practical<span>Volume I · Effect Sizes</span></a><nav aria-label="Book contents"><section><h2>Start</h2><a href="index.html">Preface</a></section><section><h2>Foundations</h2><a href="chapter-01.html">1. Why Effect Sizes Matter</a><a href="chapter-02.html">2. Foundations of Effect Sizes</a><a href="chapter-03.html">3. Understanding Outcomes and Study Designs</a></section><section><h2>Binary and survival outcomes</h2><a href="chapter-04.html">4. Binary Outcomes: Risk, Odds, and Contingency Tables</a><a href="chapter-05.html">5. Relative Risk: Measuring Comparative Risk</a><a href="chapter-06.html">6. The Odds Ratio: Understanding One of the Most Misunderstood Effect Sizes</a><a href="chapter-07.html">7. Absolute Measures of Effect: Quantifying Clinical Impact</a><a href="chapter-08.html">8. Hazard Ratios and Survival Outcomes</a></section><section><h2>Continuous and association outcomes</h2><a href="chapter-09.html">9. Mean Difference</a><a href="chapter-10.html">10. Standardized Mean Difference</a><a href="chapter-11.html">11. Paired and Repeated-Measures Effects</a><a href="chapter-12.html">12. Correlation and Fisher&#x27;s Transformation</a><a href="chapter-13.html">13. Regression-Based Effect Sizes</a></section><section><h2>Computation and synthesis</h2><a href="chapter-14.html">14. Selecting the Appropriate Effect Size</a><a href="chapter-15.html">15. Computing Effect Sizes from Published Studies</a><a href="chapter-16.html" aria-current="page">16. Transformations of Effect Sizes</a><a href="chapter-17.html">17. Sampling Variance, Standard Errors, and Confidence Intervals</a><a href="chapter-18.html">18. Missing Information and Complex Study Designs</a><a href="chapter-19.html">19. Inverse-Variance Weighting and Pooling</a></section><section><h2>Interpretation and applications</h2><a href="chapter-20.html">20. Interpreting and Reporting Effect Sizes</a><a href="chapter-21.html">21. Common Misconceptions and Errors</a><a href="chapter-22.html">22. Comprehensive Research Case Studies</a></section><section><h2>Resources</h2><a href="laboratories.html">Interactive laboratory directory</a><a href="appendix-a.html">Effect-size formula reference</a><a href="appendix-b.html">Statistical foundations</a><a href="appendix-c.html">Selecting an effect size</a><a href="appendix-d.html">R quick start</a><a href="appendix-e.html">JASP quick start</a><a href="appendix-f.html">Extraction and audit templates</a><a href="appendix-g.html">Companion data and laboratories</a><a href="appendix-h.html">Glossary</a><a href="references.html">References</a><a href="subject-index.html">Subject index</a><a href="notation-index.html">Mathematical notation index</a></section></nav></aside>
+<main id="content"><h1 id="transformations-of-effect-sizes">Transformations of Effect
+Sizes</h1>
+<h2 id="why-transform">16.1 Why transform?</h2>
+<p>Imagine two studies reporting risk ratios of 0.50 and 2.00. One
+halves risk, the other doubles it. Their arithmetic mean is 1.25, but
+their geometric mean is 1.00. Neither average is universally correct:
+each targets a different quantity. A common-effect model on the log
+scale treats reciprocal ratios symmetrically. This chapter develops the
+reasoning behind that choice.</p>
+<p><strong>Learning objectives:</strong> distinguish analysis and
+reporting scales; derive the delta method; transform estimates and
+uncertainty; recognize limitations of cross-metric conversions;
+implement a reproducible synthesis.</p>
+<h2 id="mathematical-insight-logarithmic-symmetry">16.2 Mathematical
+insight: logarithmic symmetry</h2>
+<p>For positive
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi><annotation encoding="application/x-tex">R</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>ln</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mi>/</mi><mi>R</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>−</mi><mo>ln</mo><mi>R</mi></mrow><annotation encoding="application/x-tex">\ln(1/R)=-\ln R</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>ln</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\ln(1)=0</annotation></semantics></math>,
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>ln</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mi>b</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mo>ln</mo><mi>a</mi><mo>+</mo><mo>ln</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">\ln(ab)=\ln a+\ln b</annotation></semantics></math>.
+Thus reversing the comparison reverses the sign of the log ratio. A
+ratio of zero or infinity cannot be logged as a finite number; sparse
+data require appropriate methods, not arbitrary deletion.</p>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Ratio</th>
+<th style="text-align: right;">Natural logarithm</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">0.25</td>
+<td style="text-align: right;">-1.3863</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">0.50</td>
+<td style="text-align: right;">-0.6931</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">1.00</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">2.00</td>
+<td style="text-align: right;">0.6931</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">4.00</td>
+<td style="text-align: right;">1.3863</td>
+</tr>
+</tbody>
+</table>
+<figure>
+<img src="figures/ch16-scales.png"
+alt="Reciprocal ratios on linear and logarithmic scales." />
+<figcaption aria-hidden="true">Reciprocal ratios on linear and
+logarithmic scales.</figcaption>
+</figure>
+<p>A negative log risk ratio means lower risk in the numerator group;
+whether this is beneficial depends on the event definition. For an odds
+ratio the interpretation concerns odds, and for a hazard ratio it
+concerns instantaneous hazards.</p>
+<h2 id="sampling-distributions-and-the-delta-method">16.3 Sampling
+distributions and the delta method</h2>
+<p>Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math>
+estimate
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math>
+with variance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math>.
+A first-order Taylor expansion gives</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>T</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>≈</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mi>f</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>T</mi><mo>−</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">f(T)\approx f(\theta)+f&#39;(\theta)(T-\theta).</annotation></semantics></math></p>
+<p>Taking variances yields</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>T</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow><mo>≈</mo><msup><mrow><mo stretchy="true" form="prefix">[</mo><mi>f</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow><mn>2</mn></msup><mi>v</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">\operatorname{Var}(f(T))\approx [f&#39;(\theta)]^2v.</annotation></semantics></math></p>
+<p>For
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>R</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mo>ln</mo><mi>R</mi></mrow><annotation encoding="application/x-tex">f(R)=\ln R</annotation></semantics></math>,
+the derivative is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mi>R</mi></mrow><annotation encoding="application/x-tex">1/R</annotation></semantics></math>,
+hence</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><msub><mi>E</mi><mrow><mo>ln</mo><mi>R</mi></mrow></msub><mo>≈</mo><mi>S</mi><msub><mi>E</mi><mi>R</mi></msub><mi>/</mi><mi>R</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">SE_{\ln R}\approx SE_R/R.</annotation></semantics></math></p>
+<p>Conversely, if
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Y</mi><mo>=</mo><mo>ln</mo><mi>R</mi></mrow><annotation encoding="application/x-tex">Y=\ln R</annotation></semantics></math>
+has standard error
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>,
+then
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><msub><mi>E</mi><mi>R</mi></msub><mo>≈</mo><mi>R</mi><mi>s</mi></mrow><annotation encoding="application/x-tex">SE_R\approx Rs</annotation></semantics></math>.
+The logarithm can reduce skewness and stabilize variance when the
+original standard deviation is roughly proportional to the mean. It does
+not guarantee normality or equal variance across studies. For example,
+the log risk ratio variance still depends on event counts and sample
+sizes. Sparse events may invalidate a normal approximation.</p>
+<figure>
+<img src="figures/ch16-density.png"
+alt="Illustrative normal log effect and its induced lognormal ratio distribution." />
+<figcaption aria-hidden="true">Illustrative normal log effect and its
+induced lognormal ratio distribution.</figcaption>
+</figure>
+<h2 id="confidence-intervals-and-back-transformation">16.4 Confidence
+intervals and back-transformation</h2>
+<p>If
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mo>ln</mo><mi>R</mi></mrow><annotation encoding="application/x-tex">y=\ln R</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>
+is its standard error, an approximate 95% Wald interval on the analysis
+scale is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>±</mo><mn>1.96</mn><mi>s</mi></mrow><annotation encoding="application/x-tex">y\pm1.96s</annotation></semantics></math>.
+Since exponentiation is monotone, the corresponding ratio interval
+is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">[</mo><mo>exp</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>y</mi><mo>−</mo><mn>1.96</mn><mi>s</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mo>exp</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>y</mi><mo>+</mo><mn>1.96</mn><mi>s</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">[\exp(y-1.96s),\exp(y+1.96s)].</annotation></semantics></math></p>
+<p>For
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>=</mo><mn>1.80</mn></mrow><annotation encoding="application/x-tex">R=1.80</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>0.20</mn></mrow><annotation encoding="application/x-tex">s=0.20</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mn>0.5878</mn></mrow><annotation encoding="application/x-tex">y=0.5878</annotation></semantics></math>
+and the interval is approximately (1.216, 2.664). The endpoints are
+multiplicatively symmetric around 1.80, not additively symmetric. Never
+exponentiate a standard error or variance as though it were an effect
+estimate.</p>
+<h2
+id="research-spotlight-type-1-diabetes-and-cardiovascular-disease">16.5
+Research spotlight: type 1 diabetes and cardiovascular disease</h2>
+<p>Consider a hypothetical RR of 1.82, whose logarithm is 0.5988. A
+hypothetical pooled log RR of 0.47 corresponds to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>exp</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.47</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>1.600</mn></mrow><annotation encoding="application/x-tex">\exp(0.47)=1.600</annotation></semantics></math>,
+or 60% higher risk, not 60 percentage points. These are illustrations,
+not findings from an actual review.</p>
+<p>Consider three independent simulated studies with compatible
+fixed-time risk ratios and log-scale standard errors.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Study</th>
+<th style="text-align: right;">RR</th>
+<th style="text-align: right;">Log-scale SE</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A</td>
+<td style="text-align: right;">1.82</td>
+<td style="text-align: right;">0.20</td>
+</tr>
+<tr class="even">
+<td>B</td>
+<td style="text-align: right;">1.40</td>
+<td style="text-align: right;">0.15</td>
+</tr>
+<tr class="odd">
+<td>C</td>
+<td style="text-align: right;">1.65</td>
+<td style="text-align: right;">0.25</td>
+</tr>
+</tbody>
+</table>
+<p>For a common-effect model,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mi>i</mi></msub><mo>=</mo><mn>1</mn><mi>/</mi><msubsup><mi>s</mi><mi>i</mi><mn>2</mn></msubsup></mrow><annotation encoding="application/x-tex">w_i=1/s_i^2</annotation></semantics></math>
+and</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>μ</mi><mo accent="true">̂</mo></mover><mo>=</mo><mfrac><mrow><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>w</mi><mi>i</mi></msub><mo>ln</mo><msub><mi>R</mi><mi>i</mi></msub></mrow><mrow><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>w</mi><mi>i</mi></msub></mrow></mfrac><mo>,</mo><mspace width="2.0em"></mspace><mi>S</mi><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><mover><mi>μ</mi><mo accent="true">̂</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mn>1</mn><msqrt><mrow><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>w</mi><mi>i</mi></msub></mrow></msqrt></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">\hat\mu=\frac{\sum_i w_i\ln R_i}{\sum_i w_i},\qquad SE(\hat\mu)=\frac1{\sqrt{\sum_i w_i}}.</annotation></semantics></math></p>
+<p>The pooled log ratio is approximately 0.444, giving RR approximately
+1.56. The geometric weighted mean is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∏</mo><mi>i</mi></msub><msubsup><mi>R</mi><mi>i</mi><mrow><msub><mi>w</mi><mi>i</mi></msub><mi>/</mi><msub><mo>∑</mo><mi>j</mi></msub><msub><mi>w</mi><mi>j</mi></msub></mrow></msubsup></mrow><annotation encoding="application/x-tex">\prod_i R_i^{w_i/\sum_j w_j}</annotation></semantics></math>.
+Under a random-effects model on the log scale, exponentiating the mean
+log effect describes a geometric mean (and median under normal log
+effects), not the arithmetic mean of ratios.</p>
+<h2 id="fisher-transformation-and-other-scales">16.6 Fisher
+transformation and other scales</h2>
+<p>For Pearson correlation,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mo>atanh</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">z=\operatorname{atanh}(r)</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mo>tanh</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>z</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">r=\tanh(z)</annotation></semantics></math>.
+Its approximate sampling variance under independent bivariate normal
+sampling is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo>−</mo><mn>3</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">1/(n-3)</annotation></semantics></math>.
+This is distinct from the logarithm of a ratio. A mean difference
+already has a zero null and may be negative; logging it is generally
+inappropriate. A log ratio of positive means is a different estimand.
+Proportions can be modeled on a logit scale, but boundary values and
+sparse data require care.</p>
+<h2 id="converting-between-effect-size-families">16.7 Converting between
+effect-size families</h2>
+<p>If a control risk
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mi>C</mi></msub><annotation encoding="application/x-tex">p_C</annotation></semantics></math>
+is known, then
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mi>R</mi><mo>=</mo><mi>O</mi><mi>R</mi><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mi>p</mi><mi>C</mi></msub><mo>+</mo><msub><mi>p</mi><mi>C</mi></msub><mi>O</mi><mi>R</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">RR=OR/(1-p_C+p_C OR)</annotation></semantics></math>.
+For OR=2 and baseline risk 0.20, RR=1.667. The conversion depends on
+baseline risk and may not be appropriate for adjusted conditional odds
+ratios. If the baseline risk is estimated, uncertainty in it and its
+covariance with the odds ratio matter.</p>
+<p>Under a latent logistic location-shift model with common scale, an
+approximate conversion is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>=</mo><mo>ln</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>O</mi><mi>R</mi><mo stretchy="true" form="postfix">)</mo></mrow><msqrt><mn>3</mn></msqrt><mi>/</mi><mi>π</mi></mrow><annotation encoding="application/x-tex">d=\ln(OR)\sqrt{3}/\pi</annotation></semantics></math>.
+This is not an algebraic equivalence between arbitrary binary and
+continuous outcomes. In a simple independent two-group comparison, the
+point-biserial correlation can be obtained from the signed pooled t
+statistic as
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mi>t</mi><mi>/</mi><msqrt><mrow><msup><mi>t</mi><mn>2</mn></msup><mo>+</mo><mi>d</mi><mi>f</mi></mrow></msqrt></mrow><annotation encoding="application/x-tex">r=t/\sqrt{t^2+df}</annotation></semantics></math>.
+The resulting association depends on group allocation. Never convert
+solely to increase the number of studies in a synthesis.</p>
+<h2 id="implementation-in-r">16.8 Implementation in R</h2>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">&#39;chapter-16-studies.csv&#39;</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>x<span class="sc">$</span>yi <span class="ot">&lt;-</span> <span class="fu">log</span>(x<span class="sc">$</span>RR)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>x<span class="sc">$</span>vi <span class="ot">&lt;-</span> x<span class="sc">$</span>SE_log<span class="sc">^</span><span class="dv">2</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>w <span class="ot">&lt;-</span> <span class="dv">1</span><span class="sc">/</span>x<span class="sc">$</span>vi</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>mu <span class="ot">&lt;-</span> <span class="fu">weighted.mean</span>(x<span class="sc">$</span>yi,w)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>s <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(<span class="dv">1</span><span class="sc">/</span><span class="fu">sum</span>(w))</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="fu">exp</span>(<span class="fu">c</span>(<span class="at">estimate=</span>mu, <span class="at">lower=</span>mu<span class="fl">-1.96</span><span class="sc">*</span>s, <span class="at">upper=</span>mu<span class="fl">+1.96</span><span class="sc">*</span>s))</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Optional: metafor::rma(yi, vi, data=x, method=&#39;FE&#39;)</span></span></code></pre></div>
+<h2 id="implementation-in-jasp">16.9 Implementation in JASP</h2>
+<p><strong>Ready-to-import teaching data.</strong> <a
+href="jasp-chapter-16.csv">jasp-chapter-16.csv</a>. Use study as nominal
+labels, yi as the analysis-scale effect and sei as its standard error;
+vi is the variance, not the SE. Compare with the <a
+href="jasp-reference-results.csv">independently calculated reference
+results</a>. These are prepared inputs, not JASP-verified output.</p>
+<p>Import the CSV, compute log RR and its variance or use the
+precomputed columns. In the classical meta-analysis module, select the
+generic effect estimate and standard error fields, using log RR and
+SE_log. Choose a common/fixed-effect model for this teaching example. If
+the interface does not support exponentiated output, exponentiate the
+estimate and both confidence limits separately. Menu labels vary by
+version; check the output against the R calculation. Do not enter raw RR
+into a generic log-effect field.</p>
+<h2 id="interactive-laboratory">16.10 Interactive laboratory</h2>
+<p>Open the <a href="lab-16.html">transformation explorer</a>. Change
+the ratio and log-scale SE; compare reciprocal ratios, interval
+endpoints and the effect of uncertainty. Explain why changing SE changes
+interval width but not the point estimate.</p>
+<h2 id="practice-exercises">16.11 Practice exercises</h2>
+<ol type="1">
+<li>Transform RR=0.25 and RR=4. Explain symmetry.</li>
+<li>Compute arithmetic and geometric means of 0.5 and 2.</li>
+<li>Interpret log RR=-0.511 for an adverse event.</li>
+<li>Derive the log-scale SE using the delta method.</li>
+<li>Compute a 95% interval for OR=2 with log SE=0.3.</li>
+<li>Explain why exponentiating SE is incorrect.</li>
+<li>Convert OR=3 to RR at baseline risks 0.1 and 0.4.</li>
+<li>Compute Fisher z for r=0.6 and its SE for n=50.</li>
+<li>Explain why a mean difference of -3 cannot be logged.</li>
+<li>Reproduce the three-study synthesis and its confidence
+interval.</li>
+<li>Explain why a zero event count may require specialized
+analysis.</li>
+<li>Describe two assumptions behind conversion from log OR to SMD.</li>
+</ol>
+<h2 id="summary-and-suggested-readings">16.12 Summary and suggested
+readings</h2>
+<p>Transformations can improve modeling and interpretation, but they do
+not repair incompatible estimands or guarantee normality. Report the
+analysis scale, uncertainty calculation, model and back-transformation
+explicitly.</p>
+<p>Suggested readings: Borenstein et al., <em>Introduction to
+Meta-Analysis</em> (2009); Higgins et al., <em>Cochrane Handbook for
+Systematic Reviews of Interventions</em>, chapter 6; Viechtbauer,
+<em>Conducting Meta-Analyses in R with the metafor Package</em> (2010);
+Chinn, <em>A simple method for converting an odds ratio to effect size
+for use in meta-analysis</em> (2000).</p>
+<h2
+id="advanced-extension-taylor-approximations-and-nonlinear-bias">16.13
+Advanced extension: Taylor approximations and nonlinear bias</h2>
+<p>For an estimator
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Y</mi><annotation encoding="application/x-tex">Y</annotation></semantics></math>
+near
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math>,
+Taylor expansion gives</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>Y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>≈</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mi>f</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>Y</mi><mo>−</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mfrac displaystyle="false"><mn>1</mn><mn>2</mn></mfrac><mi>f</mi><mi>″</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>Y</mi><mo>−</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">f(Y)\approx f(\theta)+f&#39;(\theta)(Y-\theta)+\tfrac12 f&#39;&#39;(\theta)(Y-\theta)^2.</annotation></semantics></math></p>
+<p>If
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Y</mi><annotation encoding="application/x-tex">Y</annotation></semantics></math>
+is unbiased with variance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math>,
+the first-order variance is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mrow><mo stretchy="true" form="prefix">[</mo><mi>f</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow><mn>2</mn></msup><mi>v</mi></mrow><annotation encoding="application/x-tex">[f&#39;(\theta)]^2v</annotation></semantics></math>
+and the second-order expectation is approximately
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mi>f</mi><mi>″</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>v</mi><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">f(\theta)+f&#39;&#39;(\theta)v/2</annotation></semantics></math>.
+These are local approximations, not exact identities. For
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mo>log</mo><mi>y</mi></mrow><annotation encoding="application/x-tex">f(y)=\log y</annotation></semantics></math>,
+the curvature is negative, so the second-order bias is approximately
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mi>v</mi><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><msup><mi>θ</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">-v/(2\theta^2)</annotation></semantics></math>
+when positive estimates concentrate away from zero.</p>
+<figure>
+<img src="figures/iv16.png"
+alt="Local linear approximation to the logarithm" />
+<figcaption aria-hidden="true">Local linear approximation to the
+logarithm</figcaption>
+</figure>
+<p>If
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Z</mi><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>μ</mi><mo>,</mo><msup><mi>τ</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">Z\sim N(\mu,\tau^2)</annotation></semantics></math>,
+then
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>e</mi><mi>Z</mi></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mi>e</mi><mrow><mi>μ</mi><mo>+</mo><msup><mi>τ</mi><mn>2</mn></msup><mi>/</mi><mn>2</mn></mrow></msup></mrow><annotation encoding="application/x-tex">E(e^Z)=e^{\mu+\tau^2/2}</annotation></semantics></math>,
+while the median is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>e</mi><mi>μ</mi></msup><annotation encoding="application/x-tex">e^\mu</annotation></semantics></math>.
+In a log-scale random-effects model the back-transformed mean log effect
+is therefore not the arithmetic mean ratio. This distinction matters
+when heterogeneity is substantial.</p>
+<p><strong>Worked example.</strong> With
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>=</mo><mo>log</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.8</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\mu=\log(0.8)</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mo>=</mo><mn>0.5</mn></mrow><annotation encoding="application/x-tex">\tau=0.5</annotation></semantics></math>,
+the median ratio is 0.8 and the arithmetic mean is about 0.907. Neither
+is a universal preferred target: define the estimand first.</p>
+<p><strong>R workshop.</strong> Simulate
+<code>exp(rnorm(100000, log(.8), .5))</code> and compare mean and
+median. <strong>JASP workshop.</strong> Import simulated positive
+ratios, compute their logarithms, and compare the arithmetic mean ratio
+with the exponentiated mean log ratio using descriptive statistics.</p>
+<p><strong>Extension exercises.</strong> (1) Derive the first-order
+variance for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mi>y</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">f(y)=y^2</annotation></semantics></math>.
+(2) Compute the arithmetic mean ratio in the worked example. (3) Explain
+why the log approximation may fail near zero.</p>
+<h2 id="linked-scholarly-readings">Linked scholarly readings</h2>
+<p>For further study: <span class="citation"
+data-cites="borenstein2009 cochrane2019 viechtbauer2010 chinn2000">(Borenstein
+et al. 2009; Higgins et al. 2019; Viechtbauer 2010; Chinn
+2000)</span>.</p>
+<h2 id="research-transfer-assessment">Research transfer assessment</h2>
+<p><strong>Transformation.</strong> A ratio estimate is 2 with SE 0.3 on
+the original scale. Approximate log-scale SE.</p>
+<p>Explain the assumptions, identify the analysis scale and describe one
+circumstance in which the calculation would be misleading.</p>
+<div class="page-nav"><a href="chapter-15.html">← Previous</a><a href="chapter-17.html">Next →</a></div><footer>Abraham Ayebo · Meta-Analysis Made Practical, Volume I · Reader review edition</footer></main></body></html>

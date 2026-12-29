@@ -1,0 +1,459 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Markov Chain Monte Carlo | Meta-Analysis Made Practical</title><link rel="stylesheet" href="book.css"></head><body><a class="skip" href="#content">Skip to content</a><aside><a class="brand" href="index.html">Meta-Analysis Made Practical<span>Volume III · Bayesian Meta-Analysis</span></a><nav aria-label="Book contents"><section><h2>Start</h2><a href="index.html">Preface</a></section><section><h2>Foundations of Bayesian Statistics</h2><a href="part-1.html">Part introduction</a><a href="chapter-01.html">1. Introduction to Bayesian Thinking</a><a href="chapter-02.html">2. Probability, Conditional Probability and Bayes&#x27; Theorem</a><a href="chapter-03.html">3. Prior, Likelihood and Posterior Distributions</a><a href="chapter-04.html">4. Conjugate Priors and Analytical Bayesian Inference</a><a href="chapter-05.html">5. Credible Intervals, Prediction and Bayesian Decision-Making</a></section><section><h2>Bayesian Meta-Analysis Models</h2><a href="part-2.html">Part introduction</a><a href="chapter-06.html">6. Bayesian Common-Effect Meta-Analysis</a><a href="chapter-07.html">7. Bayesian Random-Effects Meta-Analysis</a><a href="chapter-08.html">8. Hierarchical Models and Partial Pooling</a><a href="chapter-09.html">9. Prior Distributions for Between-Study Heterogeneity</a><a href="chapter-10.html">10. Bayesian Prediction and Generalizability</a></section><section><h2>Bayesian Computation</h2><a href="part-3.html">Part introduction</a><a href="chapter-11.html">11. Numerical Integration and Monte Carlo Methods</a><a href="chapter-12.html" aria-current="page">12. Markov Chain Monte Carlo</a><a href="chapter-13.html">13. Gibbs Sampling, Metropolis–Hastings and Hamiltonian Monte Carlo</a><a href="chapter-14.html">14. Convergence Diagnostics and Effective Sample Size</a></section><section><h2>Model Evaluation and Advanced Methods</h2><a href="part-4.html">Part introduction</a><a href="chapter-15.html">15. Prior and Posterior Predictive Checks</a><a href="chapter-16.html">16. Bayesian Model Comparison and Bayes Factors</a><a href="chapter-17.html">17. Prior Sensitivity and Robust Bayesian Inference</a><a href="chapter-18.html">18. Bayesian Meta-Regression and Dependent Effects</a></section><section><h2>Software and Research Applications</h2><a href="part-5.html">Part introduction</a><a href="chapter-19.html">19. Bayesian Meta-Analysis Using R and bayesmeta</a><a href="chapter-20.html">20. Bayesian Hierarchical Modeling Using brms and Stan</a><a href="chapter-21.html">21. Bayesian Meta-Analysis Using JASP</a><a href="chapter-22.html">22. Integrated Research Applications and Reproducible Reporting</a></section><section><h2>Resources</h2><a href="appendix-a.html">Probability Distributions for Bayesian Analysis</a><a href="appendix-b.html">Mathematical Foundations and Matrix Algebra</a><a href="appendix-c.html">Numerical Integration and Computational Algorithms</a><a href="appendix-d.html">Practical Guide to Bayesian Prior Selection</a><a href="appendix-e.html">Bayesian Meta-Analysis with R</a><a href="appendix-f.html">Stan Programming for Bayesian Meta-Analysis</a><a href="appendix-g.html">Bayesian Meta-Analysis with JASP</a><a href="appendix-h.html">Companion Datasets and Research Projects</a><a href="laboratories.html">Interactive laboratory gallery</a><a href="glossary.html">Glossary</a><a href="subject-index.html">Subject index</a><a href="chapter-reading.html">Chapter reading guide</a><a href="references.html">References</a></section></nav></aside><main id="content"><h1 id="markov-chain-monte-carlo">Markov Chain Monte Carlo</h1>
+<h2 id="motivation-and-learning-objectives">12.1 Motivation and learning
+objectives</h2>
+<p>In Chapter 11 we integrated a one-dimensional posterior by
+quadrature. With many parameters, grids grow exponentially: 100 points
+along each of six dimensions require one trillion evaluations. Markov
+chain Monte Carlo (MCMC) offers another route. Rather than evaluating
+every point, it constructs a dependent sequence whose long-run
+distribution is the desired posterior. By the end of this chapter,
+readers should be able to explain transition kernels, stationarity,
+detailed balance, warm-up, autocorrelation and effective sample size;
+implement a simple sampler; and compare its output with a numerical
+benchmark.</p>
+<h2 id="markov-chains">12.2 Markov chains</h2>
+<p>A Markov chain has the property that the conditional distribution of
+its next state depends on its current state, not on the entire
+history:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>X</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>∈</mo><mi>A</mi><mo>∣</mo><msub><mi>X</mi><mi>t</mi></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>X</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>X</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>∈</mo><mi>A</mi><mo>∣</mo><msub><mi>X</mi><mi>t</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">P(X_{t+1}\in A\mid X_t,\ldots,X_0)=P(X_{t+1}\in A\mid X_t).</annotation></semantics></math></p>
+<p>Consider a two-state chain with transition matrix</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>0.9</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0.1</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>0.2</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0.8</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">P=\begin{pmatrix}0.9&amp;0.1\\0.2&amp;0.8\end{pmatrix}.</annotation></semantics></math></p>
+<p>Rows identify the current state and columns the next state. Starting
+in state 1, the probability of being in state 2 after two steps is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.9</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mn>0.1</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.8</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0.17</mn></mrow><annotation encoding="application/x-tex">0.9(0.1)+0.1(0.8)=0.17</annotation></semantics></math>.
+The stationary distribution satisfies
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>π</mi><mi>P</mi><mo>=</mo><mi>π</mi></mrow><annotation encoding="application/x-tex">\pi P=\pi</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>π</mi><mn>1</mn></msub><mo>+</mo><msub><mi>π</mi><mn>2</mn></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\pi_1+\pi_2=1</annotation></semantics></math>.
+Solving gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>π</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mi>/</mi><mn>3</mn><mo>,</mo><mn>1</mn><mi>/</mi><mn>3</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\pi=(2/3,1/3)</annotation></semantics></math>.
+The long-run fraction of visits to state 2 approaches one third, even
+though consecutive visits are dependent.</p>
+<p>A stationary distribution is unchanged by a transition. Detailed
+balance,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>π</mi><mi>i</mi></msub><msub><mi>P</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><msub><mi>π</mi><mi>j</mi></msub><msub><mi>P</mi><mrow><mi>j</mi><mi>i</mi></mrow></msub></mrow><annotation encoding="application/x-tex">\pi_iP_{ij}=\pi_jP_{ji}</annotation></semantics></math>,
+is a sufficient but not necessary condition for stationarity. In this
+example both flows equal
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>15</mn></mrow><annotation encoding="application/x-tex">1/15</annotation></semantics></math>.
+For continuous states the corresponding identity is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>π</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>d</mi><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>K</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>d</mi><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>π</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>d</mi><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>K</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>y</mi><mo>,</mo><mi>d</mi><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\pi(dx)K(x,dy)=\pi(dy)K(y,dx)</annotation></semantics></math>,
+where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>
+is a transition kernel.</p>
+<p>Stationarity alone is insufficient: an identity transition matrix
+preserves every distribution but never moves. Irreducibility and
+aperiodicity are useful conditions for finite chains; continuous-state
+chains require appropriate recurrence and regularity conditions. Under
+an ergodic theorem, integrable functions satisfy</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mn>1</mn><mi>N</mi></mfrac><munderover><mo>∑</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><mi>h</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>X</mi><mi>t</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>→</mo><msub><mi>E</mi><mi>π</mi></msub><mrow><mo stretchy="true" form="prefix">[</mo><mi>h</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>X</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\frac1N\sum_{t=1}^N h(X_t)\longrightarrow E_\pi[h(X)].</annotation></semantics></math></p>
+<h2 id="constructing-a-posterior-sampler">12.3 Constructing a posterior
+sampler</h2>
+<p>Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">g(x)</annotation></semantics></math>
+be a positive unnormalized posterior. A symmetric random-walk proposal
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mi>′</mi><mo>=</mo><mi>x</mi><mo>+</mo><mi>ϵ</mi></mrow><annotation encoding="application/x-tex">x&#39;=x+\epsilon</annotation></semantics></math>,
+with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ϵ</mi><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><msup><mi>d</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\epsilon\sim N(0,d^2)</annotation></semantics></math>,
+is accepted with probability</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>x</mi><mi>′</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mo>min</mo><mo stretchy="false" form="prefix">{</mo><mn>1</mn><mo>,</mo><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mi>′</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="false" form="postfix">}</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">\alpha(x,x&#39;)=\min\{1,g(x&#39;)/g(x)\}.</annotation></semantics></math></p>
+<p>Otherwise retain the current state. The normalizing constant cancels.
+For symmetric proposal density
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>,
+the probability flow between distinct states is proportional to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mi>′</mi><mo>∣</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>min</mo><mo stretchy="false" form="prefix">{</mo><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mi>′</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">q(x&#39;\mid x)\min\{g(x),g(x&#39;)\}</annotation></semantics></math>,
+which is symmetric. This establishes detailed balance. Chapter 13
+develops the general Metropolis–Hastings algorithm.</p>
+<p>For a positive parameter such as heterogeneity, sample
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mo>log</mo><mi>τ</mi></mrow><annotation encoding="application/x-tex">z=\log\tau</annotation></semantics></math>.
+The transformed target is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>e</mi><mi>z</mi></msup><mo stretchy="true" form="postfix">)</mo></mrow><msup><mi>e</mi><mi>z</mi></msup></mrow><annotation encoding="application/x-tex">g(e^z)e^z</annotation></semantics></math>
+because
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mi>τ</mi><mi>/</mi><mi>d</mi><mi>z</mi><mo>=</mo><msup><mi>e</mi><mi>z</mi></msup></mrow><annotation encoding="application/x-tex">d\tau/dz=e^z</annotation></semantics></math>.
+Omitting the Jacobian changes the target distribution. Work with log
+densities and accept when
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>log</mo><mi>U</mi><mo>&lt;</mo><mo>min</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mo>ℓ</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>z</mi><mi>′</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mo>ℓ</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>z</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\log U&lt;\min(0,\ell(z&#39;)-\ell(z))</annotation></semantics></math>,
+where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>U</mi><mo>∼</mo><mi>U</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">U\sim U(0,1)</annotation></semantics></math>.</p>
+<h2 id="dependence-and-computational-precision">12.4 Dependence and
+computational precision</h2>
+<p>The
+lag-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>
+autocorrelation
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ρ</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\rho_k</annotation></semantics></math>
+measures dependence between states separated by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>
+iterations. Under a suitable Markov chain central limit theorem, the
+variance of the sample mean is approximately</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><msubsup><mi>σ</mi><mi>h</mi><mn>2</mn></msubsup><mi>N</mi></mfrac><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mn>2</mn><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mo accent="false">∞</mo></munderover><msub><mi>ρ</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\frac{\sigma_h^2}{N}\left(1+2\sum_{k=1}^\infty\rho_k\right).</annotation></semantics></math></p>
+<p>The integrated autocorrelation time is the parenthesized quantity,
+and effective sample size (ESS) is approximately
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>
+divided by it. For an ideal stationary AR(1) process with correlation
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>ρ</mi><mi>k</mi></msup><annotation encoding="application/x-tex">\rho^k</annotation></semantics></math>,
+ESS is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>ρ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>ρ</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">N(1-\rho)/(1+\rho)</annotation></semantics></math>.
+With 10,000 draws and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ρ</mi><mo>=</mo><mn>0.9</mn></mrow><annotation encoding="application/x-tex">\rho=0.9</annotation></semantics></math>,
+ESS is about 526, not 10,000. This formula is illustrative, not a
+general ESS estimator. Modern multi-chain diagnostics are introduced in
+Chapter 14.</p>
+<p>Warm-up removes early iterations influenced by initialization and may
+be used to tune the proposal. Discarding warm-up does not guarantee
+convergence. Small proposal steps can produce high acceptance but slow
+exploration; very large steps may produce long runs of repeated values.
+Rejected states must remain in the sample. Routine thinning wastes
+information unless storage or other constraints justify it.</p>
+<h2 id="clinical-research-application">12.5 Clinical research
+application</h2>
+<p>Use the four synthetic blood-pressure studies with observed effects
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>4</mn><mo>,</mo><mi>−</mi><mn>7</mn><mo>,</mo><mi>−</mi><mn>2</mn><mo>,</mo><mi>−</mi><mn>5</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(-4,-7,-2,-5)</annotation></semantics></math>
+and variances
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>4</mn><mo>,</mo><mn>2.25</mn><mo>,</mo><mn>4</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(1,4,2.25,4)</annotation></semantics></math>.
+The prior on
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math>
+is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>4</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">N(0,4)</annotation></semantics></math>
+(variance 4), and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>
+has a half-normal prior with scale 2. As in Chapter 7, integrate out
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math>
+and define
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mi>i</mi></msub><mo>=</mo><mn>1</mn><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>v</mi><mi>i</mi></msub><mo>+</mo><msup><mi>τ</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">w_i=1/(v_i+\tau^2)</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><mn>1</mn><mi>/</mi><mn>4</mn><mo>+</mo><mo>∑</mo><msub><mi>w</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">A=1/4+\sum w_i</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>=</mo><mo>∑</mo><msub><mi>w</mi><mi>i</mi></msub><msub><mi>y</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">B=\sum w_i y_i</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>=</mo><mo>∑</mo><msub><mi>w</mi><mi>i</mi></msub><msubsup><mi>y</mi><mi>i</mi><mn>2</mn></msubsup></mrow><annotation encoding="application/x-tex">C=\sum w_i y_i^2</annotation></semantics></math>.
+The log posterior kernel for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>
+is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>ℓ</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>τ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>−</mi><mfrac displaystyle="false"><mn>1</mn><mn>2</mn></mfrac><mrow><mo stretchy="true" form="prefix">[</mo><munder><mo>∑</mo><mi>i</mi></munder><mo>log</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>v</mi><mi>i</mi></msub><mo>+</mo><msup><mi>τ</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mo>log</mo><mi>A</mi><mo>+</mo><mi>C</mi><mo>−</mo><msup><mi>B</mi><mn>2</mn></msup><mi>/</mi><mi>A</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>−</mo><msup><mi>τ</mi><mn>2</mn></msup><mi>/</mi><mn>8</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">\ell(\tau)=-\tfrac12[\sum_i\log(v_i+\tau^2)+\log A+C-B^2/A]-\tau^2/8.</annotation></semantics></math></p>
+<p>Run four random-walk chains on
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mo>log</mo><mi>τ</mi></mrow><annotation encoding="application/x-tex">z=\log\tau</annotation></semantics></math>
+with proposal SD 0.9, initial values -3, -1, 0 and 2, 2,000 warm-up and
+10,000 retained iterations per chain. At each retained iteration draw
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>B</mi><mi>/</mi><mi>A</mi><mo>,</mo><mn>1</mn><mi>/</mi><mi>A</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\mu\sim N(B/A,1/A)</annotation></semantics></math>.
+Estimate the probability of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>≤</mo><mi>−</mi><mn>3</mn></mrow><annotation encoding="application/x-tex">\mu\leq-3</annotation></semantics></math>
+by averaging the conditional normal CDF (Rao–Blackwellization), rather
+than thresholding the simulated means.</p>
+<table>
+<colgroup>
+<col style="width: 15%" />
+<col style="width: 21%" />
+<col style="width: 21%" />
+<col style="width: 21%" />
+<col style="width: 21%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Chain</th>
+<th style="text-align: right;">Acceptance</th>
+<th style="text-align: right;">Mean heterogeneity</th>
+<th style="text-align: right;">Mean effect</th>
+<th style="text-align: right;">Benefit probability</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td style="text-align: right;">0.676</td>
+<td style="text-align: right;">1.320</td>
+<td style="text-align: right;">-3.243</td>
+<td style="text-align: right;">0.639</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td style="text-align: right;">0.680</td>
+<td style="text-align: right;">1.352</td>
+<td style="text-align: right;">-3.227</td>
+<td style="text-align: right;">0.634</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td style="text-align: right;">0.678</td>
+<td style="text-align: right;">1.312</td>
+<td style="text-align: right;">-3.255</td>
+<td style="text-align: right;">0.641</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td style="text-align: right;">0.678</td>
+<td style="text-align: right;">1.353</td>
+<td style="text-align: right;">-3.250</td>
+<td style="text-align: right;">0.634</td>
+</tr>
+<tr class="odd">
+<td>Combined</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;">1.334</td>
+<td style="text-align: right;">-3.244</td>
+<td style="text-align: right;">0.637</td>
+</tr>
+<tr class="even">
+<td>Quadrature</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;">1.351</td>
+<td style="text-align: right;">-3.244</td>
+<td style="text-align: right;">0.635</td>
+</tr>
+</tbody>
+</table>
+<figure>
+<img src="mcmc-trace.png" style="width:95.0%"
+alt="First 800 retained iterations of four chains." />
+<figcaption aria-hidden="true">First 800 retained iterations of four
+chains.</figcaption>
+</figure>
+<figure>
+<img src="mcmc-density.png" style="width:95.0%"
+alt="Pooled draws compared with the quadrature density." />
+<figcaption aria-hidden="true">Pooled draws compared with the quadrature
+density.</figcaption>
+</figure>
+<p>The agreement is encouraging, but neither the plots nor agreement of
+a few means establishes convergence. Assess tails, mixing and
+multiple-chain diagnostics before reporting inference. The example uses
+a collapsed sampler: conditional draws of the mean are exact given
+heterogeneity, but successive pairs remain dependent. All clinical
+values are synthetic teaching data.</p>
+<h2 id="r-implementation-and-software-guidance">12.6 R implementation
+and software guidance</h2>
+<p>Run <code>source("chapter-12.R")</code> from the project directory.
+The script implements the same transformed random walk and prints chain
+summaries. R and Python use different random-number generators, so
+results need not match exactly. Compare against the quadrature
+benchmark, not the last decimal of a simulation. The Python script
+reproduces the figures and table. JASP may use different numerical
+algorithms depending on its module and version; do not infer that a
+Bayesian result necessarily uses MCMC. Inspect the software
+documentation and available diagnostics before interpreting output.</p>
+<h2 id="interactive-laboratory">12.7 Interactive laboratory</h2>
+<p>Open <a href="mcmc-lab.html">the Markov chain laboratory</a>. Change
+transition probabilities and the number of steps. Compare empirical
+occupancy with the stationary probability. Try a chain with very small
+transition probabilities and explain why a short simulation can be
+misleading. The lab uses a finite chain to isolate the concept of
+dependence before continuous posterior sampling.</p>
+<h2 id="exercises">12.8 Exercises</h2>
+<ol type="1">
+<li>Explain the Markov property in your own words.</li>
+<li>Compute the stationary distribution for transition probabilities
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mn>12</mn></msub><mo>=</mo><mn>0.3</mn></mrow><annotation encoding="application/x-tex">P_{12}=0.3</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mn>21</mn></msub><mo>=</mo><mn>0.1</mn></mrow><annotation encoding="application/x-tex">P_{21}=0.1</annotation></semantics></math>.</li>
+<li>Verify detailed balance for Exercise 2.</li>
+<li>Explain why the identity transition matrix is a poor sampler.</li>
+<li>For a symmetric proposal with target ratio 0.25, calculate
+acceptance probability.</li>
+<li>Derive the Jacobian for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mo>log</mo><mi>τ</mi></mrow><annotation encoding="application/x-tex">z=\log\tau</annotation></semantics></math>.</li>
+<li>Calculate AR(1) ESS for 20,000 draws and correlation 0.8.</li>
+<li>Explain why repeated states must be retained.</li>
+<li>Compare the combined MCMC and quadrature mean heterogeneity.</li>
+<li>Explain why increasing iterations does not narrow the scientific
+posterior.</li>
+<li>Run the R sampler with proposal SD 0.1 and 3; compare trace
+behavior.</li>
+<li>Explain why a good-looking trace is not proof of convergence.</li>
+</ol>
+<h2 id="summary-and-suggested-reading">12.9 Summary and suggested
+reading</h2>
+<p>MCMC replaces direct integration with averages over dependent draws.
+Valid transitions preserve the target; practical reliability also
+requires exploration and diagnostics. Suggested reading: Metropolis et
+al. (1953), <em>Equation of State Calculations by Fast Computing
+Machines</em>; Hastings (1970), <em>Monte Carlo Sampling Methods Using
+Markov Chains and Their Applications</em>; Gelman et al., <em>Bayesian
+Data Analysis</em>, third edition. Bibliographic details will be
+reconciled during the series review.</p>
+<h2 id="workshop-persistence-and-stationary-probabilities">12.11
+Workshop: persistence and stationary probabilities</h2>
+<p>Consider a two-state chain with transition matrix</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn><mo>−</mo><mi>a</mi></mtd><mtd columnalign="center" style="text-align: center"><mi>a</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>b</mi></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn><mo>−</mo><mi>b</mi></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">P=\begin{pmatrix}1-a&amp;a\\b&amp;1-b\end{pmatrix}.</annotation></semantics></math></p>
+<p>Solving
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>π</mi><mi>P</mi><mo>=</mo><mi>π</mi></mrow><annotation encoding="application/x-tex">\pi P=\pi</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>π</mi><mn>0</mn></msub><mo>+</mo><msub><mi>π</mi><mn>1</mn></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\pi_0+\pi_1=1</annotation></semantics></math>
+gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>π</mi><mn>1</mn></msub><mo>=</mo><mi>a</mi><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mo>+</mo><mi>b</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\pi_1=a/(a+b)</annotation></semantics></math>.
+For positive
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>,</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">a,b</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>+</mo><mi>b</mi><mo>&lt;</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">a+b&lt;2</annotation></semantics></math>,
+the chain converges to this stationary distribution. Its stationary
+indicator autocorrelation at lag
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math>
+is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>a</mi><mo>−</mo><mi>b</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>h</mi></msup><annotation encoding="application/x-tex">(1-a-b)^h</annotation></semantics></math>.
+Thus two chains can have identical stationary distributions but very
+different mixing rates.</p>
+<figure>
+<img src="compute-persistence.png"
+alt="Autocorrelation for chains with equal stationary probabilities" />
+<figcaption aria-hidden="true">Autocorrelation for chains with equal
+stationary probabilities</figcaption>
+</figure>
+<p>For
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mn>.1</mn><mo>,</mo><mi>b</mi><mo>=</mo><mn>.2</mn></mrow><annotation encoding="application/x-tex">a=.1,b=.2</annotation></semantics></math>,
+the stationary probability of state 1 is one third and lag-one
+correlation is .7. For
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mn>.01</mn><mo>,</mo><mi>b</mi><mo>=</mo><mn>.02</mn></mrow><annotation encoding="application/x-tex">a=.01,b=.02</annotation></semantics></math>,
+the same probability holds but correlation is .97. For a long stationary
+chain, summing the geometric autocorrelations gives</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>N</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">f</mi><mi mathvariant="normal">f</mi></mrow></msub><mo>≈</mo><mi>N</mi><mfrac><mrow><mn>1</mn><mo>−</mo><mi>ρ</mi></mrow><mrow><mn>1</mn><mo>+</mo><mi>ρ</mi></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">N_{\mathrm{eff}}\approx N\frac{1-\rho}{1+\rho}.</annotation></semantics></math></p>
+<p>For 10,000 iterations the approximate ESS values are 1765 and 152
+respectively. These are theoretical asymptotic values, not measured
+diagnostics for a particular simulation. In meta-analysis, persistent
+movement in heterogeneity can also slow exploration of the overall
+effect.</p>
+<p><strong>Exercises.</strong> (1) Derive the stationary probability for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mn>.2</mn><mo>,</mo><mi>b</mi><mo>=</mo><mn>.3</mn></mrow><annotation encoding="application/x-tex">a=.2,b=.3</annotation></semantics></math>.
+(2) Find the lag-one correlation. (3) Compare approximate ESS for 5000
+draws from this chain and independent draws.</p>
+<h2 id="research-workshop-finite-time-mixing">12.12 Research workshop:
+finite-time mixing</h2>
+<p>Stationarity describes the distribution that a chain preserves, not
+the number of transitions needed to reach it. For the two-state example
+let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>n</mi></msub><mo>=</mo><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>X</mi><mi>n</mi></msub><mo>=</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">p_n=P(X_n=1)</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>∣</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">a=P(1\mid0)</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>∣</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">b=P(0\mid1)</annotation></semantics></math>.
+The recursion is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><mi>a</mi><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>a</mi><mo>−</mo><mi>b</mi><mo stretchy="true" form="postfix">)</mo></mrow><msub><mi>p</mi><mi>n</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">p_{n+1}=a+(1-a-b)p_n.</annotation></semantics></math></p>
+<p>Subtracting the stationary probability
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>π</mi><mn>1</mn></msub><mo>=</mo><mi>a</mi><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mo>+</mo><mi>b</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\pi_1=a/(a+b)</annotation></semantics></math>
+from both sides gives</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>n</mi></msub><mo>−</mo><msub><mi>π</mi><mn>1</mn></msub><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>a</mi><mo>−</mo><mi>b</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>n</mi></msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>p</mi><mn>0</mn></msub><mo>−</mo><msub><mi>π</mi><mn>1</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">p_n-\pi_1=(1-a-b)^n(p_0-\pi_1).</annotation></semantics></math></p>
+<p>This formula separates initialization bias from long-run sampling
+variability. For a chain started in state 1, with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mn>.1</mn><mo>,</mo><mi>b</mi><mo>=</mo><mn>.2</mn></mrow><annotation encoding="application/x-tex">a=.1,b=.2</annotation></semantics></math>,
+after ten transitions the probability is approximately .3522. For
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mn>.01</mn><mo>,</mo><mi>b</mi><mo>=</mo><mn>.02</mn></mrow><annotation encoding="application/x-tex">a=.01,b=.02</annotation></semantics></math>,
+the probability is approximately .8249. Both chains have stationary
+probability one third.</p>
+<figure>
+<img src="computation-second-mixing.png"
+alt="Finite-time convergence from state 1 for two chains with the same stationary distribution." />
+<figcaption aria-hidden="true">Finite-time convergence from state 1 for
+two chains with the same stationary distribution.</figcaption>
+</figure>
+<p>In the clinical hierarchical model, a chain initialized at large
+heterogeneity may remain there for a long time if proposals are too
+small. Discarding a fixed number of draws is not a universal solution.
+Use dispersed initializations, assess mixing and investigate the
+transition mechanism. The simple two-state formula is not a general
+convergence bound for continuous hierarchical models.</p>
+<h3 id="practice">Practice</h3>
+<ol type="1">
+<li>Compute the probability of state 1 after five transitions for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mn>.1</mn><mo>,</mo><mi>b</mi><mo>=</mo><mn>.2</mn><mo>,</mo><msub><mi>p</mi><mn>0</mn></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">a=.1,b=.2,p_0=1</annotation></semantics></math>.</li>
+<li>Find the smallest number of transitions for the absolute
+initialization discrepancy to be below .01 in this chain.</li>
+<li>Explain why identical stationary probabilities do not imply
+identical Monte Carlo precision.</li>
+</ol>
+<h2 id="extended-lesson-finite-sample-monte-carlo-variance">12.13
+Extended lesson: finite-sample Monte Carlo variance</h2>
+<p>Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>X</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>X</mi><mi>N</mi></msub></mrow><annotation encoding="application/x-tex">X_1,\ldots,X_N</annotation></semantics></math>
+be a stationary chain with marginal variance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>σ</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\sigma^2</annotation></semantics></math>
+and autocorrelation
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ρ</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\rho_k</annotation></semantics></math>.
+Expanding the variance of its sample mean gives</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><mover><mi>X</mi><mo accent="true">‾</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><msup><mi>σ</mi><mn>2</mn></msup><mi>N</mi></mfrac><mrow><mo stretchy="true" form="prefix">[</mo><mn>1</mn><mo>+</mo><mn>2</mn><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mrow><mi>N</mi><mo>−</mo><mn>1</mn></mrow></munderover><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>k</mi><mi>/</mi><mi>N</mi><mo stretchy="true" form="postfix">)</mo></mrow><msub><mi>ρ</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\operatorname{Var}(\bar X)=\frac{\sigma^2}{N}\left[1+2\sum_{k=1}^{N-1}(1-k/N)\rho_k\right].</annotation></semantics></math></p>
+<p>There are
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>−</mo><mi>k</mi></mrow><annotation encoding="application/x-tex">N-k</annotation></semantics></math>
+pairs at lag
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>,
+which explains the finite-sample factor. For a stationary AR(1) process,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ρ</mi><mi>k</mi></msub><mo>=</mo><msup><mi>r</mi><mi>k</mi></msup></mrow><annotation encoding="application/x-tex">\rho_k=r^k</annotation></semantics></math>.
+If
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">|</mo><mi>r</mi><mo stretchy="true" form="postfix">|</mo></mrow><mo>&lt;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">|r|&lt;1</annotation></semantics></math>,
+the limiting variance inflation factor is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">(1+r)/(1-r)</annotation></semantics></math>.
+This is obtained by summing the geometric series, not by assuming
+successive draws are independent.</p>
+<figure>
+<img src="extended-finite.png"
+alt="Exact variance-equivalent effective sample size for a stationary chain of length 100." />
+<figcaption aria-hidden="true">Exact variance-equivalent effective
+sample size for a stationary chain of length 100.</figcaption>
+</figure>
+<p>For
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>.9</mn></mrow><annotation encoding="application/x-tex">r=.9</annotation></semantics></math>,
+the asymptotic ESS approximation is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>100</mn><mi>/</mi><mn>19</mn><mo>=</mo><mn>5.26</mn></mrow><annotation encoding="application/x-tex">100/19=5.26</annotation></semantics></math>.
+The finite-sample formula gives about 5.81. The difference is more
+pronounced near one, where the chain length is short relative to its
+correlation time. These formulas assume stationarity; they do not
+account for initialization bias. In Bayesian meta-analysis, a persistent
+heterogeneity chain can affect the precision of predictive probabilities
+even if the overall mean mixes more quickly.</p>
+<h3 id="research-checkpoint">Research checkpoint</h3>
+<ol type="1">
+<li>Explain the factor
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>−</mo><mi>k</mi></mrow><annotation encoding="application/x-tex">N-k</annotation></semantics></math>
+in the covariance sum.</li>
+<li>Calculate the asymptotic ESS for 10,000 draws and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>.8</mn></mrow><annotation encoding="application/x-tex">r=.8</annotation></semantics></math>.</li>
+<li>Explain why the stationary variance formula cannot diagnose
+initialization bias.</li>
+</ol>
+<h2 id="teaching-module-detailed-balance-and-stationary-flow">12.14
+Teaching module: detailed balance and stationary flow</h2>
+<p>Stationarity means that a chain initialized from its target
+distribution retains that distribution after a transition. Detailed
+balance is a stronger sufficient condition: the probability flow from
+state
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>
+to state
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>
+equals the reverse flow.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>π</mi><mi>i</mi></msub><msub><mi>P</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><msub><mi>π</mi><mi>j</mi></msub><msub><mi>P</mi><mrow><mi>j</mi><mi>i</mi></mrow></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">\pi_i P_{ij}=\pi_j P_{ji}.</annotation></semantics></math></p>
+<p>Summing over
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>
+gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>π</mi><mi>i</mi></msub><msub><mi>P</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><msub><mi>π</mi><mi>j</mi></msub><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>P</mi><mrow><mi>j</mi><mi>i</mi></mrow></msub><mo>=</mo><msub><mi>π</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">\sum_i\pi_iP_{ij}=\pi_j\sum_iP_{ji}=\pi_j</annotation></semantics></math>.
+The last equality uses the row sum of the transition matrix. Thus
+detailed balance implies stationarity, although stationary chains need
+not be reversible.</p>
+<h3 id="worked-example-a-three-state-sampler">Worked example: a
+three-state sampler</h3>
+<p>Let the target probabilities be
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.2</mn><mo>,</mo><mn>0.3</mn><mo>,</mo><mn>0.5</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0.2,0.3,0.5)</annotation></semantics></math>
+and propose either of the other states with probability 0.5. Accept a
+proposed move from
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>
+to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>
+with probability
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>min</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><msub><mi>π</mi><mi>j</mi></msub><mi>/</mi><msub><mi>π</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\min(1,\pi_j/\pi_i)</annotation></semantics></math>.
+The transition matrix is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn><mi>/</mi><mn>2</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn><mi>/</mi><mn>2</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn><mi>/</mi><mn>3</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn><mi>/</mi><mn>6</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn><mi>/</mi><mn>2</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn><mi>/</mi><mn>5</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>3</mn><mi>/</mi><mn>10</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn><mi>/</mi><mn>2</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">P=\begin{pmatrix}0&amp;1/2&amp;1/2\\1/3&amp;1/6&amp;1/2\\1/5&amp;3/10&amp;1/2\end{pmatrix}.</annotation></semantics></math></p>
+<p>For example, the flow from state 1 to state 3 is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.2</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.5</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0.1</mn></mrow><annotation encoding="application/x-tex">0.2(0.5)=0.1</annotation></semantics></math>,
+equal to the reverse flow
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.5</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0.1</mn></mrow><annotation encoding="application/x-tex">0.5(0.2)=0.1</annotation></semantics></math>.
+Starting at state 1, the distribution after
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
+transitions is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><msup><mi>P</mi><mi>t</mi></msup></mrow><annotation encoding="application/x-tex">(1,0,0)P^t</annotation></semantics></math>.
+This calculation describes an ensemble of chains, not the path of one
+chain.</p>
+<figure>
+<img src="teaching-compute-12.png"
+alt="Convergence of state probabilities from a fixed starting state." />
+<figcaption aria-hidden="true">Convergence of state probabilities from a
+fixed starting state.</figcaption>
+</figure>
+<h3 id="guided-exercises">Guided exercises</h3>
+<ol type="1">
+<li>Verify all three pairs satisfy detailed balance.</li>
+<li>Compute the distribution after two transitions starting from state
+1.</li>
+<li>Explain why a chain that never moves can be stationary but is
+useless for exploring the target from an arbitrary starting point.</li>
+</ol>
+<p><a href="teaching-compute-lab.html">Interactive probability flow
+laboratory</a></p>
+<div class="page-nav"><a href="chapter-11.html">← Previous</a><a href="chapter-13.html">Next →</a></div><footer>Abraham Ayebo · Meta-Analysis Made Practical, Volume III · Reader review edition</footer></main></body></html>

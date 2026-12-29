@@ -1,0 +1,29 @@
+# Chapter 16 — Indirect association and mediation resources
+
+All data and study identifiers are synthetic. Neither the 48-study reference example nor the new 64-study benchmark represents empirical evidence or clinical recommendations.
+
+## Reference example
+The unchanged Chapter 15 scenario K48-correlated-c14 supplies 48 study summaries and the generating sampling covariance plus residual between-study covariance. The columns of the correlation vector follow XM, XY, MY, and path order is a, b, c (direct). The fixed-known-covariance GLS pooled moments are transformed using the saturated inverse map. The covariance of paths is the first-order Jacobian transformation of the covariance of pooled moments. 
+- chapter-16-example-estimates.csv: pooled moment entries, three fitted path estimates, indirect = a*b, total = c+a*b.
+- chapter-16-example-covariances.csv: matrix is either pooled_moment or path, indices are 1-based, covariance gives the full matrix.
+- chapter-16-example-intervals.csv: estimand, method, estimate, SE_or_draw_SD (delta SE or simulated SD), two-sided nominal 95% lower and upper limits, successful_draws (0 means analytical interval). Normal draws centered at estimated paths and known-covariance Gaussian pooled-moment parametric bootstrap draws are separate; neither re-estimates sampling/heterogeneity covariances.
+- chapter-16-path-normal-draws.csv: 30,000 correlated Gaussian draws of a,b,c, and their product. Draws are a normal approximation, not causal posterior draws or guaranteed admissible structural parameters.
+- chapter-16-moment-bootstrap-draws.csv: 30,000 draws of the pooled moments, plus matrix admissibility flag. Under frozen covariance, drawing pooled moments directly is equivalent in distribution to regenerating study moment vectors and applying exactly the same GLS weights. All 30,000 were admissible. Percentiles use the retained transformed draws. This is not an empirical TSSEM bootstrap.
+
+## Heterogeneous study population
+For S,Q in {-1,+1} and true correlation rho, the support probability is (1+rho*S*Q)/4. The true paths are a=.40+.18*S, b=.35+.20*Q, c=.12. Every support correlation matrix is positive definite. The true path covariance is .036*rho. Files:
+- chapter-16-population-support.csv: rho, two signs, probability, generating paths, implied raw correlations, study-specific indirect association.
+- chapter-16-population-targets.csv: true mean paths, mean of products, product of means, true across-study path covariance, paths derived from mean moments, indirect association derived from mean moments, and total association.
+- chapter-16-heterogeneous-studies.csv: 64 independent synthetic studies from rho=.75. Study sizes are random integers 160–500 inclusive. support_s and support_t identify the true support; true_r_* gives generating correlations; r_* contains sample Pearson correlations from Gaussian participant draws produced in memory; a_hat, b_hat, c_hat, ab_hat are uncorrected plug-in estimates.
+- chapter-16-heterogeneity-estimates.csv: four equal-study-weight estimands, known population target, realized plug-in estimate, bootstrap SD, lower and upper percentile limits. Labels product_means, mean_products, mean_moment_indirect, mean_moment_direct.
+- chapter-16-study-bootstrap-draws.csv: 10,000 matched study-pairs bootstrap replicates of those four quantities. This samples independent whole rows with replacement and recomputes the plug-in statistics. It does not remove within-study nonlinear bias or refit a latent random-effects model.
+
+## Normal path-estimate simulation
+- chapter-16-simulation-design.csv: scenario, true a,b, marginal known SEs, sampling correlation rho, true product, exact bias and SD of the product under the bivariate Gaussian model, number of outer and inner draws.
+- chapter-16-simulation-replicates.csv: 16,000 independently simulated path-estimate pairs (2,000 per condition, eight conditions), unique scenario/replication, fitted paths, raw product, oracle-bias-corrected product (subtract true sampling covariance), matched lower/upper limits for full delta, covariance-omitted delta (diag), and normal-approximation MC (3,000 correlated draws per outer replicate).
+- chapter-16-simulation-summary.csv: 24 scenario-method combinations, true product, empirical bias of raw and corrected products, empirical SD, RMSE of raw product, empirical nominal 95% coverage, coverage MCSE (plug-in binomial estimate), average interval width, upper-below-truth and lower-above-truth proportions. The corrected product is a point-estimator demonstration only; all intervals center on the ordinary product or the fitted normal draws. Plug-in MCSE is zero at observed 100% coverage, not evidence that true coverage is known exactly. The comparison isolates exact normal path-estimate sampling; it is not a simulation of particular MASEM software.
+
+- chapter-16-paired-coverage.csv: empirical Monte Carlo minus full-delta coverage difference and paired MCSE computed from the eight sets of 2,000 matched indicator differences; positive differences denote greater coverage, not necessarily better calibration. Generated by the independent audit.
+
+## Reproduction and lab
+tools/compute-16.py uses NumPy default RNG seed 160427, one deterministic sequential stream; reproduces all reference draws, tables and four figures. This is independent of previous chapters, except for the explicitly reused Chapter 15 oracle example. chapter-16.R verifies stored reference values and produces independent R draws, using distinct seeds because R and NumPy streams differ. R and full Quarto execution are pending. The HTML lab embeds the reference JSON and computes deterministic teaching normal draws (12,000 fixed standard-normal pairs) and exact normal product moments live. It does not re-estimate a structural model or rerun the 16,000-replication simulation. Study-level heterogeneity slider and sampling covariance slider are independent.

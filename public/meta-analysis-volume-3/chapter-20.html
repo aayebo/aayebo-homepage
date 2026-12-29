@@ -1,0 +1,403 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bayesian Hierarchical Modeling Using brms and Stan | Meta-Analysis Made Practical</title><link rel="stylesheet" href="book.css"></head><body><a class="skip" href="#content">Skip to content</a><aside><a class="brand" href="index.html">Meta-Analysis Made Practical<span>Volume III · Bayesian Meta-Analysis</span></a><nav aria-label="Book contents"><section><h2>Start</h2><a href="index.html">Preface</a></section><section><h2>Foundations of Bayesian Statistics</h2><a href="part-1.html">Part introduction</a><a href="chapter-01.html">1. Introduction to Bayesian Thinking</a><a href="chapter-02.html">2. Probability, Conditional Probability and Bayes&#x27; Theorem</a><a href="chapter-03.html">3. Prior, Likelihood and Posterior Distributions</a><a href="chapter-04.html">4. Conjugate Priors and Analytical Bayesian Inference</a><a href="chapter-05.html">5. Credible Intervals, Prediction and Bayesian Decision-Making</a></section><section><h2>Bayesian Meta-Analysis Models</h2><a href="part-2.html">Part introduction</a><a href="chapter-06.html">6. Bayesian Common-Effect Meta-Analysis</a><a href="chapter-07.html">7. Bayesian Random-Effects Meta-Analysis</a><a href="chapter-08.html">8. Hierarchical Models and Partial Pooling</a><a href="chapter-09.html">9. Prior Distributions for Between-Study Heterogeneity</a><a href="chapter-10.html">10. Bayesian Prediction and Generalizability</a></section><section><h2>Bayesian Computation</h2><a href="part-3.html">Part introduction</a><a href="chapter-11.html">11. Numerical Integration and Monte Carlo Methods</a><a href="chapter-12.html">12. Markov Chain Monte Carlo</a><a href="chapter-13.html">13. Gibbs Sampling, Metropolis–Hastings and Hamiltonian Monte Carlo</a><a href="chapter-14.html">14. Convergence Diagnostics and Effective Sample Size</a></section><section><h2>Model Evaluation and Advanced Methods</h2><a href="part-4.html">Part introduction</a><a href="chapter-15.html">15. Prior and Posterior Predictive Checks</a><a href="chapter-16.html">16. Bayesian Model Comparison and Bayes Factors</a><a href="chapter-17.html">17. Prior Sensitivity and Robust Bayesian Inference</a><a href="chapter-18.html">18. Bayesian Meta-Regression and Dependent Effects</a></section><section><h2>Software and Research Applications</h2><a href="part-5.html">Part introduction</a><a href="chapter-19.html">19. Bayesian Meta-Analysis Using R and bayesmeta</a><a href="chapter-20.html" aria-current="page">20. Bayesian Hierarchical Modeling Using brms and Stan</a><a href="chapter-21.html">21. Bayesian Meta-Analysis Using JASP</a><a href="chapter-22.html">22. Integrated Research Applications and Reproducible Reporting</a></section><section><h2>Resources</h2><a href="appendix-a.html">Probability Distributions for Bayesian Analysis</a><a href="appendix-b.html">Mathematical Foundations and Matrix Algebra</a><a href="appendix-c.html">Numerical Integration and Computational Algorithms</a><a href="appendix-d.html">Practical Guide to Bayesian Prior Selection</a><a href="appendix-e.html">Bayesian Meta-Analysis with R</a><a href="appendix-f.html">Stan Programming for Bayesian Meta-Analysis</a><a href="appendix-g.html">Bayesian Meta-Analysis with JASP</a><a href="appendix-h.html">Companion Datasets and Research Projects</a><a href="laboratories.html">Interactive laboratory gallery</a><a href="glossary.html">Glossary</a><a href="subject-index.html">Subject index</a><a href="chapter-reading.html">Chapter reading guide</a><a href="references.html">References</a></section></nav></aside><main id="content"><h1 id="bayesian-hierarchical-modeling-using-brms-and-stan">Bayesian
+Hierarchical Modeling Using brms and Stan</h1>
+<h2 id="from-mathematical-models-to-software">20.1 From mathematical
+models to software</h2>
+<p>A synthesis of four blood-pressure trials provides a running example.
+Observed mean differences are −4, −7, −2 and −5 mmHg; standard errors
+are 1, 2, 1.5 and 2. Negative effects favor treatment. All data are
+hypothetical. By the end of this chapter readers should be able to
+translate hierarchical models into code, distinguish sampling error from
+heterogeneity, diagnose MCMC and predict new study effects.</p>
+<h2 id="installation-and-reproducibility">20.2 Installation and
+reproducibility</h2>
+<p>Install R packages once, then install the CmdStan toolchain. A
+working C++ compiler is required; follow the platform-specific CmdStanR
+instructions. Record package and compiler versions. The scripts in this
+chapter are intended for local execution and have not been run in R or
+Stan in the authoring environment.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="fu">c</span>(<span class="st">&#39;brms&#39;</span>,<span class="st">&#39;posterior&#39;</span>))</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="st">&#39;cmdstanr&#39;</span>, <span class="at">repos=</span><span class="fu">c</span>(</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  <span class="st">&#39;https://stan-dev.r-universe.dev&#39;</span>,</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">&#39;https://cloud.r-project.org&#39;</span>))</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>cmdstanr<span class="sc">::</span><span class="fu">check_cmdstan_toolchain</span>()</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>cmdstanr<span class="sc">::</span><span class="fu">install_cmdstan</span>()</span></code></pre></div>
+<h2 id="hierarchical-model-and-parameterization">20.3 Hierarchical model
+and parameterization</h2>
+<p>The normal-normal model is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>i</mi></msub><mo>∣</mo><msub><mi>θ</mi><mi>i</mi></msub><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>θ</mi><mi>i</mi></msub><mo>,</mo><msubsup><mi>s</mi><mi>i</mi><mn>2</mn></msubsup><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>θ</mi><mi>i</mi></msub><mo>∣</mo><mi>μ</mi><mo>,</mo><mi>τ</mi><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>μ</mi><mo>,</mo><msup><mi>τ</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">y_i\mid\theta_i\sim N(\theta_i,s_i^2),\qquad
+\theta_i\mid\mu,\tau\sim N(\mu,\tau^2).</annotation></semantics></math></p>
+<p>Use
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><msup><mn>2</mn><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\mu\sim N(0,2^2)</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mo>∼</mo><mo>HalfNormal</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\tau\sim\operatorname{HalfNormal}(2)</annotation></semantics></math>.
+The centered representation samples the study effects directly. In the
+noncentered representation, sample
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>z</mi><mi>i</mi></msub><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">z_i\sim N(0,1)</annotation></semantics></math>
+and set</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>θ</mi><mi>i</mi></msub><mo>=</mo><mi>μ</mi><mo>+</mo><mi>τ</mi><msub><mi>z</mi><mi>i</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">\theta_i=\mu+\tau z_i.</annotation></semantics></math></p>
+<p>Both imply the same prior for the study effects. When heterogeneity
+is small, the centered representation forces all study effects close to
+the overall mean, creating challenging geometry. Noncentering often
+helps when individual studies are weakly informative; it is not
+universally superior.</p>
+<figure>
+<img src="stan-geometry.png" style="width:95.0%"
+alt="Illustrative centered and noncentered prior geometry." />
+<figcaption aria-hidden="true">Illustrative centered and noncentered
+prior geometry.</figcaption>
+</figure>
+<h2 id="fitting-with-brms">20.4 Fitting with brms</h2>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(brms)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">study=</span><span class="fu">factor</span>(LETTERS[<span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>]),</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">y=</span><span class="fu">c</span>(<span class="sc">-</span><span class="dv">4</span>,<span class="sc">-</span><span class="dv">7</span>,<span class="sc">-</span><span class="dv">2</span>,<span class="sc">-</span><span class="dv">5</span>), <span class="at">se=</span><span class="fu">c</span>(<span class="dv">1</span>,<span class="dv">2</span>,<span class="fl">1.5</span>,<span class="dv">2</span>))</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>f <span class="ot">&lt;-</span> <span class="fu">brm</span>(y <span class="sc">|</span> <span class="fu">se</span>(se, <span class="at">sigma=</span><span class="cn">FALSE</span>) <span class="sc">~</span> <span class="dv">1</span> <span class="sc">+</span> (<span class="dv">1</span><span class="sc">|</span>study),</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">data=</span>d, <span class="at">family=</span><span class="fu">gaussian</span>(), <span class="at">backend=</span><span class="st">&#39;cmdstanr&#39;</span>,</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">prior=</span><span class="fu">c</span>(<span class="fu">prior</span>(<span class="fu">normal</span>(<span class="dv">0</span>,<span class="dv">2</span>), <span class="at">class=</span>Intercept),</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>          <span class="fu">prior</span>(<span class="fu">normal</span>(<span class="dv">0</span>,<span class="dv">2</span>), <span class="at">class=</span>sd)),</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">chains=</span><span class="dv">4</span>, <span class="at">iter=</span><span class="dv">4000</span>, <span class="at">warmup=</span><span class="dv">2000</span>, <span class="at">seed=</span><span class="dv">202620</span>,</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">control=</span><span class="fu">list</span>(<span class="at">adapt_delta=</span>.<span class="dv">95</span>))</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(f)</span></code></pre></div>
+<p>The known sampling standard errors enter the likelihood;
+<code>sigma=FALSE</code> prevents an additional residual standard
+deviation from being estimated. The study random intercept represents
+heterogeneity. For a common-effect model remove <code>(1|study)</code>
+and the prior on <code>sd</code>. Always inspect
+<code>get_prior()</code> before fitting a modified formula.</p>
+<h2 id="direct-stan-implementation">20.5 Direct Stan implementation</h2>
+<p>The companion file <code>chapter-20.stan</code> contains the complete
+noncentered model. Its core is:</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode stan"><code class="sourceCode stan"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">model</span> {</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  mu ~ normal(<span class="dv">0</span>, <span class="dv">2</span>);</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  tau ~ normal(<span class="dv">0</span>, <span class="dv">2</span>);</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  z ~ std_normal();</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>  y ~ normal(theta, se);</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<p>The positive constraint on tau yields a half-normal prior. Compile
+and sample using CmdStanR:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>mod <span class="ot">&lt;-</span> cmdstanr<span class="sc">::</span><span class="fu">cmdstan_model</span>(<span class="st">&#39;chapter-20.stan&#39;</span>)</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>s <span class="ot">&lt;-</span> mod<span class="sc">$</span><span class="fu">sample</span>(<span class="at">data=</span><span class="fu">list</span>(<span class="at">K=</span><span class="dv">4</span>, <span class="at">y=</span>d<span class="sc">$</span>y, <span class="at">se=</span>d<span class="sc">$</span>se),</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">chains=</span><span class="dv">4</span>, <span class="at">iter_warmup=</span><span class="dv">2000</span>, <span class="at">iter_sampling=</span><span class="dv">2000</span>,</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">seed=</span><span class="dv">202620</span>, <span class="at">adapt_delta=</span>.<span class="dv">95</span>)</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>s<span class="sc">$</span><span class="fu">summary</span>(<span class="fu">c</span>(<span class="st">&#39;mu&#39;</span>,<span class="st">&#39;tau&#39;</span>,<span class="st">&#39;theta_new&#39;</span>,<span class="st">&#39;y_new&#39;</span>))</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>s<span class="sc">$</span><span class="fu">diagnostic_summary</span>()</span></code></pre></div>
+<h2 id="predictions-and-numerical-reference-values">20.6 Predictions and
+numerical reference values</h2>
+<p>A new true effect is generated as
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>θ</mi><mo>*</mo></msub><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>μ</mi><mo>,</mo><msup><mi>τ</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\theta_*\sim N(\mu,\tau^2)</annotation></semantics></math>,
+followed by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mo>*</mo></msub><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>θ</mi><mo>*</mo></msub><mo>,</mo><msubsup><mi>s</mi><mo>*</mo><mn>2</mn></msubsup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">y_*\sim N(\theta_*,s_*^2)</annotation></semantics></math>
+for an observed estimate. The generated quantities block uses a future
+standard error of 2 mmHg. Independent quadrature benchmarks from Chapter
+10 are provided below; they are not Stan output.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Target</th>
+<th style="text-align: right;">Mean</th>
+<th style="text-align: right;">95% interval</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Overall effect</td>
+<td style="text-align: right;">-3.244</td>
+<td style="text-align: right;">(-5.046, -0.921)</td>
+</tr>
+<tr class="even">
+<td>Future true effect</td>
+<td style="text-align: right;">-3.244</td>
+<td style="text-align: right;">(-6.933, 1.371)</td>
+</tr>
+<tr class="odd">
+<td>Future observed effect</td>
+<td style="text-align: right;">-3.244</td>
+<td style="text-align: right;">(-8.575, 2.581)</td>
+</tr>
+</tbody>
+</table>
+<p>The posterior mean of tau is 1.351 and the probability of an overall
+reduction of at least 3 mmHg is 0.6345. Compare simulated summaries with
+these values using Monte Carlo error, rather than requiring exact
+equality.</p>
+<h2 id="diagnostics-and-predictive-checks">20.7 Diagnostics and
+predictive checks</h2>
+<p>Inspect trace and rank plots, rank-normalized split R-hat, bulk and
+tail ESS, MCSE, divergences, tree depth and energy diagnostics. Four
+chains and 8,000 retained draws are a starting configuration, not proof
+of convergence. Investigate divergences by examining geometry, priors
+and parameterization before increasing <code>adapt_delta</code>.
+Replicate study estimates with new latent effects to check the
+population distribution; conditional replication of existing latent
+effects answers a different question. Compare observed and replicated
+ranges, dispersion and extreme values. Prior predictive simulation
+should precede fitting.</p>
+<h2 id="educational-meta-regression">20.8 Educational
+meta-regression</h2>
+<p>For the six hypothetical studies in Chapter 18, use online delivery
+coded 0 or 1. Set independent priors
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>β</mi><mn>0</mn></msub><mo>,</mo><msub><mi>β</mi><mn>1</mn></msub><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><msup><mn>0.5</mn><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\beta_0,\beta_1\sim N(0,0.5^2)</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mo>∼</mo><mo>HalfNormal</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.3</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\tau\sim\operatorname{HalfNormal}(0.3)</annotation></semantics></math>.
+In brms use <code>0 + Intercept + online + (1|study)</code> and a normal
+prior on class <code>b</code> to avoid the default centered-intercept
+parameterization changing the intended prior. The companion R script
+implements this example. The slope describes a study-level association,
+not a causal individual-level effect.</p>
+<h2 id="correlated-effects-and-multilevel-extensions">20.9 Correlated
+effects and multilevel extensions</h2>
+<p>For study j with several outcomes, use
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐲</mi><mi>j</mi></msub><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>𝛉</mi><mi>j</mi></msub><mo>,</mo><msub><mi>V</mi><mi>j</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\mathbf y_j\sim N(\boldsymbol\theta_j,V_j)</annotation></semantics></math>
+with known sampling covariance matrix
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>V</mi><mi>j</mi></msub><annotation encoding="application/x-tex">V_j</annotation></semantics></math>.
+A direct Stan implementation can use <code>multi_normal_cholesky</code>
+with a Cholesky factor of each positive-definite sampling covariance
+block. A study random intercept and outcome-level random effects may
+model additional true-effect variation. A random intercept alone does
+not account for correlated sampling errors. Unknown sampling
+correlations require justified sensitivity analysis; sparse studies may
+not identify multiple variance components reliably.</p>
+<h2 id="exercises">20.10 Exercises</h2>
+<ol type="1">
+<li>Explain why known sampling errors are not an estimated residual
+variance.</li>
+<li>Derive the noncentered representation’s conditional mean and
+variance.</li>
+<li>Fit the common-effect model and compare with Chapter 6.</li>
+<li>Fit the random-effects model and compare with the reference
+values.</li>
+<li>Change the heterogeneity prior scale to 0.5 and 5.</li>
+<li>Calculate the posterior probability of meaningful benefit.</li>
+<li>Explain the difference between future true and observed
+effects.</li>
+<li>Compare centered and noncentered sampling diagnostics.</li>
+<li>Generate prior predictive study effects and assess
+plausibility.</li>
+<li>Fit the educational moderator model and interpret its slope.</li>
+<li>Construct a sampling covariance matrix for SEs 0.2 and 0.3 with
+correlation 0.5.</li>
+<li>Write a reproducibility paragraph including software versions and
+diagnostics.</li>
+</ol>
+<h2 id="further-reading-and-resources">Further reading and
+resources</h2>
+<p>Consult the brms reference documentation
+(https://paulbuerkner.com/brms/), the Stan User’s Guide
+(https://mc-stan.org/docs/stan-users-guide/) and the CmdStanR
+documentation (https://mc-stan.org/cmdstanr/). The companion files
+include the R script, Stan model and <a href="stan-lab.html">interactive
+parameterization laboratory</a>.</p>
+<h2 id="workshop-a-computational-acceptance-protocol">20.10 Workshop: a
+computational acceptance protocol</h2>
+<p>A Stan fit should not be accepted solely because it returns a
+posterior summary. Inspect rank-normalized split R-hat, bulk and tail
+ESS, divergences, maximum tree-depth warnings and energy diagnostics. A
+divergence indicates that numerical integration may not adequately
+explore some posterior regions. Raising the target acceptance
+probability can help, but reparameterization and prior review may be
+necessary.</p>
+<p>For a posterior mean with SD 1.03 mmHg, the approximate Monte Carlo
+error is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.03</mn><mi>/</mi><msqrt><mrow><mi>E</mi><mi>S</mi><mi>S</mi></mrow></msqrt></mrow><annotation encoding="application/x-tex">1.03/\sqrt{ESS}</annotation></semantics></math>.
+A mean ESS of 400 yields MCSE 0.0515 mmHg; ESS 1600 yields 0.02575 mmHg.
+Tail probabilities require their own precision assessment, rather than
+assuming mean ESS applies to every quantity.</p>
+<figure>
+<img src="software-mcse.png"
+alt="Computational precision as a function of effective sample size." />
+<figcaption aria-hidden="true">Computational precision as a function of
+effective sample size.</figcaption>
+</figure>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># After fitting the chapter&#39;s CmdStanR model as fit:</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>fit<span class="sc">$</span><span class="fu">diagnostic_summary</span>()</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>fit<span class="sc">$</span><span class="fu">summary</span>(<span class="at">variables=</span><span class="fu">c</span>(<span class="st">&quot;mu&quot;</span>, <span class="st">&quot;tau&quot;</span>))</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Compare to independent integration before reporting.</span></span></code></pre></div>
+<h3 id="troubleshooting-protocol">Troubleshooting protocol</h3>
+<p>If the posterior is poorly explored, inspect pairs plots for
+geometry, compare centered and noncentered parameterizations, and check
+whether priors are scientifically plausible. Repeat with independent
+seeds after resolving warnings. Do not discard divergent draws to
+manufacture a clean result. A high ESS cannot repair model
+misspecification.</p>
+<h3 id="additional-exercises">Additional exercises</h3>
+<ol type="1">
+<li>Compute mean MCSE for ESS 2500.</li>
+<li>Explain why a small R-hat alone cannot establish reliable
+computation.</li>
+<li>Distinguish numerical convergence from predictive adequacy.</li>
+</ol>
+<h2
+id="research-workshop-validating-a-hierarchical-stan-program">Research
+workshop: validating a hierarchical Stan program</h2>
+<p>The noncentered model writes
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>θ</mi><mi>i</mi></msub><mo>=</mo><mi>μ</mi><mo>+</mo><mi>τ</mi><msub><mi>z</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">\theta_i=\mu+\tau z_i</annotation></semantics></math>,
+where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>z</mi><mi>i</mi></msub><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">z_i\sim N(0,1)</annotation></semantics></math>.
+Since
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>i</mi></msub><mo>=</mo><msub><mi>θ</mi><mi>i</mi></msub><mo>+</mo><msub><mi>e</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">y_i=\theta_i+e_i</annotation></semantics></math>
+with independent
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>e</mi><mi>i</mi></msub><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mi>S</mi><msubsup><mi>E</mi><mi>i</mi><mn>2</mn></msubsup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">e_i\sim N(0,SE_i^2)</annotation></semantics></math>,
+integrating out
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mi>i</mi></msub><annotation encoding="application/x-tex">z_i</annotation></semantics></math>
+yields
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>i</mi></msub><mo>∣</mo><mi>μ</mi><mo>,</mo><mi>τ</mi><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>μ</mi><mo>,</mo><mi>S</mi><msubsup><mi>E</mi><mi>i</mi><mn>2</mn></msubsup><mo>+</mo><msup><mi>τ</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">y_i\mid\mu,\tau\sim N(\mu,SE_i^2+\tau^2)</annotation></semantics></math>.
+This provides a second implementation of the same likelihood, useful for
+checking a latent-effects program.</p>
+<figure>
+<img src="software-second-stan.png"
+alt="Marginal observation standard deviation as heterogeneity increases." />
+<figcaption aria-hidden="true">Marginal observation standard deviation
+as heterogeneity increases.</figcaption>
+</figure>
+<p>The companion <code>software-second-marginal.stan</code> implements
+the marginal model. Compile it with CmdStanR and compare its posterior
+summaries with the latent-effects program in Chapter 20. Both should
+target the same marginal posterior for the population mean and
+heterogeneity. Their sampling efficiencies need not match.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(cmdstanr)</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">&#39;bayesmeta-clinical.csv&#39;</span>)</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>m <span class="ot">&lt;-</span> <span class="fu">cmdstan_model</span>(<span class="st">&#39;software-second-marginal.stan&#39;</span>)</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>f <span class="ot">&lt;-</span> m<span class="sc">$</span><span class="fu">sample</span>(<span class="at">data=</span><span class="fu">list</span>(<span class="at">K=</span><span class="fu">nrow</span>(d), <span class="at">y=</span>d<span class="sc">$</span>y, <span class="at">se=</span>d<span class="sc">$</span>se),</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">seed=</span><span class="dv">202622</span>, <span class="at">chains=</span><span class="dv">4</span>, <span class="at">parallel_chains=</span><span class="dv">4</span>,</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">iter_warmup=</span><span class="dv">2000</span>, <span class="at">iter_sampling=</span><span class="dv">2000</span>)</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>f<span class="sc">$</span><span class="fu">summary</span>(<span class="fu">c</span>(<span class="st">&#39;mu&#39;</span>,<span class="st">&#39;tau&#39;</span>,<span class="st">&#39;meaningful&#39;</span>))</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>f<span class="sc">$</span><span class="fu">diagnostic_summary</span>()</span></code></pre></div>
+<p>The generated indicator <code>meaningful</code> is one when the
+population mean is at most -3. Its posterior mean estimates the
+probability of meaningful average benefit. Use the indicator’s own
+effective sample size when estimating Monte Carlo error. The numerical
+reference is 0.6345; a discrepancy of a few Monte Carlo standard errors
+may occur even with correct code. Compare multiple independent runs and
+investigate divergences rather than deleting them.</p>
+<h3 id="exercises-1">Exercises</h3>
+<ol type="1">
+<li>Derive the marginal variance from the independent latent effect and
+sampling error.</li>
+<li>Explain why the marginal program cannot directly return sampled
+study-specific effects without an additional conditional simulation
+step.</li>
+<li>For indicator ESS 4000 and probability 0.6345, estimate MCSE.</li>
+</ol>
+<h2 id="extended-lesson-posterior-predictive-simulation">Extended
+lesson: posterior predictive simulation</h2>
+<p>A posterior draw of the population mean is not a draw of a new
+study’s true effect. For each joint posterior draw
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>μ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>j</mi><mo stretchy="true" form="postfix">)</mo></mrow></msup><mo>,</mo><msup><mi>τ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>j</mi><mo stretchy="true" form="postfix">)</mo></mrow></msup><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(\mu^{(j)},\tau^{(j)})</annotation></semantics></math>,
+generate independent standard normal variables
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Z</mi><mi>j</mi></msub><mo>,</mo><msub><mi>E</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">Z_j,E_j</annotation></semantics></math>
+and calculate</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>θ</mi><mo>*</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>j</mi><mo stretchy="true" form="postfix">)</mo></mrow></msubsup><mo>=</mo><msup><mi>μ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>j</mi><mo stretchy="true" form="postfix">)</mo></mrow></msup><mo>+</mo><msup><mi>τ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>j</mi><mo stretchy="true" form="postfix">)</mo></mrow></msup><msub><mi>Z</mi><mi>j</mi></msub><mo>,</mo></mrow><annotation encoding="application/x-tex">\theta_*^{(j)}=\mu^{(j)}+\tau^{(j)}Z_j,</annotation></semantics></math>
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>Y</mi><mo>*</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>j</mi><mo stretchy="true" form="postfix">)</mo></mrow></msubsup><mo>=</mo><msubsup><mi>θ</mi><mo>*</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>j</mi><mo stretchy="true" form="postfix">)</mo></mrow></msubsup><mo>+</mo><mi>S</mi><msub><mi>E</mi><mo>*</mo></msub><msub><mi>E</mi><mi>j</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">Y_*^{(j)}=\theta_*^{(j)}+SE_* E_j.</annotation></semantics></math></p>
+<p>Keep the paired draws of the mean and heterogeneity together.
+Reordering one parameter independently destroys their joint posterior
+dependence. The conditional simulation algorithm is valid whether the
+joint draws originate from Stan or a deterministic quadrature
+mixture.</p>
+<figure>
+<img src="software-extended-prediction.png"
+alt="Population mean and future true effect distributions from quadrature." />
+<figcaption aria-hidden="true">Population mean and future true effect
+distributions from quadrature.</figcaption>
+</figure>
+<p>In 200,000 independent draws from the discretized quadrature
+posterior, the probabilities of an effect at most -3 are 0.6338 for the
+population mean, 0.6147 for the future true effect, and 0.5501 for a
+future observed estimate with standard error 2. Their simulated standard
+deviations are 1.028, 1.968 and 2.805 respectively. These are not Stan
+sampling results.</p>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode stan"><code class="sourceCode stan"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="kw">generated quantities</span> {</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">real</span> theta_new = normal_rng(mu, tau);</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">real</span> y_new = normal_rng(theta_new, <span class="dv">2</span>);</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<p>This block assumes a fitted model with parameters mu and tau. Add the
+future standard error as data for general applications. In the rare case
+that tau is exactly zero, use theta_new = mu rather than calling a
+normal generator with zero scale.</p>
+<h3 id="research-checkpoints">Research checkpoints</h3>
+<ol type="1">
+<li>Explain the three distinct predictive targets.</li>
+<li>Derive the variance of the future observed effect.</li>
+<li>Explain why independently shuffling posterior parameter draws is
+inappropriate.</li>
+</ol>
+<h2 id="teaching-laboratory-joint-predictions-in-stan">Teaching
+laboratory: joint predictions in Stan</h2>
+<p><strong>Research question.</strong> What is the probability that two
+future trials both have clinically meaningful true effects? A joint
+prediction differs from two independently sampled marginal predictions.
+Conditional on a shared posterior draw of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>,</mo><mi>τ</mi></mrow><annotation encoding="application/x-tex">\mu,\tau</annotation></semantics></math>,
+the future effects are independent; marginally they are dependent.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><msubsup><mi>θ</mi><mn>1</mn><mo>*</mo></msubsup><mo>≤</mo><mi>c</mi><mo>,</mo><msubsup><mi>θ</mi><mn>2</mn><mo>*</mo></msubsup><mo>≤</mo><mi>c</mi><mo>∣</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>E</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>Φ</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>c</mi><mo>−</mo><mi>μ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mi>τ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo>∣</mo><mi>y</mi><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">P(\theta_1^*\leq c,\theta_2^*\leq c\mid y)=E\left[\Phi((c-\mu)/\tau)^2\mid y\right].</annotation></semantics></math></p>
+<p>At
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\tau=0</annotation></semantics></math>,
+interpret the conditional probability as an indicator. For observed
+effects, replace
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>
+by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msqrt><mrow><msup><mi>τ</mi><mn>2</mn></msup><mo>+</mo><mi>u</mi></mrow></msqrt><annotation encoding="application/x-tex">\sqrt{\tau^2+u}</annotation></semantics></math>,
+where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math>
+is the future sampling variance. The expectation of a square is
+generally larger than the square of an expectation.</p>
+<h3 id="stan-generated-quantities">Stan generated quantities</h3>
+<p>Add these declarations to the existing generated quantities block,
+using the model’s parameter names. Do not create a second block.</p>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode stan"><code class="sourceCode stan"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="dt">real</span> future1 = normal_rng(mu, tau);</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="dt">real</span> future2 = normal_rng(mu, tau);</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="dt">real</span> observed1 = normal_rng(future1, <span class="dv">2</span>);</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="dt">real</span> observed2 = normal_rng(future2, <span class="dv">2</span>);</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> both_true = (future1 &lt;= -<span class="dv">3</span> &amp;&amp; future2 &lt;= -<span class="dv">3</span>);</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> both_observed = (observed1 &lt;= -<span class="dv">3</span> &amp;&amp; observed2 &lt;= -<span class="dv">3</span>);</span></code></pre></div>
+<p>The continuous half-normal prior gives positive tau almost surely.
+For a model with an exact point mass at zero, use deterministic true
+effects when tau is zero.</p>
+<figure>
+<img src="teaching-software-20.png"
+alt="Joint draws of two future true effects from the independent numerical benchmark." />
+<figcaption aria-hidden="true">Joint draws of two future true effects
+from the independent numerical benchmark.</figcaption>
+</figure>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Target</th>
+<th style="text-align: right;">One future study</th>
+<th style="text-align: right;">Both future studies</th>
+<th style="text-align: right;">Incorrect product</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">True effect</td>
+<td style="text-align: right;">0.6163</td>
+<td style="text-align: right;">0.4566</td>
+<td style="text-align: right;">0.3798</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Observed effect (SE 2)</td>
+<td style="text-align: right;">0.5490</td>
+<td style="text-align: right;">0.3221</td>
+<td style="text-align: right;">0.3015</td>
+</tr>
+</tbody>
+</table>
+<p>The table uses 200,000 independent approximate posterior draws from
+numerical quadrature, not Stan output. To validate a fitted Stan model,
+summarize the generated indicators, inspect chain diagnostics and
+calculate their Monte Carlo standard errors using indicator-specific
+effective sample sizes.</p>
+<h3 id="guided-exercises">Guided exercises</h3>
+<ol type="1">
+<li>Explain the gap between the joint probability and the product of
+marginal probabilities.</li>
+<li>Predict how increasing the future sampling SE affects dependence
+between observed effects.</li>
+<li>Extend the generated quantities to three future studies and estimate
+the probability that at least two achieve the threshold.</li>
+</ol>
+<p><a href="lab-joint-prediction.html">Open the joint prediction under
+shared uncertainty laboratory</a>.</p>
+<div class="page-nav"><a href="chapter-19.html">← Previous</a><a href="chapter-21.html">Next →</a></div><footer>Abraham Ayebo · Meta-Analysis Made Practical, Volume III · Reader review edition</footer></main></body></html>

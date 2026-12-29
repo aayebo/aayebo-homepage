@@ -1,0 +1,388 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Convergence Diagnostics and Effective Sample Size | Meta-Analysis Made Practical</title><link rel="stylesheet" href="book.css"></head><body><a class="skip" href="#content">Skip to content</a><aside><a class="brand" href="index.html">Meta-Analysis Made Practical<span>Volume III · Bayesian Meta-Analysis</span></a><nav aria-label="Book contents"><section><h2>Start</h2><a href="index.html">Preface</a></section><section><h2>Foundations of Bayesian Statistics</h2><a href="part-1.html">Part introduction</a><a href="chapter-01.html">1. Introduction to Bayesian Thinking</a><a href="chapter-02.html">2. Probability, Conditional Probability and Bayes&#x27; Theorem</a><a href="chapter-03.html">3. Prior, Likelihood and Posterior Distributions</a><a href="chapter-04.html">4. Conjugate Priors and Analytical Bayesian Inference</a><a href="chapter-05.html">5. Credible Intervals, Prediction and Bayesian Decision-Making</a></section><section><h2>Bayesian Meta-Analysis Models</h2><a href="part-2.html">Part introduction</a><a href="chapter-06.html">6. Bayesian Common-Effect Meta-Analysis</a><a href="chapter-07.html">7. Bayesian Random-Effects Meta-Analysis</a><a href="chapter-08.html">8. Hierarchical Models and Partial Pooling</a><a href="chapter-09.html">9. Prior Distributions for Between-Study Heterogeneity</a><a href="chapter-10.html">10. Bayesian Prediction and Generalizability</a></section><section><h2>Bayesian Computation</h2><a href="part-3.html">Part introduction</a><a href="chapter-11.html">11. Numerical Integration and Monte Carlo Methods</a><a href="chapter-12.html">12. Markov Chain Monte Carlo</a><a href="chapter-13.html">13. Gibbs Sampling, Metropolis–Hastings and Hamiltonian Monte Carlo</a><a href="chapter-14.html" aria-current="page">14. Convergence Diagnostics and Effective Sample Size</a></section><section><h2>Model Evaluation and Advanced Methods</h2><a href="part-4.html">Part introduction</a><a href="chapter-15.html">15. Prior and Posterior Predictive Checks</a><a href="chapter-16.html">16. Bayesian Model Comparison and Bayes Factors</a><a href="chapter-17.html">17. Prior Sensitivity and Robust Bayesian Inference</a><a href="chapter-18.html">18. Bayesian Meta-Regression and Dependent Effects</a></section><section><h2>Software and Research Applications</h2><a href="part-5.html">Part introduction</a><a href="chapter-19.html">19. Bayesian Meta-Analysis Using R and bayesmeta</a><a href="chapter-20.html">20. Bayesian Hierarchical Modeling Using brms and Stan</a><a href="chapter-21.html">21. Bayesian Meta-Analysis Using JASP</a><a href="chapter-22.html">22. Integrated Research Applications and Reproducible Reporting</a></section><section><h2>Resources</h2><a href="appendix-a.html">Probability Distributions for Bayesian Analysis</a><a href="appendix-b.html">Mathematical Foundations and Matrix Algebra</a><a href="appendix-c.html">Numerical Integration and Computational Algorithms</a><a href="appendix-d.html">Practical Guide to Bayesian Prior Selection</a><a href="appendix-e.html">Bayesian Meta-Analysis with R</a><a href="appendix-f.html">Stan Programming for Bayesian Meta-Analysis</a><a href="appendix-g.html">Bayesian Meta-Analysis with JASP</a><a href="appendix-h.html">Companion Datasets and Research Projects</a><a href="laboratories.html">Interactive laboratory gallery</a><a href="glossary.html">Glossary</a><a href="subject-index.html">Subject index</a><a href="chapter-reading.html">Chapter reading guide</a><a href="references.html">References</a></section></nav></aside><main id="content"><h1 id="convergence-diagnostics-and-effective-sample-size">Convergence
+Diagnostics and Effective Sample Size</h1>
+<h2 id="motivation-and-objectives">14.1 Motivation and objectives</h2>
+<p>A sampler can return thousands of numbers without exploring the
+posterior adequately. In the four-study blood-pressure example,
+uncertainty about heterogeneity is especially important for prediction.
+By the end of this chapter, readers should be able to interpret trace
+and rank plots, derive the classical split diagnostic, explain rank
+normalization and folding, distinguish bulk and tail effective sample
+sizes, calculate Monte Carlo standard errors, and respond to warnings
+from gradient-based samplers.</p>
+<h2 id="graphical-diagnostics">14.2 Graphical diagnostics</h2>
+<p>Run multiple chains from dispersed initial values. A trace plot shows
+iteration on the horizontal axis and parameter value on the vertical
+axis. Look for overlapping chains, repeated exploration of the same
+regions, and absence of persistent trends. A rank plot pools draws
+across chains, ranks them, and displays the ranks separately for each
+chain. Similar rank histograms are desirable; a chain concentrated at
+low ranks may be exploring a different region. Neither plot proves
+convergence. Autocorrelation plots reveal dependence within chains, not
+agreement between chains.</p>
+<figure>
+<img src="diagnostics-traces.png"
+alt="Four chains under two proposal scales, using the same posterior target. Only the first 1,000 retained iterations are displayed." />
+<figcaption aria-hidden="true">Four chains under two proposal scales,
+using the same posterior target. Only the first 1,000 retained
+iterations are displayed.</figcaption>
+</figure>
+<h2 id="from-classical-r-hat-to-rank-normalized-split-r-hat">14.3 From
+classical R-hat to rank-normalized split R-hat</h2>
+<p>For
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math>
+chains of length
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>,
+let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mover><mi>x</mi><mo accent="true">‾</mo></mover><mi>j</mi></msub><annotation encoding="application/x-tex">\bar x_j</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>s</mi><mi>j</mi><mn>2</mn></msubsup><annotation encoding="application/x-tex">s_j^2</annotation></semantics></math>
+denote the mean and sample variance of chain
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>.
+Define</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi><mo>=</mo><mfrac><mn>1</mn><mi>m</mi></mfrac><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>m</mi></munderover><msubsup><mi>s</mi><mi>j</mi><mn>2</mn></msubsup><mo>,</mo><mspace width="2.0em"></mspace><mi>B</mi><mo>=</mo><mfrac><mi>n</mi><mrow><mi>m</mi><mo>−</mo><mn>1</mn></mrow></mfrac><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>m</mi></munderover><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mover><mi>x</mi><mo accent="true">‾</mo></mover><mi>j</mi></msub><mo>−</mo><mover><mi>x</mi><mo accent="true">‾</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">W=\frac1m\sum_{j=1}^m s_j^2,\qquad B=\frac{n}{m-1}\sum_{j=1}^m(\bar x_j-\bar x)^2.</annotation></semantics></math></p>
+<p>The classical variance estimate and potential scale reduction
+statistic are</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>V</mi><mo accent="true">̂</mo></mover><mo>=</mo><mfrac><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow><mi>n</mi></mfrac><mi>W</mi><mo>+</mo><mfrac><mi>B</mi><mi>n</mi></mfrac><mo>,</mo><mspace width="2.0em"></mspace><mover><mi>R</mi><mo accent="true">̂</mo></mover><mo>=</mo><msqrt><mrow><mover><mi>V</mi><mo accent="true">̂</mo></mover><mi>/</mi><mi>W</mi></mrow></msqrt><mi>.</mi></mrow><annotation encoding="application/x-tex">\widehat V=\frac{n-1}{n}W+\frac Bn,\qquad \widehat R=\sqrt{\widehat V/W}.</annotation></semantics></math></p>
+<p>For example, two chains of length 100 with means 0 and 0.4 and
+variances 1 have
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">W=1</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>=</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">B=8</annotation></semantics></math>,
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>R</mi><mo accent="true">̂</mo></mover><mo>=</mo><msqrt><mn>1.07</mn></msqrt><mo>=</mo><mn>1.0344</mn></mrow><annotation encoding="application/x-tex">\widehat R=\sqrt{1.07}=1.0344</annotation></semantics></math>.
+Between-chain disagreement inflates the statistic. Splitting each chain
+into halves helps reveal nonstationarity within a chain.</p>
+<p>Modern diagnostics rank-normalize pooled split draws using normal
+scores
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><msup><mi>Φ</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mrow><mo stretchy="true" form="prefix">(</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mo>−</mo><mn>3</mn><mi>/</mi><mn>8</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>S</mi><mo>+</mo><mn>1</mn><mi>/</mi><mn>4</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">z=\Phi^{-1}((r-3/8)/(S+1/4))</annotation></semantics></math>,
+where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>
+is the pooled rank and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>
+is the total number of split draws. Ties receive average ranks. Folding
+uses absolute deviations from the pooled median before ranking, helping
+detect scale differences. Report the maximum of the rank-normalized
+split and folded split statistics. Values above 1.01 merit
+investigation; values below that threshold do not prove convergence.
+Constant chains can yield undefined diagnostics and must not be
+interpreted as successful sampling.</p>
+<h2 id="effective-sample-size-and-monte-carlo-error">14.4 Effective
+sample size and Monte Carlo error</h2>
+<p>For a stationary chain with summable autocorrelations,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mover><mi>X</mi><mo accent="true">‾</mo></mover><mi>N</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>≈</mo><mfrac><msup><mi>σ</mi><mn>2</mn></msup><mi>N</mi></mfrac><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mn>2</mn><munderover><mo>∑</mo><mrow><mi>h</mi><mo>=</mo><mn>1</mn></mrow><mo accent="false">∞</mo></munderover><msub><mi>ρ</mi><mi>h</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\operatorname{Var}(\bar X_N)\approx\frac{\sigma^2}{N}\left(1+2\sum_{h=1}^\infty\rho_h\right).</annotation></semantics></math></p>
+<p>Consequently
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mi>S</mi><mi>S</mi><mo>=</mo><mi>N</mi><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mn>2</mn><msub><mo>∑</mo><mi>h</mi></msub><msub><mi>ρ</mi><mi>h</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">ESS=N/(1+2\sum_h\rho_h)</annotation></semantics></math>.
+In practice, estimate autocorrelations with a stable truncation rule,
+combining information across chains. Bulk ESS uses rank-normalized
+draws; tail ESS is commonly the minimum ESS for indicators at the 5th
+and 95th percentiles. These are not interchangeable with mean-specific
+ESS. For an ideal AR(1) chain,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mi>S</mi><mi>S</mi><mo>=</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>ρ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>ρ</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">ESS=N(1-\rho)/(1+\rho)</annotation></semantics></math>.
+With 10,000 draws and correlation 0.9, ESS is approximately 526.3.</p>
+<p>The mean-specific Monte Carlo standard error is approximately
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mi>/</mi><msqrt><mrow><mi>E</mi><mi>S</mi><msub><mi>S</mi><mrow><mi>m</mi><mi>e</mi><mi>a</mi><mi>n</mi></mrow></msub></mrow></msqrt></mrow><annotation encoding="application/x-tex">s/\sqrt{ESS_{mean}}</annotation></semantics></math>.
+For a posterior probability, apply the same principle to the indicator
+or to a conditional probability estimator. Quantile MCSE requires a
+quantile-specific method. A small MCSE means the computation is precise,
+not that the treatment effect is known precisely. Negative
+autocorrelation can yield ESS greater than the number of draws. A useful
+preliminary target is at least 400 bulk and tail effective draws across
+four chains, but scientific precision requirements may demand
+substantially more.</p>
+<figure>
+<img src="diagnostics-acf.png"
+alt="Mean within-chain autocorrelation for heterogeneity. Slow decay indicates persistent dependence." />
+<figcaption aria-hidden="true">Mean within-chain autocorrelation for
+heterogeneity. Slow decay indicates persistent dependence.</figcaption>
+</figure>
+<h2
+id="clinical-application-identical-targets-different-exploration">14.5
+Clinical application: identical targets, different exploration</h2>
+<p>Use the synthetic estimates (-4, -7, -2, -5) and variances (1, 4,
+2.25, 4), with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>4</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\mu\sim N(0,4)</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mo>∼</mo><mi>H</mi><mi>a</mi><mi>l</mi><mi>f</mi><mi>N</mi><mi>o</mi><mi>r</mi><mi>m</mi><mi>a</mi><mi>l</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\tau\sim HalfNormal(2)</annotation></semantics></math>.
+The collapsed sampler of Chapter 12 proposes on
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mo>log</mo><mi>τ</mi></mrow><annotation encoding="application/x-tex">z=\log\tau</annotation></semantics></math>,
+including the Jacobian
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mi>z</mi></mrow><annotation encoding="application/x-tex">+z</annotation></semantics></math>
+in the log target. Four chains start at -3, -1, 0 and 2 on the log
+scale. Each discards 1,000 iterations and retains 5,000. The regular
+proposal SD is 0.9; the deliberately sticky proposal SD is 0.025.
+Python/ArviZ calculations give:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Sampler</th>
+<th>Parameter</th>
+<th style="text-align: right;">Mean</th>
+<th style="text-align: right;">R-hat</th>
+<th style="text-align: right;">Bulk ESS</th>
+<th style="text-align: right;">Tail ESS</th>
+<th style="text-align: right;">MCSE</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Regular</td>
+<td>tau</td>
+<td style="text-align: right;">1.366</td>
+<td style="text-align: right;">1.003</td>
+<td style="text-align: right;">1587</td>
+<td style="text-align: right;">1076</td>
+<td style="text-align: right;">0.021</td>
+</tr>
+<tr class="even">
+<td>Regular</td>
+<td>mu</td>
+<td style="text-align: right;">-3.235</td>
+<td style="text-align: right;">1.000</td>
+<td style="text-align: right;">10557</td>
+<td style="text-align: right;">11346</td>
+<td style="text-align: right;">0.011</td>
+</tr>
+<tr class="odd">
+<td>Sticky</td>
+<td>tau</td>
+<td style="text-align: right;">1.286</td>
+<td style="text-align: right;">2.653</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">13</td>
+<td style="text-align: right;">0.582</td>
+</tr>
+<tr class="even">
+<td>Sticky</td>
+<td>mu</td>
+<td style="text-align: right;">-3.225</td>
+<td style="text-align: right;">1.072</td>
+<td style="text-align: right;">36</td>
+<td style="text-align: right;">46</td>
+<td style="text-align: right;">0.205</td>
+</tr>
+</tbody>
+</table>
+<p>The quadrature mean of tau is 1.3511. The sticky sampler’s mean
+happens to be fairly close, yet its diagnostics are unacceptable. The
+conditional probability of meaningful benefit, averaged over tau draws,
+is 0.6319 for the regular sampler (MCSE 0.0031) and 0.6411 for the
+sticky sampler (MCSE 0.0851). The quadrature benchmark is 0.6345. Do not
+use the sticky results for scientific inference. Diagnostics must be
+examined for predictive quantities as well as model parameters.</p>
+<h2 id="hmc-specific-warnings-and-corrective-action">14.6 HMC-specific
+warnings and corrective action</h2>
+<p>A divergent transition indicates that numerical integration failed to
+resolve posterior geometry adequately. Investigate where divergences
+occur, check scaling and priors, and consider noncentered
+parameterizations. Increasing the target acceptance probability can
+reduce step size but is not a universal remedy. Maximum tree depth
+warnings in NUTS indicate that trajectories reached their computational
+limit; they can signal inefficiency. Low energy Bayesian fraction of
+missing information (E-BFMI) can indicate poor energy exploration;
+values below roughly 0.3 are a common warning. These diagnostics apply
+to HMC/NUTS, not the random-walk experiment above. Never discard
+divergent draws as a substitute for correcting the model or sampler.</p>
+<h2 id="r-implementation-and-reporting">14.7 R implementation and
+reporting</h2>
+<p>The companion <code>chapter-14.R</code> uses the posterior package on
+a reproducible simulation. In applied work, convert fitted draws to a
+draws array with dimensions iteration, chain, variable. Use
+<code>posterior::summarise_draws()</code> with <code>rhat</code>,
+<code>ess_bulk</code>, <code>ess_tail</code>, and
+<code>mcse_mean</code>. Use bayesplot trace, rank and ACF plots. In Stan
+interfaces inspect sampler diagnostics separately. JASP users should
+inspect available chain diagnostics and document the version and
+settings; do not assume every module exposes all diagnostics.</p>
+<p>Report model and priors, software version, seed, number of chains,
+warm-up and retained draws, maximum R-hat, minimum bulk/tail ESS, MCSE
+for key estimands, HMC warnings where applicable, and corrective
+actions. Preserve chain identities. Do not thin routinely to cure
+autocorrelation; improve the sampler instead.</p>
+<h2 id="interactive-laboratory">14.8 Interactive laboratory</h2>
+<p>Open <a href="diagnostics-lab.html">the diagnostic laboratory</a>.
+Vary chain correlation and chain length in an ideal AR(1) example.
+Compare the theoretical ESS and MCSE with the actual clinical
+diagnostics. Explain why a large nominal draw count is insufficient.</p>
+<h2 id="exercises">14.9 Exercises</h2>
+<ol type="1">
+<li>Explain why four chains are more informative diagnostically than
+one.</li>
+<li>Calculate classical R-hat for two chains of length 100, means 0 and
+0.2, variances 1.</li>
+<li>Explain why splitting chains helps detect trends.</li>
+<li>Explain why folding helps detect scale differences.</li>
+<li>Calculate AR(1) ESS for 20,000 draws with correlation 0.8.</li>
+<li>Calculate MCSE if posterior SD is 2 and mean ESS is 625.</li>
+<li>Distinguish bulk ESS from tail ESS.</li>
+<li>Compare the two clinical samplers using the table.</li>
+<li>Explain why the sticky mean is not reassuring.</li>
+<li>Describe two remedies for HMC divergences.</li>
+<li>Explain why thinning is not a convergence remedy.</li>
+<li>Write a diagnostic reporting paragraph for the regular sampler,
+including limitations.</li>
+</ol>
+<h2 id="summary-and-suggested-reading">14.10 Summary and suggested
+reading</h2>
+<p>Use graphical and numerical diagnostics together. Assess mixing, tail
+exploration and computational precision for every important estimand. No
+finite diagnostic guarantees convergence. Suggested reading: Vehtari et
+al. (2021), <em>Rank-normalization, folding, and localization: An
+improved R-hat for assessing convergence of MCMC</em>, Bayesian
+Analysis; Gelman et al., <em>Bayesian Data Analysis</em>, third edition;
+Stan reference manual, diagnostic guidance. Bibliographic details should
+be verified before publication.</p>
+<h2 id="workshop-computational-precision-for-research-decisions">14.11
+Workshop: computational precision for research decisions</h2>
+<p>Posterior uncertainty and simulation uncertainty answer different
+questions. A posterior SD describes uncertainty in a parameter; Monte
+Carlo standard error (MCSE) describes uncertainty in its estimated
+posterior mean. With finite variance and a suitable Markov chain central
+limit theorem,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">M</mi><mi mathvariant="normal">C</mi><mi mathvariant="normal">S</mi><mi mathvariant="normal">E</mi></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mover><mi>θ</mi><mo accent="true">‾</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mo>≈</mo><mfrac><mrow><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">D</mi></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo>∣</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><msqrt><msub><mrow><mi mathvariant="normal">E</mi><mi mathvariant="normal">S</mi><mi mathvariant="normal">S</mi></mrow><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">n</mi></mrow></msub></msqrt></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">\mathrm{MCSE}(\bar\theta)\approx \frac{\mathrm{SD}(\theta\mid y)}{\sqrt{\mathrm{ESS}_{\mathrm{mean}}}}.</annotation></semantics></math></p>
+<p>For a posterior SD of 1.03 mmHg and desired MCSE .02 mmHg, the
+required mean ESS is approximately
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">⌈</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1.03</mn><mi>/</mi><mn>.02</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo stretchy="false" form="postfix">⌉</mo><mo>=</mo><mn>2653</mn></mrow><annotation encoding="application/x-tex">\lceil(1.03/.02)^2\rceil=2653</annotation></semantics></math>.
+For a posterior probability near .63, the indicator SD is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msqrt><mrow><mn>.63</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>.37</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow></msqrt><annotation encoding="application/x-tex">\sqrt{.63(.37)}</annotation></semantics></math>.
+Achieving MCSE .01 requires approximately 2331 effective indicator
+draws. The ESS of the parameter itself need not equal that of its
+threshold indicator.</p>
+<figure>
+<img src="compute-mcse.png"
+alt="Monte Carlo error versus effective sample size" />
+<figcaption aria-hidden="true">Monte Carlo error versus effective sample
+size</figcaption>
+</figure>
+<p>A useful workflow is to inspect rank-normalized split R-hat, bulk and
+tail ESS, trace plots and sampler warnings before assessing
+estimand-specific MCSE. If chains have not mixed, the MCSE calculation
+may itself be unreliable. For HMC, inspect divergences and energy
+diagnostics; do not merely increase iterations to conceal poor
+geometry.</p>
+<p><strong>Exercises.</strong> (1) Find the mean ESS required for SD 2
+and MCSE .05. (2) Find the indicator ESS required for probability .5 and
+MCSE .01. (3) Explain why a small reported MCSE cannot establish
+convergence.</p>
+<h2 id="research-workshop-precision-of-posterior-decisions">14.12
+Research workshop: precision of posterior decisions</h2>
+<p>Suppose the reported quantity is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>μ</mi><mo>≤</mo><mi>−</mi><mn>3</mn><mo>∣</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">p=P(\mu\leq-3\mid y)</annotation></semantics></math>.
+Its Monte Carlo estimate is the mean of threshold indicators, not the
+mean of the sampled treatment effects. Under a suitable Markov chain
+central limit theorem,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">M</mi><mi mathvariant="normal">C</mi><mi mathvariant="normal">S</mi><mi mathvariant="normal">E</mi></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mover><mi>p</mi><mo accent="true">̂</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mo>≈</mo><msqrt><mrow><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><msub><mrow><mi mathvariant="normal">E</mi><mi mathvariant="normal">S</mi><mi mathvariant="normal">S</mi></mrow><mi>I</mi></msub></mrow></msqrt><mi>.</mi></mrow><annotation encoding="application/x-tex">\mathrm{MCSE}(\hat p)\approx\sqrt{p(1-p)/\mathrm{ESS}_I}.</annotation></semantics></math></p>
+<p>For the clinical benchmark
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>≈</mo><mn>.6345</mn></mrow><annotation encoding="application/x-tex">p\approx .6345</annotation></semantics></math>,
+an indicator ESS of 2,000 gives MCSE approximately .0108. A simulation
+error interval of roughly plus or minus 1.96 MCSE describes repeated
+computational variability, not a posterior credible interval for the
+treatment effect. When a decision threshold is close to the estimated
+probability, computational uncertainty may affect the decision. Increase
+reliable effective draws and reassess model assumptions rather than
+reporting unwarranted digits.</p>
+<figure>
+<img src="computation-second-indicator.png"
+alt="Required indicator effective sample size for three target Monte Carlo standard errors." />
+<figcaption aria-hidden="true">Required indicator effective sample size
+for three target Monte Carlo standard errors.</figcaption>
+</figure>
+<p>In R, a retained iterations-by-chains matrix <code>mu</code> can be
+converted to an indicator matrix with <code>1 * (mu &lt;= -3)</code>.
+Use a chain-aware mean ESS or MCSE implementation on that matrix,
+preserving chain identity. Check the original continuous parameter and
+heterogeneity diagnostics too; a constant indicator can hide poor
+exploration. Rare events require special care because zero observed
+events do not establish zero posterior probability.</p>
+<h3 id="practice">Practice</h3>
+<ol type="1">
+<li>Calculate MCSE for probability .8 and indicator ESS 1,600.</li>
+<li>Calculate required ESS for probability .5 and target MCSE .005.</li>
+<li>Explain the distinction between a simulation error interval and a
+posterior credible interval.</li>
+</ol>
+<h2
+id="extended-lesson-monte-carlo-uncertainty-in-posterior-quantiles">14.13
+Extended lesson: Monte Carlo uncertainty in posterior quantiles</h2>
+<p>A credible interval endpoint is itself a numerical estimate. Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>q</mi><mi>p</mi></msub><annotation encoding="application/x-tex">q_p</annotation></semantics></math>
+be the posterior quantile satisfying
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>q</mi><mi>p</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>p</mi></mrow><annotation encoding="application/x-tex">F(q_p)=p</annotation></semantics></math>,
+and suppose the density
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>q</mi><mi>p</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">f(q_p)</annotation></semantics></math>
+is positive and continuous. The empirical CDF at that point is an
+average of indicators. A first-order expansion of the inverse CDF
+gives</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>q</mi><mo accent="true">̂</mo></mover><mi>p</mi></msub><mo>−</mo><msub><mi>q</mi><mi>p</mi></msub><mo>≈</mo><mi>−</mi><mfrac><mrow><mover><mi>F</mi><mo accent="true">̂</mo></mover><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>q</mi><mi>p</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mi>p</mi></mrow><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>q</mi><mi>p</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">\hat q_p-q_p\approx-\frac{\hat F(q_p)-p}{f(q_p)}.</annotation></semantics></math></p>
+<p>Under an appropriate central limit theorem, the resulting
+approximation is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">M</mi><mi mathvariant="normal">C</mi><mi mathvariant="normal">S</mi><mi mathvariant="normal">E</mi></mrow><mrow><mo stretchy="true" form="prefix">(</mo><msub><mover><mi>q</mi><mo accent="true">̂</mo></mover><mi>p</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>≈</mo><mfrac><msqrt><mrow><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><msub><mrow><mi mathvariant="normal">E</mi><mi mathvariant="normal">S</mi><mi mathvariant="normal">S</mi></mrow><mrow><mi>I</mi><mo>,</mo><mi>p</mi></mrow></msub></mrow></msqrt><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>q</mi><mi>p</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">\mathrm{MCSE}(\hat q_p)\approx\frac{\sqrt{p(1-p)/\mathrm{ESS}_{I,p}}}{f(q_p)}.</annotation></semantics></math></p>
+<p>Here the ESS is for the indicator at the quantile, not necessarily
+the mean ESS of the original draws. The density in the denominator
+explains why tail quantiles can be difficult to estimate precisely. For
+a standard normal posterior and indicator ESS 2,000, the median MCSE is
+about .0280; the .975 quantile MCSE is about .0597.</p>
+<figure>
+<img src="extended-quantile.png"
+alt="Quantile MCSE for a standard normal posterior with fixed indicator ESS of 2,000." />
+<figcaption aria-hidden="true">Quantile MCSE for a standard normal
+posterior with fixed indicator ESS of 2,000.</figcaption>
+</figure>
+<p>For the clinical hierarchical model, credible and predictive interval
+endpoints should be checked separately. Predictive draws must
+incorporate the relevant heterogeneity and sampling variation. A low
+mean MCSE does not establish reliable interval endpoints. Density
+estimation in the tails may be unstable; chain-aware quantile MCSE
+methods and independent replication provide useful checks. This
+approximation is not appropriate for discrete posteriors or a density
+that vanishes at the quantile.</p>
+<h3 id="research-checkpoint">Research checkpoint</h3>
+<ol type="1">
+<li>Explain the role of the density in the denominator.</li>
+<li>Compute the median MCSE for a standard normal posterior with
+indicator ESS 5,000.</li>
+<li>Distinguish a credible interval from a Monte Carlo error interval
+for its endpoint.</li>
+</ol>
+<h2
+id="teaching-module-detecting-scale-disagreement-between-chains">14.14
+Teaching module: detecting scale disagreement between chains</h2>
+<p>Classical split R-hat compares between-chain and within-chain
+variation. Chains can have similar means but different scales, making a
+location-based comparison insufficient. Folding draws around their
+pooled median converts scale disagreement into location
+disagreement.</p>
+<p>For draws
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">x_{ij}</annotation></semantics></math>
+define
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">|</mo><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>−</mo><mo>median</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">|</mo></mrow></mrow><annotation encoding="application/x-tex">f_{ij}=|x_{ij}-\operatorname{median}(x)|</annotation></semantics></math>.
+Modern rank-normalized diagnostics apply a normal-score transformation
+to pooled ranks of both original and folded draws, then compute split
+R-hat. The maximum of the two diagnostics is used to flag disagreement.
+Tied ranks require an appropriate average-rank convention.</p>
+<h3 id="worked-simulation-equal-means-unequal-scales">Worked simulation:
+equal means, unequal scales</h3>
+<p>Generate four independent sequences of 2,000 draws each. Two
+sequences have standard normal distributions and two have normal
+distributions with mean zero and standard deviation 3. Compute classical
+split R-hat, rank-normalized split R-hat, and folded rank-normalized
+split R-hat. The first two may be near one even though the chains do not
+agree about scale. The folded diagnostic should reveal the problem.</p>
+<figure>
+<img src="teaching-compute-14.png"
+alt="Four sequences with comparable centers but different scales." />
+<figcaption aria-hidden="true">Four sequences with comparable centers
+but different scales.</figcaption>
+</figure>
+<p>This experiment is a deliberately invalid posterior sample, not an
+MCMC fit. In a real hierarchical meta-analysis, inspect trace plots,
+rank plots, bulk and tail ESS, and sampler-specific warnings together. A
+diagnostic threshold is a screening convention, not a proof of
+convergence.</p>
+<h3 id="guided-exercises">Guided exercises</h3>
+<ol type="1">
+<li>Explain why folding makes scale differences visible.</li>
+<li>Repeat the experiment with all four standard deviations equal to
+one.</li>
+<li>Describe why increasing the number of draws cannot fix a sampler
+targeting the wrong distribution.</li>
+</ol>
+<div class="page-nav"><a href="chapter-13.html">← Previous</a><a href="part-4.html">Next →</a></div><footer>Abraham Ayebo · Meta-Analysis Made Practical, Volume III · Reader review edition</footer></main></body></html>

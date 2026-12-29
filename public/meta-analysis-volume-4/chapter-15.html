@@ -1,0 +1,1356 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Network Meta-Regression and Effect Modification | Meta-Analysis Made Practical</title><link rel="stylesheet" href="book.css"></head><body><a class="skip" href="#content">Skip to content</a><aside><a class="brand" href="index.html">Meta-Analysis Made Practical<span>Volume IV · Network Meta-Analysis</span></a><nav aria-label="Book contents"><section><h2>Start</h2><a href="index.html">Preface</a><a href="contents.html">Table of contents</a><a href="copyright.html">Publication information</a></section><section><h2>Foundations and Assumptions</h2><a href="part-1.html">Part introduction</a><a href="chapter-01.html">1. Introduction to Network Meta-Analysis</a><a href="chapter-02.html">2. From Pairwise Meta-Analysis to Networks of Evidence</a><a href="chapter-03.html">3. Network Geometry and Graphical Representation</a><a href="chapter-04.html">4. Direct, Indirect and Mixed Treatment Comparisons</a><a href="chapter-05.html">5. Transitivity, Consistency and Exchangeability</a></section><section><h2>Statistical Models</h2><a href="part-2.html">Part introduction</a><a href="chapter-06.html">6. Mathematical Foundations of Network Models</a><a href="chapter-07.html">7. Common-Effect Network Meta-Analysis</a><a href="chapter-08.html">8. Random-Effects Network Meta-Analysis</a><a href="chapter-09.html">9. Between-Study Heterogeneity and Prediction</a><a href="chapter-10.html">10. Multi-Arm Trials, Correlated Contrasts and Complex Designs</a><a href="chapter-11.html">11. Binary, Continuous and Survival Outcomes</a></section><section><h2>Model Evaluation and Interpretation</h2><a href="part-3.html">Part introduction</a><a href="chapter-12.html">12. Global Assessment of Inconsistency</a><a href="chapter-13.html">13. Local Inconsistency and Node-Splitting</a><a href="chapter-14.html">14. Treatment Ranking and Its Uncertainty</a><a href="chapter-15.html" aria-current="page">15. Network Meta-Regression and Effect Modification</a><a href="chapter-16.html">16. Small-Study Effects, Reporting Bias and Sensitivity Analysis</a><a href="chapter-17.html">17. Certainty of Evidence, Clinical Relevance and Decision-Making</a></section><section><h2>Computational Workflows</h2><a href="part-4.html">Part introduction</a><a href="chapter-18.html">18. Frequentist Network Meta-Analysis in R</a><a href="chapter-19.html">19. Bayesian Network Meta-Analysis</a><a href="chapter-20.html">20. Bayesian Computation, Diagnostics and Reproducible Workflows</a></section><section><h2>Applied Research and Reporting</h2><a href="part-5.html">Part introduction</a><a href="chapter-21.html">21. Planning, Reporting and Presenting a Network Meta-Analysis</a><a href="chapter-22.html">22. Integrated Clinical, Educational and Public Health Capstones</a></section><section><h2>Appendices</h2><a href="appendix-a.html">A. Graph Theory and Matrix Algebra</a><a href="appendix-b.html">B. Effect Sizes, Transformations and Covariance</a><a href="appendix-c.html">C. Software Setup and Reproducible Analysis</a><a href="appendix-d.html">D. Data Dictionaries and Extraction Templates</a><a href="appendix-e.html">E. Worked Numerical Reference Tables</a><a href="appendix-f.html">F. Reporting, Appraisal and Reproducibility Checklist</a><a href="appendix-g.html">G. Interactive Laboratory Guide</a><a href="appendix-h.html">H. Supplementary Exercises and Applied Projects</a></section><section><h2>Resources</h2><a href="laboratories.html">Interactive laboratory directory</a><a href="references.html">Consolidated references</a><a href="glossary.html">Glossary</a><a href="subject-index.html">Subject index</a><a href="about-author.html">About the author</a></section></nav></aside><main id="content"><h1 id="network-meta-regression-and-effect-modification">15. Network
+Meta-Regression and Effect Modification</h1>
+<h2 id="a-motivating-question">A motivating question</h2>
+<p>Chapter 14 considered the treatment ranking for one defined outcome
+and population. What happens if trial populations differ in age, disease
+severity, initial risk, intervention intensity or follow-up? Suppose a
+network compares six treatments using change in blood pressure as an
+outcome. Some trials enroll predominantly younger adults and others
+older adults. If treatment effects vary by age, a network model that
+ignores differences in trial populations may average effects that answer
+different questions. A highly ranked treatment in one population need
+not rank highly in another.</p>
+<p>Network meta-regression extends the coherent model by allowing
+relative treatment effects to depend on measured characteristics. It can
+help explain variability, examine the plausibility of indirect
+comparisons and estimate contrasts for a defined target population. It
+cannot, by itself, convert observational differences between trials into
+randomized comparisons of effect modifiers. In this chapter we
+investigate both the mathematical power and the limitations of the
+method. Every study result, effect size, age pattern and clinical label
+in our numerical examples is a synthetic teaching illustration. No
+medical recommendations follow from them.</p>
+<h2 id="learning-objectives">Learning objectives</h2>
+<ol type="1">
+<li>Distinguish prognostic factors, treatment effect modifiers and
+confounding across studies.</li>
+<li>Express covariate-adjusted treatment effects with coherent basic
+parameters.</li>
+<li>Derive the generalized least-squares estimator for the network
+meta-regression design matrix, including multi-arm covariance.</li>
+<li>Compare no-interaction, shared-interaction and treatment-specific
+interaction structures.</li>
+<li>Interpret categorical and continuous interactions, uncertainty
+intervals and interaction tests.</li>
+<li>Assess covariate overlap, identifiability, heterogeneity sensitivity
+and extrapolation.</li>
+<li>Calculate covariate-specific pairwise effects, conditional rankings
+and prediction intervals.</li>
+<li>Explain ecological bias, within-trial interaction evidence and
+limitations of aggregate data.</li>
+<li>Reproduce the examples with Python, R and an offline interactive
+laboratory.</li>
+</ol>
+<h2 id="prognostic-factors-and-effect-modification">15.1 Prognostic
+factors and effect modification</h2>
+<p>Consider treatment A (the comparator) and treatment B. Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math>
+be a baseline covariate, and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>m</mi><mi>A</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">m_A(x)</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>m</mi><mi>B</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">m_B(x)</annotation></semantics></math>
+the mean outcomes under A and B in a population characterized by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>.
+On an additive outcome scale define the contrast</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mrow><mi>B</mi><mi>A</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mi>m</mi><mi>B</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><msub><mi>m</mi><mi>A</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">d_{BA}(x)=m_B(x)-m_A(x).</annotation></semantics></math></p>
+<p>The sign indicates the orientation B minus A. If lower outcome is
+desirable, negative differences favor B.</p>
+<p>A prognostic factor is associated with the outcome under at least one
+treatment. An effect modifier changes the relative effect on the
+specified effect scale. These are distinct concepts. For example,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>m</mi><mi>A</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>10</mn><mo>+</mo><mn>2</mn><mi>x</mi><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>m</mi><mi>B</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>6</mn><mo>+</mo><mn>2</mn><mi>x</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">m_A(x)=10+2x,\qquad m_B(x)=6+2x.</annotation></semantics></math></p>
+<p>Both outcomes increase with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>,
+but
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mrow><mi>B</mi><mi>A</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>−</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">d_{BA}(x)=-4</annotation></semantics></math>
+at every value. Here
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
+is prognostic but does not modify the additive contrast. Now suppose
+instead</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>m</mi><mi>A</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>10</mn><mo>+</mo><mn>2</mn><mi>x</mi><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>m</mi><mi>B</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>6</mn><mo>+</mo><mi>x</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">m_A(x)=10+2x,\qquad m_B(x)=6+x.</annotation></semantics></math></p>
+<p>The difference is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>4</mn><mo>−</mo><mi>x</mi></mrow><annotation encoding="application/x-tex">-4-x</annotation></semantics></math>.
+The contrast depends on
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>:
+a one-unit increase in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
+is associated with a one-unit more negative effect of B relative to A. A
+covariate can be both prognostic and effect modifying. Effect
+modification is defined on a scale; a constant risk ratio need not give
+a constant risk difference as baseline risk changes.</p>
+<p>In practice, covariates may be characteristics of participants (mean
+age, proportion with a comorbidity), the regimen (duration or dose),
+setting (inpatient versus outpatient), outcome ascertainment or trial
+methodology. Not all are appropriate variables for causal
+interpretation. A characteristic that occurs after allocation may be a
+mediator or collider and should not routinely be included as though it
+were a baseline effect modifier. Some characteristics reflect bias
+rather than true clinical heterogeneity. Study size, for instance, may
+be associated with selective reporting rather than a biological
+interaction.</p>
+<h3 id="a-comparison-of-two-studies">A comparison of two studies</h3>
+<p>Suppose Trial 1 estimates the treatment effect at mean age 45 as -3,
+while Trial 2 estimates it at mean age 75 as -9. An observed slope of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>9</mn><mo>+</mo><mn>3</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>75</mn><mo>−</mo><mn>45</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>−</mi><mn>0.2</mn></mrow><annotation encoding="application/x-tex">(-9+3)/(75-45)=-0.2</annotation></semantics></math>
+per year is consistent with age modification, but many alternative
+explanations remain: severity, comparator dose, recruitment setting,
+measurement procedure and sampling error. The fact that both trials
+randomized treatment does not mean that they randomized the distribution
+of age across trials.</p>
+<p>The design stage of NMA therefore matters enormously. Identify
+plausible modifiers before seeing the results, assess their definitions
+and distributions, and decide which population the model should
+describe. Jansen and Naci (2013) emphasize how variation in modifiers
+within a comparison can contribute to heterogeneity and imbalance
+between comparisons can threaten indirect comparisons. The Cochrane
+Handbook’s network meta-analysis guidance also emphasizes comparing
+distributions of important modifiers.</p>
+<h2 id="from-pairwise-meta-regression-to-networks">15.2 From pairwise
+meta-regression to networks</h2>
+<p>For trial
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>
+comparing B with A, let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>y</mi><mrow><mi>s</mi><mo>,</mo><mi>B</mi><mi>A</mi></mrow></msub><annotation encoding="application/x-tex">y_{s,BA}</annotation></semantics></math>
+be its observed contrast,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mi>s</mi></msub><annotation encoding="application/x-tex">v_s</annotation></semantics></math>
+the sampling variance,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>s</mi></msub><annotation encoding="application/x-tex">x_s</annotation></semantics></math>
+the study covariate and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mn>0</mn></msub><annotation encoding="application/x-tex">x_0</annotation></semantics></math>
+the prespecified center. Write
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>z</mi><mi>s</mi></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mi>s</mi></msub><mo>−</mo><msub><mi>x</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mi>a</mi></mrow><annotation encoding="application/x-tex">z_s=(x_s-x_0)/a</annotation></semantics></math>,
+where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>
+is a positive scaling constant. A normal random-effects meta-regression
+can be expressed as</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mrow><mi>s</mi><mo>,</mo><mi>B</mi><mi>A</mi></mrow></msub><mo>=</mo><msub><mi>d</mi><mrow><mi>B</mi><mi>A</mi></mrow></msub><mo>+</mo><msub><mi>g</mi><mrow><mi>B</mi><mi>A</mi></mrow></msub><msub><mi>z</mi><mi>s</mi></msub><mo>+</mo><msub><mi>u</mi><mi>s</mi></msub><mo>+</mo><msub><mi>e</mi><mi>s</mi></msub><mo>,</mo></mrow><annotation encoding="application/x-tex">y_{s,BA}=d_{BA}+g_{BA}z_s+u_s+e_s,</annotation></semantics></math></p>
+<p>where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>e</mi><mi>s</mi></msub><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><msub><mi>v</mi><mi>s</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">e_s\sim N(0,v_s)</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>u</mi><mi>s</mi></msub><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><msup><mi>τ</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">u_s\sim N(0,\tau^2)</annotation></semantics></math>
+are independent and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>τ</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\tau^2</annotation></semantics></math>
+is residual heterogeneity after accounting for the covariate.</p>
+<p>Here
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mrow><mi>B</mi><mi>A</mi></mrow></msub><annotation encoding="application/x-tex">d_{BA}</annotation></semantics></math>
+is the mean relative effect at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><msub><mi>x</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">x=x_0</annotation></semantics></math>;
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>g</mi><mrow><mi>B</mi><mi>A</mi></mrow></msub><annotation encoding="application/x-tex">g_{BA}</annotation></semantics></math>
+is the change in the effect as the covariate increases by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>
+original units. Using trial mean age, set
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>0</mn></msub><mo>=</mo><mn>60</mn></mrow><annotation encoding="application/x-tex">x_0=60</annotation></semantics></math>
+years and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">a=10</annotation></semantics></math>
+years. An interaction coefficient of -2 means each ten-year increase in
+trial mean age is associated with an estimated 2-unit more negative mean
+contrast in the specified model.</p>
+<p>For
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>
+treatments choose A as reference. Define basic parameters
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mi>i</mi></msub><annotation encoding="application/x-tex">d_i</annotation></semantics></math>
+(effect at center) and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>g</mi><mi>i</mi></msub><annotation encoding="application/x-tex">g_i</annotation></semantics></math>
+(interaction relative to A), with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mi>A</mi></msub><mo>=</mo><msub><mi>g</mi><mi>A</mi></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">d_A=g_A=0</annotation></semantics></math>.
+The covariate-specific effect of treatment
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>
+relative to A is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>θ</mi><mi>i</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>z</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mi>d</mi><mi>i</mi></msub><mo>+</mo><msub><mi>g</mi><mi>i</mi></msub><mi>z</mi></mrow><annotation encoding="application/x-tex">\theta_i(z)=d_i+g_i z</annotation></semantics></math>.
+For any pair
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>,</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">a,b</annotation></semantics></math>,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>d</mi><mrow><mi>b</mi><mi>a</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>z</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>d</mi><mi>b</mi></msub><mo>−</mo><msub><mi>d</mi><mi>a</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>g</mi><mi>b</mi></msub><mo>−</mo><msub><mi>g</mi><mi>a</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>z</mi><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">\boxed{d_{ba}(z)=(d_b-d_a)+(g_b-g_a)z.}</annotation></semantics></math></p>
+<p>Thus coherence is imposed both on the intercepts and the
+interactions. At any common target value,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mrow><mi>c</mi><mi>a</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>z</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mi>d</mi><mrow><mi>b</mi><mi>a</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>z</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><msub><mi>d</mi><mrow><mi>c</mi><mi>b</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>z</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">d_{ca}(z)=d_{ba}(z)+d_{cb}(z)</annotation></semantics></math>.
+The slopes satisfy
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>g</mi><mrow><mi>c</mi><mi>a</mi></mrow></msub><mo>=</mo><msub><mi>g</mi><mrow><mi>b</mi><mi>a</mi></mrow></msub><mo>+</mo><msub><mi>g</mi><mrow><mi>c</mi><mi>b</mi></mrow></msub></mrow><annotation encoding="application/x-tex">g_{ca}=g_{ba}+g_{cb}</annotation></semantics></math>.
+It is inappropriate to add an A–B effect at one covariate value and a
+B–C effect at another without adjusting them to a common target.</p>
+<h3 id="a-simple-triangle">A simple triangle</h3>
+<p>At age 60 suppose basic effects and slopes per decade are</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mi>B</mi></msub><mo>=</mo><mi>−</mi><mn>5</mn><mo>,</mo><mspace width="1.0em"></mspace><msub><mi>d</mi><mi>C</mi></msub><mo>=</mo><mi>−</mi><mn>7</mn><mo>,</mo><mspace width="1.0em"></mspace><msub><mi>g</mi><mi>B</mi></msub><mo>=</mo><mi>−</mi><mn>2</mn><mo>,</mo><mspace width="1.0em"></mspace><msub><mi>g</mi><mi>C</mi></msub><mo>=</mo><mn>1</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">d_B=-5,\quad d_C=-7,\quad g_B=-2,\quad g_C=1.</annotation></semantics></math></p>
+<p>At mean age 50,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">z=-1</annotation></semantics></math>.
+B minus A is -3 and C minus A is -8. Hence C minus B is -5. At age 70,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">z=1</annotation></semantics></math>:
+B minus A is -7, C minus A is -6 and C minus B is +1. The same pair has
+opposite point-estimate ordering at the two target ages.</p>
+<p>Suppose the A–B studies are all conducted at age 50 and A–C studies
+at age 70. A naive indirect comparison would subtract -3 from -6,
+suggesting C minus B is -3. It is neither the contrast at age 50 nor
+that at age 70. It mixes populations. To estimate C minus B at age 60
+under the model, compare -7 with -5, giving -2.</p>
+<p>The crossing point for mean effects solves
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mrow><mi>C</mi><mi>B</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>z</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>−</mi><mn>2</mn><mo>+</mo><mn>3</mn><mi>z</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">d_{CB}(z)=-2+3z=0</annotation></semantics></math>,
+so
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mn>2</mn><mi>/</mi><mn>3</mn></mrow><annotation encoding="application/x-tex">z=2/3</annotation></semantics></math>
+and age is approximately 66.67 years. This is a crossing of model mean
+contrasts, not a proven threshold for individual treatment choice.
+Uncertainty in both intercept and slope can make the location of a
+crossing poorly determined, particularly if the slope difference is
+small.</p>
+<h2 id="interaction-structures-from-parsimonious-to-flexible">15.3
+Interaction structures: from parsimonious to flexible</h2>
+<p>A coherent model needs identifiable treatment-specific coefficients
+or scientifically defensible restrictions. For
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>
+treatments, ordinary coherent NMA uses
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">K-1</annotation></semantics></math>
+intercepts. A continuous modifier may substantially increase the
+parameter count.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Structure</th>
+<th>Restrictions</th>
+<th style="text-align: right;">Parameters
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">K=6</annotation></semantics></math>)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>No interaction</td>
+<td>All slopes zero</td>
+<td style="text-align: right;">5</td>
+</tr>
+<tr class="even">
+<td>Shared active-vs-reference</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>g</mi><mi>A</mi></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">g_A=0</annotation></semantics></math>;
+active slopes equal
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math></td>
+<td style="text-align: right;">6</td>
+</tr>
+<tr class="odd">
+<td>Treatment-specific</td>
+<td>Separate slopes relative to A</td>
+<td style="text-align: right;">10</td>
+</tr>
+</tbody>
+</table>
+<p>The no-interaction model estimates one effect per pair regardless of
+the covariate. The shared active-vs-reference model assumes that each
+active treatment’s contrast versus A changes by the same amount per
+covariate unit. Importantly, the interaction cancels in a comparison
+between two active treatments. Their mean effect is constant across
+covariate values. If the reference changes, retain the scientific
+restriction by preserving the original grouping of active versus
+reference treatments; do not define a new group of treatments all
+sharing a slope relative to an arbitrary new reference.</p>
+<p>A common additive slope applied to every treatment, including A,
+cancels from relative effects and is unidentifiable from randomized
+contrasts. It is not the shared active-vs-reference model. Nor does
+imposing the same nonzero slope for every oriented pair generally
+preserve coherence, since the slope for a path of length two would be
+twice the slope for one comparison. Use coherent basic parameters.</p>
+<p>Treatment-specific interactions allow different slopes and changing
+rankings among active treatments. This model is flexible but can produce
+unstable estimates for treatments with sparse covariate coverage. An
+intermediate model may group interventions into scientifically
+prespecified classes, sharing interaction coefficients within classes
+while allowing differences between classes. Hierarchical Bayesian models
+can partially pool related interactions. Exchangeability and prior
+assumptions must be justified and assessed for sensitivity.</p>
+<p>For a categorical covariate with two meaningful levels, use
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">z=0</annotation></semantics></math>
+for the reference level and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">z=1</annotation></semantics></math>
+for the other. The intercepts are contrasts at the reference level; each
+interaction is the difference between contrasts at the two levels. A
+factor with three levels requires two dummy variables and potentially
+two sets of interaction coefficients. Continuous modifiers can be
+modeled with nonlinear basis functions if enough data support them, but
+every additional term increases model complexity. Avoid arbitrary
+dichotomization merely to obtain a significant result.</p>
+<h2 id="building-the-network-meta-regression-matrix">15.4 Building the
+network meta-regression matrix</h2>
+<p>Use the correlated study contrasts introduced in Chapters 6 and 10.
+In study
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>
+with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>m</mi><mi>s</mi></msub><annotation encoding="application/x-tex">m_s</annotation></semantics></math>
+arms, form
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>m</mi><mi>s</mi></msub><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">m_s-1</annotation></semantics></math>
+differences from a local baseline. Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>C</mi><mi>s</mi></msub><annotation encoding="application/x-tex">C_s</annotation></semantics></math>
+be the contrast matrix. For three arms ordered A, B, C with A as local
+baseline,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mi>s</mi></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">C_s=\begin{pmatrix}-1&amp;1&amp;0\\-1&amp;0&amp;1\end{pmatrix}.</annotation></semantics></math></p>
+<p>Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>U</mi><mi>s</mi></msub><annotation encoding="application/x-tex">U_s</annotation></semantics></math>
+be the treatment indicator matrix for non-reference treatments; the row
+for A is zero. Then
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>X</mi><mi>s</mi></msub><mo>=</mo><msub><mi>C</mi><mi>s</mi></msub><msub><mi>U</mi><mi>s</mi></msub></mrow><annotation encoding="application/x-tex">X_s=C_s U_s</annotation></semantics></math>
+has one row per nonredundant contrast and one column per basic effect. A
+different local baseline gives the appropriate signed indicators after
+subtraction.</p>
+<p>For a study covariate
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mi>s</mi></msub><annotation encoding="application/x-tex">z_s</annotation></semantics></math>
+the specific-interaction model uses</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>A</mi><mi>s</mi></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mspace width="0.278em"></mspace><msub><mi>X</mi><mi>s</mi></msub><mspace width="1.0em"></mspace><msub><mi>z</mi><mi>s</mi></msub><msub><mi>X</mi><mi>s</mi></msub><mspace width="0.278em"></mspace><mo stretchy="true" form="postfix">]</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mi>𝛃</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mi>𝐝</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>𝐠</mi></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">A_s=[\;X_s\quad z_sX_s\;],\qquad
+\boldsymbol\beta=\begin{pmatrix}\boldsymbol d\\\boldsymbol g\end{pmatrix}.</annotation></semantics></math></p>
+<p>For a row representing C minus B in the A–B–C network, the row of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>A</mi><mi>s</mi></msub><annotation encoding="application/x-tex">A_s</annotation></semantics></math>
+is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>1</mn><mo>,</mo><mn>1</mn><mo>,</mo><mi>−</mi><msub><mi>z</mi><mi>s</mi></msub><mo>,</mo><msub><mi>z</mi><mi>s</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(-1,1,-z_s,z_s)</annotation></semantics></math>
+in coefficient order
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>d</mi><mi>B</mi></msub><mo>,</mo><msub><mi>d</mi><mi>C</mi></msub><mo>,</mo><msub><mi>g</mi><mi>B</mi></msub><mo>,</mo><msub><mi>g</mi><mi>C</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(d_B,d_C,g_B,g_C)</annotation></semantics></math>.
+Multiplication by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝛃</mi><annotation encoding="application/x-tex">\boldsymbol\beta</annotation></semantics></math>
+yields
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>d</mi><mi>C</mi></msub><mo>−</mo><msub><mi>d</mi><mi>B</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><msub><mi>z</mi><mi>s</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>g</mi><mi>C</mi></msub><mo>−</mo><msub><mi>g</mi><mi>B</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">(d_C-d_B)+z_s(g_C-g_B)</annotation></semantics></math>.</p>
+<p>In the shared model append one column
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>z</mi><mi>s</mi></msub><msub><mi>C</mi><mi>s</mi></msub><msub><mi>𝐚</mi><mi>s</mi></msub></mrow><annotation encoding="application/x-tex">z_s C_s\boldsymbol a_s</annotation></semantics></math>,
+where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mrow><mi>s</mi><mi>k</mi></mrow></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">a_{sk}=1</annotation></semantics></math>
+for active and zero for the original reference treatment A. When two
+active arms are compared this column is zero. The trial directly informs
+differences of active intercepts but not the shared interaction, though
+it may indirectly improve precision of the other parameters. The
+no-interaction model uses
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>X</mi><mi>s</mi></msub><annotation encoding="application/x-tex">X_s</annotation></semantics></math>
+alone.</p>
+<p>Stack the study matrices and contrasts into
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐲</mi><annotation encoding="application/x-tex">\boldsymbol y</annotation></semantics></math>.
+For independent studies and specified within-study covariance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>S</mi><mi>s</mi></msub><annotation encoding="application/x-tex">S_s</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>=</mo><mo>blockdiag</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>S</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>S</mi><mi>J</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">S=\operatorname{blockdiag}(S_1,\ldots,S_J)</annotation></semantics></math>.
+For continuous arm means with independent sampling errors and an
+exchangeable residual heterogeneity model,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mi>s</mi></msub><mo>=</mo><msub><mi>C</mi><mi>s</mi></msub><mo>diag</mo><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><msubsup><mi>s</mi><mrow><mi>s</mi><mi>k</mi></mrow><mn>2</mn></msubsup><msub><mi>n</mi><mrow><mi>s</mi><mi>k</mi></mrow></msub></mfrac><mo>+</mo><mfrac><msup><mi>τ</mi><mn>2</mn></msup><mn>2</mn></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><msubsup><mi>C</mi><mi>s</mi><mi>⊤</mi></msubsup><mi>.</mi></mrow><annotation encoding="application/x-tex">S_s=C_s\operatorname{diag}\left(\frac{s_{sk}^2}{n_{sk}}+\frac{\tau^2}{2}\right)C_s^\top.</annotation></semantics></math></p>
+<p>For a three-arm trial, this yields two variances
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>s</mi><mi>A</mi><mn>2</mn></msubsup><mi>/</mi><msub><mi>n</mi><mi>A</mi></msub><mo>+</mo><msubsup><mi>s</mi><mi>B</mi><mn>2</mn></msubsup><mi>/</mi><msub><mi>n</mi><mi>B</mi></msub><mo>+</mo><msup><mi>τ</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">s_A^2/n_A+s_B^2/n_B+\tau^2</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>s</mi><mi>A</mi><mn>2</mn></msubsup><mi>/</mi><msub><mi>n</mi><mi>A</mi></msub><mo>+</mo><msubsup><mi>s</mi><mi>C</mi><mn>2</mn></msubsup><mi>/</mi><msub><mi>n</mi><mi>C</mi></msub><mo>+</mo><msup><mi>τ</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">s_A^2/n_A+s_C^2/n_C+\tau^2</annotation></semantics></math>,
+with covariance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>s</mi><mi>A</mi><mn>2</mn></msubsup><mi>/</mi><msub><mi>n</mi><mi>A</mi></msub><mo>+</mo><msup><mi>τ</mi><mn>2</mn></msup><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">s_A^2/n_A+\tau^2/2</annotation></semantics></math>.
+The shared baseline arm induces covariance in both sampling and
+random-effects components. This teaching model assumes independent arm
+sampling errors, common residual contrast variance and coherent latent
+arm deviations.</p>
+<h3 id="generalized-least-squares">Generalized least squares</h3>
+<p>Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi><mo>=</mo><msup><mi>S</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup></mrow><annotation encoding="application/x-tex">W=S^{-1}</annotation></semantics></math>.
+Conditional on
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>,
+the log likelihood is proportional to</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mfrac><mn>1</mn><mn>2</mn></mfrac><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐲</mi><mo>−</mo><mi>A</mi><mi>𝛃</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>⊤</mi></msup><mi>W</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐲</mi><mo>−</mo><mi>A</mi><mi>𝛃</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">-\frac12(\boldsymbol y-A\boldsymbol\beta)^\top W(\boldsymbol y-A\boldsymbol\beta).</annotation></semantics></math></p>
+<p>Differentiating and setting to zero gives the normal equations</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>A</mi><mi>⊤</mi></msup><mi>W</mi><mi>A</mi><mover><mi>𝛃</mi><mo accent="true">̂</mo></mover><mo>=</mo><msup><mi>A</mi><mi>⊤</mi></msup><mi>W</mi><mi>𝐲</mi><mo>,</mo></mrow><annotation encoding="application/x-tex">A^\top WA\widehat{\boldsymbol\beta}=A^\top W\boldsymbol y,</annotation></semantics></math></p>
+<p>and for a full-rank model,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mover><mi>𝛃</mi><mo accent="true">̂</mo></mover><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>A</mi><mi>⊤</mi></msup><mi>W</mi><mi>A</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup><msup><mi>A</mi><mi>⊤</mi></msup><mi>W</mi><mi>𝐲</mi><mo>,</mo><mspace width="1.0em"></mspace><mi>V</mi><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>A</mi><mi>⊤</mi></msup><mi>W</mi><mi>A</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">\boxed{\widehat{\boldsymbol\beta}=(A^\top WA)^{-1}A^\top W\boldsymbol y,\quad V=(A^\top WA)^{-1}.}</annotation></semantics></math></p>
+<p>The conditional covariance is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>V</mi><annotation encoding="application/x-tex">V</annotation></semantics></math>.
+In implementation, whiten each study using a Cholesky factor
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>L</mi><mi>s</mi></msub><msubsup><mi>L</mi><mi>s</mi><mi>⊤</mi></msubsup><mo>=</mo><msub><mi>S</mi><mi>s</mi></msub></mrow><annotation encoding="application/x-tex">L_s L_s^\top=S_s</annotation></semantics></math>
+and solve least squares in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>L</mi><mi>s</mi><mrow><mi>−</mi><mn>1</mn></mrow></msubsup><msub><mi>A</mi><mi>s</mi></msub></mrow><annotation encoding="application/x-tex">L_s^{-1}A_s</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>L</mi><mi>s</mi><mrow><mi>−</mi><mn>1</mn></mrow></msubsup><msub><mi>𝐲</mi><mi>s</mi></msub></mrow><annotation encoding="application/x-tex">L_s^{-1}\boldsymbol y_s</annotation></semantics></math>.
+QR or singular-value decomposition is preferable to explicit inversion
+for estimating coefficients. Inverting the small cross-product gives
+covariance after checking design rank.</p>
+<p>Under the correctly specified normal model with known covariance, the
+residual statistic</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐲</mi><mo>−</mo><mi>A</mi><mover><mi>𝛃</mi><mo accent="true">̂</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mi>⊤</mi></msup><mi>W</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐲</mi><mo>−</mo><mi>A</mi><mover><mi>𝛃</mi><mo accent="true">̂</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">Q=(\boldsymbol y-A\widehat{\boldsymbol\beta})^\top W(\boldsymbol y-A\widehat{\boldsymbol\beta})</annotation></semantics></math></p>
+<p>has a chi-square distribution with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mi>p</mi></mrow><annotation encoding="application/x-tex">n-p</annotation></semantics></math>
+degrees of freedom, where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
+is the number of independent contrast coordinates (not participants) and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>
+the design rank. This is a conditional goodness-of-fit test. A low
+residual statistic does not prove transitivity or absence of
+confounding. With estimated covariance, the reference distribution is
+generally approximate.</p>
+<h3 id="rank-and-identifiability">Rank and identifiability</h3>
+<p>Connectivity is necessary to identify the basic mean effects. It is
+not sufficient to identify all interactions. If every study has the same
+covariate value
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mn>0</mn></msub><annotation encoding="application/x-tex">z_0</annotation></semantics></math>,
+the second block of the design matrix is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>z</mi><mn>0</mn></msub><mi>X</mi></mrow><annotation encoding="application/x-tex">z_0 X</annotation></semantics></math>.
+It adds no independent columns. Only
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mi>i</mi></msub><mo>+</mo><msub><mi>z</mi><mn>0</mn></msub><msub><mi>g</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">d_i+z_0 g_i</annotation></semantics></math>
+is estimable. Even with variation across the network overall,
+interactions may be weakly identified for treatments appearing in only
+one covariate region.</p>
+<p>Check rank of the whitened design using singular values. A large
+condition number may indicate numerically weak identification,
+especially when a variable is poorly scaled or confounded with treatment
+design. Centering and scaling help interpretation and numerical
+properties but do not create information. A full-rank design can still
+require substantial extrapolation.</p>
+<h2 id="synthetic-six-treatment-network-data-and-covariate-support">15.5
+Synthetic six-treatment network: data and covariate support</h2>
+<p>We use the eleven designs from Chapter 12, including nine two-arm and
+two three-arm designs. Six independent hypothetical trials are generated
+per design, giving 66 trials and 144 arm summaries in each scenario.
+There are 78 nonredundant contrast coordinates. All trials report
+synthetic mean change in blood pressure (mmHg), within-arm SD 10 and
+varying arm sample sizes. Placebo is the reference and lower mean change
+is favorable.</p>
+<p>Hypothetical true intercepts and interactions are chosen to
+illustrate effect modification, not to represent real evidence.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Treatment</th>
+<th style="text-align: right;">Effect at age 60</th>
+<th style="text-align: right;">Interaction per decade</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Placebo</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td>ACE inhibitor</td>
+<td style="text-align: right;">-7.0</td>
+<td style="text-align: right;">-2.8</td>
+</tr>
+<tr class="odd">
+<td>ARB</td>
+<td style="text-align: right;">-6.0</td>
+<td style="text-align: right;">-0.8</td>
+</tr>
+<tr class="even">
+<td>CCB</td>
+<td style="text-align: right;">-8.0</td>
+<td style="text-align: right;">+2.2</td>
+</tr>
+<tr class="odd">
+<td>Thiazide</td>
+<td style="text-align: right;">-7.5</td>
+<td style="text-align: right;">-1.1</td>
+</tr>
+<tr class="even">
+<td>Combination</td>
+<td style="text-align: right;">-10.0</td>
+<td style="text-align: right;">+1.2</td>
+</tr>
+</tbody>
+</table>
+<p>In the simulator, a common study intercept and prognostic term depend
+on the trial population; both cancel from contrasts. Study-specific
+latent arm deviations have SD
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>/</mi><msqrt><mn>2</mn></msqrt></mrow><annotation encoding="application/x-tex">2/\sqrt{2}</annotation></semantics></math>,
+implying residual contrast SD
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\tau=2</annotation></semantics></math>
+mmHg. Independent normal sampling errors have variance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>10</mn><mn>2</mn></msup><mi>/</mi><mi>n</mi></mrow><annotation encoding="application/x-tex">10^2/n</annotation></semantics></math>.
+We use these same generating coefficients and matched numerical
+disturbances in two scenarios so the effect of covariate availability is
+easier to see. They are two teaching datasets, not independent
+replication samples.</p>
+<ul>
+<li><strong>Overlapping designs:</strong> each design covers
+approximately ages 44–76, slightly shifted by one year across designs.
+All designs have observed ranges containing age 60.</li>
+<li><strong>Limited overlap:</strong> each design has six trial means
+near a design-specific central age, often far below or above 60. The
+overall age range is large, but no design has an observed range
+containing 60.</li>
+</ul>
+<figure>
+<img src="metareg-15-support.png" style="width:96.0%"
+alt="Trial mean ages by design. Each point is one synthetic trial; lines connect the observed endpoints within designs." />
+<figcaption aria-hidden="true">Trial mean ages by design. Each point is
+one synthetic trial; lines connect the observed endpoints within
+designs.</figcaption>
+</figure>
+<p>The center line at age 60 shows why overall range is inadequate. In
+the limited-overlap network, no design has an observed range containing
+60 despite some trials being younger and others older. This does not
+imply that an age-60 contrast is necessarily impossible under a strong
+linear coherent model, but identification depends on modeling
+assumptions and extrapolation. The support plot is essential context for
+fitted curves.</p>
+<p>The <a href="metareg-15-synthetic.csv">synthetic arm data</a> use
+study and design identifiers inherited from the previous network
+topology with a new replication suffix. The scenario column separates
+the two cases; never pool them. Mean age is shared across arms within a
+trial, n is arm sample size, mean is mean change and sd is arm-level
+outcome SD. The <a href="compute-15.py">Python analysis</a> constructs
+the design and predicted contrasts.</p>
+<h2 id="estimating-and-comparing-interaction-models">15.6 Estimating and
+comparing interaction models</h2>
+<p>Fit all three structures to each scenario at assumed residual SD
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\tau=2</annotation></semantics></math>.
+Our generator uses this value, so conditioning on it is transparent. In
+real research, residual heterogeneity usually must be estimated jointly
+with regression parameters; its uncertainty affects inference. Recompute
+covariance as heterogeneity changes. The present example holds it fixed
+when comparing nested mean models.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Scenario</th>
+<th>Model</th>
+<th style="text-align: right;">Parameters</th>
+<th style="text-align: right;">Residual Q</th>
+<th style="text-align: right;">df</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Overlap</td>
+<td>None</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">157.00</td>
+<td style="text-align: right;">73</td>
+</tr>
+<tr class="even">
+<td>Overlap</td>
+<td>Shared active</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">152.78</td>
+<td style="text-align: right;">72</td>
+</tr>
+<tr class="odd">
+<td>Overlap</td>
+<td>Specific</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">73.18</td>
+<td style="text-align: right;">68</td>
+</tr>
+<tr class="even">
+<td>Limited overlap</td>
+<td>None</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">87.39</td>
+<td style="text-align: right;">73</td>
+</tr>
+<tr class="odd">
+<td>Limited overlap</td>
+<td>Shared active</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">85.60</td>
+<td style="text-align: right;">72</td>
+</tr>
+<tr class="even">
+<td>Limited overlap</td>
+<td>Specific</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">75.19</td>
+<td style="text-align: right;">68</td>
+</tr>
+</tbody>
+</table>
+<p>For the overlapping network, the no-interaction model has residual Q
+much greater than df. The specific model lowers Q to 73.18 on 68 df
+(conditional
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.312</mn></mrow><annotation encoding="application/x-tex">p=0.312</annotation></semantics></math>).
+The shared interaction alone offers little improvement relative to the
+specific model.</p>
+<p>Because models are nested and the same known covariance is used, the
+residual Q reduction under the smaller correctly specified normal model
+has a chi-square reference distribution with degrees of freedom equal to
+the rank difference. For no interaction versus five specific
+interactions,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Δ</mi><mi>Q</mi><mo>=</mo><mn>157.0022</mn><mo>−</mo><mn>73.1754</mn><mo>=</mo><mn>83.8268</mn><mo>,</mo></mrow><annotation encoding="application/x-tex">\Delta Q=157.0022-73.1754=83.8268,</annotation></semantics></math></p>
+<p>with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>10</mn><mo>−</mo><mn>5</mn><mo>=</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">10-5=5</annotation></semantics></math>
+degrees of freedom and conditional p-value approximately
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.33</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>16</mn></mrow></msup></mrow><annotation encoding="application/x-tex">1.33\times10^{-16}</annotation></semantics></math>.
+For shared active versus specific,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Δ</mi><mi>Q</mi><mo>=</mo><mn>79.6063</mn></mrow><annotation encoding="application/x-tex">\Delta Q=79.6063</annotation></semantics></math>
+on four degrees of freedom. The shared slope is -0.8545 per decade,
+interval (-1.670, -0.039), but this single average conceals the specific
+slopes.</p>
+<p>In limited overlap, the no-interaction Q is only 87.39 on 73 df
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.120</mn></mrow><annotation encoding="application/x-tex">p=0.120</annotation></semantics></math>).
+Adding specific interactions lowers it by 12.198 on five df
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.0322</mn></mrow><annotation encoding="application/x-tex">p=0.0322</annotation></semantics></math>).
+This weaker improvement does not mean the generating interactions are
+smaller. Both scenarios have identical generating coefficients; the
+usable covariate evidence differs.</p>
+<p>Do not compare p-values from different models as though this alone
+tested an interaction. The nested test formally evaluates the joint
+slope restriction conditional on covariance. If heterogeneity is
+independently estimated under each model, fixed-covariance Q subtraction
+is no longer the same exact test. Use suitable likelihood comparisons or
+procedures accounting for estimated covariance and small-sample
+uncertainty. Model selection itself introduces uncertainty omitted from
+ordinary post-selection SEs.</p>
+<h3 id="interpreting-fitted-coefficients">Interpreting fitted
+coefficients</h3>
+<p>The primary overlapping-data model estimates (effects in mmHg, slopes
+per decade):</p>
+<table>
+<thead>
+<tr class="header">
+<th>Treatment</th>
+<th style="text-align: right;">Intercept (SE)</th>
+<th style="text-align: right;">Slope (SE)</th>
+<th style="text-align: right;">95% slope interval</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>ACE inhibitor</td>
+<td style="text-align: right;">-6.22 (0.58)</td>
+<td style="text-align: right;">-3.04 (0.52)</td>
+<td style="text-align: right;">(-4.06, -2.02)</td>
+</tr>
+<tr class="even">
+<td>ARB</td>
+<td style="text-align: right;">-5.08 (0.54)</td>
+<td style="text-align: right;">-0.22 (0.49)</td>
+<td style="text-align: right;">(-1.18, 0.73)</td>
+</tr>
+<tr class="odd">
+<td>CCB</td>
+<td style="text-align: right;">-7.41 (0.68)</td>
+<td style="text-align: right;">+1.54 (0.61)</td>
+<td style="text-align: right;">(0.34, 2.73)</td>
+</tr>
+<tr class="even">
+<td>Thiazide</td>
+<td style="text-align: right;">-7.02 (0.72)</td>
+<td style="text-align: right;">-1.23 (0.64)</td>
+<td style="text-align: right;">(-2.48, 0.03)</td>
+</tr>
+<tr class="odd">
+<td>Combination</td>
+<td style="text-align: right;">-10.15 (0.78)</td>
+<td style="text-align: right;">+1.72 (0.70)</td>
+<td style="text-align: right;">(0.36, 3.09)</td>
+</tr>
+</tbody>
+</table>
+<figure>
+<img src="metareg-15-slopes.png" style="width:94.0%"
+alt="Treatment-specific interactions with conditional pointwise normal 95% intervals." />
+<figcaption aria-hidden="true">Treatment-specific interactions with
+conditional pointwise normal 95% intervals.</figcaption>
+</figure>
+<p>At mean age 60, the ACE inhibitor effect versus placebo is -6.221.
+Its slope -3.037 indicates a 3.037 mmHg more negative estimated mean
+contrast per ten-year increase in trial mean age. CCB’s positive slope
+indicates its estimated effect becomes less negative as trial mean age
+increases. Thiazide’s interval includes zero. This is not proof of no
+effect modification. Nor can one infer that CCB and Thiazide slopes
+differ merely because one interval excludes zero and the other includes
+it. Directly test their slope difference, using covariance.</p>
+<p>The interaction for Combination minus ACE inhibitor equals
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>g</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">m</mi><mi mathvariant="normal">b</mi></mrow></msub><mo>−</mo><msub><mi>g</mi><mrow><mi mathvariant="normal">A</mi><mi mathvariant="normal">C</mi><mi mathvariant="normal">E</mi></mrow></msub><mo>=</mo><mn>1.7233</mn><mo>−</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>3.0371</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>4.7604</mn></mrow><annotation encoding="application/x-tex">g_{\mathrm{comb}}-g_{\mathrm{ACE}}=1.7233-(-3.0371)=4.7604</annotation></semantics></math>.
+The estimated difference between active treatments thus changes by about
++4.76 mmHg per decade of trial mean age. In the shared active model this
+interaction would be exactly zero.</p>
+<p>The <a href="metareg-15-coefficients.csv">coefficient table</a> and
+<a href="metareg-15-tests.csv">nested tests</a> include both scenarios
+and assumed residual SDs zero through four. Report interaction estimates
+and intervals, not just significance labels.</p>
+<h2 id="covariate-specific-comparisons-and-uncertainty">15.7
+Covariate-specific comparisons and uncertainty</h2>
+<p>Every predicted mean contrast is a linear combination of the vector
+of intercepts and interactions. Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>
+be the coefficient vector selecting B minus A at centered covariate
+value
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>.
+Then</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>d</mi><mo accent="true">̂</mo></mover><mrow><mi>B</mi><mi>A</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>z</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mi>c</mi><mi>⊤</mi></msup><mover><mi>𝛃</mi><mo accent="true">̂</mo></mover><mo>,</mo><mspace width="2.0em"></mspace><mo>Var</mo><mo stretchy="false" form="prefix">{</mo><msub><mover><mi>d</mi><mo accent="true">̂</mo></mover><mrow><mi>B</mi><mi>A</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>z</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="false" form="postfix">}</mo><mo>=</mo><msup><mi>c</mi><mi>⊤</mi></msup><mi>V</mi><mi>c</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">\widehat d_{BA}(z)=c^\top\widehat{\boldsymbol\beta},\qquad
+\operatorname{Var}\{\widehat d_{BA}(z)\}=c^\top Vc.</annotation></semantics></math></p>
+<p>For a pair with fitted intercept
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math>
+and slope
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>γ</mi><annotation encoding="application/x-tex">\gamma</annotation></semantics></math>
+this is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right"><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><mover><mi>α</mi><mo accent="true">̂</mo></mover><mo>+</mo><mi>z</mi><mover><mi>γ</mi><mo accent="true">̂</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow></mrow></mtd><mtd columnalign="left" style="text-align: left"><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><mover><mi>α</mi><mo accent="true">̂</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"></mtd><mtd columnalign="left" style="text-align: left"><mi>+</mi><mn>2</mn><mi>z</mi><mo>Cov</mo><mrow><mo stretchy="true" form="prefix">(</mo><mover><mi>α</mi><mo accent="true">̂</mo></mover><mo>,</mo><mover><mi>γ</mi><mo accent="true">̂</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"></mtd><mtd columnalign="left" style="text-align: left"><mi>+</mi><msup><mi>z</mi><mn>2</mn></msup><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><mover><mi>γ</mi><mo accent="true">̂</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+\operatorname{Var}(\widehat\alpha+z\widehat\gamma)
+={}&amp;\operatorname{Var}(\widehat\alpha)\\
+&amp;+2z\operatorname{Cov}(\widehat\alpha,\widehat\gamma)\\
+&amp;+z^2\operatorname{Var}(\widehat\gamma).
+\end{aligned}
+</annotation></semantics></math></p>
+<p>The intercept-slope covariance is often substantial when values are
+concentrated away from the chosen center. A band obtained by
+independently inserting lower or upper limits of the intercept and slope
+is not a valid confidence band. In the full network, both
+treatment-to-treatment and intercept-to-slope correlations matter.</p>
+<h3 id="worked-comparison-combination-versus-ace-inhibitor">Worked
+comparison: Combination versus ACE inhibitor</h3>
+<p>Using the overlapping model,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>d</mi><mo accent="true">̂</mo></mover><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">m</mi><mi mathvariant="normal">b</mi><mo mathvariant="normal">,</mo><mi mathvariant="normal">A</mi><mi mathvariant="normal">C</mi><mi mathvariant="normal">E</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>z</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>−</mi><mn>3.9265</mn><mo>+</mo><mn>4.7604</mn><mi>z</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">\widehat d_{\mathrm{comb,ACE}}(z)=-3.9265+4.7604z.</annotation></semantics></math></p>
+<p>At age 45,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mi>−</mi><mn>1.5</mn></mrow><annotation encoding="application/x-tex">z=-1.5</annotation></semantics></math>,
+giving -11.0671. At age 75,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mn>1.5</mn></mrow><annotation encoding="application/x-tex">z=1.5</annotation></semantics></math>,
+giving +3.2140. This is a change of more than fourteen synthetic mmHg
+across the modeled range. The point-estimate crossover is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>≈</mo><mn>0.825</mn></mrow><annotation encoding="application/x-tex">z\approx0.825</annotation></semantics></math>,
+or mean age approximately 68.25 years. It is not a reliable treatment
+threshold: uncertainty in the slope and intercept can be substantial and
+the estimated contrast may be close to zero across a range of ages.</p>
+<p>Calculate conditional mean intervals from
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>c</mi><mi>⊤</mi></msup><mi>V</mi><mi>c</mi></mrow><annotation encoding="application/x-tex">c^\top Vc</annotation></semantics></math>.
+For the predicted true contrast in a new comparable trial, add residual
+between-study contrast variance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>τ</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\tau^2</annotation></semantics></math>
+to mean-estimation variance:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>d</mi><mo accent="true">̂</mo></mover><mrow><mi>B</mi><mi>A</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>z</mi><mo stretchy="true" form="postfix">)</mo></mrow><mspace width="0.222em"></mspace><mo>±</mo><mspace width="0.222em"></mspace><mn>1.96</mn><msqrt><mrow><msup><mi>c</mi><mi>⊤</mi></msup><mi>V</mi><mi>c</mi><mo>+</mo><msup><mi>τ</mi><mn>2</mn></msup></mrow></msqrt><mi>.</mi></mrow><annotation encoding="application/x-tex">\widehat d_{BA}(z)\ \pm\ 1.96\sqrt{c^\top Vc+\tau^2}.</annotation></semantics></math></p>
+<p>This approximation assumes independent future trial deviation,
+exchangeability and specified covariance. It excludes the new trial’s
+sampling error and does not describe an individual outcome. To predict
+an observed contrast from that trial, sampling variance must be added.
+Estimated heterogeneity introduces further uncertainty.</p>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Mean age</th>
+<th style="text-align: right;">Contrast</th>
+<th style="text-align: right;">95% mean interval</th>
+<th style="text-align: right;">95% prediction interval</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">45</td>
+<td style="text-align: right;">-11.07</td>
+<td style="text-align: right;">(-13.55, -8.58)</td>
+<td style="text-align: right;">(-15.71, -6.42)</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">60</td>
+<td style="text-align: right;">-3.93</td>
+<td style="text-align: right;">(-5.43, -2.42)</td>
+<td style="text-align: right;">(-8.13, 0.27)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">75</td>
+<td style="text-align: right;">+3.21</td>
+<td style="text-align: right;">(0.67, 5.76)</td>
+<td style="text-align: right;">(-1.46, 7.89)</td>
+</tr>
+</tbody>
+</table>
+<p>At age 60 the mean interval excludes zero, whereas the prediction
+interval crosses zero. A similar distinction occurs at age 75. An
+advantage on average does not guarantee the same advantage in a new
+setting.</p>
+<figure>
+<img src="metareg-15-contrast.png" style="width:96.0%"
+alt="Combination minus ACE inhibitor: pointwise mean and true-future-trial prediction intervals. Limited overlap weakens estimation." />
+<figcaption aria-hidden="true">Combination minus ACE inhibitor:
+pointwise mean and true-future-trial prediction intervals. Limited
+overlap weakens estimation.</figcaption>
+</figure>
+<p>The limited-overlap fit estimates the contrast at age 60 as -7.35
+with SE 3.59 and interval (-14.38, -0.31), compared with SE 0.77 in the
+overlapping network. At age 45, the limited-overlap estimate is -15.13
+with interval (-28.49, -1.76), much wider than the overlapping estimate.
+The overall network spans a broad age range without strong evidence for
+every comparison throughout the range.</p>
+<p>Mean-effect intervals are pointwise, not simultaneous across pairs
+and covariate values. If the research aim is to characterize effect
+reversals or uncertainty over a range, use a prespecified simultaneous
+procedure or model-based joint distribution. Under the normal
+coefficient approximation, draw the complete vector once per replication
+and evaluate it at every covariate value, preserving dependence across
+the curve.</p>
+<h2 id="covariate-dependent-treatment-rankings">15.8 Covariate-dependent
+treatment rankings</h2>
+<p>For a target
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>,
+map coefficients to a vector of treatment mean effects using</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>z</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><msup><mn>𝟎</mn><mi>⊤</mi></msup></mtd><mtd columnalign="center" style="text-align: center"><msup><mn>𝟎</mn><mi>⊤</mi></msup></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>I</mi><mrow><mi>K</mi><mo>−</mo><mn>1</mn></mrow></msub></mtd><mtd columnalign="center" style="text-align: center"><mi>z</mi><msub><mi>I</mi><mrow><mi>K</mi><mo>−</mo><mn>1</mn></mrow></msub></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow><mo>,</mo><mspace width="1.0em"></mspace><mover><mi>𝛉</mi><mo accent="true">̂</mo></mover><mrow><mo stretchy="true" form="prefix">(</mo><mi>z</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>H</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>z</mi><mo stretchy="true" form="postfix">)</mo></mrow><mover><mi>𝛃</mi><mo accent="true">̂</mo></mover><mi>.</mi></mrow><annotation encoding="application/x-tex">H(z)=\begin{bmatrix}
+\boldsymbol 0^\top&amp;\boldsymbol 0^\top\\
+I_{K-1}&amp;z I_{K-1}
+\end{bmatrix},\quad
+\widehat{\boldsymbol\theta}(z)=H(z)\widehat{\boldsymbol\beta}.</annotation></semantics></math></p>
+<p>The covariance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mi>z</mi></msub><mo>=</mo><mi>H</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>z</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>V</mi><mi>H</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>z</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">V_z=H(z)VH(z)^\top</annotation></semantics></math>
+includes a zero row and column for placebo. Ranking then proceeds
+exactly as in Chapter 14, at the stated covariate value. Under the same
+conditional Gaussian working distribution, the analytic P-score (lower
+favorable) is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mi>i</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>z</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mn>1</mn><mrow><mi>K</mi><mo>−</mo><mn>1</mn></mrow></mfrac><munder><mo>∑</mo><mrow><mi>j</mi><mo>≠</mo><mi>i</mi></mrow></munder><mi>Φ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mrow><msub><mover><mi>θ</mi><mo accent="true">̂</mo></mover><mi>j</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>z</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><msub><mover><mi>θ</mi><mo accent="true">̂</mo></mover><mi>i</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>z</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><msqrt><mrow><msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>V</mi><mi>z</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>i</mi><mi>i</mi></mrow></msub><mo>+</mo><msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>V</mi><mi>z</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>j</mi><mi>j</mi></mrow></msub><mo>−</mo><mn>2</mn><msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>V</mi><mi>z</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>i</mi><mi>j</mi></mrow></msub></mrow></msqrt></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">P_i(z)=\frac1{K-1}\sum_{j\ne i}\Phi\left(
+\frac{\widehat\theta_j(z)-\widehat\theta_i(z)}
+{\sqrt{(V_z)_{ii}+(V_z)_{jj}-2(V_z)_{ij}}}\right).</annotation></semantics></math></p>
+<p>Simulating the complete coefficient vector jointly and sorting the
+mapped effects gives conditional rank probabilities and SUCRA. Reuse the
+same draws at each age to preserve correlation across age-dependent
+curves and reduce Monte Carlo noise in differences. P-scores are not
+probabilities best, and neither constitutes clinical advice.</p>
+<figure>
+<img src="metareg-15-effects.png" style="width:94.0%"
+alt="Estimated relative mean effects by trial mean age, with shading outside the overall observed age range." />
+<figcaption aria-hidden="true">Estimated relative mean effects by trial
+mean age, with shading outside the overall observed age
+range.</figcaption>
+</figure>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Mean age</th>
+<th style="text-align: right;">ACE inhibitor</th>
+<th style="text-align: right;">CCB</th>
+<th style="text-align: right;">Thiazide</th>
+<th style="text-align: right;">Combination</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">45</td>
+<td style="text-align: right;">-1.67</td>
+<td style="text-align: right;">-9.72</td>
+<td style="text-align: right;">-5.17</td>
+<td style="text-align: right;">-12.73</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">60</td>
+<td style="text-align: right;">-6.22</td>
+<td style="text-align: right;">-7.41</td>
+<td style="text-align: right;">-7.02</td>
+<td style="text-align: right;">-10.15</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">75</td>
+<td style="text-align: right;">-10.78</td>
+<td style="text-align: right;">-5.11</td>
+<td style="text-align: right;">-8.86</td>
+<td style="text-align: right;">-7.56</td>
+</tr>
+</tbody>
+</table>
+<p>Each entry is a point estimate versus placebo. ARB estimates are
+-4.75, -5.08 and -5.42 at the three ages. Combination has the most
+favorable point estimate at ages 45 and 60; ACE inhibitor at age 75.</p>
+<figure>
+<img src="metareg-15-ranking.png" style="width:94.0%"
+alt="Analytic P-scores calculated from the covariate-specific covariance of mean effects." />
+<figcaption aria-hidden="true">Analytic P-scores calculated from the
+covariate-specific covariance of mean effects.</figcaption>
+</figure>
+<p>In 40,000 joint Gaussian coefficient draws at age 45, Combination
+ranks first about 98.5% and CCB about 1.5%. At age 60, Combination ranks
+first about 99.98%. At age 75, ACE inhibitor ranks first about 95.3%,
+Thiazide 4.3% and Combination 0.4%. These are conditional plug-in rank
+probabilities for hypothetical mean effects, not literal frequentist
+probabilities of fixed unknown effects, nor probabilities of benefit for
+a person aged 75. Displayed zeros or ones can arise from rounding or
+finite simulation size.</p>
+<p>Analytic P-scores at age 75 are approximately 0.990 for ACE
+inhibitor, 0.789 for Thiazide and 0.610 for Combination. Compare these
+with actual relative effects and intervals. A single unconditional
+ranking can obscure covariate-dependent changes. Rankings at different
+covariate values must refer to the same candidate set and estimand;
+excluding treatments at different levels would alter the ranking
+question itself.</p>
+<h3 id="target-populations-and-marginalization">Target populations and
+marginalization</h3>
+<p>If a model is truly linear on the additive scale and applies to the
+target covariate distribution, averaging
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mi>i</mi></msub><mo>+</mo><msub><mi>g</mi><mi>i</mi></msub><mi>z</mi></mrow><annotation encoding="application/x-tex">d_i+g_i z</annotation></semantics></math>
+over it gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mi>i</mi></msub><mo>+</mo><msub><mi>g</mi><mi>i</mi></msub><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>z</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">d_i+g_i E(z)</annotation></semantics></math>.
+Then the mean of that target distribution suffices for the marginal
+effect under those assumptions. For logistic or other nonlinear models,
+a contrast at the mean covariate generally does not reproduce a
+marginalized contrast. More importantly, study-level regressions may not
+identify individual-level effect modification. Standardizing to a target
+population requires appropriate modifier data, compatibility and a model
+appropriate for the effect scale.</p>
+<h2 id="categorical-modifiers-and-baseline-risk">15.9 Categorical
+modifiers and baseline risk</h2>
+<p>Consider trials conducted in community settings
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">z=0</annotation></semantics></math>)
+or institutional settings
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">z=1</annotation></semantics></math>).
+Suppose
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mi>B</mi></msub><mo>=</mo><mi>−</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">d_B=-4</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>g</mi><mi>B</mi></msub><mo>=</mo><mi>−</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">g_B=-2</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mi>C</mi></msub><mo>=</mo><mi>−</mi><mn>6</mn></mrow><annotation encoding="application/x-tex">d_C=-6</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>g</mi><mi>C</mi></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">g_C=1</annotation></semantics></math>.
+At community level the C-minus-B effect is -2. At institutional level it
+becomes
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>6</mn><mo>+</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>4</mn><mo>−</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>+</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">(-6+1)-(-4-2)=+1</annotation></semantics></math>.
+The interaction for C versus B is +3: a difference of differences, not
+the contrast in either setting alone.</p>
+<p>This model requires evidence across settings. If all B studies are
+community studies and all C studies institutional, a setting interaction
+can be inseparable from treatment choice. Sparse categories should
+prompt thoughtful simplification or transparent non-estimability. It may
+also be inappropriate to assume all treatments are jointly feasible in
+both settings.</p>
+<p>For binary outcomes, relative-effect models commonly use log odds
+ratios or log risk ratios. Suppose the log risk ratio is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>+</mo><mi>g</mi><mi>z</mi></mrow><annotation encoding="application/x-tex">d+gz</annotation></semantics></math>.
+At
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>,
+the RR is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>exp</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>d</mi><mo>+</mo><mi>g</mi><mi>z</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\exp(d+gz)</annotation></semantics></math>.
+Increasing
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>
+by one multiplies the RR by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>exp</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>g</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\exp(g)</annotation></semantics></math>.
+This is effect modification on the log risk-ratio scale, not necessarily
+on the absolute risk-difference scale.</p>
+<p>Baseline event risk deserves particular caution. The control-arm
+event proportion is a noisy estimate of true baseline risk and can be
+algebraically related to the treatment-effect estimate, inducing
+association by shared sampling error. Regressing a log effect directly
+on observed baseline risk may bias the slope. Joint baseline
+risk/relative-effect models or measurement-error methods may be needed.
+The comparator in active-treatment trials also need not represent a
+common untreated risk. Do not substitute raw comparator event
+proportions across designs without defining a coherent target.</p>
+<h2 id="ecological-bias-and-within-trial-interactions">15.10 Ecological
+bias and within-trial interactions</h2>
+<p>Aggregate-data network meta-regression uses study summaries such as
+mean age or proportion with a characteristic. An association between
+those summaries and contrasts does not necessarily describe
+participant-level effect modification.</p>
+<p>The following counterexample has four trials containing younger and
+older participants. Within every trial, the contrast is identical for
+both groups. A trial-context characteristic co-varies with the
+percentage of older participants and the treatment effect. It might
+represent variations in implementation or severity; the example is
+purely arithmetic.</p>
+<table>
+<colgroup>
+<col style="width: 15%" />
+<col style="width: 21%" />
+<col style="width: 21%" />
+<col style="width: 21%" />
+<col style="width: 21%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Trial</th>
+<th style="text-align: right;">Proportion older</th>
+<th style="text-align: right;">Younger effect</th>
+<th style="text-align: right;">Older effect</th>
+<th style="text-align: right;">Overall effect</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>E1</td>
+<td style="text-align: right;">.20</td>
+<td style="text-align: right;">-2</td>
+<td style="text-align: right;">-2</td>
+<td style="text-align: right;">-2</td>
+</tr>
+<tr class="even">
+<td>E2</td>
+<td style="text-align: right;">.40</td>
+<td style="text-align: right;">-4</td>
+<td style="text-align: right;">-4</td>
+<td style="text-align: right;">-4</td>
+</tr>
+<tr class="odd">
+<td>E3</td>
+<td style="text-align: right;">.60</td>
+<td style="text-align: right;">-6</td>
+<td style="text-align: right;">-6</td>
+<td style="text-align: right;">-6</td>
+</tr>
+<tr class="even">
+<td>E4</td>
+<td style="text-align: right;">.80</td>
+<td style="text-align: right;">-8</td>
+<td style="text-align: right;">-8</td>
+<td style="text-align: right;">-8</td>
+</tr>
+</tbody>
+</table>
+<p>Across trials, regression of overall effect on older proportion has
+slope -10 per unit proportion, or -1 per ten-percentage-point increase.
+Yet within every trial the interaction is zero. The across-study pattern
+is generated by contextual differences. Concluding that the intervention
+is more beneficial for an older individual is a mistake.</p>
+<figure>
+<img src="metareg-15-ecological.png" style="width:90.0%"
+alt="Ecological counterexample: across-trial association even though within-trial subgroup contrasts are identical." />
+<figcaption aria-hidden="true">Ecological counterexample: across-trial
+association even though within-trial subgroup contrasts are
+identical.</figcaption>
+</figure>
+<p>Fisher et al. (2017) distinguish interaction analyses relying on
+across-trial information, within-trial information and mixtures of both.
+When individual treatment modification is the target, within-trial
+interactions are especially important. Randomization protects
+comparisons against treatment allocation confounding within a trial,
+although subgroup definitions, sparse data, attrition and other biases
+remain relevant.</p>
+<h3 id="one-stage-model-with-individual-participant-data">One-stage
+model with individual participant data</h3>
+<p>With individual participant data (IPD), define
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mrow><mi>s</mi><mi>i</mi></mrow></msub><annotation encoding="application/x-tex">x_{si}</annotation></semantics></math>
+as a participant baseline covariate and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mover><mi>x</mi><mo accent="true">‾</mo></mover><mi>s</mi></msub><annotation encoding="application/x-tex">\bar x_s</annotation></semantics></math>
+as the trial mean. Decompose</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mrow><mi>s</mi><mi>i</mi></mrow></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mrow><mi>s</mi><mi>i</mi></mrow></msub><mo>−</mo><msub><mover><mi>x</mi><mo accent="true">‾</mo></mover><mi>s</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><msub><mover><mi>x</mi><mo accent="true">‾</mo></mover><mi>s</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">x_{si}=(x_{si}-\bar x_s)+\bar x_s.</annotation></semantics></math></p>
+<p>A conceptual additive outcome model is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right"><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>Y</mi><mrow><mi>s</mi><mi>i</mi></mrow></msub><mo>∣</mo><mi>t</mi><mo>,</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow></mrow></mtd><mtd columnalign="left" style="text-align: left"><msub><mi>α</mi><mi>s</mi></msub><mo>+</mo><msub><mi>λ</mi><mi>s</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mrow><mi>s</mi><mi>i</mi></mrow></msub><mo>−</mo><msub><mover><mi>x</mi><mo accent="true">‾</mo></mover><mi>s</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><msub><mi>d</mi><mi>t</mi></msub></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"></mtd><mtd columnalign="left" style="text-align: left"><mi>+</mi><msubsup><mi>g</mi><mi>t</mi><mi>W</mi></msubsup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mrow><mi>s</mi><mi>i</mi></mrow></msub><mo>−</mo><msub><mover><mi>x</mi><mo accent="true">‾</mo></mover><mi>s</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><msubsup><mi>g</mi><mi>t</mi><mi>B</mi></msubsup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mover><mi>x</mi><mo accent="true">‾</mo></mover><mi>s</mi></msub><mo>−</mo><msub><mi>x</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+E(Y_{si}\mid t,x)={}&amp;\alpha_s+\lambda_s(x_{si}-\bar x_s)+d_t\\
+&amp;+g_t^W(x_{si}-\bar x_s)+g_t^B(\bar x_s-x_0).
+\end{aligned}
+</annotation></semantics></math></p>
+<p>Here
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>α</mi><mi>s</mi></msub><annotation encoding="application/x-tex">\alpha_s</annotation></semantics></math>
+is a trial intercept;
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>λ</mi><mi>s</mi></msub><annotation encoding="application/x-tex">\lambda_s</annotation></semantics></math>
+a trial-specific prognostic coefficient;
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mi>t</mi></msub><annotation encoding="application/x-tex">d_t</annotation></semantics></math>
+a treatment main effect;
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>g</mi><mi>t</mi><mi>W</mi></msubsup><annotation encoding="application/x-tex">g_t^W</annotation></semantics></math>
+a within-trial treatment-by-covariate interaction; and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>g</mi><mi>t</mi><mi>B</mi></msubsup><annotation encoding="application/x-tex">g_t^B</annotation></semantics></math>
+a between-trial interaction. Set corresponding reference-treatment
+coefficients to zero and add suitable study random treatment effects and
+sampling models. A substantive model may require flexible prognosis,
+other link functions, coherent treatment-set assumptions, missing-data
+models or a strategy for combining IPD and aggregate data.</p>
+<p>For a comparison of two arms in a trial, compare mean contrasts at
+two participant covariate values: the within-trial interaction governs
+their difference. The between-trial interaction describes how effects
+vary with trial composition or context. Constraining the two to be equal
+can mix observational and within-randomized evidence. Whether equality
+is plausible is a scientific modeling question, not a consequence of IPD
+availability.</p>
+<p>A two-stage alternative calculates within-trial differences in
+subgroup treatment effects or fits treatment-by-covariate coefficients
+with variance and appropriate covariance between multiple contrasts.
+These interactions can be synthesized in a coherent network. This
+approach uses within-trial interaction estimates instead of regressing
+aggregate effects on proportions. Precision may be limited if few trials
+measure the modifier or include participants in every category.</p>
+<h3 id="causality-and-transportability">Causality and
+transportability</h3>
+<p>Neither a significant across-study slope nor improved fit
+demonstrates that changing a participant characteristic causes a change
+in treatment effect. Modification is scale-dependent and the
+characteristic need not be manipulable. Prespecified within-trial
+comparisons of subgroup contrasts provide stronger evidence regarding
+differential effects than associations across trials, but transporting
+effects to an external population requires additional assumptions.
+Consider unmeasured modifiers, eligibility, adherence, treatment
+versions and outcome definitions.</p>
+<h2 id="sensitivity-analysis-and-model-criticism">15.11 Sensitivity
+analysis and model criticism</h2>
+<p>Residual heterogeneity is variability unexplained by the specified
+mean model. Adding covariates necessarily decreases Q at fixed
+covariance when models are nested; whether the decrease is meaningful
+requires scientific context and appropriate inference. A regression
+cannot eliminate unmeasured modifiers or selective reporting. Assess
+whether covariates explain heterogeneity or merely track design, bias or
+era.</p>
+<h3 id="sensitivity-to-assumed-residual-heterogeneity">Sensitivity to
+assumed residual heterogeneity</h3>
+<p>For the comparison of no interaction against specific slopes, the
+following conditional tests use the same assumed marginal covariance in
+each nested model:</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Assumed residual SD</th>
+<th style="text-align: right;">Overlap: delta Q</th>
+<th style="text-align: right;">Limited: delta Q</th>
+<th style="text-align: right;">Limited: p</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">259.36</td>
+<td style="text-align: right;">38.59</td>
+<td style="text-align: right;">&lt; .001</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">169.82</td>
+<td style="text-align: right;">25.01</td>
+<td style="text-align: right;">&lt; .001</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">83.83</td>
+<td style="text-align: right;">12.20</td>
+<td style="text-align: right;">.032</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">45.53</td>
+<td style="text-align: right;">6.58</td>
+<td style="text-align: right;">.254</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">27.78</td>
+<td style="text-align: right;">4.01</td>
+<td style="text-align: right;">.549</td>
+</tr>
+</tbody>
+</table>
+<p>All tests have five degrees of freedom. Assumed values need not be
+true, so this is sensitivity analysis, not five independent tests. At SD
+4 the overlap scenario still offers evidence of an interaction under the
+conditional model, while limited overlap does not. This demonstrates the
+combined influence of residual variation and covariate support. Do not
+choose a value of heterogeneity to attain a preferred result.</p>
+<p>When both NMA and NMR estimate residual heterogeneity, compare
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mover><mi>τ</mi><mo accent="true">̂</mo></mover><mn>2</mn></msup><annotation encoding="application/x-tex">\widehat\tau^2</annotation></semantics></math>
+cautiously. Reduction can suggest explained variability but is unstable
+with few trials, sensitive to uncertainty, and can be negative due to
+estimation noise. The ordinary regression notion of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>R</mi><mn>2</mn></msup><annotation encoding="application/x-tex">R^2</annotation></semantics></math>
+cannot be transferred uncritically to a network with multi-arm
+correlation and varying trial weights.</p>
+<h3 id="practical-assessment-sequence">Practical assessment
+sequence</h3>
+<ol type="1">
+<li>Define the estimand and target population. Choose plausible
+modifiers before exploring effect estimates.</li>
+<li>Compare covariate distributions by design. Inspect missingness,
+units, definitions, overlap and correlations.</li>
+<li>Fit the baseline coherent network; assess heterogeneity,
+inconsistency and transitivity.</li>
+<li>Fit prespecified interaction structures. Check dimension, design
+rank, conditioning and residual patterns. Avoid many highly correlated
+modifiers without sufficient information.</li>
+<li>Compare interactions and adjusted contrasts using joint covariance.
+Check sensitivity to residual heterogeneity, influential studies,
+plausible nonlinear terms, centers and scales (predictions should be
+invariant to reparameterization).</li>
+<li>Reassess clinical coherence and local disagreement at comparable
+supported values. Regression may improve apparent coherence by absorbing
+imbalances, but this does not establish restored transitivity.</li>
+<li>Present effects and intervals at meaningful values, caution about
+extrapolation and distinguish aggregate from participant
+interactions.</li>
+</ol>
+<p>For exploratory multiple-modifier analyses, label them exploratory
+and acknowledge multiplicity and selection. A blanket rule based solely
+on a minimum study count is inadequate in NMA: study counts per design,
+covariate distributions, multi-arm structure and parameter count
+determine usable information. A network with many trials can have little
+evidence for an individual interaction. Cochrane’s pairwise
+meta-regression guidance urges caution with very few studies; network
+structure creates further constraints.</p>
+<h2 id="reproducible-computation">15.12 Reproducible computation</h2>
+<p>Run <a href="compute-15.py">compute-15.py</a> from the source folder
+to regenerate the synthetic data, fit models at five heterogeneity
+values, and reproduce tables, figures and lab. It uses NumPy, pandas,
+SciPy and Matplotlib. The following excerpt illustrates a single study
+with m arms, treatment indicator matrix U, trial mean age, and arm mean,
+SD and sample size arrays.</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>z <span class="op">=</span> (age <span class="op">-</span> <span class="dv">60</span>) <span class="op">/</span> <span class="dv">10</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>C <span class="op">=</span> np.column_stack([<span class="op">-</span>np.ones(m<span class="op">-</span><span class="dv">1</span>), np.eye(m<span class="op">-</span><span class="dv">1</span>)])</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>X <span class="op">=</span> C <span class="op">@</span> U</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>A <span class="op">=</span> np.column_stack([X, z<span class="op">*</span>X])</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>y <span class="op">=</span> C <span class="op">@</span> mean</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>v <span class="op">=</span> sd<span class="op">**</span><span class="dv">2</span> <span class="op">/</span> n <span class="op">+</span> tau<span class="op">**</span><span class="dv">2</span> <span class="op">/</span> <span class="dv">2</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>S <span class="op">=</span> (C<span class="op">*</span>v) <span class="op">@</span> C.T</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>L <span class="op">=</span> np.linalg.cholesky(S)</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>A_white <span class="op">=</span> np.linalg.solve(L, A)</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>y_white <span class="op">=</span> np.linalg.solve(L, y)</span></code></pre></div>
+<p>Concatenate whitened study rows into A_all and y_all, then solve:</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> np.linalg.matrix_rank(A_all) <span class="op">==</span> A_all.shape[<span class="dv">1</span>]</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>beta <span class="op">=</span> np.linalg.lstsq(A_all, y_all, rcond<span class="op">=</span><span class="va">None</span>)[<span class="dv">0</span>]</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>V <span class="op">=</span> np.linalg.inv(A_all.T <span class="op">@</span> A_all)</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>Q <span class="op">=</span> np.<span class="bu">sum</span>((y_all <span class="op">-</span> A_all <span class="op">@</span> beta)<span class="op">**</span><span class="dv">2</span>)</span></code></pre></div>
+<p>For an age-65 pairwise prediction, form vector c of treatment
+indicators and 0.5 times those indicators for the interaction block. Use
+c @ beta for the estimate and np.sqrt(c @ V @ c) for its SE. Add
+residual contrast variance to obtain the future-study prediction SE. The
+<a href="metareg-15-contrasts.csv">contrast grid</a> contains all unique
+pairs from ages 40 to 80, with stated orientation. Reverse estimate and
+interval endpoints when changing orientation.</p>
+<p>The independent <a href="chapter-15.R">base R implementation</a> fits
+all three models and checks reference invariance and ranks. R’s chol()
+returns upper triangular R with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>R</mi><mi>⊤</mi></msup><mi>R</mi><mo>=</mo><mi>S</mi></mrow><annotation encoding="application/x-tex">R^\top R=S</annotation></semantics></math>;
+whiten with forwardsolve(t(R), X). Given stacked matrices:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>b <span class="ot">&lt;-</span> <span class="fu">qr.solve</span>(A_all, y_all)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>V <span class="ot">&lt;-</span> <span class="fu">solve</span>(<span class="fu">crossprod</span>(A_all))</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>Q <span class="ot">&lt;-</span> <span class="fu">sum</span>((y_all <span class="sc">-</span> A_all <span class="sc">%*%</span> b)<span class="sc">^</span><span class="dv">2</span>)</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>est <span class="ot">&lt;-</span> <span class="fu">sum</span>(c<span class="sc">*</span>b)</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>se <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(<span class="fu">drop</span>(<span class="fu">t</span>(c) <span class="sc">%*%</span> V <span class="sc">%*%</span> c))</span></code></pre></div>
+<p>Python and R use different simulation streams; expect agreement
+within Monte Carlo uncertainty rather than identical counts. Python
+outputs were checked numerically; R execution is pending.</p>
+<p>Established frequentist or Bayesian software can accommodate
+extensions, but confirm contrast orientation, interaction restrictions
+and heterogeneity assumptions rather than relying on defaults. A
+Bayesian formulation specifies priors for treatment effects, interaction
+parameters, shared or exchangeable slopes and residual heterogeneity;
+posterior predictions use joint draws. Prior sensitivity is particularly
+important under limited support.</p>
+<h2 id="interactive-laboratory">15.13 Interactive laboratory</h2>
+<p>Open the <a href="metareg-15-lab.html">Network Meta-Regression
+Explorer</a> offline in a browser. It uses precomputed fits and
+predictions for two scenarios, three structures and 41 integer target
+ages between 40 and 80, conditional on residual SD 2. It does not fit
+arbitrary datasets.</p>
+<ol type="1">
+<li>Select overlapping designs and specific slopes. Change target age
+from 45 to 60 to 75. Identify changes in ordering, P-scores and
+probability best.</li>
+<li>Compare Combination minus ACE inhibitor. Locate the approximate
+crossing and examine the mean and prediction intervals.</li>
+<li>Select shared active-vs-placebo interaction. Explain why the
+contrast between any two active treatments remains constant even if
+effects change relative to placebo.</li>
+<li>Select no interaction. Why does the effect estimate not respond to
+the age slider?</li>
+<li>Select limited overlap. Inspect the warning and support table at age
+60. Explain how the model can estimate a contrast even though no design
+has direct age-range coverage there.</li>
+<li>Reverse the comparison orientation. Verify that the estimate and
+interval reverse sign. Try another pair and identify one for which
+point-estimate ordering stays stable.</li>
+<li>Write a brief report including modifier type, center and scale,
+structure, residual heterogeneity, covariate support and
+limitations.</li>
+</ol>
+<p>Use <a href="metareg-15-grid.csv">ranking results</a>, <a
+href="metareg-15-covariance.csv">primary coefficient covariance</a>, <a
+href="metareg-15-models.csv">model statistics</a> and <a
+href="metareg-15-support.csv">design support</a> to reproduce summaries
+or develop visualizations.</p>
+<h2 id="reporting-checklist">15.14 Reporting checklist</h2>
+<p>State the rationale and prespecification of modifiers, how measured,
+missingness, center and scale. Explain whether covariates are
+trial-level summaries or person-level values and distinguish
+within-trial from across-trial information. Describe evidence geometry
+and covariate support by design. Specify interaction restrictions,
+covariance, handling of multi-arm trials, residual heterogeneity,
+estimation procedure and rank diagnostics. Report interactions with
+intervals and adjusted effects at defined target values. Identify
+pointwise intervals and prediction targets. Discuss transitivity,
+consistency, confounding, ecological bias and applicability. Rankings
+should specify the population, candidate set, outcome, favorable
+direction and uncertainty model.</p>
+<p>A responsible example might state:</p>
+<blockquote>
+<p>In the overlapping study-level synthetic network, coherent
+specific-slope meta-regression conditional on residual SD 2 mmHg
+estimated different age interactions across treatments. Combination
+minus ACE inhibitor changed from -11.07 mmHg at trial mean age 45
+(conditional 95% mean interval -13.55 to -8.58) to +3.21 at age 75 (0.67
+to 5.76). The latter true-future-study prediction interval was -1.46 to
+7.89. Limited covariate overlap increased uncertainty substantially.
+These results describe association with trial mean age under the model,
+not individual age-dependent effects. The data are entirely
+hypothetical.</p>
+</blockquote>
+<h2 id="exercises">Exercises</h2>
+<ol type="1">
+<li><strong>Prognosis versus modification.</strong> Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>m</mi><mi>A</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>12</mn><mo>+</mo><mn>3</mn><mi>x</mi></mrow><annotation encoding="application/x-tex">m_A(x)=12+3x</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>m</mi><mi>B</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>8</mn><mo>+</mo><mn>3</mn><mi>x</mi></mrow><annotation encoding="application/x-tex">m_B(x)=8+3x</annotation></semantics></math>.
+Find the contrast. Repeat for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>m</mi><mi>B</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>8</mn><mo>+</mo><mi>x</mi></mrow><annotation encoding="application/x-tex">m_B(x)=8+x</annotation></semantics></math>
+and classify the covariate.</li>
+<li><strong>Coherence.</strong> In a triangle with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mi>B</mi></msub><mo>=</mo><mi>−</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">d_B=-4</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mi>C</mi></msub><mo>=</mo><mi>−</mi><mn>6</mn></mrow><annotation encoding="application/x-tex">d_C=-6</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>g</mi><mi>B</mi></msub><mo>=</mo><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">g_B=-1</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>g</mi><mi>C</mi></msub><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">g_C=2</annotation></semantics></math>
+at center 60 and scale 10, calculate B minus A, C minus A and C minus B
+at ages 50 and 70. Find the crossing of mean effects.</li>
+<li><strong>Design matrix.</strong> For a trial with local baseline B
+and arms B,C,D, construct nonredundant
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>X</mi><mi>s</mi></msub><annotation encoding="application/x-tex">X_s</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>A</mi><mi>s</mi></msub><annotation encoding="application/x-tex">A_s</annotation></semantics></math>
+for A as network reference at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mn>0.5</mn></mrow><annotation encoding="application/x-tex">z=0.5</annotation></semantics></math>.
+What changes under shared active-vs-A interaction?</li>
+<li><strong>Multi-arm covariance.</strong> A three-arm trial has
+independent arm mean sampling variances 1, .8 and .5; residual contrast
+variance is 4. Give the covariance matrix for B minus A and C minus
+A.</li>
+<li><strong>Nested model test.</strong> For overlapping data at residual
+SD 2, compare no interaction and specific interactions. Compute
+statistic, df and describe the limitations.</li>
+<li><strong>Compare slopes.</strong> Compute the interaction for CCB
+minus ACE inhibitor using the coefficient table. Use covariance CSV to
+get its SE and interval. Why is comparing individual p-values
+incorrect?</li>
+<li><strong>Prediction.</strong> At age 60 Combination-minus-ACE is
+-3.9265 with SE .7673 and residual SD 2. Compute mean and
+true-future-study prediction intervals. Interpret.</li>
+<li><strong>Recenter.</strong> Replace
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>−</mo><mn>60</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>10</mn></mrow><annotation encoding="application/x-tex">z=(x-60)/10</annotation></semantics></math>
+by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mi>′</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>−</mo><mn>65</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>5</mn></mrow><annotation encoding="application/x-tex">z&#39;=(x-65)/5</annotation></semantics></math>.
+Derive the transformed intercepts and slopes, explain how covariance
+transforms, and prove predictions unchanged.</li>
+<li><strong>Categorical covariate.</strong> Setting 0: B minus A -3, C
+minus A -5. Setting-1 interactions are -2 and +1 respectively. Compute
+adjusted effects and C-minus-B interaction.</li>
+<li><strong>Ecological bias.</strong> Using the counterexample CSV,
+compute study-level regression slope of effect versus older proportion
+and within-trial interactions. Propose a valid individual-level
+analysis.</li>
+<li><strong>Overlap.</strong> Use the lab and CSV to compare specific
+model age-60 Combination-minus-ACE SE and interval across data
+scenarios, and count designs whose range includes 60. Explain why
+connectivity is insufficient.</li>
+<li><strong>Interpretation.</strong> Write a 150–200 word report on this
+interaction analysis, mentioning conditional rankings, heterogeneity,
+support, uncertainty and ecological bias. Avoid any clinical
+recommendation.</li>
+</ol>
+<h2 id="chapter-summary">Chapter summary</h2>
+<p>Network meta-regression models relative effects as functions of
+measured modifiers, maintaining coherence at common target covariate
+values. Different interaction restrictions answer different questions.
+Generalized least squares uses correlated nonredundant study contrasts
+and yields covariance for adjusted comparisons, interaction tests and
+rankings. Interactions may be weakly identified despite a connected
+network if important designs have little covariate overlap. Scientific
+judgment, model diagnostics, residual heterogeneity and uncertainty are
+essential. Study-level interactions are not individual-level
+interactions; approaches distinguishing within-trial from across-trial
+information are needed. Chapter 16 turns to small-study effects,
+reporting bias and sensitivity analysis.</p>
+<h2 id="references">References</h2>
+<ul>
+<li>Dias, S., Sutton, A. J., Welton, N. J., &amp; Ades, A. E. (2013).
+Evidence synthesis for decision making 3: Heterogeneity—subgroups,
+meta-regression, bias, and bias-adjustment. <em>Medical Decision Making,
+33</em>(5), 618–640. <a href="https://doi.org/10.1177/0272989X13485157"
+class="uri">https://doi.org/10.1177/0272989X13485157</a></li>
+<li>Fisher, D. J., Carpenter, J. R., Morris, T. P., Freeman, S. C.,
+&amp; Tierney, J. F. (2017). Meta-analytical methods to identify who
+benefits most from treatments: daft, deluded, or deft approach? <em>BMJ,
+356</em>, j573. <a href="https://doi.org/10.1136/bmj.j573"
+class="uri">https://doi.org/10.1136/bmj.j573</a></li>
+<li>Jansen, J. P., &amp; Naci, H. (2013). Is network meta-analysis as
+valid as standard pairwise meta-analysis? It all depends on the
+distribution of effect modifiers. <em>BMC Medicine, 11</em>, 159. <a
+href="https://doi.org/10.1186/1741-7015-11-159"
+class="uri">https://doi.org/10.1186/1741-7015-11-159</a></li>
+<li>Cochrane. <em>Cochrane Handbook for Systematic Reviews of
+Interventions</em>, chapters 10 (Analysing data and undertaking
+meta-analyses) and 11 (Undertaking network meta-analyses). <a
+href="https://www.cochrane.org/authors/handbooks-and-manuals/handbook/current/chapter-10"
+class="uri">https://www.cochrane.org/authors/handbooks-and-manuals/handbook/current/chapter-10</a>;
+<a
+href="https://www.cochrane.org/authors/handbooks-and-manuals/handbook/current/chapter-11"
+class="uri">https://www.cochrane.org/authors/handbooks-and-manuals/handbook/current/chapter-11</a>.</li>
+</ul>
+<div class="page-nav"><a href="chapter-14.html">← Previous</a><a href="chapter-16.html">Next →</a></div><footer>Abraham Ayebo · Meta-Analysis Made Practical, Volume IV · Reader review edition</footer></main></body></html>

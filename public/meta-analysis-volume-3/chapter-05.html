@@ -1,0 +1,464 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Credible Intervals, Prediction and Bayesian Decision-Making | Meta-Analysis Made Practical</title><link rel="stylesheet" href="book.css"></head><body><a class="skip" href="#content">Skip to content</a><aside><a class="brand" href="index.html">Meta-Analysis Made Practical<span>Volume III · Bayesian Meta-Analysis</span></a><nav aria-label="Book contents"><section><h2>Start</h2><a href="index.html">Preface</a></section><section><h2>Foundations of Bayesian Statistics</h2><a href="part-1.html">Part introduction</a><a href="chapter-01.html">1. Introduction to Bayesian Thinking</a><a href="chapter-02.html">2. Probability, Conditional Probability and Bayes&#x27; Theorem</a><a href="chapter-03.html">3. Prior, Likelihood and Posterior Distributions</a><a href="chapter-04.html">4. Conjugate Priors and Analytical Bayesian Inference</a><a href="chapter-05.html" aria-current="page">5. Credible Intervals, Prediction and Bayesian Decision-Making</a></section><section><h2>Bayesian Meta-Analysis Models</h2><a href="part-2.html">Part introduction</a><a href="chapter-06.html">6. Bayesian Common-Effect Meta-Analysis</a><a href="chapter-07.html">7. Bayesian Random-Effects Meta-Analysis</a><a href="chapter-08.html">8. Hierarchical Models and Partial Pooling</a><a href="chapter-09.html">9. Prior Distributions for Between-Study Heterogeneity</a><a href="chapter-10.html">10. Bayesian Prediction and Generalizability</a></section><section><h2>Bayesian Computation</h2><a href="part-3.html">Part introduction</a><a href="chapter-11.html">11. Numerical Integration and Monte Carlo Methods</a><a href="chapter-12.html">12. Markov Chain Monte Carlo</a><a href="chapter-13.html">13. Gibbs Sampling, Metropolis–Hastings and Hamiltonian Monte Carlo</a><a href="chapter-14.html">14. Convergence Diagnostics and Effective Sample Size</a></section><section><h2>Model Evaluation and Advanced Methods</h2><a href="part-4.html">Part introduction</a><a href="chapter-15.html">15. Prior and Posterior Predictive Checks</a><a href="chapter-16.html">16. Bayesian Model Comparison and Bayes Factors</a><a href="chapter-17.html">17. Prior Sensitivity and Robust Bayesian Inference</a><a href="chapter-18.html">18. Bayesian Meta-Regression and Dependent Effects</a></section><section><h2>Software and Research Applications</h2><a href="part-5.html">Part introduction</a><a href="chapter-19.html">19. Bayesian Meta-Analysis Using R and bayesmeta</a><a href="chapter-20.html">20. Bayesian Hierarchical Modeling Using brms and Stan</a><a href="chapter-21.html">21. Bayesian Meta-Analysis Using JASP</a><a href="chapter-22.html">22. Integrated Research Applications and Reproducible Reporting</a></section><section><h2>Resources</h2><a href="appendix-a.html">Probability Distributions for Bayesian Analysis</a><a href="appendix-b.html">Mathematical Foundations and Matrix Algebra</a><a href="appendix-c.html">Numerical Integration and Computational Algorithms</a><a href="appendix-d.html">Practical Guide to Bayesian Prior Selection</a><a href="appendix-e.html">Bayesian Meta-Analysis with R</a><a href="appendix-f.html">Stan Programming for Bayesian Meta-Analysis</a><a href="appendix-g.html">Bayesian Meta-Analysis with JASP</a><a href="appendix-h.html">Companion Datasets and Research Projects</a><a href="laboratories.html">Interactive laboratory gallery</a><a href="glossary.html">Glossary</a><a href="subject-index.html">Subject index</a><a href="chapter-reading.html">Chapter reading guide</a><a href="references.html">References</a></section></nav></aside><main id="content"><h1
+id="credible-intervals-prediction-and-bayesian-decision-making">Credible
+Intervals, Prediction and Bayesian Decision-Making</h1>
+<h2 id="motivating-question">Motivating question</h2>
+<p>A treatment may have a high posterior probability of reducing blood
+pressure, yet a low probability of reducing it enough to matter
+clinically. Should researchers recommend the treatment? The answer
+depends on the target of inference, uncertainty, clinical thresholds and
+the consequences of decisions. All examples in this chapter are
+synthetic and are not clinical recommendations.</p>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Distinguish credible and confidence intervals; calculate equal-tailed
+and highest-density intervals; derive predictive distributions; quantify
+meaningful benefit; and choose actions using expected loss.</p>
+<h2 id="posterior-summaries-and-credible-intervals">5.1 Posterior
+summaries and credible intervals</h2>
+<p>A posterior distribution describes uncertainty about a parameter
+conditional on the data and model. Its mean minimizes posterior expected
+squared error, its median minimizes expected absolute error, and its
+mode maximizes density (on the chosen parameter scale). These summaries
+need not coincide.</p>
+<p>For a continuous posterior with cumulative distribution function
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math>,
+a central
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>α</mi><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(1-\alpha)</annotation></semantics></math>
+credible interval is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">[</mo><msup><mi>F</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>α</mi><mi>/</mi><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><msup><mi>F</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>α</mi><mi>/</mi><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">[F^{-1}(\alpha/2),F^{-1}(1-\alpha/2)].</annotation></semantics></math></p>
+<p>Under the assumed model and prior, the posterior probability that the
+parameter lies inside this interval is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mi>α</mi></mrow><annotation encoding="application/x-tex">1-\alpha</annotation></semantics></math>.
+In contrast, a frequentist confidence procedure has a repeated-sampling
+coverage property; it does not assign a probability to a fixed parameter
+after observing data. Bayesian credible intervals need not have nominal
+frequentist coverage at every fixed parameter value.</p>
+<p>For the normal posterior from Chapter 1,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>θ</mi><mo>∣</mo><mi>y</mi><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>2.56</mn><mo>,</mo><mn>1.44</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\theta\mid y\sim N(-2.56,1.44)</annotation></semantics></math>,
+the central 95% interval is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>2.56</mn><mo>±</mo><mn>1.96</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>1.2</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">-2.56\pm1.96(1.2)</annotation></semantics></math>,
+or approximately
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>4.912</mn><mo>,</mo><mi>−</mi><mn>0.208</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(-4.912,-0.208)</annotation></semantics></math>.
+Here the second normal parameter is variance.</p>
+<h2 id="highest-posterior-density-regions">5.2 Highest posterior density
+regions</h2>
+<p>A highest posterior density (HPD) region is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">{</mo><mi>θ</mi><mo>:</mo><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo>∣</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>≥</mo><mi>c</mi><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\{\theta:p(\theta\mid y)\ge c\}</annotation></semantics></math>,
+where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>
+is chosen to give the desired posterior mass. For a continuous unimodal
+density with a unique threshold, this is a shortest interval on the
+specified scale. For multimodal densities the region may be
+disconnected. For a symmetric normal posterior it coincides with the
+equal-tailed interval.</p>
+<p>For the Chapter 4 posterior
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>∣</mo><mi>x</mi><mo>∼</mo><mo>Beta</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>20</mn><mo>,</mo><mn>4</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">p\mid x\sim\operatorname{Beta}(20,4)</annotation></semantics></math>,
+the central interval uses beta quantiles. The shortest interval can be
+found by minimizing
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>F</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo>+</mo><mn>.95</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><msup><mi>F</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">F^{-1}(q+.95)-F^{-1}(q)</annotation></semantics></math>
+over
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>≤</mo><mi>q</mi><mo>≤</mo><mn>.05</mn></mrow><annotation encoding="application/x-tex">0\le q\le .05</annotation></semantics></math>.
+At an interior optimum the endpoint densities are equal, as follows by
+differentiating the width and using
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>F</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mo stretchy="true" form="postfix">)</mo></mrow><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>1</mn><mi>/</mi><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>F</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">(F^{-1})&#39;(q)=1/f(F^{-1}(q))</annotation></semantics></math>.</p>
+<figure>
+<img src="credible-intervals.png" style="width:95.0%"
+alt="Equal-tailed and highest-density intervals for the same skewed posterior." />
+<figcaption aria-hidden="true">Equal-tailed and highest-density
+intervals for the same skewed posterior.</figcaption>
+</figure>
+<p>Equal-tailed intervals transform naturally under strictly monotone
+transformations (with endpoints reversed for decreasing
+transformations). HPD regions generally do not, because the density
+changes by a Jacobian. Always state the scale and interval method.</p>
+<h2 id="posterior-prediction">5.3 Posterior prediction</h2>
+<p>Prediction integrates uncertainty about parameters rather than
+substituting a point estimate:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mo>*</mo></msub><mo>∣</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mo>∫</mo><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mo>*</mo></msub><mo>∣</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo>∣</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mspace width="0.167em"></mspace><mi>d</mi><mi>θ</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">p(y_*\mid y)=\int p(y_*\mid\theta)p(\theta\mid y)\,d\theta.</annotation></semantics></math></p>
+<p>This expression assumes the future observation is conditionally
+independent of the observed data given the parameter. If
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>θ</mi><mo>∣</mo><mi>y</mi><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>m</mi><mo>,</mo><msup><mi>s</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\theta\mid y\sim N(m,s^2)</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Y</mi><mo>*</mo></msub><mo>∣</mo><mi>θ</mi><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo>,</mo><msub><mi>v</mi><mo>*</mo></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">Y_*\mid\theta\sim N(\theta,v_*)</annotation></semantics></math>,
+then the law of total variance gives</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>Y</mi><mo>*</mo></msub><mo>∣</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mi>v</mi><mo>*</mo></msub><mo>+</mo><msup><mi>s</mi><mn>2</mn></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">\operatorname{Var}(Y_*\mid y)=v_*+s^2.</annotation></semantics></math></p>
+<p>Since the independent normal components add,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Y</mi><mo>*</mo></msub><mo>∣</mo><mi>y</mi><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>m</mi><mo>,</mo><msup><mi>s</mi><mn>2</mn></msup><mo>+</mo><msub><mi>v</mi><mo>*</mo></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">Y_*\mid y\sim N(m,s^2+v_*)</annotation></semantics></math>.
+For
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>=</mo><mi>−</mi><mn>2.56</mn></mrow><annotation encoding="application/x-tex">m=-2.56</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>1.2</mn></mrow><annotation encoding="application/x-tex">s=1.2</annotation></semantics></math>
+and future sampling SE 2, the predictive SD is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mn>5.44</mn></msqrt><mo>=</mo><mn>2.3324</mn></mrow><annotation encoding="application/x-tex">\sqrt{5.44}=2.3324</annotation></semantics></math>
+and the central 95% predictive interval is approximately
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>7.131</mn><mo>,</mo><mn>2.011</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(-7.131,2.011)</annotation></semantics></math>.</p>
+<p>In a random-effects model with known heterogeneity SD
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>,
+the future true effect has distribution
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>m</mi><mo>,</mo><msup><mi>s</mi><mn>2</mn></msup><mo>+</mo><msup><mi>τ</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">N(m,s^2+\tau^2)</annotation></semantics></math>
+and a future observed effect has distribution
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>m</mi><mo>,</mo><msup><mi>s</mi><mn>2</mn></msup><mo>+</mo><msup><mi>τ</mi><mn>2</mn></msup><mo>+</mo><msub><mi>v</mi><mo>*</mo></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">N(m,s^2+\tau^2+v_*)</annotation></semantics></math>.
+This assumes exchangeable studies and a normal posterior for the overall
+mean conditional on known heterogeneity. When
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>
+is unknown, integrate over its joint posterior with the mean; plugging
+in its posterior mean is not generally equivalent.</p>
+<figure>
+<img src="prediction-targets.png" style="width:95.0%"
+alt="Three distinct uncertainty targets with illustrative known heterogeneity SD 2 and future sampling SE 2." />
+<figcaption aria-hidden="true">Three distinct uncertainty targets with
+illustrative known heterogeneity SD 2 and future sampling SE
+2.</figcaption>
+</figure>
+<h2 id="meaningful-effects-and-practical-equivalence">5.4 Meaningful
+effects and practical equivalence</h2>
+<p>For blood pressure, negative differences favor treatment. Let a
+meaningful reduction be at least 3 mmHg. Then the posterior probability
+of meaningful benefit is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo>≤</mo><mi>−</mi><mn>3</mn><mo>∣</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>Φ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mrow><mi>−</mi><mn>3</mn><mo>−</mo><mi>m</mi></mrow><mi>s</mi></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">P(\theta\le -3\mid y)=\Phi\left(\frac{-3-m}{s}\right).</annotation></semantics></math></p>
+<p>For the Chapter 1 posterior, this is approximately 0.357. The
+probability of any reduction is approximately 0.984. A region of
+practical equivalence (ROPE), for example
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><mi>−</mi><mn>1</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[-1,1]</annotation></semantics></math>,
+has probability
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mi>F</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">F(1)-F(-1)</annotation></semantics></math>.
+A ROPE is a scientific choice, not a universal statistical convention.
+Report thresholds before inspecting the results when possible.</p>
+<p>For a log risk ratio
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>η</mi><annotation encoding="application/x-tex">\eta</annotation></semantics></math>,
+a risk ratio below 0.8 corresponds to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>η</mi><mo>&lt;</mo><mo>log</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.8</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\eta&lt;\log(0.8)</annotation></semantics></math>.
+Transform posterior draws or quantiles to report risk ratios. In
+particular,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mrow><mo stretchy="true" form="prefix">[</mo><mo>exp</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>η</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">E[\exp(\eta)]</annotation></semantics></math>
+is not generally
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>exp</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>E</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>η</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\exp(E[\eta])</annotation></semantics></math>.</p>
+<h2 id="bayesian-decision-theory">5.5 Bayesian decision theory</h2>
+<p>Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math>
+denote meaningful benefit and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>B</mi><mo>∣</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">q=P(B\mid y)</annotation></semantics></math>.
+Consider two actions, adopt and do not adopt. For this simplified
+teaching model, assign loss
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>C</mi><mi>A</mi></msub><annotation encoding="application/x-tex">C_A</annotation></semantics></math>
+to adopting without meaningful benefit and loss
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>C</mi><mi>M</mi></msub><annotation encoding="application/x-tex">C_M</annotation></semantics></math>
+to missing meaningful benefit. Correct decisions have zero loss.
+Then</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mrow><mo stretchy="true" form="prefix">(</mo><mtext mathvariant="normal">adopt</mtext><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mi>C</mi><mi>A</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mi>R</mi><mrow><mo stretchy="true" form="prefix">(</mo><mtext mathvariant="normal">do not adopt</mtext><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mi>C</mi><mi>M</mi></msub><mi>q</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">R(\text{adopt})=C_A(1-q),\qquad R(\text{do not adopt})=C_M q.</annotation></semantics></math></p>
+<p>Adoption minimizes posterior expected loss when</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>&gt;</mo><mfrac><msub><mi>C</mi><mi>A</mi></msub><mrow><msub><mi>C</mi><mi>A</mi></msub><mo>+</mo><msub><mi>C</mi><mi>M</mi></msub></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">q&gt;\frac{C_A}{C_A+C_M}.</annotation></semantics></math></p>
+<p>At equality both actions have the same expected loss. With
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mi>A</mi></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">C_A=1</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mi>M</mi></msub><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">C_M=3</annotation></semantics></math>,
+the threshold is 0.25; with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mi>A</mi></msub><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">C_A=3</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mi>M</mi></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">C_M=1</annotation></semantics></math>,
+it is 0.75. For
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>≈</mo><mn>.357</mn></mrow><annotation encoding="application/x-tex">q\approx .357</annotation></semantics></math>,
+the optimal actions differ. This does not imply that either set of
+losses is appropriate in actual practice. Real decisions may include
+adverse effects, costs, patient preferences, equity and uncertainty
+about implementation.</p>
+<p>A continuous loss function can avoid dichotomizing the effect. For
+example, if net benefit is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mi>b</mi><mi>θ</mi><mo>−</mo><mi>c</mi></mrow><annotation encoding="application/x-tex">-b\theta-c</annotation></semantics></math>
+for adoption, with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">b&gt;0</annotation></semantics></math>
+and cost
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>,
+and zero for non-adoption, the expected net benefit is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mi>b</mi><mi>m</mi><mo>−</mo><mi>c</mi></mrow><annotation encoding="application/x-tex">-bm-c</annotation></semantics></math>.
+This rule depends on the posterior mean because the utility is linear;
+nonlinear utility generally requires integration over the full
+posterior.</p>
+<h2 id="education-research-example">5.6 Education research example</h2>
+<p>Suppose a standardized learning effect has posterior
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.30</mn><mo>,</mo><msup><mn>0.15</mn><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">N(0.30,0.15^2)</annotation></semantics></math>.
+The central 95% credible interval is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.006</mn><mo>,</mo><mn>0.594</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0.006,0.594)</annotation></semantics></math>,
+but the probability of exceeding a prespecified meaningful effect of
+0.20 is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Φ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.10</mn><mi>/</mi><mn>0.15</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>≈</mo><mn>0.748</mn></mrow><annotation encoding="application/x-tex">\Phi(0.10/0.15)\approx0.748</annotation></semantics></math>.
+If a future true effect varies with known heterogeneity SD 0.25, its
+predictive SD is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mrow><msup><mn>0.15</mn><mn>2</mn></msup><mo>+</mo><msup><mn>0.25</mn><mn>2</mn></msup></mrow></msqrt><mo>=</mo><mn>0.2915</mn></mrow><annotation encoding="application/x-tex">\sqrt{0.15^2+0.25^2}=0.2915</annotation></semantics></math>.
+Its probability of exceeding 0.20 is approximately 0.634. The average
+effect and the effect in a future classroom answer different
+questions.</p>
+<h2 id="implementation-in-r">5.7 Implementation in R</h2>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>m <span class="ot">&lt;-</span> <span class="sc">-</span><span class="fl">2.56</span>; s <span class="ot">&lt;-</span> <span class="fl">1.2</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">qnorm</span>(<span class="fu">c</span>(.<span class="dv">025</span>,.<span class="dv">975</span>), m, s)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">pnorm</span>(<span class="sc">-</span><span class="dv">3</span>, m, s)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">pnorm</span>(<span class="dv">1</span>,m,s)<span class="sc">-</span><span class="fu">pnorm</span>(<span class="sc">-</span><span class="dv">1</span>,m,s)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">qnorm</span>(<span class="fu">c</span>(.<span class="dv">025</span>,.<span class="dv">975</span>), m, <span class="fu">sqrt</span>(s<span class="sc">^</span><span class="dv">2</span><span class="sc">+</span><span class="dv">4</span>))</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="fu">qbeta</span>(<span class="fu">c</span>(.<span class="dv">025</span>,.<span class="dv">975</span>),<span class="dv">20</span>,<span class="dv">4</span>)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>f <span class="ot">&lt;-</span> <span class="cf">function</span>(q) <span class="fu">qbeta</span>(q<span class="fl">+.95</span>,<span class="dv">20</span>,<span class="dv">4</span>)<span class="sc">-</span><span class="fu">qbeta</span>(q,<span class="dv">20</span>,<span class="dv">4</span>)</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>a <span class="ot">&lt;-</span> <span class="fu">optimize</span>(f,<span class="fu">c</span>(<span class="dv">0</span>,.<span class="dv">05</span>))<span class="sc">$</span>minimum</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="fu">qbeta</span>(<span class="fu">c</span>(a,a<span class="fl">+.95</span>),<span class="dv">20</span>,<span class="dv">4</span>)</span></code></pre></div>
+<p>See <a href="chapter-05.R">chapter-05.R</a> for the full reproducible
+example. In JASP, inspect the Bayesian analysis output for the interval
+definition and parameter scale. Do not assume that a reported credible
+interval is HPD or that prediction is available in every module. Use the
+R benchmark for custom posterior probabilities and predictive intervals;
+exact JASP menus depend on version.</p>
+<h2 id="interactive-laboratory">5.8 Interactive laboratory</h2>
+<p>Open the <a href="decision-lab.html">decision and prediction
+laboratory</a>. Change posterior mean, SD, heterogeneity, future
+sampling error and decision losses. Compare the probability of
+meaningful benefit for the overall mean with that for a future true
+effect. Identify when the action changes even though the posterior is
+unchanged.</p>
+<h2 id="common-mistakes">Common mistakes</h2>
+<p>Confusing a credible interval with a confidence interval; treating
+the posterior of the mean as a prediction interval; ignoring
+heterogeneity uncertainty; choosing a clinical threshold after seeing
+results; equating a high probability of any benefit with meaningful
+benefit; and treating a decision rule as a universal clinical
+recommendation.</p>
+<h2 id="exercises">Exercises</h2>
+<ol type="1">
+<li>Calculate the 90% central interval for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>2.56</mn><mo>,</mo><mn>1.44</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">N(-2.56,1.44)</annotation></semantics></math>.</li>
+<li>Calculate the probability of any reduction and of a reduction of at
+least 3 mmHg.</li>
+<li>Find the posterior probability of practical equivalence in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><mi>−</mi><mn>1</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[-1,1]</annotation></semantics></math>.</li>
+<li>Compute the central 95% interval for Beta(20,4).</li>
+<li>Find its shortest 95% interval numerically and compare widths.</li>
+<li>Derive the predictive variance when future sampling variance is
+4.</li>
+<li>Add known heterogeneity variance 4 and calculate both future true
+and observed intervals.</li>
+<li>For
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>.357</mn></mrow><annotation encoding="application/x-tex">q=.357</annotation></semantics></math>,
+compare expected losses for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>C</mi><mi>A</mi></msub><mo>,</mo><msub><mi>C</mi><mi>M</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>3</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">(C_A,C_M)=(1,3)</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>3</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(3,1)</annotation></semantics></math>.</li>
+<li>For the education example, calculate the probability of exceeding
+0.2 for the overall mean and future true effect.</li>
+<li>Explain why an HPD interval for a log risk ratio may not transform
+to an HPD interval for a risk ratio.</li>
+<li>With linear net benefit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>2</mn><mi>θ</mi><mo>−</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">-2\theta-4</annotation></semantics></math>,
+compute expected net benefit for the clinical posterior.</li>
+<li>Explain how unknown heterogeneity changes the predictive
+calculation.</li>
+</ol>
+<h2
+id="extended-workshop-practical-equivalence-and-decision-thresholds">Extended
+workshop: practical equivalence and decision thresholds</h2>
+<p>Consider a synthetic posterior
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>θ</mi><mo>∣</mo><mi>y</mi><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>2</mn><mo>,</mo><msup><mn>1.5</mn><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\theta\mid y\sim N(-2,1.5^2)</annotation></semantics></math>,
+where negative effects are beneficial. Define a meaningful benefit as a
+reduction of at least 3 and practical equivalence as an effect between
+-1 and 1. The probability of meaningful benefit is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Φ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>3</mn><mo>+</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>1.5</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0.2525</mn></mrow><annotation encoding="application/x-tex">\Phi((-3+2)/1.5)=0.2525</annotation></semantics></math>.
+The probability of equivalence is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Φ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mi>Φ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mi>/</mi><mn>3</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0.2297</mn></mrow><annotation encoding="application/x-tex">\Phi(2)-\Phi(2/3)=0.2297</annotation></semantics></math>.
+These events do not exhaust all possibilities.</p>
+<p>Suppose acting when meaningful benefit is absent incurs loss 1, and
+failing to act when meaningful benefit exists incurs loss 4. With q the
+probability of meaningful benefit, expected losses are
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mi>q</mi></mrow><annotation encoding="application/x-tex">1-q</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mi>q</mi></mrow><annotation encoding="application/x-tex">4q</annotation></semantics></math>.
+Acting minimizes expected loss when
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>&gt;</mo><mn>1</mn><mi>/</mi><mn>5</mn></mrow><annotation encoding="application/x-tex">q&gt;1/5</annotation></semantics></math>.
+Under these hypothetical losses the action is preferred, even though the
+probability of meaningful benefit is below one half. Real clinical
+decisions require more complete utilities, harms and stakeholder
+input.</p>
+<figure>
+<img src="foundation-loss.png"
+alt="Expected losses intersect at the decision threshold." />
+<figcaption aria-hidden="true">Expected losses intersect at the decision
+threshold.</figcaption>
+</figure>
+<h3 id="guided-practice">Guided practice</h3>
+<ol type="1">
+<li>Recalculate the decision threshold when false-action loss is 3 and
+missed-benefit loss is 2.</li>
+<li>Find the posterior probability of any benefit under the example
+posterior.</li>
+<li>Explain why a decision can change without any change in the
+posterior distribution.</li>
+</ol>
+<h2
+id="research-workshop-ii-posterior-probabilities-and-asymmetric-decisions">Research
+workshop II: posterior probabilities and asymmetric decisions</h2>
+<p>Suppose the clinical posterior for a treatment effect is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>2.56</mn><mo>,</mo><msup><mn>1.2</mn><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">N(-2.56,1.2^2)</annotation></semantics></math>,
+with negative values indicating benefit. Define meaningful benefit as an
+effect of -3 mmHg or less. Its posterior probability is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mi>Φ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>3</mn><mo>+</mo><mn>2.56</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>1.2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>≈</mo><mn>0.357</mn></mrow><annotation encoding="application/x-tex">q=\Phi((-3+2.56)/1.2)\approx0.357</annotation></semantics></math>.
+The probability of any benefit is much larger, approximately 0.984.
+These are distinct scientific questions.</p>
+<p>If acting without meaningful benefit incurs loss
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>L</mi><mi>A</mi></msub><annotation encoding="application/x-tex">L_A</annotation></semantics></math>
+and missing meaningful benefit incurs loss
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>L</mi><mi>M</mi></msub><annotation encoding="application/x-tex">L_M</annotation></semantics></math>,
+the expected losses are
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow><msub><mi>L</mi><mi>A</mi></msub></mrow><annotation encoding="application/x-tex">(1-q)L_A</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><msub><mi>L</mi><mi>M</mi></msub></mrow><annotation encoding="application/x-tex">qL_M</annotation></semantics></math>.
+Acting minimizes expected loss if
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>&gt;</mo><msub><mi>L</mi><mi>A</mi></msub><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>L</mi><mi>A</mi></msub><mo>+</mo><msub><mi>L</mi><mi>M</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">q&gt;L_A/(L_A+L_M)</annotation></semantics></math>.
+For
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>L</mi><mi>A</mi></msub><mo>=</mo><mn>1</mn><mo>,</mo><msub><mi>L</mi><mi>M</mi></msub><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">L_A=1,L_M=4</annotation></semantics></math>,
+the threshold is 0.2. For equal losses it is 0.5. The same posterior can
+therefore imply different decisions under different defensible loss
+functions.</p>
+<figure>
+<img src="second-decision.png"
+alt="Expected loss as a function of the probability of meaningful benefit." />
+<figcaption aria-hidden="true">Expected loss as a function of the
+probability of meaningful benefit.</figcaption>
+</figure>
+<h3 id="practical-equivalence-and-reporting">Practical equivalence and
+reporting</h3>
+<p>For a practical equivalence interval from -1 to +1 mmHg, compute
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>1</mn><mo>&lt;</mo><mi>θ</mi><mo>&lt;</mo><mn>1</mn><mo>∣</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>Φ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mn>2.56</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>1.2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mi>Φ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>1</mn><mo>+</mo><mn>2.56</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>1.2</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">P(-1&lt;\theta&lt;1\mid y)=\Phi((1+2.56)/1.2)-\Phi((-1+2.56)/1.2)</annotation></semantics></math>.
+Report the probability alongside the posterior interval and the
+scientific rationale for the equivalence bounds. A small probability of
+equivalence does not itself prove clinically meaningful benefit: effects
+in the harmful direction may also lie outside the equivalence
+region.</p>
+<h3 id="practice">Practice</h3>
+<ol type="1">
+<li>Compute the probability of practical equivalence.</li>
+<li>Determine the optimal action for losses 2 and 3.</li>
+<li>Explain why a decision for a future population may require a
+predictive rather than overall-effect probability.</li>
+</ol>
+<h2
+id="extended-lesson-expected-utility-and-the-value-of-information">Extended
+lesson: expected utility and the value of information</h2>
+<p>Suppose a decision maker can act or wait. The probability of
+meaningful benefit is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>.
+Acting when benefit is absent costs 2 units; waiting when benefit is
+present costs 3 units. Correct decisions have zero loss. The current
+minimum expected loss is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mo>min</mo><mo stretchy="false" form="prefix">{</mo><mn>2</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mn>3</mn><mi>q</mi><mo stretchy="false" form="postfix">}</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">R(q)=\min\{2(1-q),3q\}.</annotation></semantics></math></p>
+<p>Perfect information about whether meaningful benefit exists would
+reduce this loss to zero. Thus the expected value of perfect information
+is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">R(q)</annotation></semantics></math>
+in these units. At
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>0.357</mn></mrow><annotation encoding="application/x-tex">q=0.357</annotation></semantics></math>,
+waiting has loss 1.071 and acting has loss 1.286; the value of perfect
+information is 1.071. This is an upper bound on the value of a real
+study, not a prediction of its actual value.</p>
+<figure>
+<img src="extended-utility.png"
+alt="Minimum expected loss and value of perfect information." />
+<figcaption aria-hidden="true">Minimum expected loss and value of
+perfect information.</figcaption>
+</figure>
+<p>For a future study with data
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>Y</mi><mo>*</mo></msup><annotation encoding="application/x-tex">Y^*</annotation></semantics></math>,
+the expected value of sample information is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mi>E</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>R</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>Y</mi><mo>*</mo></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow><mo>∣</mo><mi>y</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">R(q)-E[R(q(Y^*))\mid y]</annotation></semantics></math>,
+where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>Y</mi><mo>*</mo></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">q(Y^*)</annotation></semantics></math>
+is the updated probability of meaningful benefit. A study is worthwhile
+in this simplified framework if this value exceeds its cost, expressed
+in the same loss units. The predictive distribution must account for the
+design and relevant uncertainty. If the decision concerns a new setting
+rather than the population average, the state defining benefit must also
+change.</p>
+<h3 id="research-checkpoint">Research checkpoint</h3>
+<ol type="1">
+<li>Derive the action threshold.</li>
+<li>Compute the value of perfect information at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>0.8</mn></mrow><annotation encoding="application/x-tex">q=0.8</annotation></semantics></math>.</li>
+<li>Explain why a precise estimate can have little decision value if it
+is far from the action threshold.</li>
+</ol>
+<h2 id="teaching-module-expected-value-of-sample-information">Teaching
+module: expected value of sample information</h2>
+<p>A decision maker considers adopting an intervention if its true
+effect is negative. Let the current posterior be
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>θ</mi><mo>∣</mo><mi>y</mi><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\theta\mid y\sim N(0,1)</annotation></semantics></math>
+and let a future independent study estimate
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Z</mi><mo>∣</mo><mi>θ</mi><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo>,</mo><mi>u</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">Z\mid\theta\sim N(\theta,u)</annotation></semantics></math>.
+Incorrect decisions each cost one unit; correct decisions cost zero.
+These symmetric losses are chosen to make the derivation
+transparent.</p>
+<h3 id="updating-after-a-future-study">Updating after a future
+study</h3>
+<p>The predictive distribution is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Z</mi><mo>∣</mo><mi>y</mi><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo>+</mo><mi>u</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">Z\mid y\sim N(0,1+u)</annotation></semantics></math>.
+The updated posterior has mean
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Z</mi><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>u</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">Z/(1+u)</annotation></semantics></math>
+and variance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>u</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">u/(1+u)</annotation></semantics></math>.
+The optimal action is therefore determined by the sign of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Z</mi><annotation encoding="application/x-tex">Z</annotation></semantics></math>.
+Before collecting data, either action has expected loss 0.5.</p>
+<h3 id="deriving-the-expected-improvement">Deriving the expected
+improvement</h3>
+<p>The correlation between
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Z</mi><annotation encoding="application/x-tex">Z</annotation></semantics></math>
+is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>1</mn><mi>/</mi><msqrt><mrow><mn>1</mn><mo>+</mo><mi>u</mi></mrow></msqrt></mrow><annotation encoding="application/x-tex">r=1/\sqrt{1+u}</annotation></semantics></math>.
+For a centered bivariate normal pair, the probability of opposite signs
+is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>2</mn><mo>−</mo><mo>arcsin</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mi>π</mi></mrow><annotation encoding="application/x-tex">1/2-\arcsin(r)/\pi</annotation></semantics></math>.
+This follows from the angular symmetry of two independent standard
+normals after expressing the correlated pair as linear combinations.
+Consequently,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mi>V</mi><mi>S</mi><mi>I</mi><mo>=</mo><mfrac><mrow><mo>arcsin</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mi>/</mi><msqrt><mrow><mn>1</mn><mo>+</mo><mi>u</mi></mrow></msqrt><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mi>π</mi></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">EVSI=\frac{\arcsin(1/\sqrt{1+u})}{\pi}.</annotation></semantics></math></p>
+<p>For
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">u=1</annotation></semantics></math>,
+EVSI is 0.25 loss units. For
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">u=3</annotation></semantics></math>,
+it is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>6</mn></mrow><annotation encoding="application/x-tex">1/6</annotation></semantics></math>.
+As
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math>
+tends to zero, EVSI approaches the perfect-information value of 0.5. As
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math>
+grows, EVSI approaches zero.</p>
+<figure>
+<img src="teaching-05.png"
+alt="Expected value of sample information as future study precision changes." />
+<figcaption aria-hidden="true">Expected value of sample information as
+future study precision changes.</figcaption>
+</figure>
+<h3 id="research-design-interpretation">Research design
+interpretation</h3>
+<p>If the cost of a study with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">u=1</annotation></semantics></math>
+is 0.2 loss units, its expected net value is 0.05 under the stated
+assumptions. This is not a universal sample-size rule: actual costs,
+decision horizons, asymmetric losses and the possibility of
+heterogeneous effects must be modeled. The state of interest may be
+benefit in a future setting rather than the population mean.</p>
+<h3 id="guided-exercises">Guided exercises</h3>
+<ol type="1">
+<li>Calculate EVSI for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><mn>0.25</mn></mrow><annotation encoding="application/x-tex">u=0.25</annotation></semantics></math>.</li>
+<li>Compare study designs with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">u=1</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">u=3</annotation></semantics></math>
+if costs are 0.2 and 0.05 respectively.</li>
+<li>Explain why the expected value of perfect information is an upper
+bound on EVSI.</li>
+</ol>
+<h2 id="suggested-readings">Suggested readings</h2>
+<p>Gelman et al., <em>Bayesian Data Analysis</em>, third edition (2013).
+Kruschke, <em>Doing Bayesian Data Analysis</em>, second edition (2015).
+Berger, <em>Statistical Decision Theory and Bayesian Analysis</em>,
+second edition (1985). Bibliographic details remain subject to final
+verification.</p>
+<p><a href="foundation-decision-lab.html">Open the extended decision
+workshop</a>.</p>
+<p><a href="extended-utility-lab.html">Open the expected-loss
+laboratory</a>.</p>
+<div class="page-nav"><a href="chapter-04.html">← Previous</a><a href="part-2.html">Next →</a></div><footer>Abraham Ayebo · Meta-Analysis Made Practical, Volume III · Reader review edition</footer></main></body></html>

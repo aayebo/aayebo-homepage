@@ -1,0 +1,814 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Random-Effects Network Meta-Analysis | Meta-Analysis Made Practical</title><link rel="stylesheet" href="book.css"></head><body><a class="skip" href="#content">Skip to content</a><aside><a class="brand" href="index.html">Meta-Analysis Made Practical<span>Volume IV · Network Meta-Analysis</span></a><nav aria-label="Book contents"><section><h2>Start</h2><a href="index.html">Preface</a><a href="contents.html">Table of contents</a><a href="copyright.html">Publication information</a></section><section><h2>Foundations and Assumptions</h2><a href="part-1.html">Part introduction</a><a href="chapter-01.html">1. Introduction to Network Meta-Analysis</a><a href="chapter-02.html">2. From Pairwise Meta-Analysis to Networks of Evidence</a><a href="chapter-03.html">3. Network Geometry and Graphical Representation</a><a href="chapter-04.html">4. Direct, Indirect and Mixed Treatment Comparisons</a><a href="chapter-05.html">5. Transitivity, Consistency and Exchangeability</a></section><section><h2>Statistical Models</h2><a href="part-2.html">Part introduction</a><a href="chapter-06.html">6. Mathematical Foundations of Network Models</a><a href="chapter-07.html">7. Common-Effect Network Meta-Analysis</a><a href="chapter-08.html" aria-current="page">8. Random-Effects Network Meta-Analysis</a><a href="chapter-09.html">9. Between-Study Heterogeneity and Prediction</a><a href="chapter-10.html">10. Multi-Arm Trials, Correlated Contrasts and Complex Designs</a><a href="chapter-11.html">11. Binary, Continuous and Survival Outcomes</a></section><section><h2>Model Evaluation and Interpretation</h2><a href="part-3.html">Part introduction</a><a href="chapter-12.html">12. Global Assessment of Inconsistency</a><a href="chapter-13.html">13. Local Inconsistency and Node-Splitting</a><a href="chapter-14.html">14. Treatment Ranking and Its Uncertainty</a><a href="chapter-15.html">15. Network Meta-Regression and Effect Modification</a><a href="chapter-16.html">16. Small-Study Effects, Reporting Bias and Sensitivity Analysis</a><a href="chapter-17.html">17. Certainty of Evidence, Clinical Relevance and Decision-Making</a></section><section><h2>Computational Workflows</h2><a href="part-4.html">Part introduction</a><a href="chapter-18.html">18. Frequentist Network Meta-Analysis in R</a><a href="chapter-19.html">19. Bayesian Network Meta-Analysis</a><a href="chapter-20.html">20. Bayesian Computation, Diagnostics and Reproducible Workflows</a></section><section><h2>Applied Research and Reporting</h2><a href="part-5.html">Part introduction</a><a href="chapter-21.html">21. Planning, Reporting and Presenting a Network Meta-Analysis</a><a href="chapter-22.html">22. Integrated Clinical, Educational and Public Health Capstones</a></section><section><h2>Appendices</h2><a href="appendix-a.html">A. Graph Theory and Matrix Algebra</a><a href="appendix-b.html">B. Effect Sizes, Transformations and Covariance</a><a href="appendix-c.html">C. Software Setup and Reproducible Analysis</a><a href="appendix-d.html">D. Data Dictionaries and Extraction Templates</a><a href="appendix-e.html">E. Worked Numerical Reference Tables</a><a href="appendix-f.html">F. Reporting, Appraisal and Reproducibility Checklist</a><a href="appendix-g.html">G. Interactive Laboratory Guide</a><a href="appendix-h.html">H. Supplementary Exercises and Applied Projects</a></section><section><h2>Resources</h2><a href="laboratories.html">Interactive laboratory directory</a><a href="references.html">Consolidated references</a><a href="glossary.html">Glossary</a><a href="subject-index.html">Subject index</a><a href="about-author.html">About the author</a></section></nav></aside><main id="content"><h1 id="random-effects-network-meta-analysis">8. Random-Effects Network
+Meta-Analysis</h1>
+<h2 id="a-motivating-question">A motivating question</h2>
+<p>Eleven trials compare six interventions for reducing systolic blood
+pressure. In Chapter 7 we assumed that the true mean difference for a
+particular treatment pair was constant across eligible studies. But
+study populations may differ in baseline severity, adherence, follow-up
+and implementation. Even after we have defined a common outcome and a
+defensible research question, genuine variation in treatment effects can
+remain.</p>
+<p>Suppose the combination-therapy versus thiazide contrast is estimated
+precisely under a common-effect analysis. Can we confidently predict the
+effect in a new setting? What happens if the observed contrasts differ
+more than their sampling uncertainties suggest? A random-effects network
+meta-analysis explicitly models between-study variation, while retaining
+the consistency structure for the population-average effects.</p>
+<p>All clinical, educational and smoking-cessation datasets in this
+volume are synthetic. Treatment labels are used to illustrate
+statistical reasoning, not to recommend any intervention.</p>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>By the end of this chapter, readers should be able to:</p>
+<ol type="1">
+<li>Distinguish common-effect NMA, random-effects NMA and
+incoherence.</li>
+<li>Construct within-study and between-study covariance matrices for
+multi-arm trials.</li>
+<li>Derive generalized least squares (GLS) estimates under a specified
+heterogeneity variance.</li>
+<li>Explain and calculate multivariate method-of-moments, Paule–Mandel
+(PM) and restricted maximum likelihood (REML) estimates.</li>
+<li>Interpret the mean relative effect, its uncertainty, and a
+prediction interval for a future true effect.</li>
+<li>Compare sensitivity analyses using the supplied R and Python
+implementations and interactive laboratory.</li>
+<li>Identify assumptions that remain unverified even after introducing
+heterogeneity.</li>
+</ol>
+<h2 id="the-estimand-a-distribution-of-true-effects">8.1 The estimand: a
+distribution of true effects</h2>
+<p>Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mrow><mi>j</mi><mi>h</mi></mrow></msub><annotation encoding="application/x-tex">d_{jh}</annotation></semantics></math>
+denote the average true effect of treatment
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>
+relative to treatment
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math>
+across the distribution of relevant settings. With reference A, let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>β</mi><mi>j</mi></msub><mo>=</mo><msub><mi>d</mi><mrow><mi>j</mi><mi>A</mi></mrow></msub></mrow><annotation encoding="application/x-tex">\beta_j=d_{jA}</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>β</mi><mi>A</mi></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\beta_A=0</annotation></semantics></math>.
+The consistency relationship for the average effects is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mrow><mi>j</mi><mi>h</mi></mrow></msub><mo>=</mo><msub><mi>β</mi><mi>j</mi></msub><mo>−</mo><msub><mi>β</mi><mi>h</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">d_{jh}=\beta_j-\beta_h.</annotation></semantics></math></p>
+<p>A common-effect model treats each study’s true contrast as
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mrow><mi>j</mi><mi>h</mi></mrow></msub><annotation encoding="application/x-tex">d_{jh}</annotation></semantics></math>.
+A random-effects model treats the true effect in study
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>
+as
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mrow><mi>j</mi><mi>h</mi></mrow></msub><mo>+</mo><msub><mi>u</mi><mrow><mi>i</mi><mo>,</mo><mi>j</mi><mi>h</mi></mrow></msub></mrow><annotation encoding="application/x-tex">d_{jh}+u_{i,jh}</annotation></semantics></math>,
+where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>u</mi><mrow><mi>i</mi><mo>,</mo><mi>j</mi><mi>h</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">E(u_{i,jh})=0</annotation></semantics></math>.
+The standard deviation of this variation is denoted by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>
+and its variance by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>τ</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\tau^2</annotation></semantics></math>.
+Thus, for mean differences in blood pressure,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>
+is measured in mmHg and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>τ</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\tau^2</annotation></semantics></math>
+in squared mmHg. Neither is the standard deviation of individual blood
+pressure nor the standard error of the pooled effect.</p>
+<p>The distinction is substantive. A common-effect analysis targets the
+shared contrast if the common-effect model holds. A random-effects
+analysis targets the average of a hypothesized population of study
+effects. That population must be justified by the eligibility criteria
+and scientific context. These targets can coincide when heterogeneity is
+zero, but numerical similarity does not validate either model.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Model component</th>
+<th>Interpretation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>β</mi><mi>j</mi></msub><mo>−</mo><msub><mi>β</mi><mi>h</mi></msub></mrow><annotation encoding="application/x-tex">\beta_j-\beta_h</annotation></semantics></math></td>
+<td>Population-average relative effect</td>
+</tr>
+<tr class="even">
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>S</mi><mi>i</mi></msub><annotation encoding="application/x-tex">S_i</annotation></semantics></math></td>
+<td>Within-study sampling covariance</td>
+</tr>
+<tr class="odd">
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>τ</mi><mn>2</mn></msup><msub><mi>H</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">\tau^2 H_i</annotation></semantics></math></td>
+<td>Between-study covariance of true contrasts</td>
+</tr>
+<tr class="even">
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mi>i</mi></msub><mo>+</mo><msup><mi>τ</mi><mn>2</mn></msup><msub><mi>H</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">S_i+\tau^2H_i</annotation></semantics></math></td>
+<td>Marginal covariance of observed contrasts</td>
+</tr>
+<tr class="odd">
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>c</mi><mi>T</mi></msup><mi>V</mi><mi>c</mi></mrow><annotation encoding="application/x-tex">c^TVc</annotation></semantics></math></td>
+<td>Plug-in variance of the estimated average contrast</td>
+</tr>
+</tbody>
+</table>
+<p>Sampling error and heterogeneity are not interchangeable. Increasing
+study sample sizes can reduce sampling variance but does not remove
+variability in true study effects. Random effects also do not correct
+systematic confounding across treatment comparisons. Transitivity is a
+separate assumption about the compatibility of evidence, and incoherence
+concerns disagreement between different evidence pathways (Chaimani et
+al., 2024).</p>
+<h2 id="a-hierarchical-contrast-model">8.2 A hierarchical contrast
+model</h2>
+<p>For study
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>,
+let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>m</mi><mi>i</mi></msub><annotation encoding="application/x-tex">m_i</annotation></semantics></math>
+denote its number of randomized arms. Write the vector of observed arm
+means as
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mover><mi>y</mi><mo accent="true">‾</mo></mover><mi>i</mi></msub><annotation encoding="application/x-tex">\bar y_i</annotation></semantics></math>.
+Under the independent-arm sampling approximation,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mi>i</mi></msub><mo>=</mo><mo>diag</mo><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><msubsup><mi>s</mi><mrow><mi>i</mi><mn>1</mn></mrow><mn>2</mn></msubsup><msub><mi>n</mi><mrow><mi>i</mi><mn>1</mn></mrow></msub></mfrac><mo>,</mo><mi>…</mi><mo>,</mo><mfrac><msubsup><mi>s</mi><mrow><mi>i</mi><msub><mi>m</mi><mi>i</mi></msub></mrow><mn>2</mn></msubsup><msub><mi>n</mi><mrow><mi>i</mi><msub><mi>m</mi><mi>i</mi></msub></mrow></msub></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">D_i=\operatorname{diag}\left(\frac{s_{i1}^2}{n_{i1}},\ldots,\frac{s_{im_i}^2}{n_{im_i}}\right).</annotation></semantics></math></p>
+<p>Choose one local baseline, say the first arm, and form
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>m</mi><mi>i</mi></msub><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">m_i-1</annotation></semantics></math>
+contrasts using a matrix
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>C</mi><mi>i</mi></msub><annotation encoding="application/x-tex">C_i</annotation></semantics></math>.
+The observed contrast vector and its covariance are</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>i</mi></msub><mo>=</mo><msub><mi>C</mi><mi>i</mi></msub><msub><mover><mi>y</mi><mo accent="true">‾</mo></mover><mi>i</mi></msub><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>S</mi><mi>i</mi></msub><mo>=</mo><msub><mi>C</mi><mi>i</mi></msub><msub><mi>D</mi><mi>i</mi></msub><msubsup><mi>C</mi><mi>i</mi><mi>T</mi></msubsup><mi>.</mi></mrow><annotation encoding="application/x-tex">y_i=C_i\bar y_i,\qquad S_i=C_i D_i C_i^T.</annotation></semantics></math></p>
+<p>Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>Z</mi><mi>i</mi></msub><annotation encoding="application/x-tex">Z_i</annotation></semantics></math>
+encode the network treatment indicators in a common reference coordinate
+system; the column for the reference treatment is omitted. The design
+matrix is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>X</mi><mi>i</mi></msub><mo>=</mo><msub><mi>C</mi><mi>i</mi></msub><msub><mi>Z</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">X_i=C_iZ_i</annotation></semantics></math>.
+We assume independent studies and approximately normal contrasts:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>i</mi></msub><mo>∣</mo><msub><mi>u</mi><mi>i</mi></msub><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>X</mi><mi>i</mi></msub><mi>β</mi><mo>+</mo><msub><mi>u</mi><mi>i</mi></msub><mo>,</mo><msub><mi>S</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo></mrow><annotation encoding="application/x-tex">y_i\mid u_i \sim N(X_i\beta+u_i,S_i),</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>u</mi><mi>i</mi></msub><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><msup><mi>τ</mi><mn>2</mn></msup><msub><mi>H</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>u</mi><mi>i</mi></msub><mo>⊥</mo><msub><mi>ϵ</mi><mi>i</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">u_i\sim N(0,\tau^2 H_i),\qquad u_i\perp\epsilon_i.</annotation></semantics></math></p>
+<p>The second expression gives a common-heterogeneity model: every
+pairwise study-specific contrast has the same heterogeneity variance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>τ</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\tau^2</annotation></semantics></math>.
+This simplifying assumption is attractive when there are few studies per
+comparison, but need not hold in all networks. More elaborate covariance
+models require enough evidence to identify their additional
+parameters.</p>
+<p>By adding independent normal vectors, the marginal distribution
+is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>i</mi></msub><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>X</mi><mi>i</mi></msub><mi>β</mi><mo>,</mo><msub><mi>M</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>M</mi><mi>i</mi></msub><mo>=</mo><msub><mi>S</mi><mi>i</mi></msub><mo>+</mo><msup><mi>τ</mi><mn>2</mn></msup><msub><mi>H</mi><mi>i</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">y_i\sim N(X_i\beta,M_i),\qquad M_i=S_i+\tau^2 H_i.</annotation></semantics></math></p>
+<p>This representation leads naturally to multivariate random-effects
+regression for NMA (White et al., 2012).</p>
+<h3 id="a-derivation-of-the-multi-arm-heterogeneity-covariance">A
+derivation of the multi-arm heterogeneity covariance</h3>
+<p>One convenient construction lets the arm-specific deviations in a
+study be
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mi>i</mi></msub><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mfrac><msup><mi>τ</mi><mn>2</mn></msup><mn>2</mn></mfrac><msub><mi>I</mi><msub><mi>m</mi><mi>i</mi></msub></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">a_i\sim N(0,\frac{\tau^2}{2}I_{m_i})</annotation></semantics></math>.
+They are latent random deviations used to construct contrasts, not
+separate data observations. Then</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>u</mi><mi>i</mi></msub><mo>=</mo><msub><mi>C</mi><mi>i</mi></msub><msub><mi>a</mi><mi>i</mi></msub><mo>,</mo><mspace width="1.0em"></mspace><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>u</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><msup><mi>τ</mi><mn>2</mn></msup><mn>2</mn></mfrac><msub><mi>C</mi><mi>i</mi></msub><msubsup><mi>C</mi><mi>i</mi><mi>T</mi></msubsup><mi>.</mi></mrow><annotation encoding="application/x-tex">u_i=C_i a_i,\quad
+\operatorname{Var}(u_i)
+=\frac{\tau^2}{2}C_iC_i^T.</annotation></semantics></math></p>
+<p>For baseline contrasts B minus A and C minus A, the contrast matrix
+is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">C=\begin{pmatrix}-1&amp;1&amp;0\\-1&amp;0&amp;1\end{pmatrix}.</annotation></semantics></math></p>
+<p>Multiplication gives</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>C</mi><msup><mi>C</mi><mi>T</mi></msup><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn><mi>/</mi><mn>2</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn><mi>/</mi><mn>2</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">H=\frac12CC^T
+=\begin{pmatrix}1&amp;1/2\\1/2&amp;1\end{pmatrix}.</annotation></semantics></math></p>
+<p>Consequently each contrast has variance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>τ</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\tau^2</annotation></semantics></math>,
+and the covariance is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>τ</mi><mn>2</mn></msup><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">\tau^2/2</annotation></semantics></math>.
+Their difference is C minus B, whose variance is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>τ</mi><mn>2</mn></msup><mo>+</mo><msup><mi>τ</mi><mn>2</mn></msup><mo>−</mo><mn>2</mn><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>τ</mi><mn>2</mn></msup><mi>/</mi><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mi>τ</mi><mn>2</mn></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">\tau^2+\tau^2-2(\tau^2/2)=\tau^2.</annotation></semantics></math></p>
+<p>This last equality would fail if we assigned independent random
+effects to the two contrasts. Reversing one contrast reverses the sign
+of its covariance with the other; the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mn>1</mn><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">+1/2</annotation></semantics></math>
+value applies to the consistently oriented common-baseline
+representation. For two non-overlapping contrasts in a study the
+covariance under this arm-deviation construction is zero.</p>
+<p>Suppose each arm in a three-arm trial has sampling variance 1 mmHg
+squared, and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\tau=2</annotation></semantics></math>
+mmHg. Then</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>2</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>2</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="1.0em"></mspace><msup><mi>τ</mi><mn>2</mn></msup><mi>H</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>4</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>2</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>2</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>4</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="1.0em"></mspace><mi>M</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>6</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>3</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>3</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>6</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">S=\begin{pmatrix}2&amp;1\\1&amp;2\end{pmatrix},
+\quad \tau^2 H=\begin{pmatrix}4&amp;2\\2&amp;4\end{pmatrix},
+\quad M=\begin{pmatrix}6&amp;3\\3&amp;6\end{pmatrix}.</annotation></semantics></math></p>
+<p>For the observed C minus B contrast the marginal variance is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6</mn><mo>+</mo><mn>6</mn><mo>−</mo><mn>2</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>3</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">6+6-2(3)=6</annotation></semantics></math>,
+not 12. The true heterogeneity component contributes 4 and sampling
+error contributes 2. Treating all three arm pairs as independent would
+count redundant information.</p>
+<h2 id="derivation-of-gls-conditional-on-heterogeneity">8.3 Derivation
+of GLS conditional on heterogeneity</h2>
+<p>Stack study-level observations into
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>
+and design matrices into
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math>,
+and set
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>=</mo><mo>blockdiag</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>S</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">S=\operatorname{blockdiag}(S_i)</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo>=</mo><mo>blockdiag</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>H</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">H=\operatorname{blockdiag}(H_i)</annotation></semantics></math>.
+Write
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><msup><mi>τ</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">t=\tau^2</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>S</mi><mo>+</mo><mi>t</mi><mi>H</mi></mrow><annotation encoding="application/x-tex">M(t)=S+tH</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>M</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup></mrow><annotation encoding="application/x-tex">W(t)=M(t)^{-1}</annotation></semantics></math>.</p>
+<p>At a specified value of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>,
+the normal log likelihood, up to constants not depending on the
+parameters, is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>ℓ</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>β</mi><mo>,</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>−</mi><mfrac><mn>1</mn><mn>2</mn></mfrac><mrow><mo stretchy="true" form="prefix">[</mo><mo>log</mo><mrow><mo stretchy="true" form="prefix">|</mo><mi>M</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">|</mo></mrow><mo>+</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>y</mi><mo>−</mo><mi>X</mi><mi>β</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>T</mi></msup><mi>W</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>y</mi><mo>−</mo><mi>X</mi><mi>β</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\ell(\beta,t)=-\frac12\left[\log|M(t)|+(y-X\beta)^TW(t)(y-X\beta)\right].</annotation></semantics></math></p>
+<p>Differentiate with respect to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math>:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>∂</mi><mo>ℓ</mo></mrow><mrow><mi>∂</mi><mi>β</mi></mrow></mfrac><mo>=</mo><msup><mi>X</mi><mi>T</mi></msup><mi>W</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>y</mi><mo>−</mo><mi>X</mi><mi>β</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\frac{\partial\ell}{\partial\beta}=X^TW(t)(y-X\beta).</annotation></semantics></math></p>
+<p>Setting the derivative to zero gives the normal equations. If the
+connected network has full column rank,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>β</mi><mo accent="true">̂</mo></mover><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>X</mi><mi>T</mi></msup><mi>W</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>X</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup><msup><mi>X</mi><mi>T</mi></msup><mi>W</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>y</mi><mo>,</mo></mrow><annotation encoding="application/x-tex">\widehat\beta(t)=(X^TW(t)X)^{-1}X^TW(t)y,</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>X</mi><mi>T</mi></msup><mi>W</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>X</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">V(t)=(X^TW(t)X)^{-1}.</annotation></semantics></math></p>
+<p>The second expression follows by taking the covariance of the linear
+estimator under the specified marginal model, using
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi><mi>M</mi><mi>W</mi><mo>=</mo><mi>W</mi></mrow><annotation encoding="application/x-tex">WMW=W</annotation></semantics></math>.
+At
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">t=0</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>=</mo><mi>S</mi></mrow><annotation encoding="application/x-tex">M=S</annotation></semantics></math>
+and the Chapter 7 common-effect estimator is recovered exactly.</p>
+<p>For a two-arm study with sampling variance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mi>i</mi></msub><annotation encoding="application/x-tex">v_i</annotation></semantics></math>,
+the weight becomes
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>v</mi><mi>i</mi></msub><mo>+</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">1/(v_i+t)</annotation></semantics></math>.
+For example, if
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mn>1</mn></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">v_1=1</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mn>2</mn></msub><mo>=</mo><mn>9</mn></mrow><annotation encoding="application/x-tex">v_2=9</annotation></semantics></math>,
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">t=4</annotation></semantics></math>,
+the weights change from 1 and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>9</mn></mrow><annotation encoding="application/x-tex">1/9</annotation></semantics></math>
+to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>5</mn></mrow><annotation encoding="application/x-tex">1/5</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>13</mn></mrow><annotation encoding="application/x-tex">1/13</annotation></semantics></math>.
+The relative weight ratio falls from 9 to 2.6, though the absolute
+weights of both studies decline. A precise study can therefore lose some
+relative influence when heterogeneity is admitted. Multi-arm studies
+contribute a full matrix of information
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>X</mi><mi>i</mi><mi>T</mi></msubsup><msubsup><mi>M</mi><mi>i</mi><mrow><mi>−</mi><mn>1</mn></mrow></msubsup><msub><mi>X</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">X_i^TM_i^{-1}X_i</annotation></semantics></math>,
+not independent scalar weights for every displayed pair.</p>
+<h2 id="estimating-the-heterogeneity-variance">8.4 Estimating the
+heterogeneity variance</h2>
+<p>The previous section treated
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
+as known. It is usually unknown and must be estimated. Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>
+be the number of independent contrast dimensions and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>
+the rank of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math>.
+The residual degrees of freedom are
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ν</mi><mo>=</mo><mi>N</mi><mo>−</mo><mi>p</mi></mrow><annotation encoding="application/x-tex">\nu=N-p</annotation></semantics></math>.
+Define</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>y</mi><mo>−</mo><mi>X</mi><mover><mi>β</mi><mo accent="true">̂</mo></mover><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow><mi>T</mi></msup><mi>W</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>y</mi><mo>−</mo><mi>X</mi><mover><mi>β</mi><mo accent="true">̂</mo></mover><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">Q(t)=(y-X\widehat\beta(t))^TW(t)(y-X\widehat\beta(t)).</annotation></semantics></math></p>
+<p>Under a correctly specified model with known
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">Q(t)</annotation></semantics></math>
+has an approximate chi-square interpretation (exact under the ideal
+normal model with known sampling covariance). Here we derive three
+estimators using the same covariance structure, to emphasize their
+differences rather than recommend a universal method.</p>
+<h3 id="method-of-moments">Method of moments</h3>
+<p>Put
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>W</mi><mn>0</mn></msub><mo>=</mo><msup><mi>S</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup></mrow><annotation encoding="application/x-tex">W_0=S^{-1}</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mn>0</mn></msub><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>X</mi><mi>T</mi></msup><msub><mi>W</mi><mn>0</mn></msub><mi>X</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup></mrow><annotation encoding="application/x-tex">V_0=(X^TW_0X)^{-1}</annotation></semantics></math>
+and</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mn>0</mn></msub><mo>=</mo><msub><mi>W</mi><mn>0</mn></msub><mo>−</mo><msub><mi>W</mi><mn>0</mn></msub><mi>X</mi><msub><mi>V</mi><mn>0</mn></msub><msup><mi>X</mi><mi>T</mi></msup><msub><mi>W</mi><mn>0</mn></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">P_0=W_0-W_0XV_0X^TW_0.</annotation></semantics></math></p>
+<p>Then
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mn>0</mn></msub><mi>X</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">P_0X=0</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mi>y</mi><mi>T</mi></msup><msub><mi>P</mi><mn>0</mn></msub><mi>y</mi></mrow><annotation encoding="application/x-tex">Q(0)=y^TP_0y</annotation></semantics></math>.
+By the expectation of a quadratic form,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>Q</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><mo>tr</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>P</mi><mn>0</mn></msub><mi>S</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mi>t</mi><mo>tr</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>P</mi><mn>0</mn></msub><mi>H</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">E[Q(0)]=\operatorname{tr}(P_0 S)+t\operatorname{tr}(P_0H).</annotation></semantics></math></p>
+<p>The first trace equals
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>−</mo><mi>p</mi></mrow><annotation encoding="application/x-tex">N-p</annotation></semantics></math>.
+Indeed,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mn>0</mn></msub><mi>S</mi><mo>=</mo><mi>I</mi><mo>−</mo><msub><mi>W</mi><mn>0</mn></msub><mi>X</mi><msub><mi>V</mi><mn>0</mn></msub><msup><mi>X</mi><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">P_0S=I-W_0XV_0X^T</annotation></semantics></math>,
+whose trace is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>−</mo><mo>tr</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>V</mi><mn>0</mn></msub><msup><mi>X</mi><mi>T</mi></msup><msub><mi>W</mi><mn>0</mn></msub><mi>X</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>N</mi><mo>−</mo><mi>p</mi></mrow><annotation encoding="application/x-tex">N-\operatorname{tr}(V_0X^TW_0X)=N-p</annotation></semantics></math>.
+Thus,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>t</mi><mo accent="true">̂</mo></mover><mrow><mi>D</mi><mi>L</mi></mrow></msub><mo>=</mo><mo>max</mo><mrow><mo stretchy="true" form="prefix">{</mo><mn>0</mn><mo>,</mo><mfrac><mrow><mi>Q</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mi>ν</mi></mrow><mrow><mo>tr</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>P</mi><mn>0</mn></msub><mi>H</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac><mo stretchy="true" form="postfix">}</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\widehat t_{DL}=\max\left\{0,\frac{Q(0)-\nu}{\operatorname{tr}(P_0H)}\right\}.</annotation></semantics></math></p>
+<p>This is a generalized DerSimonian–Laird-type moment estimate for the
+specified multivariate model. If only independent two-arm studies
+comparing the same treatments are present, it reduces to the familiar
+inverse-variance moment estimator. Negative untruncated estimates are
+replaced by zero because a variance cannot be negative.</p>
+<h3 id="paulemandel">Paule–Mandel</h3>
+<p>An alternative sets the residual statistic under the candidate
+variance equal to its residual degrees of freedom:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mover><mi>t</mi><mo accent="true">̂</mo></mover><mrow><mi>P</mi><mi>M</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>ν</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">Q(\widehat t_{PM})=\nu.</annotation></semantics></math></p>
+<p>If
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>≤</mo><mi>ν</mi></mrow><annotation encoding="application/x-tex">Q(0)\le \nu</annotation></semantics></math>,
+choose zero. Otherwise solve the equation over
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">t&gt;0</annotation></semantics></math>,
+for example by bisection or Brent’s method. The minimized weighted sum
+of squares
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">Q(t)</annotation></semantics></math>
+is nonincreasing as
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">M(t)</annotation></semantics></math>
+increases in the positive-semidefinite order; increasing heterogeneity
+reduces the weight assigned to residual discrepancies. In the full-rank
+model here with positive definite
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>H</mi><annotation encoding="application/x-tex">H</annotation></semantics></math>
+and nonzero residual variation, a positive solution exists when
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>&gt;</mo><mi>ν</mi></mrow><annotation encoding="application/x-tex">Q(0)&gt;\nu</annotation></semantics></math>.</p>
+<h3 id="restricted-maximum-likelihood">Restricted maximum
+likelihood</h3>
+<p>REML uses the likelihood of residual contrasts that eliminate the
+unknown basic treatment effects. An equivalent objective, up to
+constants independent of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>,
+is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>2</mn><msub><mo>ℓ</mo><mi>R</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mo>log</mo><mrow><mo stretchy="true" form="prefix">|</mo><mi>M</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">|</mo></mrow><mo>+</mo><mo>log</mo><mrow><mo stretchy="true" form="prefix">|</mo><msup><mi>X</mi><mi>T</mi></msup><mi>W</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>X</mi><mo stretchy="true" form="postfix">|</mo></mrow><mo>+</mo><mi>Q</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">-2\ell_R(t)=\log|M(t)|+\log|X^TW(t)X|+Q(t).</annotation></semantics></math></p>
+<p>The second determinant accounts for estimating
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math>.
+Minimize this function over
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">t\ge 0</annotation></semantics></math>.
+The determinant term distinguishes REML from merely minimizing
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">Q(t)</annotation></semantics></math>,
+which on its own would favor arbitrarily large variances.</p>
+<p>For an optional mathematical extension, write</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><mi>W</mi><mo>−</mo><mi>W</mi><mi>X</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>X</mi><mi>T</mi></msup><mi>W</mi><mi>X</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup><msup><mi>X</mi><mi>T</mi></msup><mi>W</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">P=W-WX(X^TWX)^{-1}X^TW.</annotation></semantics></math></p>
+<p>Using
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mi>W</mi><mi>/</mi><mi>d</mi><mi>t</mi><mo>=</mo><mi>−</mi><mi>W</mi><mi>H</mi><mi>W</mi></mrow><annotation encoding="application/x-tex">dW/dt=-WHW</annotation></semantics></math>
+and the derivative of a log determinant, the derivative of the
+restricted log likelihood is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>d</mi><msub><mo>ℓ</mo><mi>R</mi></msub></mrow><mrow><mi>d</mi><mi>t</mi></mrow></mfrac><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>y</mi><mi>T</mi></msup><mi>P</mi><mi>H</mi><mi>P</mi><mi>y</mi><mo>−</mo><mo>tr</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>P</mi><mi>H</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\frac{d\ell_R}{dt}=\frac12\left(y^TPHPy-\operatorname{tr}(PH)\right).</annotation></semantics></math></p>
+<p>An interior optimum has score zero; at the boundary the score need
+not be zero. Numerical work should compare the fitted objective with the
+value at zero, expand the search interval when necessary, and check the
+profile. Estimation uncertainty can be substantial when
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ν</mi><annotation encoding="application/x-tex">\nu</annotation></semantics></math>
+is small. A zero estimate is not proof that study effects are
+identical.</p>
+<h3 id="a-short-hand-calculation">A short hand calculation</h3>
+<p>Consider a two-treatment network containing three independent
+estimates
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>5</mn><mo>,</mo><mi>−</mi><mn>2</mn><mo>,</mo><mi>−</mi><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(-5,-2,-1)</annotation></semantics></math>,
+each with sampling variance 1, and one basic parameter. The
+common-effect estimate is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>8</mn><mi>/</mi><mn>3</mn><mo>=</mo><mi>−</mi><mn>2.667</mn></mrow><annotation encoding="application/x-tex">-8/3=-2.667</annotation></semantics></math>,
+and</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mn>3</mn></munderover><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>+</mo><mn>8</mn><mi>/</mi><mn>3</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo>=</mo><mn>26</mn><mi>/</mi><mn>3</mn><mo>=</mo><mn>8.667</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">Q(0)=\sum_{i=1}^3(y_i+8/3)^2=26/3=8.667.</annotation></semantics></math></p>
+<p>Here
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ν</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\nu=2</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo>=</mo><mi>I</mi></mrow><annotation encoding="application/x-tex">H=I</annotation></semantics></math>,
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>tr</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>P</mi><mn>0</mn></msub><mi>H</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\operatorname{tr}(P_0H)=2</annotation></semantics></math>.
+Therefore
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>t</mi><mo accent="true">̂</mo></mover><mrow><mi>D</mi><mi>L</mi></mrow></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>8.667</mn><mo>−</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>2</mn><mo>=</mo><mn>3.333</mn></mrow><annotation encoding="application/x-tex">\widehat t_{DL}=(8.667-2)/2=3.333</annotation></semantics></math>.
+With equal sampling variances, PM and REML also give
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>3.333</mn><annotation encoding="application/x-tex">3.333</annotation></semantics></math>
+in this example. The common standard error is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><msqrt><mn>3</mn></msqrt><mo>=</mo><mn>0.577</mn></mrow><annotation encoding="application/x-tex">1/\sqrt3=0.577</annotation></semantics></math>,
+while the random-effects plug-in standard error is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mn>3.333</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>3</mn></mrow></msqrt><mo>=</mo><mn>1.202</mn></mrow><annotation encoding="application/x-tex">\sqrt{(1+3.333)/3}=1.202</annotation></semantics></math>.
+The point estimate does not move because weights remain equal, but its
+uncertainty increases. With unequal sampling variances, the point
+estimate may also change.</p>
+<h2 id="worked-example-the-eleven-trial-synthetic-clinical-network">8.5
+Worked example: the eleven-trial synthetic clinical network</h2>
+<p>Use the original <a href="clinical.csv">clinical dataset</a> from
+Chapters 1–7. Each arm reports its synthetic mean change in systolic
+blood pressure, sample size and standard deviation. The six treatments
+imply five basic effects relative to placebo. Eleven trials include two
+three-arm designs, yielding thirteen independent contrast dimensions,
+hence eight residual degrees of freedom. Construct each study covariance
+as above, including both sampling and heterogeneity correlations.</p>
+<p>The original data were generated without explicit treatment-effect
+heterogeneity. For these data
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>3.4191</mn></mrow><annotation encoding="application/x-tex">Q(0)=3.4191</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>tr</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>P</mi><mn>0</mn></msub><mi>H</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>4.2036</mn></mrow><annotation encoding="application/x-tex">\operatorname{tr}(P_0H)=4.2036</annotation></semantics></math>.
+The truncated DL and PM estimates equal zero, and the REML optimum is
+also at zero. The resulting plug-in random-effects estimates coincide
+with Chapter 7’s common-effect results. This is an example of a boundary
+estimate in a small network, not a test establishing homogeneity.</p>
+<p>To investigate a contrasting teaching scenario, the supplied <a
+href="heterogeneous-08.csv">heterogeneous dataset</a> retains every
+original arm’s study ID, treatment, sample size and SD, and adds a
+reproducible arm-specific Normal deviation with mean zero and variance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>3</mn><mn>2</mn></msup><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">3^2/2</annotation></semantics></math>
+to its observed mean. The generating heterogeneity SD for a contrast is
+3 mmHg. The original means and added shifts are retained in separate
+columns. The new data are a synthetic perturbation of the original
+network, not an independent collection of trials or evidence of actual
+clinical heterogeneity. A finite-sample estimate need not equal the
+generating value.</p>
+<p>For this constructed scenario,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>59.6745</mn></mrow><annotation encoding="application/x-tex">Q(0)=59.6745</annotation></semantics></math>.
+The method-of-moments estimate is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>t</mi><mo accent="true">̂</mo></mover><mrow><mi>D</mi><mi>L</mi></mrow></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>59.6745</mn><mo>−</mo><mn>8</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>4.2036</mn><mo>=</mo><mn>12.2930</mn><mo>,</mo></mrow><annotation encoding="application/x-tex">\widehat t_{DL}=(59.6745-8)/4.2036=12.2930,</annotation></semantics></math></p>
+<p>so
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>τ</mi><mo accent="true">̂</mo></mover><mrow><mi>D</mi><mi>L</mi></mrow></msub><mo>=</mo><mn>3.506</mn></mrow><annotation encoding="application/x-tex">\widehat\tau_{DL}=3.506</annotation></semantics></math>
+mmHg. PM gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>t</mi><mo accent="true">̂</mo></mover><mo>=</mo><mn>13.7516</mn></mrow><annotation encoding="application/x-tex">\widehat t=13.7516</annotation></semantics></math>
+by solving
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">Q(t)=8</annotation></semantics></math>.
+REML gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>t</mi><mo accent="true">̂</mo></mover><mo>=</mo><mn>13.5533</mn></mrow><annotation encoding="application/x-tex">\widehat t=13.5533</annotation></semantics></math>,
+corresponding to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>τ</mi><mo accent="true">̂</mo></mover><mo>=</mo><mn>3.6815</mn></mrow><annotation encoding="application/x-tex">\widehat\tau=3.6815</annotation></semantics></math>
+mmHg.</p>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Method</th>
+<th style="text-align: right;">Original tau</th>
+<th style="text-align: right;">Heterogeneous tau</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">DL</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">3.506</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">PM</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">3.708</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">REML</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">3.681</td>
+</tr>
+</tbody>
+</table>
+<p>All tau values are in mmHg. The <a href="random-08-fits.csv">model
+summary CSV</a> stores full precision.</p>
+<figure>
+<img src="random-08-profile.png" style="width:100.0%"
+alt="Restricted deviance relative to its minimum for the original and heterogeneous scenarios. The vertical dashed line identifies the REML estimate." />
+<figcaption aria-hidden="true">Restricted deviance relative to its
+minimum for the original and heterogeneous scenarios. The vertical
+dashed line identifies the REML estimate.</figcaption>
+</figure>
+<p>These profiles display the zero-boundary behavior and the interior
+optimum in the alternative scenario. Do not treat the curves as a formal
+confidence interval for heterogeneity without choosing and justifying
+the inferential procedure, particularly near the boundary.</p>
+<h2 id="interpreting-comparisons-and-uncertainty">8.6 Interpreting
+comparisons and uncertainty</h2>
+<p>Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>=</mo><msub><mi>e</mi><mi>j</mi></msub><mo>−</mo><msub><mi>e</mi><mi>h</mi></msub></mrow><annotation encoding="application/x-tex">c=e_j-e_h</annotation></semantics></math>
+in the chosen reference coordinates. With fitted
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>t</mi><mo accent="true">̂</mo></mover><annotation encoding="application/x-tex">\widehat t</annotation></semantics></math>,
+estimate the average relative effect by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>d</mi><mo accent="true">̂</mo></mover><mo>=</mo><msup><mi>c</mi><mi>T</mi></msup><mover><mi>β</mi><mo accent="true">̂</mo></mover></mrow><annotation encoding="application/x-tex">\widehat d=c^T\widehat\beta</annotation></semantics></math>
+and its plug-in standard error by</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><mover><mi>d</mi><mo accent="true">̂</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msqrt><mrow><msup><mi>c</mi><mi>T</mi></msup><mi>V</mi><mrow><mo stretchy="true" form="prefix">(</mo><mover><mi>t</mi><mo accent="true">̂</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mi>c</mi></mrow></msqrt><mi>.</mi></mrow><annotation encoding="application/x-tex">SE(\widehat d)=\sqrt{c^TV(\widehat t)c}.</annotation></semantics></math></p>
+<p>Using the standard normal quantile, an approximate marginal 95%
+confidence interval for the average contrast is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>d</mi><mo accent="true">̂</mo></mover><mo>±</mo><mn>1.96</mn><mi>S</mi><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><mover><mi>d</mi><mo accent="true">̂</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\widehat d\pm1.96SE(\widehat d)</annotation></semantics></math>.
+It treats the estimated heterogeneity and sampling covariance as fixed;
+in a sparse network it may understate uncertainty. It is not a
+simultaneous confidence interval for all fifteen contrasts.</p>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Scenario and method</th>
+<th style="text-align: right;">Estimate</th>
+<th style="text-align: right;">SE</th>
+<th style="text-align: left;">95% CI</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Original: common/REML</td>
+<td style="text-align: right;">-9.286</td>
+<td style="text-align: right;">1.065</td>
+<td style="text-align: left;">(-11.374, -7.198)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Heterogeneous: common</td>
+<td style="text-align: right;">-8.054</td>
+<td style="text-align: right;">1.065</td>
+<td style="text-align: left;">(-10.141, -5.966)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Heterogeneous: REML</td>
+<td style="text-align: right;">-7.805</td>
+<td style="text-align: right;">3.105</td>
+<td style="text-align: left;">(-13.891, -1.718)</td>
+</tr>
+</tbody>
+</table>
+<p>The table reports combination therapy minus placebo (mmHg). These two
+datasets differ by construction; comparisons between common and random
+fits should be made within each scenario. A negative estimated
+difference means a lower average systolic blood pressure change for the
+treatment on the chosen scale. It does not establish clinical
+importance, safety, quality of the evidence or generalizability to any
+particular individual.</p>
+<figure>
+<img src="random-08-forest.png" style="width:95.0%"
+alt="Comparison of common-effect and REML random-effects estimates in the heterogeneous teaching scenario. Intervals are plug-in normal confidence intervals for average contrasts versus placebo." />
+<figcaption aria-hidden="true">Comparison of common-effect and REML
+random-effects estimates in the heterogeneous teaching scenario.
+Intervals are plug-in normal confidence intervals for average contrasts
+versus placebo.</figcaption>
+</figure>
+<p>For combination therapy minus thiazide in the heterogeneous scenario,
+the common-effect estimate is -0.404 (SE 0.846); the REML estimate is
+-0.047 (SE 2.451). The difference in point estimates reflects changed
+weights rather than a change in the row-minus-column convention. The
+uncertainty is considerable under both prediction and random-effects
+mean estimation, a point emphasized by Chapter 9.</p>
+<h3 id="average-effect-versus-a-new-true-study-effect">Average effect
+versus a new true study effect</h3>
+<p>For a new study drawn independently from the same distribution of
+studies and eligible for the same comparison, the unobserved true
+contrast is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mrow><mi mathvariant="normal">n</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">w</mi></mrow></msub><mo>=</mo><mi>d</mi><mo>+</mo><msub><mi>u</mi><mrow><mi mathvariant="normal">n</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">w</mi></mrow></msub></mrow><annotation encoding="application/x-tex">d_{\mathrm{new}}=d+u_{\mathrm{new}}</annotation></semantics></math>,
+with variance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
+for the random deviation. Under an approximate normal analysis treating
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
+as known and using independence of the future random effect and the
+estimator,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>d</mi><mrow><mi mathvariant="normal">n</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">w</mi></mrow></msub><mo>−</mo><mover><mi>d</mi><mo accent="true">̂</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mo>≈</mo><mi>t</mi><mo>+</mo><mi>S</mi><mi>E</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mover><mi>d</mi><mo accent="true">̂</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">\operatorname{Var}(d_{\mathrm{new}}-\widehat d)\approx t+SE(\widehat d)^2.</annotation></semantics></math></p>
+<p>A simple teaching prediction interval is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>d</mi><mo accent="true">̂</mo></mover><mo>±</mo><mn>1.96</mn><msqrt><mrow><mover><mi>t</mi><mo accent="true">̂</mo></mover><mo>+</mo><mi>S</mi><mi>E</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mover><mi>d</mi><mo accent="true">̂</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mrow></msqrt><mi>.</mi></mrow><annotation encoding="application/x-tex">\widehat d\pm1.96\sqrt{\widehat t+SE(\widehat d)^2}.</annotation></semantics></math></p>
+<p>This is a plug-in normal prediction interval for the future
+<strong>true</strong> contrast, not an interval for a new study’s
+observed effect estimate. The latter would additionally include its
+sampling variance. With estimated
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
+and limited studies, normal plug-in intervals can be poorly calibrated;
+more careful methods and sensitivity analyses are discussed in Chapter
+9. If the network is incoherent or the new setting is not exchangeable,
+even a wide interval may not address bias.</p>
+<p>For combination minus placebo in the heterogeneous scenario, use
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>t</mi><mo accent="true">̂</mo></mover><mo>=</mo><mn>13.553</mn></mrow><annotation encoding="application/x-tex">\widehat t=13.553</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mi>E</mi><mo>=</mo><mn>3.105</mn></mrow><annotation encoding="application/x-tex">SE=3.105</annotation></semantics></math>,
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>d</mi><mo accent="true">̂</mo></mover><mo>=</mo><mi>−</mi><mn>7.805</mn></mrow><annotation encoding="application/x-tex">\widehat d=-7.805</annotation></semantics></math>.
+The approximate prediction interval is (-17.244, 1.635) mmHg. It
+includes zero even though the normal confidence interval for the average
+effect does not. Thus the two intervals answer very different
+questions.</p>
+<h2 id="sensitivity-to-the-heterogeneity-assumption">8.7 Sensitivity to
+the heterogeneity assumption</h2>
+<p>In the interactive laboratory we hold the observed data fixed and
+vary the assumed tau. The resulting fit is a conditional GLS estimate,
+not a new fitted heterogeneity estimate at every slider position.
+Download the <a href="random-08-sensitivity.csv">sensitivity table</a>
+to reproduce the numbers.</p>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Assumed tau</th>
+<th style="text-align: right;">Estimate</th>
+<th style="text-align: left;">Mean CI</th>
+<th style="text-align: left;">Approx. prediction interval</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">-0.404</td>
+<td style="text-align: left;">(-2.062, 1.255)</td>
+<td style="text-align: left;">(-2.062, 1.255)</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">-0.132</td>
+<td style="text-align: left;">(-3.093, 2.829)</td>
+<td style="text-align: left;">(-5.044, 4.781)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">-0.039</td>
+<td style="text-align: left;">(-5.211, 5.132)</td>
+<td style="text-align: left;">(-9.431, 9.353)</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">-0.015</td>
+<td style="text-align: left;">(-7.545, 7.515)</td>
+<td style="text-align: left;">(-13.979, 13.949)</td>
+</tr>
+</tbody>
+</table>
+<p>This table considers combination minus thiazide in the heterogeneous
+scenario. Values are mmHg; intervals are normal approximations
+conditional on the chosen tau. A tau of zero in a sensitivity analysis
+is simply the common-effect assumption. It does not establish that all
+settings truly share the same effect.</p>
+<figure>
+<img src="random-08-sensitivity.png" style="width:100.0%"
+alt="How assumed heterogeneity changes the estimated average and intervals for combination versus thiazide. The dotted reference marks REML tau." />
+<figcaption aria-hidden="true">How assumed heterogeneity changes the
+estimated average and intervals for combination versus thiazide. The
+dotted reference marks REML tau.</figcaption>
+</figure>
+<p>The standard errors here increase as tau increases: the weighting
+matrix decreases in the positive-semidefinite order and the covariance
+of the estimated parameters increases when the design is fixed. The
+point estimate has no comparable monotonicity guarantee. A reader should
+not select the heterogeneity value that yields a preferred
+conclusion.</p>
+<h3 id="reference-and-orientation-checks">Reference and orientation
+checks</h3>
+<p>As in Chapter 7, changing the basic reference treatment is a
+nonsingular reparameterization in a connected network. With a common
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>τ</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\tau^2</annotation></semantics></math>
+contrast variance model, changing the network reference does not change
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>M</mi><mi>i</mi></msub><annotation encoding="application/x-tex">M_i</annotation></semantics></math>
+for a fixed choice of study baseline. Changing the study baseline
+changes
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>i</mi></msub><mo>,</mo><msub><mi>X</mi><mi>i</mi></msub><mo>,</mo><msub><mi>S</mi><mi>i</mi></msub><mo>,</mo><msub><mi>H</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">y_i,X_i,S_i,H_i</annotation></semantics></math>
+by a consistent invertible contrast transformation. The GLS contrasts
+and standard errors are unchanged; the REML objective can shift by an
+additive constant independent of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>,
+leaving the estimate unchanged.</p>
+<p>The companion Python script checks all relative effects and standard
+errors after re-fitting with ARB instead of placebo. A sign reversal of
+the comparison exchanges and negates its interval limits. The standard
+error and heterogeneity SD do not change.</p>
+<h2 id="reproducible-computation-in-r">8.8 Reproducible computation in
+R</h2>
+<p>The <a href="chapter-08.R">R script</a> implements the model with
+base R matrix operations before using an optional established package.
+Download the original and heterogeneous datasets and run the script from
+their directory. It constructs one independent contrast vector per
+study, computes full covariance blocks, and reports DL, PM and REML
+estimates and selected contrasts.</p>
+<p>A package-based comparison is also useful. For continuous arm-level
+outcomes, construct comparisons using the documented
+<code>pairwise</code> interface and fit common and random consistency
+models:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(netmeta)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>dat <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">&quot;heterogeneous-08.csv&quot;</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>pw <span class="ot">&lt;-</span> <span class="fu">pairwise</span>(<span class="at">treat =</span> treatment, <span class="at">n =</span> n, <span class="at">mean =</span> mean,</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>               <span class="at">sd =</span> sd, <span class="at">studlab =</span> study, <span class="at">data =</span> dat, <span class="at">sm =</span> <span class="st">&quot;MD&quot;</span>)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">netmeta</span>(TE, seTE, treat1, treat2, studlab,</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>               <span class="at">data =</span> pw, <span class="at">sm =</span> <span class="st">&quot;MD&quot;</span>,</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>               <span class="at">common =</span> <span class="cn">TRUE</span>, <span class="at">random =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>               <span class="at">method.tau =</span> <span class="st">&quot;REML&quot;</span>,</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>               <span class="at">reference.group =</span> <span class="st">&quot;Placebo&quot;</span>)</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(fit)</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="fu">netleague</span>(fit)</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="fu">sessionInfo</span>()</span></code></pre></div>
+<p>The package documentation describes the REML option and handling of
+multi-arm comparisons. Check that the reported treatment orientation
+agrees with this chapter’s row-minus-column convention, and that the
+mean difference, study identifiers, covariance assumptions and
+heterogeneity method align with the independent benchmark. Numerical
+differences should be diagnosed, not silently ignored. The base R script
+and the package call are supplied for local validation; R and netmeta
+were not available in the production environment. A JASP NMA workflow
+has not been established for this volume, so no JASP procedure is
+claimed.</p>
+<h2 id="independent-computation-in-python">8.9 Independent computation
+in Python</h2>
+<p>The <a href="compute-08.py">Python script</a> uses NumPy, pandas,
+SciPy and Matplotlib. It regenerates the synthetic perturbation with
+seed 826, computes GLS with Cholesky solves, brackets the PM root, and
+searches and refines the REML profile while including the zero boundary.
+From the source folder, run:</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> compute-08.py</span></code></pre></div>
+<p>The script writes three CSV benchmarks: model estimates, all ordered
+distinct treatment contrasts, and a tau sensitivity grid. The <a
+href="random-08-contrasts.csv">contrast table</a> gives mean effects,
+SEs and both types of interval. The code deliberately retains a small
+independent implementation to make the model inspectable; use a
+validated statistical implementation and domain expertise for actual
+systematic reviews.</p>
+<h3 id="computational-checklist">Computational checklist</h3>
+<ul>
+<li>Confirm unique study-treatment rows, compatible outcome scales and
+positive sample sizes.</li>
+<li>Verify study covariance blocks, contrast orientation and network
+connectivity.</li>
+<li>Compare the common-effect result against Chapter 7 as a regression
+test.</li>
+<li>Record the heterogeneity method, estimate, units, boundary behavior
+and software versions.</li>
+<li>Inspect residuals, effect modifiers, the numerical likelihood
+profile and robustness to reasonable model choices.</li>
+<li>Report confidence intervals and prediction intervals by their
+intended targets. Do not confuse either with universal clinical
+superiority.</li>
+</ul>
+<h2 id="interactive-laboratory">8.10 Interactive laboratory</h2>
+<p>Open the <a href="random-08-lab.html">heterogeneity explorer</a>. It
+uses exact precomputed GLS fits at tau values from 0 to 8 mmHg in
+increments of 0.25. Both teaching datasets are included in the
+self-contained offline HTML; the REML button chooses the closest grid
+value, not the exact fitted REML value. The interval plot and numeric
+summaries update as you adjust the controls.</p>
+<ol type="1">
+<li>Select the heterogeneous scenario, combination as treatment and
+thiazide as comparator. Set tau to zero and record the mean contrast and
+both intervals.</li>
+<li>Move tau to 2 and 4. Which components of uncertainty have
+increased?</li>
+<li>Reverse the comparison. Demonstrate the sign orientation rule.</li>
+<li>Select the original dataset and compare its REML neighborhood with
+the alternative scenario.</li>
+<li>Write two sentences explaining why a large heterogeneity estimate
+cannot distinguish effect modification, incoherence and chance variation
+on its own.</li>
+</ol>
+<h2 id="reporting-and-limitations">8.11 Reporting and limitations</h2>
+<p>A report of an NMA should explain why the included interventions
+could have been jointly randomized in the intended population, how the
+outcome and comparisons were defined, how multi-arm studies were
+handled, and why the assumed heterogeneity structure was selected.
+Describe the fitted average relative effects, the heterogeneity SD on
+the appropriate scale, model uncertainty, and sensitivity analyses.
+Consider the strength and limitations of the indirect evidence, rather
+than reporting a numerical ranking alone.</p>
+<p>An example of suitable wording for the synthetic scenario is: “A
+random-effects consistency model allowing a common between-study
+heterogeneity variance across comparisons was fitted by REML. The
+estimated heterogeneity SD was 3.68 mmHg. Combination minus placebo had
+a mean difference of -7.80 mmHg (normal plug-in 95% CI -13.89 to -1.72),
+and the approximate prediction interval was -17.24 to 1.63 mmHg. These
+data are simulated; the modeling assumptions and interval approximations
+require explicit scrutiny.” The difference between uncertainty about the
+mean and between-setting variability should remain visible.</p>
+<p>Random effects cannot fix systematic differences in study design or
+risk of bias. If the effect modification pattern differs across
+comparisons, averaging without adjustment may combine incompatible
+populations. Incoherence assessment is developed in later chapters.
+Likewise, adding separate heterogeneity variances for each comparison
+may not be identifiable with this sparse network. An appropriately
+cautious sensitivity analysis is generally more informative than
+selecting a highly parameterized model without adequate evidence.</p>
+<h2 id="exercises">Exercises</h2>
+<ol type="1">
+<li>Describe what
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\tau=2</annotation></semantics></math>
+mmHg means and what it does not mean.</li>
+<li>For a three-arm trial with sampling variances 2, 3 and 4 for arms A,
+B and C and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>τ</mi><mn>2</mn></msup><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">\tau^2=6</annotation></semantics></math>,
+construct
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>τ</mi><mn>2</mn></msup><mi>H</mi></mrow><annotation encoding="application/x-tex">\tau^2H</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>
+for B minus A and C minus A. Find the variance of C minus B.</li>
+<li>Derive the GLS estimator by differentiating the negative log
+likelihood at fixed tau. Why is a full-rank network design
+necessary?</li>
+<li>For two independent studies with variances 1 and 9, derive their
+weight ratio at tau = 0 and tau = 2.</li>
+<li>Reproduce the hand calculation in Section 8.4. Calculate the normal
+approximate confidence interval and prediction interval under its
+random-effects model.</li>
+<li>Given
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>59.6745</mn></mrow><annotation encoding="application/x-tex">Q(0)=59.6745</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ν</mi><mo>=</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">\nu=8</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>tr</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>P</mi><mn>0</mn></msub><mi>H</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>4.2036</mn></mrow><annotation encoding="application/x-tex">\operatorname{tr}(P_0H)=4.2036</annotation></semantics></math>,
+calculate DL tau-squared and tau.</li>
+<li>Explain why a positive PM solution is obtained by solving
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>ν</mi></mrow><annotation encoding="application/x-tex">Q(t)=\nu</annotation></semantics></math>
+rather than setting
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">Q(t)=0</annotation></semantics></math>.</li>
+<li>In the heterogeneous scenario, derive the prediction interval for
+combination minus placebo from the REML summary. Interpret it separately
+from the confidence interval.</li>
+<li>Use the interactive lab at tau = 4 to calculate the reverse of
+combination minus thiazide, with both intervals.</li>
+<li>Demonstrate mathematically why the difference of the two
+common-baseline random contrasts has heterogeneity variance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>τ</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\tau^2</annotation></semantics></math>,
+not
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><msup><mi>τ</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">2\tau^2</annotation></semantics></math>.</li>
+<li>Re-run the Python code or, where available, the base R code. Compare
+the DL, PM and REML values with the CSV. Report software versions and
+any discrepancy.</li>
+<li>Design a sensitivity analysis for a network of educational
+interventions in which recommendations depend on school-level setting.
+Distinguish heterogeneity, effect modification and transitivity.
+Describe what additional information you would require before fitting a
+meta-regression.</li>
+</ol>
+<h2 id="suggested-readings">Suggested readings</h2>
+<ul>
+<li>White, I. R., Barrett, J. K., Jackson, D., &amp; Higgins, J. P. T.
+(2012). Consistency and inconsistency in network meta-analysis: model
+estimation using multivariate meta-regression. <em>Research Synthesis
+Methods</em>, 3(2), 111–125. <a
+href="https://doi.org/10.1002/jrsm.1045">DOI</a>.</li>
+<li>Chaimani, A., Caldwell, D. M., Li, T., Higgins, J. P. T., &amp;
+Salanti, G. (2024). Chapter 11: Undertaking network meta-analyses (last
+updated October 2019). In <em>Cochrane Handbook for Systematic Reviews
+of Interventions</em>, version 6.5. <a
+href="https://www.cochrane.org/authors/handbooks-and-manuals/handbook/current/chapter-11">Chapter</a>.</li>
+<li>Balduzzi, S., Rücker, G., Nikolakopoulou, A., Papakonstantinou, T.,
+Salanti, G., Efthimiou, O., &amp; Schwarzer, G. (2023). netmeta: An R
+package for network meta-analysis using frequentist methods. <em>Journal
+of Statistical Software</em>, 106(2). <a
+href="https://doi.org/10.18637/jss.v106.i02">DOI</a>.</li>
+<li>CRAN. <em>netmeta: Network Meta-Analysis using Frequentist
+Methods</em>. <a
+href="https://cran.r-project.org/web/packages/netmeta/netmeta.pdf">Package
+manual</a>, accessed 26 December 2026.</li>
+</ul>
+<div class="page-nav"><a href="chapter-07.html">← Previous</a><a href="chapter-09.html">Next →</a></div><footer>Abraham Ayebo · Meta-Analysis Made Practical, Volume IV · Reader review edition</footer></main></body></html>
