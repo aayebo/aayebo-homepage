@@ -3,6 +3,8 @@ root = pathlib.Path(__file__).resolve().parents[1]
 public = root / 'public'
 catalog = public / 'books.json'
 books = json.loads(catalog.read_text())
+if not os.environ.get('BOOKS_TOKEN', '').strip():
+    raise RuntimeError('BOOKS_TOKEN is missing or empty')
 seen = set()
 for b in books:
     slug, repo = b['slug'], b['repository']
@@ -20,7 +22,7 @@ for b in books:
         ask.write_text('#!/bin/sh\ncase "$1" in *Username*) echo x-access-token;; *) printf "%s\\n" "$BOOKS_TOKEN";; esac\n')
         ask.chmod(0o700)
         env = dict(os.environ, GIT_TERMINAL_PROMPT='0', GIT_ASKPASS=str(ask))
-        result = subprocess.run(['git','-c','credential.helper=','clone','--depth','1',f'https://github.com/aayebo/{repo}.git',str(dest)], env=env)
+        result = subprocess.run(['git','-c','credential.helper=','-c','http.extraHeader=','-c','http.https://github.com/.extraheader=','clone','--depth','1',f'https://github.com/aayebo/{repo}.git',str(dest)], env=env)
         if result.returncode:
             print(f'::warning::Cannot access {repo}; preserving previous version')
             continue
