@@ -1,0 +1,1449 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Chapter 3. Path Analysis and Recursive Structural Models | Meta-Analysis Made Practical</title><link rel="stylesheet" href="book.css"></head><body><a class="skip" href="#content">Skip to content</a><aside><a class="brand" href="index.html">Meta-Analysis Made Practical<span>Volume V · Meta-Analytic Structural Equation Modeling</span></a><nav aria-label="Book contents"><section><h2>Start</h2><a href="index.html">Preface</a><a href="contents.html">Table of contents</a><a href="copyright.html">Publication information</a><a href="notation.html">Notation and abbreviations</a><a href="acknowledgments.html">Acknowledgments</a><a href="series.html">About the series</a></section><section><h2>Foundations of Structural Equation Modeling</h2><a href="part-1.html">Part introduction</a><a href="chapter-01.html">1. From Meta-Analysis to Structural Equation Modeling</a><a href="chapter-02.html">2. Correlation, Covariance and Matrix Algebra</a><a href="chapter-03.html" aria-current="page">3. Path Analysis and Recursive Structural Models</a><a href="chapter-04.html">4. Latent Variables and Confirmatory Factor Analysis</a><a href="chapter-05.html">5. Identification, Estimation and Model Fit</a></section><section><h2>Synthesizing Correlation and Covariance Matrices</h2><a href="part-2.html">Part introduction</a><a href="chapter-06.html">6. Systematic Review and Data Extraction for MASEM</a><a href="chapter-07.html">7. Correlation Effect Sizes and Sampling Distributions</a><a href="chapter-08.html">8. Dependence Among Correlations</a><a href="chapter-09.html">9. Common-Effect Multivariate Meta-Analysis</a><a href="chapter-10.html">10. Random-Effects Multivariate Meta-Analysis and Missing Matrices</a></section><section><h2>Two-Stage and One-Stage MASEM</h2><a href="part-3.html">Part introduction</a><a href="chapter-11.html">11. Two-Stage MASEM: Stage 1, Common-Effect Synthesis</a><a href="chapter-12.html">12. Two-Stage MASEM: Stage 1, Random-Effects Synthesis</a><a href="chapter-13.html">13. Two-Stage MASEM: Stage 2, Structural Model Fitting</a><a href="chapter-14.html">14. One-Stage Meta-Analytic Structural Equation Modeling</a><a href="chapter-15.html">15. Comparing MASEM Estimators and Model Specifications</a></section><section><h2>Advanced Models and Robustness</h2><a href="part-4.html">Part introduction</a><a href="chapter-16.html">16. Meta-Analytic Mediation and Indirect Effects</a><a href="chapter-17.html">17. Moderation and Subgroup MASEM</a><a href="chapter-18.html">18. Meta-Analytic Factor Analysis and Measurement Invariance</a><a href="chapter-19.html">19. Multilevel Evidence, Overlapping Samples and Complex Dependence</a><a href="chapter-20.html">20. Model Diagnostics, Bias and Sensitivity Analysis</a></section><section><h2>Research Workflows and Reproducible Capstones</h2><a href="part-5.html">Part introduction</a><a href="chapter-21.html">21. Bayesian MASEM and Prior Sensitivity</a><a href="chapter-22.html">22. Educational Research Capstone: Motivation and Achievement</a><a href="chapter-23.html">23. Health and Behavioral Sciences Capstone: Psychosocial Pathways</a><a href="chapter-24.html">24. Reporting, Reproducibility and Independent Research Projects</a></section><section><h2>Appendices</h2><a href="appendix-a.html">A. Matrix Algebra and Probability Reference</a><a href="appendix-b.html">B. SEM Notation, Identification and Fit</a><a href="appendix-c.html">C. Correlation Extraction and Harmonization Templates</a><a href="appendix-d.html">D. R, lavaan, OpenMx and metaSEM Setup</a><a href="appendix-e.html">E. Sampling Covariance and Simulation Reference</a><a href="appendix-f.html">F. TSSEM and One-Stage Modeling Workflow Recipes</a><a href="appendix-g.html">Appendix G: Bayesian and Sensitivity-Analysis Reference</a><a href="appendix-h.html">H. Reproducibility, Glossary and Reporting Checklist</a></section><section><h2>Resources</h2><a href="laboratories.html">Laboratory and resource directory</a><a href="glossary.html">Glossary</a><a href="references.html">Consolidated references</a><a href="subject-index.html">Subject index</a><a href="about-author.html">About the author</a></section></nav></aside><main id="content"><h1
+id="chapter-3.-path-analysis-and-recursive-structural-models">3. Path Analysis and Recursive Structural Models</h1>
+<h2 id="a-motivating-question">A motivating question</h2>
+<p>A researcher proposes that students’ learning self-efficacy (X) is
+associated with achievement (Y), partly through engagement (M). Three
+correlations from Study E01, introduced in Chapter 1, are
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mrow><mi>X</mi><mi>M</mi></mrow></msub><mo>=</mo><mn>0.493960</mn></mrow><annotation encoding="application/x-tex">r_{XM}=0.493960</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mrow><mi>X</mi><mi>Y</mi></mrow></msub><mo>=</mo><mn>0.396954</mn></mrow><annotation encoding="application/x-tex">r_{XY}=0.396954</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mrow><mi>M</mi><mi>Y</mi></mrow></msub><mo>=</mo><mn>0.490368</mn></mrow><annotation encoding="application/x-tex">r_{MY}=0.490368</annotation></semantics></math>.
+A colleague proposes a chain
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>→</mo><mi>M</mi><mo>→</mo><mi>Y</mi></mrow><annotation encoding="application/x-tex">X\rightarrow M\rightarrow Y</annotation></semantics></math>
+with no additional direct path from X to Y. A second colleague includes
+all three directed paths. Both models seem plausible, but do they imply
+the same covariance structure? Can the first model reproduce the
+observed correlations? And if the second reproduces every entry
+perfectly, what exactly have we learned?</p>
+<p>In this chapter we move from the input matrices developed in Chapter
+2 to explicit structural models. Path analysis is a special case of
+structural equation modeling (SEM) in which the variables in the
+equations are observed rather than latent. Its importance for
+meta-analytic structural equation modeling (MASEM) is that a
+scientifically motivated set of structural equations defines a
+<em>joint</em> predicted matrix, not a collection of unrelated
+regression coefficients. The statistical analysis compares this
+predicted matrix with the information supplied by the studies.</p>
+<p>We maintain the education example throughout. The 12
+published-looking study labels E01–E12 refer only to synthetic teaching
+matrices; they are not actual papers or participants. A newly generated
+demonstration dataset contains 400 simulated individual observations and
+is entirely separate from those matrices. Both data resources are
+fictional. None of the analyses can establish actual educational
+mechanisms or justify interventions.</p>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>After completing this chapter, readers should be able to:</p>
+<ol type="1">
+<li>Translate a recursive path diagram into simultaneous-looking but
+recursively ordered structural equations.</li>
+<li>Derive the model-implied covariance matrix from the structural
+coefficient matrix and disturbance covariance matrix.</li>
+<li>Calculate direct, indirect and total associations, distinguishing
+unstandardized from standardized coefficients.</li>
+<li>Recover path coefficients and residual variances from a valid
+covariance or correlation matrix.</li>
+<li>Distinguish a saturated path model from an overidentified
+constrained model and explain local and global identification.</li>
+<li>Compare the unrestricted three-variable model with a restricted
+chain and derive a normal-theory likelihood ratio statistic.</li>
+<li>Interpret fit, residuals, uncertainty and sensitivity without
+confusing statistical association with causal mediation.</li>
+<li>Fit the models using ordinary regression and the R package lavaan,
+using both individual-level and covariance-matrix input.</li>
+<li>Explain how single-study SEM prepares the reader for two-stage and
+one-stage MASEM.</li>
+</ol>
+<h2 id="from-regression-equations-to-path-diagrams">3.1 From regression
+equations to path diagrams</h2>
+<p>Ordinary simple regression describes the conditional mean or linear
+projection of one variable on another. Multiple regression represents
+several predictors of one response. Path analysis links multiple such
+regressions into a system, allowing the predicted value of one variable
+to depend on variables that are themselves outcomes of earlier
+equations.</p>
+<p>Consider X, M and Y measured on a common set of individuals. We
+center their distributions for algebraic convenience and use the
+recursive system</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>=</mo><mi>a</mi><mi>X</mi><mo>+</mo><msub><mi>ε</mi><mi>M</mi></msub><mo>,</mo><mspace width="2.0em"></mspace><mi>Y</mi><mo>=</mo><mi>c</mi><mi>′</mi><mi>X</mi><mo>+</mo><mi>b</mi><mi>M</mi><mo>+</mo><msub><mi>ε</mi><mi>Y</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+M=aX+\varepsilon_M,\qquad
+Y=c&#39;X+bM+\varepsilon_Y.
+</annotation></semantics></math></p>
+<p>The arrows point from X to M, from M to Y, and from X to Y. They
+represent hypotheses about the structural relationships to be examined;
+they do not establish a causal ordering merely by being drawn. X is an
+<strong>exogenous</strong> variable within this model, meaning it is not
+predicted by another variable in the specified system. M and Y are
+<strong>endogenous</strong> variables because they have incoming
+directed paths. Exogeneity in this graphical sense does not
+automatically mean that X was randomized or independent of unmeasured
+causes.</p>
+<p>Assume, for the model in this chapter,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>X</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>ε</mi><mi>M</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>ε</mi><mi>Y</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">E(X)=E(\varepsilon_M)=E(\varepsilon_Y)=0</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>X</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>ϕ</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\operatorname{Var}(X)=\phi&gt;0</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>ε</mi><mi>M</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mi>ψ</mi><mi>M</mi></msub><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\operatorname{Var}(\varepsilon_M)=\psi_M&gt;0</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>ε</mi><mi>Y</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mi>ψ</mi><mi>Y</mi></msub><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\operatorname{Var}(\varepsilon_Y)=\psi_Y&gt;0</annotation></semantics></math>.
+Assume the three source variables
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>,</mo><msub><mi>ε</mi><mi>M</mi></msub><mo>,</mo><msub><mi>ε</mi><mi>Y</mi></msub></mrow><annotation encoding="application/x-tex">X,\varepsilon_M,\varepsilon_Y</annotation></semantics></math>
+are pairwise uncorrelated. Independence is stronger than zero covariance
+and is not required for the following moment derivations; certain
+likelihood and causal interpretations make additional assumptions.</p>
+<p>The model has no feedback loops: ordering variables as X, M, Y places
+every parent before its child. Such a structural model is
+<strong>recursive</strong>, in the present treatment with an acyclic
+directed graph and uncorrelated disturbances. A feedback system, in
+contrast, would involve variables driving one another in a cycle and
+would require additional assumptions concerning solvability and
+identification. We do not estimate feedback models here.</p>
+<p>The structural equations separate systematic variation from
+unexplained variation. The disturbance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ε</mi><mi>M</mi></msub><annotation encoding="application/x-tex">\varepsilon_M</annotation></semantics></math>
+contains all linear residual variation in engagement not represented by
+X. Similarly,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ε</mi><mi>Y</mi></msub><annotation encoding="application/x-tex">\varepsilon_Y</annotation></semantics></math>
+represents variation in achievement not captured by X and M. Positive
+residual variance is ordinary, not evidence of failure: no realistic
+model of educational outcomes will perfectly predict every
+individual.</p>
+<figure>
+<img src="ch03-path-structure.png" style="width:98.0%"
+alt="Figure 3.1. A three-variable recursive path model. The coefficient a connects X to M, b connects M to Y, and c-prime connects X directly to Y. Disturbances enter the endogenous variables. The diagram expresses a proposed model, not verified causal directions." />
+<figcaption aria-hidden="true">Figure 3.1. A three-variable recursive
+path model. The coefficient a connects X to M, b connects M to Y, and
+c-prime connects X directly to Y. Disturbances enter the endogenous
+variables. The diagram expresses a proposed model, not verified causal
+directions.</figcaption>
+</figure>
+<h3 id="means-and-intercepts">Means and intercepts</h3>
+<p>Centering is appropriate for the covariance-focused analysis, but the
+original variables may have nonzero means. If we include intercepts
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>α</mi><mi>M</mi></msub><mo>,</mo><msub><mi>α</mi><mi>Y</mi></msub></mrow><annotation encoding="application/x-tex">\alpha_M,\alpha_Y</annotation></semantics></math>,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>=</mo><msub><mi>α</mi><mi>M</mi></msub><mo>+</mo><mi>a</mi><mi>X</mi><mo>+</mo><msub><mi>ε</mi><mi>M</mi></msub><mo>,</mo><mspace width="2.0em"></mspace><mi>Y</mi><mo>=</mo><msub><mi>α</mi><mi>Y</mi></msub><mo>+</mo><mi>c</mi><mi>′</mi><mi>X</mi><mo>+</mo><mi>b</mi><mi>M</mi><mo>+</mo><msub><mi>ε</mi><mi>Y</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+M=\alpha_M+aX+\varepsilon_M,\qquad
+Y=\alpha_Y+c&#39;X+bM+\varepsilon_Y.
+</annotation></semantics></math></p>
+<p>Then, assuming zero-mean disturbances,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>μ</mi><mi>M</mi></msub><mo>=</mo><msub><mi>α</mi><mi>M</mi></msub><mo>+</mo><mi>a</mi><msub><mi>μ</mi><mi>X</mi></msub></mrow><annotation encoding="application/x-tex">\mu_M=\alpha_M+a\mu_X</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>μ</mi><mi>Y</mi></msub><mo>=</mo><msub><mi>α</mi><mi>Y</mi></msub><mo>+</mo><mi>c</mi><mi>′</mi><msub><mi>μ</mi><mi>X</mi></msub><mo>+</mo><mi>b</mi><msub><mi>μ</mi><mi>M</mi></msub></mrow><annotation encoding="application/x-tex">\mu_Y=\alpha_Y+c&#39;\mu_X+b\mu_M</annotation></semantics></math>.
+The covariance equations do not change. Regression fitted to uncentered
+data with an intercept has the same slopes as regression on the centered
+variables without an intercept. In SEM a mean structure adds information
+and free parameters; the example fits covariance structures only. A
+study supplying a correlation matrix does not generally provide the
+original means or variances, and neither should be invented.</p>
+<h3 id="what-is-represented-by-an-arrow">What is represented by an
+arrow?</h3>
+<p>In many SEM diagrams, rectangles identify observed variables,
+ellipses identify latent variables, single-headed arrows represent
+directed regression or factor-loading relations, and double-headed
+arrows represent variances or covariances. A directed path from X to Y
+does not equal their zero-order correlation when they also share an
+indirect route. A double-headed arrow between two exogenous predictors
+denotes their covariance, not an unspecified direction of causation. In
+this chapter there is one exogenous predictor and uncorrelated
+disturbances; in later models, we must pay careful attention to the
+distinction between a covariance of predictors and a residual covariance
+of endogenous variables.</p>
+<h2 id="deriving-the-predicted-covariance-matrix">3.2 Deriving the
+predicted covariance matrix</h2>
+<p>The covariance formulas can be derived without software. From the
+equation for M,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right"><mo>Cov</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>X</mi><mo>,</mo><mi>M</mi><mo stretchy="true" form="postfix">)</mo></mrow></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><mi>a</mi><mi>ϕ</mi><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>M</mi><mo stretchy="true" form="postfix">)</mo></mrow></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><msup><mi>a</mi><mn>2</mn></msup><mi>ϕ</mi><mo>+</mo><msub><mi>ψ</mi><mi>M</mi></msub><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+\operatorname{Cov}(X,M)&amp;=a\phi,\\
+\operatorname{Var}(M)&amp;=a^2\phi+\psi_M.
+\end{aligned}
+</annotation></semantics></math></p>
+<p>Substituting the equation for M into Y produces the reduced form</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Y</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>c</mi><mi>′</mi><mo>+</mo><mi>a</mi><mi>b</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>X</mi><mo>+</mo><mi>b</mi><msub><mi>ε</mi><mi>M</mi></msub><mo>+</mo><msub><mi>ε</mi><mi>Y</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+Y=(c&#39;+ab)X+b\varepsilon_M+\varepsilon_Y.
+</annotation></semantics></math></p>
+<p>Write
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mi>c</mi><mi>′</mi><mo>+</mo><mi>a</mi><mi>b</mi></mrow><annotation encoding="application/x-tex">t=c&#39;+ab</annotation></semantics></math>
+for the total coefficient. Under the stated zero covariance
+assumptions,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right"><mo>Cov</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>X</mi><mo>,</mo><mi>Y</mi><mo stretchy="true" form="postfix">)</mo></mrow></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><mi>t</mi><mi>ϕ</mi><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"><mo>Cov</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>M</mi><mo>,</mo><mi>Y</mi><mo stretchy="true" form="postfix">)</mo></mrow></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><mi>a</mi><mi>t</mi><mi>ϕ</mi><mo>+</mo><mi>b</mi><msub><mi>ψ</mi><mi>M</mi></msub><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>Y</mi><mo stretchy="true" form="postfix">)</mo></mrow></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><msup><mi>t</mi><mn>2</mn></msup><mi>ϕ</mi><mo>+</mo><msup><mi>b</mi><mn>2</mn></msup><msub><mi>ψ</mi><mi>M</mi></msub><mo>+</mo><msub><mi>ψ</mi><mi>Y</mi></msub><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+\operatorname{Cov}(X,Y)&amp;=t\phi,\\
+\operatorname{Cov}(M,Y)&amp;=at\phi+b\psi_M,\\
+\operatorname{Var}(Y)&amp;=t^2\phi+b^2\psi_M+\psi_Y.
+\end{aligned}
+</annotation></semantics></math></p>
+<p>The M–Y covariance can alternatively be written
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mi>′</mi><mo>Cov</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>M</mi><mo>,</mo><mi>X</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mi>b</mi><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>M</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">c&#39;\operatorname{Cov}(M,X)+b\operatorname{Var}(M)</annotation></semantics></math>.
+These expressions demonstrate how a change in one structural parameter
+changes several predicted moments simultaneously. The model-implied
+covariance matrix in X, M, Y order is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mi>ϕ</mi></mtd><mtd columnalign="center" style="text-align: center"><mi>a</mi><mi>ϕ</mi></mtd><mtd columnalign="center" style="text-align: center"><mi>t</mi><mi>ϕ</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>a</mi><mi>ϕ</mi></mtd><mtd columnalign="center" style="text-align: center"><msup><mi>a</mi><mn>2</mn></msup><mi>ϕ</mi><mo>+</mo><msub><mi>ψ</mi><mi>M</mi></msub></mtd><mtd columnalign="center" style="text-align: center"><mi>a</mi><mi>t</mi><mi>ϕ</mi><mo>+</mo><mi>b</mi><msub><mi>ψ</mi><mi>M</mi></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>t</mi><mi>ϕ</mi></mtd><mtd columnalign="center" style="text-align: center"><mi>a</mi><mi>t</mi><mi>ϕ</mi><mo>+</mo><mi>b</mi><msub><mi>ψ</mi><mi>M</mi></msub></mtd><mtd columnalign="center" style="text-align: center"><msup><mi>t</mi><mn>2</mn></msup><mi>ϕ</mi><mo>+</mo><msup><mi>b</mi><mn>2</mn></msup><msub><mi>ψ</mi><mi>M</mi></msub><mo>+</mo><msub><mi>ψ</mi><mi>Y</mi></msub></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+G=\begin{pmatrix}
+\phi&amp;a\phi&amp;t\phi\\
+a\phi&amp;a^2\phi+\psi_M&amp;at\phi+b\psi_M\\
+t\phi&amp;at\phi+b\psi_M&amp;t^2\phi+b^2\psi_M+\psi_Y
+\end{pmatrix}.
+</annotation></semantics></math></p>
+<p>The matrix
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>G</mi><annotation encoding="application/x-tex">G</annotation></semantics></math>
+is a function of the six structural parameters
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ϕ</mi><mo>,</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo>,</mo><mi>c</mi><mi>′</mi><mo>,</mo><msub><mi>ψ</mi><mi>M</mi></msub><mo>,</mo><msub><mi>ψ</mi><mi>Y</mi></msub></mrow><annotation encoding="application/x-tex">\phi,a,b,c&#39;,\psi_M,\psi_Y</annotation></semantics></math>.
+If all three source variances are strictly positive, the predicted
+matrix is positive definite. The proof follows naturally from the
+general matrix formulation below. If one source variance becomes zero,
+the matrix is singular. A negative residual variance violates the
+covariance assumptions even if its computation arose from an
+unrestricted numerical optimizer.</p>
+<h3 id="general-recursive-systems">General recursive systems</h3>
+<p>Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐳</mi><annotation encoding="application/x-tex">\mathbf{z}</annotation></semantics></math>
+be a vector of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>
+centered observed variables. Include exogenous variables in this vector,
+with their own source disturbances (for X the source equals X).
+Write</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐳</mi><mo>=</mo><mi>B</mi><mi>𝐳</mi><mo>+</mo><mi>𝛜</mi><mo>,</mo><mspace width="2.0em"></mspace><mo>Cov</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝛜</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>Ψ</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\mathbf{z}=B\mathbf{z}+\boldsymbol{\epsilon},
+\qquad \operatorname{Cov}(\boldsymbol{\epsilon})=\Psi.
+</annotation></semantics></math></p>
+<p>The entry
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>B</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">B_{ij}</annotation></semantics></math>
+is the path from variable
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>
+to variable
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>,
+so the row represents the response and the column represents the
+predictor. In X, M, Y order,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>a</mi></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>c</mi><mi>′</mi></mtd><mtd columnalign="center" style="text-align: center"><mi>b</mi></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mi>Ψ</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mi>ϕ</mi></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>ψ</mi><mi>M</mi></msub></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>ψ</mi><mi>Y</mi></msub></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+B=\begin{pmatrix}0&amp;0&amp;0\\a&amp;0&amp;0\\c&#39;&amp;b&amp;0\end{pmatrix},
+\qquad \Psi=\begin{pmatrix}\phi&amp;0&amp;0\\0&amp;\psi_M&amp;0\\0&amp;0&amp;\psi_Y\end{pmatrix}.
+</annotation></semantics></math></p>
+<p>The zero entries in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math>
+are restrictions implied by the model ordering and specified exclusion
+of paths. The off-diagonal zeros of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Ψ</mi><annotation encoding="application/x-tex">\Psi</annotation></semantics></math>
+reflect the assumed absence of source covariances; they are additional
+model assumptions, not consequences of a lower triangular
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math>.</p>
+<p>Rearranging and applying the linear covariance transformation of
+Chapter 2,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right"><mrow><mo stretchy="true" form="prefix">(</mo><mi>I</mi><mo>−</mo><mi>B</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>𝐳</mi></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><mi>𝛜</mi><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"><mi>𝐳</mi></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>I</mi><mo>−</mo><mi>B</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>𝛜</mi><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"><mi>G</mi></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>I</mi><mo>−</mo><mi>B</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>Ψ</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>I</mi><mo>−</mo><mi>B</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mi>T</mi></mrow></msup><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+(I-B)\mathbf{z}&amp;=\boldsymbol{\epsilon},\\
+\mathbf{z}&amp;=(I-B)^{-1}\boldsymbol{\epsilon},\\
+G&amp;=(I-B)^{-1}\Psi(I-B)^{-T}.
+\end{aligned}
+</annotation></semantics></math></p>
+<p>Here
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>I</mi><mo>−</mo><mi>B</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mi>T</mi></mrow></msup><annotation encoding="application/x-tex">(I-B)^{-T}</annotation></semantics></math>
+means the transpose of the inverse, or equivalently the inverse of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>I</mi><mo>−</mo><mi>B</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>T</mi></msup><annotation encoding="application/x-tex">(I-B)^T</annotation></semantics></math>.
+In a recursive ordering,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math>
+is strictly lower triangular and nilpotent:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>B</mi><mi>p</mi></msup><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">B^p=0</annotation></semantics></math>.
+Multiplication shows</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>I</mi><mo>−</mo><mi>B</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>I</mi><mo>+</mo><mi>B</mi><mo>+</mo><mi>⋯</mi><mo>+</mo><msup><mi>B</mi><mrow><mi>p</mi><mo>−</mo><mn>1</mn></mrow></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>I</mi><mo>−</mo><msup><mi>B</mi><mi>p</mi></msup><mo>=</mo><mi>I</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+(I-B)(I+B+\cdots+B^{p-1})=I-B^p=I.
+</annotation></semantics></math></p>
+<p>Consequently the inverse is the finite sum
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>=</mo><mi>I</mi><mo>+</mo><mi>B</mi><mo>+</mo><mi>⋯</mi><mo>+</mo><msup><mi>B</mi><mrow><mi>p</mi><mo>−</mo><mn>1</mn></mrow></msup></mrow><annotation encoding="application/x-tex">T=I+B+\cdots+B^{p-1}</annotation></semantics></math>.
+For the three-variable model,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>B</mi><mn>2</mn></msup><annotation encoding="application/x-tex">B^2</annotation></semantics></math>
+has only one possibly nonzero entry in row 3, column 1, namely
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mi>b</mi></mrow><annotation encoding="application/x-tex">ab</annotation></semantics></math>,
+and</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>=</mo><mi>I</mi><mo>+</mo><mi>B</mi><mo>+</mo><msup><mi>B</mi><mn>2</mn></msup><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>a</mi></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>c</mi><mi>′</mi><mo>+</mo><mi>a</mi><mi>b</mi></mtd><mtd columnalign="center" style="text-align: center"><mi>b</mi></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+T=I+B+B^2=\begin{pmatrix}
+1&amp;0&amp;0\\
+a&amp;1&amp;0\\
+c&#39;+ab&amp;b&amp;1
+\end{pmatrix}.
+</annotation></semantics></math></p>
+<p>The entry
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mn>31</mn></msub><mo>=</mo><mi>c</mi><mi>′</mi><mo>+</mo><mi>a</mi><mi>b</mi></mrow><annotation encoding="application/x-tex">T_{31}=c&#39;+ab</annotation></semantics></math>
+is the total coefficient from X to Y under this model, including both
+the direct path and the directed two-step route. The diagonal ones
+describe the propagation of each source to its own variable. The
+diagonal matrix
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Ψ</mi><annotation encoding="application/x-tex">\Psi</annotation></semantics></math>
+then weights each column of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math>
+according to its source variance. Expanding
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mi>Ψ</mi><msup><mi>T</mi><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">T\Psi T^T</annotation></semantics></math>
+recovers the moment formulas above.</p>
+<p>Because
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math>
+is invertible, the predicted covariance is a congruence transformation
+of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Ψ</mi><annotation encoding="application/x-tex">\Psi</annotation></semantics></math>.
+For any nonzero vector
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐯</mi><annotation encoding="application/x-tex">\mathbf{v}</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>T</mi><mi>T</mi></msup><mi>𝐯</mi></mrow><annotation encoding="application/x-tex">T^T\mathbf{v}</annotation></semantics></math>
+is nonzero and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>𝐯</mi><mi>T</mi></msup><mi>G</mi><mi>𝐯</mi><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>T</mi><mi>T</mi></msup><mi>𝐯</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>T</mi></msup><mi>Ψ</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>T</mi><mi>T</mi></msup><mi>𝐯</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\mathbf{v}^TG\mathbf{v}=(T^T\mathbf{v})^T\Psi(T^T\mathbf{v})&gt;0</annotation></semantics></math>
+when
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Ψ</mi><annotation encoding="application/x-tex">\Psi</annotation></semantics></math>
+is positive definite. Also
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>det</mo><mi>T</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\det T=1</annotation></semantics></math>,
+so
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>det</mo><mi>G</mi><mo>=</mo><mo>det</mo><mi>Ψ</mi><mo>=</mo><mi>ϕ</mi><msub><mi>ψ</mi><mi>M</mi></msub><msub><mi>ψ</mi><mi>Y</mi></msub></mrow><annotation encoding="application/x-tex">\det G=\det\Psi=\phi\psi_M\psi_Y</annotation></semantics></math>.
+The determinant identity will be useful when comparing models and echoes
+the Schur complement from Chapter 2.</p>
+<h3 id="worked-example-3.1-predicting-a-covariance-matrix">Worked
+example 3.1 — Predicting a covariance matrix</h3>
+<p>Suppose the teaching population has
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ϕ</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\phi=1</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mn>0.55</mn></mrow><annotation encoding="application/x-tex">a=0.55</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><mn>0.65</mn></mrow><annotation encoding="application/x-tex">b=0.65</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mi>′</mi><mo>=</mo><mn>0.15</mn></mrow><annotation encoding="application/x-tex">c&#39;=0.15</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ψ</mi><mi>M</mi></msub><mo>=</mo><mn>0.70</mn></mrow><annotation encoding="application/x-tex">\psi_M=0.70</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ψ</mi><mi>Y</mi></msub><mo>=</mo><mn>0.60</mn></mrow><annotation encoding="application/x-tex">\psi_Y=0.60</annotation></semantics></math>.
+These are the parameters used to generate the new simulated person-level
+dataset later in the chapter. The indirect association is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.55</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.65</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0.3575</mn></mrow><annotation encoding="application/x-tex">0.55(0.65)=0.3575</annotation></semantics></math>,
+while the total association is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.15</mn><mo>+</mo><mn>0.3575</mn><mo>=</mo><mn>0.5075</mn></mrow><annotation encoding="application/x-tex">0.15+0.3575=0.5075</annotation></semantics></math>.</p>
+<p>The population variance of M equals
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>0.55</mn><mn>2</mn></msup><mo>+</mo><mn>0.70</mn><mo>=</mo><mn>1.0025</mn></mrow><annotation encoding="application/x-tex">0.55^2+0.70=1.0025</annotation></semantics></math>.
+The predicted covariances of X with M and Y are 0.55 and 0.5075. The M–Y
+covariance is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.55</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.5075</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mn>0.65</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.70</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0.734125</mn></mrow><annotation encoding="application/x-tex">0.55(0.5075)+0.65(0.70)=0.734125</annotation></semantics></math>.
+The predicted Y variance is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>0.5075</mn><mn>2</mn></msup><mo>+</mo><msup><mn>0.65</mn><mn>2</mn></msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.70</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mn>0.60</mn><mo>=</mo><mn>1.15330625</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
+0.5075^2+0.65^2(0.70)+0.60=1.15330625.
+</annotation></semantics></math></p>
+<p>Therefore</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0.550000</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0.507500</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>0.550000</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1.002500</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0.734125</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>0.507500</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0.734125</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1.153306</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+G=\begin{pmatrix}
+1&amp;0.550000&amp;0.507500\\
+0.550000&amp;1.002500&amp;0.734125\\
+0.507500&amp;0.734125&amp;1.153306
+\end{pmatrix}.
+</annotation></semantics></math></p>
+<p>This matrix is not a correlation matrix, because the variances of M
+and Y are not exactly one. The predicted X–Y correlation is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.5075</mn><mi>/</mi><msqrt><mn>1.15330625</mn></msqrt><mo>≈</mo><mn>0.4726</mn></mrow><annotation encoding="application/x-tex">0.5075/\sqrt{1.15330625}\approx0.4726</annotation></semantics></math>.
+A model coefficient on its original scale is not automatically the
+corresponding standardized association. The matrix has determinant
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.70</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.60</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0.42</mn></mrow><annotation encoding="application/x-tex">1(0.70)(0.60)=0.42</annotation></semantics></math>,
+providing a simple check of the model specification.</p>
+<h2 id="direct-indirect-and-total-structural-associations">3.3 Direct,
+indirect and total structural associations</h2>
+<p>In the recursive linear model,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mi>′</mi></mrow><annotation encoding="application/x-tex">c&#39;</annotation></semantics></math>
+is the direct coefficient of X in the Y equation, conditional on M. The
+product
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mi>b</mi></mrow><annotation encoding="application/x-tex">ab</annotation></semantics></math>
+is the indirect coefficient associated with the route through M. The
+coefficient
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mi>c</mi><mi>′</mi><mo>+</mo><mi>a</mi><mi>b</mi></mrow><annotation encoding="application/x-tex">t=c&#39;+ab</annotation></semantics></math>
+is the coefficient of X in the reduced-form equation for Y. In our
+moment model,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Cov</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>X</mi><mo>,</mo><mi>Y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mi>ϕ</mi><mo>=</mo><mi>t</mi></mrow><annotation encoding="application/x-tex">\operatorname{Cov}(X,Y)/\phi=t</annotation></semantics></math>;
+the total coefficient is thus the zero-order regression slope of Y on
+X.</p>
+<p>This decomposition follows by substitution, without defining any
+counterfactual intervention. It is possible to use the familiar terms
+direct, indirect and total <em>effect</em> within a structural model,
+but the term should not be interpreted causally unless identification
+assumptions for the causal estimand are explicitly justified. We
+generally use direct, indirect and total <strong>associations</strong>
+for our synthetic illustrations.</p>
+<p>In a longer acyclic path model,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>B</mi><mi>k</mi></msup><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">(B^k)_{ij}</annotation></semantics></math>
+sums products of coefficients along directed paths of length
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>
+from variable
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>
+to variable
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>.
+Summing these entries for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>1</mn><mo>,</mo><mi>…</mi><mo>,</mo><mi>p</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">k=1,\ldots,p-1</annotation></semantics></math>
+gives the total directed coefficient from
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>
+to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>.
+This interpretation works because the entries of each matrix product sum
+the products over successive intermediate nodes. For example, with paths
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>→</mo><msub><mi>M</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">X\rightarrow M_1</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>M</mi><mn>1</mn></msub><mo>→</mo><msub><mi>M</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">M_1\rightarrow M_2</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>M</mi><mn>2</mn></msub><mo>→</mo><mi>Y</mi></mrow><annotation encoding="application/x-tex">M_2\rightarrow Y</annotation></semantics></math>,
+a serial indirect coefficient is the product of the three edge
+coefficients. If there are also other directed paths, the total includes
+their products as well. Correlation paths involving shared exogenous
+causes cannot simply be counted as directed effects; the covariance
+matrix
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mi>Ψ</mi><msup><mi>T</mi><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">T\Psi T^T</annotation></semantics></math>
+also reflects covariances among the model’s source variables.</p>
+<h3 id="standardized-coefficients">Standardized coefficients</h3>
+<p>If
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mi>X</mi></msub><mo>,</mo><msub><mi>σ</mi><mi>M</mi></msub><mo>,</mo><msub><mi>σ</mi><mi>Y</mi></msub></mrow><annotation encoding="application/x-tex">\sigma_X,\sigma_M,\sigma_Y</annotation></semantics></math>
+are positive population standard deviations, put
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo>=</mo><mo>diag</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>σ</mi><mi>X</mi></msub><mo>,</mo><msub><mi>σ</mi><mi>M</mi></msub><mo>,</mo><msub><mi>σ</mi><mi>Y</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">D=\operatorname{diag}(\sigma_X,\sigma_M,\sigma_Y)</annotation></semantics></math>.
+For standardized variables
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐳</mi><mi>s</mi></msub><mo>=</mo><msup><mi>D</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>𝐳</mi></mrow><annotation encoding="application/x-tex">\mathbf{z}_s=D^{-1}\mathbf{z}</annotation></semantics></math>,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐳</mi><mi>s</mi></msub><mo>=</mo><msup><mi>D</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>B</mi><mi>D</mi><msub><mi>𝐳</mi><mi>s</mi></msub><mo>+</mo><msup><mi>D</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>𝛜</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\mathbf{z}_s=D^{-1}BD\mathbf{z}_s+
+D^{-1}\boldsymbol{\epsilon}.
+</annotation></semantics></math></p>
+<p>Thus the standardized coefficient matrix is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>B</mi><mi>s</mi></msub><mo>=</mo><msup><mi>D</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>B</mi><mi>D</mi></mrow><annotation encoding="application/x-tex">B_s=D^{-1}BD</annotation></semantics></math>,
+and the corresponding source covariance is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Ψ</mi><mi>s</mi></msub><mo>=</mo><msup><mi>D</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>Ψ</mi><msup><mi>D</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup></mrow><annotation encoding="application/x-tex">\Psi_s=D^{-1}\Psi D^{-1}</annotation></semantics></math>.
+The standardized path coefficients are</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mi>s</mi></msub><mo>=</mo><mi>a</mi><mfrac><msub><mi>σ</mi><mi>X</mi></msub><msub><mi>σ</mi><mi>M</mi></msub></mfrac><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>b</mi><mi>s</mi></msub><mo>=</mo><mi>b</mi><mfrac><msub><mi>σ</mi><mi>M</mi></msub><msub><mi>σ</mi><mi>Y</mi></msub></mfrac><mo>,</mo><mspace width="2.0em"></mspace><mi>c</mi><msub><mi>′</mi><mi>s</mi></msub><mo>=</mo><mi>c</mi><mi>′</mi><mfrac><msub><mi>σ</mi><mi>X</mi></msub><msub><mi>σ</mi><mi>Y</mi></msub></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+a_s=a\frac{\sigma_X}{\sigma_M},\qquad
+b_s=b\frac{\sigma_M}{\sigma_Y},\qquad
+c&#39;_s=c&#39;\frac{\sigma_X}{\sigma_Y}.
+</annotation></semantics></math></p>
+<p>Their indirect product
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mi>s</mi></msub><msub><mi>b</mi><mi>s</mi></msub><mo>=</mo><mi>a</mi><mi>b</mi><mspace width="0.167em"></mspace><msub><mi>σ</mi><mi>X</mi></msub><mi>/</mi><msub><mi>σ</mi><mi>Y</mi></msub></mrow><annotation encoding="application/x-tex">a_sb_s=ab\,\sigma_X/\sigma_Y</annotation></semantics></math>
+and the standardized total is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>t</mi><mi>s</mi></msub><mo>=</mo><mi>t</mi><mspace width="0.167em"></mspace><msub><mi>σ</mi><mi>X</mi></msub><mi>/</mi><msub><mi>σ</mi><mi>Y</mi></msub></mrow><annotation encoding="application/x-tex">t_s=t\,\sigma_X/\sigma_Y</annotation></semantics></math>.
+The cancellation of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mi>M</mi></msub><annotation encoding="application/x-tex">\sigma_M</annotation></semantics></math>
+is an important check. For a single complete standardized covariance
+structure, the total equals
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mrow><mi>X</mi><mi>Y</mi></mrow></msub><annotation encoding="application/x-tex">r_{XY}</annotation></semantics></math>
+in the current model. Standards of measurement and variation can differ
+by study; a mean standardized coefficient across studies is not
+automatically convertible to an unstandardized coefficient without the
+study-specific scale information.</p>
+<h3 id="standardized-model-constraints">Standardized model
+constraints</h3>
+<p>In a standardized three-variable model,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ϕ</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\phi=1</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>M</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>Y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\operatorname{Var}(M)=\operatorname{Var}(Y)=1</annotation></semantics></math>.
+Now use
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>,</mo><mi>b</mi><mo>,</mo><mi>c</mi><mi>′</mi></mrow><annotation encoding="application/x-tex">a,b,c&#39;</annotation></semantics></math>
+to denote the standardized structural coefficients (the laboratory uses
+this convention). The residual variances must be</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ψ</mi><mi>M</mi></msub><mo>=</mo><mn>1</mn><mo>−</mo><msup><mi>a</mi><mn>2</mn></msup><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>ψ</mi><mi>Y</mi></msub><mo>=</mo><mn>1</mn><mo>−</mo><mi>c</mi><msup><mi>′</mi><mn>2</mn></msup><mo>−</mo><msup><mi>b</mi><mn>2</mn></msup><mo>−</mo><mn>2</mn><mi>a</mi><mi>b</mi><mi>c</mi><mi>′</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\psi_M=1-a^2,\qquad
+\psi_Y=1-c&#39;^2-b^2-2abc&#39;.
+</annotation></semantics></math></p>
+<p>The implied distinct correlations become</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mrow><mi>X</mi><mi>M</mi></mrow></msub><mo>=</mo><mi>a</mi><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>r</mi><mrow><mi>X</mi><mi>Y</mi></mrow></msub><mo>=</mo><mi>c</mi><mi>′</mi><mo>+</mo><mi>a</mi><mi>b</mi><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>r</mi><mrow><mi>M</mi><mi>Y</mi></mrow></msub><mo>=</mo><mi>b</mi><mo>+</mo><mi>a</mi><mi>c</mi><mi>′</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+r_{XM}=a,\qquad r_{XY}=c&#39;+ab,\qquad
+r_{MY}=b+ac&#39;.
+</annotation></semantics></math></p>
+<p>The residual variance of M requires
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">|</mo><mi>a</mi><mo stretchy="true" form="postfix">|</mo></mrow><mo>&lt;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">|a|&lt;1</annotation></semantics></math>
+for a nonsingular model. The explained variance of Y is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><msup><mi>′</mi><mn>2</mn></msup><mo>+</mo><msup><mi>b</mi><mn>2</mn></msup><mo>+</mo><mn>2</mn><mi>a</mi><mi>b</mi><mi>c</mi><mi>′</mi></mrow><annotation encoding="application/x-tex">c&#39;^2+b^2+2abc&#39;</annotation></semantics></math>;
+it must be less than one for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ψ</mi><mi>Y</mi></msub><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\psi_Y&gt;0</annotation></semantics></math>.
+Standardized multiple regression coefficients are not universally
+bounded by one in magnitude, especially with collinear predictors. What
+matters for validity is the implied variance and the full covariance
+structure, not a rule that restricts all standardized coefficients
+separately to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><mi>−</mi><mn>1</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[-1,1]</annotation></semantics></math>.</p>
+<p>For example, let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mn>0.80</mn></mrow><annotation encoding="application/x-tex">a=0.80</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><mn>0.90</mn></mrow><annotation encoding="application/x-tex">b=0.90</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mi>′</mi><mo>=</mo><mn>0.70</mn></mrow><annotation encoding="application/x-tex">c&#39;=0.70</annotation></semantics></math>.
+The explained Y variance is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.49</mn><mo>+</mo><mn>0.81</mn><mo>+</mo><mn>2</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.80</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.90</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.70</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>2.308</mn></mrow><annotation encoding="application/x-tex">0.49+0.81+2(0.80)(0.90)(0.70)=2.308</annotation></semantics></math>.
+This implies
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ψ</mi><mi>Y</mi></msub><mo>=</mo><mi>−</mi><mn>1.308</mn></mrow><annotation encoding="application/x-tex">\psi_Y=-1.308</annotation></semantics></math>,
+which is impossible under the stated assumptions. The algebraic implied
+X–Y and M–Y associations even exceed one. Merely drawing a set of
+individually plausible-looking arrows does not ensure a coherent
+model.</p>
+<p>Negative indirect and positive direct associations can cancel. If
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mn>0.50</mn></mrow><annotation encoding="application/x-tex">a=0.50</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><mi>−</mi><mn>0.60</mn></mrow><annotation encoding="application/x-tex">b=-0.60</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mi>′</mi><mo>=</mo><mn>0.30</mn></mrow><annotation encoding="application/x-tex">c&#39;=0.30</annotation></semantics></math>,
+the indirect is -0.30 and total equals zero, yet both components are
+nonzero. The implied M–Y correlation equals -0.45, and the residual
+variances are 0.75 and 0.73. It would be misleading to conclude from a
+zero total correlation that the model contains no conditional
+associations. Conversely, this cancellation pattern alone does not
+establish that there are competing causal mechanisms.</p>
+<h2 id="recovering-paths-from-the-sample-moments">3.4 Recovering paths
+from the sample moments</h2>
+<p>We now reverse the problem. Instead of calculating moments from known
+parameters, suppose we observe a positive definite sample covariance
+matrix
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>
+with variables in X, M, Y order. The unrestricted recursive model has
+three regression paths and three source variances. It can reproduce any
+such matrix, regardless of whether the proposed ordering is
+scientifically meaningful.</p>
+<p>From the first regression, the slope and residual variance are</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>a</mi><mo accent="true">̂</mo></mover><mo>=</mo><mfrac><msub><mi>s</mi><mrow><mi>X</mi><mi>M</mi></mrow></msub><msub><mi>s</mi><mrow><mi>X</mi><mi>X</mi></mrow></msub></mfrac><mo>,</mo><mspace width="2.0em"></mspace><msub><mover><mi>ψ</mi><mo accent="true">̂</mo></mover><mi>M</mi></msub><mo>=</mo><msub><mi>s</mi><mrow><mi>M</mi><mi>M</mi></mrow></msub><mo>−</mo><msup><mover><mi>a</mi><mo accent="true">̂</mo></mover><mn>2</mn></msup><msub><mi>s</mi><mrow><mi>X</mi><mi>X</mi></mrow></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\hat a=\frac{s_{XM}}{s_{XX}},
+\qquad
+\hat\psi_M=s_{MM}-\hat a^2s_{XX}.
+</annotation></semantics></math></p>
+<p>For Y on X and M, let</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>s</mi><mrow><mi>X</mi><mi>X</mi></mrow></msub></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>s</mi><mrow><mi>X</mi><mi>M</mi></mrow></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>s</mi><mrow><mi>X</mi><mi>M</mi></mrow></msub></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>s</mi><mrow><mi>M</mi><mi>M</mi></mrow></msub></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mi>𝐫</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>s</mi><mrow><mi>X</mi><mi>Y</mi></mrow></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>s</mi><mrow><mi>M</mi><mi>Y</mi></mrow></msub></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+A=\begin{pmatrix}s_{XX}&amp;s_{XM}\\s_{XM}&amp;s_{MM}\end{pmatrix},
+\qquad
+\mathbf{r}=\begin{pmatrix}s_{XY}\\s_{MY}\end{pmatrix}.
+</annotation></semantics></math></p>
+<p>The normal equations for least squares are
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mover><mi>c</mi><mo accent="true">̂</mo></mover><mi>′</mi><mo>,</mo><mover><mi>b</mi><mo accent="true">̂</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mi>T</mi></msup><mo>=</mo><mi>𝐫</mi></mrow><annotation encoding="application/x-tex">A(\hat c&#39;,\hat b)^T=\mathbf{r}</annotation></semantics></math>.
+Since a principal submatrix of a positive definite matrix is positive
+definite, the solution is unique:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mover><mi>c</mi><mo accent="true">̂</mo></mover><mi>′</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mover><mi>b</mi><mo accent="true">̂</mo></mover></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mi>A</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>𝐫</mi><mo>,</mo><mspace width="2.0em"></mspace><msub><mover><mi>ψ</mi><mo accent="true">̂</mo></mover><mi>Y</mi></msub><mo>=</mo><msub><mi>s</mi><mrow><mi>Y</mi><mi>Y</mi></mrow></msub><mo>−</mo><msup><mi>𝐫</mi><mi>T</mi></msup><msup><mi>A</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>𝐫</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\begin{pmatrix}\hat c&#39;\\\hat b\end{pmatrix}
+=A^{-1}\mathbf{r},
+\qquad
+\hat\psi_Y=s_{YY}-\mathbf{r}^TA^{-1}\mathbf{r}.
+</annotation></semantics></math></p>
+<p>We have set
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>ϕ</mi><mo accent="true">̂</mo></mover><mo>=</mo><msub><mi>s</mi><mrow><mi>X</mi><mi>X</mi></mrow></msub></mrow><annotation encoding="application/x-tex">\hat\phi=s_{XX}</annotation></semantics></math>.
+Here the variances are on the moment scale of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>,
+not the degrees-of-freedom-adjusted residual variance estimates reported
+by a regression summary. In ordinary least squares, the slope estimates
+are invariant to a uniform rescaling of every covariance entry; the
+residual variance is not. If
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>
+is calculated with divisor
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n-1</annotation></semantics></math>
+and a normal maximum-likelihood estimator uses divisor
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>,
+then the implied ML covariance and source variances are
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mi>n</mi></mrow><annotation encoding="application/x-tex">(n-1)/n</annotation></semantics></math>
+times the corresponding moment quantities. We will check this
+distinction in R.</p>
+<h3 id="worked-example-3.2-study-e01">Worked example 3.2 — Study
+E01</h3>
+<p>Because E01 supplies a correlation matrix,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>ϕ</mi><mo accent="true">̂</mo></mover><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\hat\phi=1</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>a</mi><mo accent="true">̂</mo></mover><mo>=</mo><msub><mi>r</mi><mrow><mi>X</mi><mi>M</mi></mrow></msub><mo>=</mo><mn>0.49396019</mn></mrow><annotation encoding="application/x-tex">\hat a=r_{XM}=0.49396019</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>ψ</mi><mo accent="true">̂</mo></mover><mi>M</mi></msub><mo>=</mo><mn>1</mn><mo>−</mo><msup><mover><mi>a</mi><mo accent="true">̂</mo></mover><mn>2</mn></msup><mo>=</mo><mn>0.75600333</mn></mrow><annotation encoding="application/x-tex">\hat\psi_M=1-\hat a^2=0.75600333</annotation></semantics></math>.
+With X–Y correlation 0.39695445 and M–Y correlation 0.49036754, the two
+regression coefficients are</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right"><mover><mi>c</mi><mo accent="true">̂</mo></mover><mi>′</mi></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><mfrac><mrow><mn>0.39695445</mn><mo>−</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.49396019</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.49036754</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mn>1</mn><mo>−</mo><msup><mn>0.49396019</mn><mn>2</mn></msup></mrow></mfrac></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"></mtd><mtd columnalign="left" style="text-align: left"><mo>≈</mo><mn>0.204672</mn><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"><mover><mi>b</mi><mo accent="true">̂</mo></mover></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><mfrac><mrow><mn>0.49036754</mn><mo>−</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.49396019</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.39695445</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mn>1</mn><mo>−</mo><msup><mn>0.49396019</mn><mn>2</mn></msup></mrow></mfrac></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"></mtd><mtd columnalign="left" style="text-align: left"><mo>≈</mo><mn>0.389268</mn><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+\hat c&#39;&amp;=\frac{0.39695445-(0.49396019)(0.49036754)}{1-0.49396019^2}\\
+&amp;\approx0.204672,\\
+\hat b&amp;=\frac{0.49036754-(0.49396019)(0.39695445)}{1-0.49396019^2}\\
+&amp;\approx0.389268.
+\end{aligned}
+</annotation></semantics></math></p>
+<p>The indirect association is about 0.192283, and the total is about
+0.396954, exactly the X–Y correlation before rounding. The unexplained
+variance of Y is 0.727870, leaving an explained proportion of about
+0.272130. Using the implied-correlation formulas,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>r</mi><mo accent="true">̂</mo></mover><mrow><mi>M</mi><mi>Y</mi></mrow></msub><mo>=</mo><mn>0.389268</mn><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.493960</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.204672</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>≈</mo><mn>0.490368</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\hat r_{MY}=0.389268+(0.493960)(0.204672)\approx0.490368.
+</annotation></semantics></math></p>
+<p>All three off-diagonal entries coincide with the observed
+correlations. This is not because the hypotheses have been uniquely
+supported: the six free structural quantities can reproduce all six
+distinct covariance moments.</p>
+<p>For independent complete continuous observations with intercepts, the
+same sample slopes follow from fitting the regressions M on X and Y on X
+and M. The residuals from the two regressions are sample-orthogonal: the
+M residual is a linear combination of M and X, while the Y residual is
+orthogonal to both predictors. Such a regression decomposition is a
+property of the fitted linear projections. It does not independently
+validate the underlying scientific assumption that the population
+disturbances are unconfounded.</p>
+<h2 id="identification-saturation-and-equivalent-models">3.5
+Identification, saturation and equivalent models</h2>
+<p>A model is identified if the parameters of interest are uniquely
+recoverable, under the model assumptions, from the population moments or
+distribution. In a covariance-only analysis of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>
+observed continuous variables, the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>p</mi><mo>+</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">p(p+1)/2</annotation></semantics></math>
+distinct variances and covariances provide the available moments. If the
+model has
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>
+free parameters and all restrictions are regular and independent, the
+nominal degrees of freedom are</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mi>f</mi><mo>=</mo><mfrac><mrow><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>p</mi><mo>+</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mn>2</mn></mfrac><mo>−</mo><mi>q</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+df=\frac{p(p+1)}2-q.
+</annotation></semantics></math></p>
+<p>For three variables there are six distinct moments. The unrestricted
+recursive model has six free parameters: three paths, two residual
+variances and one variance of X. The preceding recovery formulas
+demonstrate uniqueness for a positive definite matrix. Hence the model
+is saturated, just identified with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mi>f</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">df=0</annotation></semantics></math>
+in this covariance-only setting. Its predicted moment matrix matches the
+sample matrix exactly, up to numerical precision. It offers no global
+covariance-fit test of the proposed ordering.</p>
+<p>A necessary counting condition for identification is that there are
+at least as many independent moments as free parameters (without extra
+identifying information). However, mere counting is insufficient. Local
+identification typically requires a Jacobian of the predicted moments
+with respect to free parameters to have full column rank at the
+parameter value under regularity conditions. Even if the Jacobian is
+full rank, there may be another distant parameter vector producing the
+same moments (a failure of global identification).</p>
+<p>For example, if we add a free covariance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ω</mi><mo>=</mo><mo>Cov</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>ε</mi><mi>M</mi></msub><mo>,</mo><msub><mi>ε</mi><mi>Y</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\omega=\operatorname{Cov}(\varepsilon_M,\varepsilon_Y)</annotation></semantics></math>
+to the unrestricted model while retaining all previous parameters, we
+now have seven free quantities but only six covariance moments. The
+model equations imply</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Cov</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>M</mi><mo>,</mo><mi>Y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>c</mi><mi>′</mi><mi>a</mi><mi>ϕ</mi><mo>+</mo><mi>b</mi><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>M</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mi>ω</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\operatorname{Cov}(M,Y)=c&#39;a\phi+b\operatorname{Var}(M)+\omega.
+</annotation></semantics></math></p>
+<p>The direct and indirect coefficients can trade off with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ω</mi><annotation encoding="application/x-tex">\omega</annotation></semantics></math>
+while preserving the same observed moments. To see this explicitly,
+write the reduced-form total
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mi>c</mi><mi>′</mi><mo>+</mo><mi>a</mi><mi>b</mi><mo>=</mo><msub><mi>s</mi><mrow><mi>X</mi><mi>Y</mi></mrow></msub><mi>/</mi><msub><mi>s</mi><mrow><mi>X</mi><mi>X</mi></mrow></msub></mrow><annotation encoding="application/x-tex">t=c&#39;+ab=s_{XY}/s_{XX}</annotation></semantics></math>.
+Choose a different b, set
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mi>′</mi><mo>=</mo><mi>t</mi><mo>−</mo><mi>a</mi><mi>b</mi></mrow><annotation encoding="application/x-tex">c&#39;=t-ab</annotation></semantics></math>,
+choose
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ω</mi><mo>=</mo><msub><mi>s</mi><mrow><mi>M</mi><mi>Y</mi></mrow></msub><mo>−</mo><mi>a</mi><mi>t</mi><mi>ϕ</mi><mo>−</mo><mi>b</mi><msub><mi>ψ</mi><mi>M</mi></msub></mrow><annotation encoding="application/x-tex">\omega=s_{MY}-at\phi-b\psi_M</annotation></semantics></math>,
+and set
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ψ</mi><mi>Y</mi></msub><mo>=</mo><msub><mi>s</mi><mrow><mi>Y</mi><mi>Y</mi></mrow></msub><mo>−</mo><msup><mi>t</mi><mn>2</mn></msup><mi>ϕ</mi><mo>−</mo><msup><mi>b</mi><mn>2</mn></msup><msub><mi>ψ</mi><mi>M</mi></msub><mo>−</mo><mn>2</mn><mi>b</mi><mi>ω</mi></mrow><annotation encoding="application/x-tex">\psi_Y=s_{YY}-t^2\phi-b^2\psi_M-2b\omega</annotation></semantics></math>.
+For b sufficiently near the original unrestricted regression estimate,
+the source covariance remains positive definite, and the implied matrix
+remains unchanged. This gives a continuum of observationally equivalent
+parameters, illustrating underidentification.</p>
+<p>A distinct problem is structural equivalence. The saturated recursive
+model with order X, M, Y is identified conditional on its ordering. Yet
+another saturated recursive model in order Y, M, X also reproduces any
+positive definite matrix through its own regression decomposition. Both
+fit the same covariance exactly, despite very different directed
+diagrams. Data on these three moments alone are insufficient to identify
+which ordering correctly reflects a mechanism. Such equivalence is why
+theory, measurement timing, research design and explicit causal
+assumptions matter.</p>
+<h3 id="degrees-of-freedom-with-standardized-data">Degrees of freedom
+with standardized data</h3>
+<p>A correlation matrix contains only
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>p</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">p(p-1)/2</annotation></semantics></math>
+freely varying off-diagonal entries, since its diagonal equals one. For
+our standardized model, residual variances are calculated from the path
+coefficients so that all implied variances remain one. The full model
+then has three free path coefficients and three distinct observed
+correlations, yielding zero degrees of freedom. Fixing the direct path
+to zero leaves two free coefficients for three association moments,
+giving one degree of freedom. When providing a correlation matrix to
+general covariance SEM software, the software usually treats the unit
+diagonal as sample variances of standardized observations and may fit
+all covariance moments, including variances. The correct model
+restrictions and sampling information still need attention; treating a
+correlation matrix as a covariance matrix can give correct simple point
+estimates here but does not automatically give valid sampling inference
+for arbitrary correlation-based SEM models.</p>
+<h2 id="testing-a-constrained-structural-model">3.6 Testing a
+constrained structural model</h2>
+<p>In the motivating question, the first researcher proposes the
+restricted chain X to M to Y, with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mi>′</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">c&#39;=0</annotation></semantics></math>.
+The structural assumptions now imply</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>=</mo><mi>a</mi><mi>X</mi><mo>+</mo><msub><mi>ε</mi><mi>M</mi></msub><mo>,</mo><mspace width="2.0em"></mspace><mi>Y</mi><mo>=</mo><mi>b</mi><mi>M</mi><mo>+</mo><msub><mi>ε</mi><mi>Y</mi></msub><mo>,</mo></mrow><annotation encoding="application/x-tex">
+M=aX+\varepsilon_M,\qquad
+Y=bM+\varepsilon_Y,
+</annotation></semantics></math></p>
+<p>with X and the disturbances mutually uncorrelated. The model has five
+free covariance parameters; hence it is overidentified with one degree
+of freedom. The restriction has a particular statistical meaning: the Y
+regression coefficient of X conditional on M vanishes. In a joint normal
+population the corresponding zero partial correlation
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mrow><mi>X</mi><mi>Y</mi><mo>⋅</mo><mi>M</mi></mrow></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">r_{XY\cdot M}=0</annotation></semantics></math>
+also implies conditional independence of X and Y given M.</p>
+<p>This restriction does not require that X and Y be uncorrelated.
+Rather,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Cov</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>X</mi><mo>,</mo><mi>Y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>a</mi><mi>b</mi><mi>ϕ</mi><mo>,</mo><mspace width="2.0em"></mspace><mo>Cov</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>M</mi><mo>,</mo><mi>Y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>b</mi><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>M</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\operatorname{Cov}(X,Y)=ab\phi,\qquad
+\operatorname{Cov}(M,Y)=b\operatorname{Var}(M).
+</annotation></semantics></math></p>
+<p>For standardized variables, the implication is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mrow><mi>X</mi><mi>Y</mi></mrow></msub><mo>=</mo><msub><mi>r</mi><mrow><mi>X</mi><mi>M</mi></mrow></msub><msub><mi>r</mi><mrow><mi>M</mi><mi>Y</mi></mrow></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+r_{XY}=r_{XM}r_{MY}.
+</annotation></semantics></math></p>
+<p>To derive the constrained normal maximum-likelihood fit, exploit the
+recursive factorization of the joint normal density into marginal X,
+conditional M given X, and conditional Y given M. The X marginal and M
+conditional model are unchanged. The Y regression estimates its sole
+slope from the sample covariance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mrow><mi>M</mi><mi>Y</mi></mrow></msub><mi>/</mi><msub><mi>s</mi><mrow><mi>M</mi><mi>M</mi></mrow></msub></mrow><annotation encoding="application/x-tex">s_{MY}/s_{MM}</annotation></semantics></math>.
+Consequently the fitted restricted covariance matches the three
+variances, the X–M covariance, and the M–Y covariance on the sample
+moment scale. It predicts the remaining X–Y covariance as
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mrow><mi>X</mi><mi>M</mi></mrow></msub><msub><mi>s</mi><mrow><mi>M</mi><mi>Y</mi></mrow></msub><mi>/</mi><msub><mi>s</mi><mrow><mi>M</mi><mi>M</mi></mrow></msub></mrow><annotation encoding="application/x-tex">s_{XM}s_{MY}/s_{MM}</annotation></semantics></math>.
+The restriction is precise and testable.</p>
+<h3 id="worked-example-3.3-comparing-models-in-e01">Worked example 3.3 —
+Comparing models in E01</h3>
+<p>In E01, for a standardized chain with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mi>′</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">c&#39;=0</annotation></semantics></math>,
+the fitted coefficient
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>
+is 0.49396019 and the fitted restricted coefficient
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>
+is 0.49036754. Importantly, this
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>
+is not the unrestricted conditional coefficient 0.389268, because the
+direct predictor has been removed from the Y regression. The predicted
+X–Y correlation is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.49396019</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.49036754</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0.24222204</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
+(0.49396019)(0.49036754)=0.24222204.
+</annotation></semantics></math></p>
+<p>The actual synthetic X–Y correlation is 0.39695445. Their difference
+is about 0.15473241. The observed X–Y association is substantially
+larger than the fitted chain predicts. Under that restricted model, the
+unexplained variance of Y is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><msup><mn>0.49036754</mn><mn>2</mn></msup><mo>=</mo><mn>0.75953968</mn></mrow><annotation encoding="application/x-tex">1-0.49036754^2=0.75953968</annotation></semantics></math>.
+Under the unrestricted model it is 0.72787035.</p>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Quantity</th>
+<th style="text-align: right;">Full model</th>
+<th style="text-align: right;">Restricted chain</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">a: X to M</td>
+<td style="text-align: right;">0.493960</td>
+<td style="text-align: right;">0.493960</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">b: M to Y</td>
+<td style="text-align: right;">0.389268</td>
+<td style="text-align: right;">0.490368</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">c-prime: X to Y</td>
+<td style="text-align: right;">0.204672</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Indirect coefficient</td>
+<td style="text-align: right;">0.192283</td>
+<td style="text-align: right;">0.242222</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Implied X–Y correlation</td>
+<td style="text-align: right;">0.396954</td>
+<td style="text-align: right;">0.242222</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Y residual variance</td>
+<td style="text-align: right;">0.727870</td>
+<td style="text-align: right;">0.759540</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Degrees of freedom</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+</tr>
+</tbody>
+</table>
+<figure>
+<img src="ch03-model-discrepancy.png" style="width:100.0%"
+alt="Figure 3.2. In E01, the unrestricted covariance model reproduces the observed matrix. The fitted restricted chain preserves its diagonal and the X–M and M–Y correlations, but underpredicts the X–Y correlation. The residual panel uses a different color-scale range to reveal this discrepancy." />
+<figcaption aria-hidden="true">Figure 3.2. In E01, the unrestricted
+covariance model reproduces the observed matrix. The fitted restricted
+chain preserves its diagonal and the X–M and M–Y correlations, but
+underpredicts the X–Y correlation. The residual panel uses a different
+color-scale range to reveal this discrepancy.</figcaption>
+</figure>
+<p>The residual matrix exposes the location of the discrepancy, whereas
+a global fit statistic compresses all discrepancies into one measure.
+This numerical example also shows that dropping a path and refitting the
+model is different from simply setting a previously fitted coefficient
+to zero while keeping everything else constant.</p>
+<h3 id="normal-theory-likelihood-ratio">Normal-theory likelihood
+ratio</h3>
+<p>Under independent multivariate normal observations, the two models
+are nested: the restricted chain is the full model with one coefficient
+set to zero. Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mover><mi>σ</mi><mo accent="true">̂</mo></mover><mrow><mi>Y</mi><mo>,</mo><mi>U</mi></mrow><mn>2</mn></msubsup><annotation encoding="application/x-tex">\hat\sigma^2_{Y,U}</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mover><mi>σ</mi><mo accent="true">̂</mo></mover><mrow><mi>Y</mi><mo>,</mo><mi>R</mi></mrow><mn>2</mn></msubsup><annotation encoding="application/x-tex">\hat\sigma^2_{Y,R}</annotation></semantics></math>
+denote the maximized conditional residual variances of Y in the
+unrestricted and restricted models, respectively, using a common ML
+divisor
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>.
+Because the likelihoods for X and M are the same in both models, their
+contributions cancel in the likelihood ratio. For a normal regression
+with estimated intercept, at the maximum,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>2</mn><mo>log</mo><mi>L</mi><mo>=</mo><mi>n</mi><mo stretchy="false" form="prefix">{</mo><mo>log</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mi>π</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mn>1</mn><mo>+</mo><mo>log</mo><mrow><mo stretchy="true" form="prefix">(</mo><msup><mover><mi>σ</mi><mo accent="true">̂</mo></mover><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="false" form="postfix">}</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
+-2\log L=n\{\log(2\pi)+1+\log(\hat\sigma^2)\}.
+</annotation></semantics></math></p>
+<p>The likelihood ratio statistic is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo>=</mo><mn>2</mn><mrow><mo stretchy="true" form="prefix">(</mo><mo>log</mo><msub><mi>L</mi><mi>U</mi></msub><mo>−</mo><mo>log</mo><msub><mi>L</mi><mi>R</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>n</mi><mo>log</mo><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><msubsup><mover><mi>σ</mi><mo accent="true">̂</mo></mover><mrow><mi>Y</mi><mo>,</mo><mi>R</mi></mrow><mn>2</mn></msubsup><msubsup><mover><mi>σ</mi><mo accent="true">̂</mo></mover><mrow><mi>Y</mi><mo>,</mo><mi>U</mi></mrow><mn>2</mn></msubsup></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+D=2(\log L_U-\log L_R)
+=n\log\left(\frac{\hat\sigma^2_{Y,R}}{\hat\sigma^2_{Y,U}}\right).
+</annotation></semantics></math></p>
+<p>For this comparison the common
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mi>n</mi></mrow><annotation encoding="application/x-tex">(n-1)/n</annotation></semantics></math>
+conversion cancels in the ratio. Equivalently, if both fitted covariance
+matrices are on the same ML sample-moment scale,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo>=</mo><mi>n</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>F</mi><mi>R</mi></msub><mo>−</mo><msub><mi>F</mi><mi>U</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">D=n(F_R-F_U)</annotation></semantics></math>
+with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math>
+the normal covariance discrepancy from Chapter 2;
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>F</mi><mi>U</mi></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">F_U=0</annotation></semantics></math>
+here. Under the null, with independent observations, a correctly
+specified regular normal model and a sufficiently large sample, the
+reference distribution is asymptotically chi-squared with one degree of
+freedom. The comparison can also be formulated as the usual
+one-degree-of-freedom test of the added predictor in the Y regression;
+the normal-theory likelihood ratio and the exact finite-sample
+regression F statistic are closely related but have different reference
+distributions.</p>
+<p>For E01, if its synthetic
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>171</mn></mrow><annotation encoding="application/x-tex">n=171</annotation></semantics></math>
+and complete sample matrix are treated as though they arose from
+independent normal observations, the illustrative statistic is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo>=</mo><mn>171</mn><mo>log</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.75953968</mn><mi>/</mi><mn>0.72787035</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>7.2828</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
+D=171\log(0.75953968/0.72787035)=7.2828.
+</annotation></semantics></math></p>
+<p>The asymptotic reference p-value is approximately 0.00696. This is an
+instructional calculation under explicit assumptions, not a claim about
+a real study. It suggests that the particular no-direct-path restriction
+is inconsistent with the example’s moments at conventional levels. A
+rejection does not identify the correct direction of causation,
+establish an omitted causal link, or show that the unrestricted model is
+the scientifically best explanation. It rejects a covariance restriction
+within the specified statistical framework.</p>
+<h3 id="fit-and-residuals">Fit and residuals</h3>
+<p>For a general covariance model, the normal-theory discrepancy is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>F</mi><mrow><mi mathvariant="normal">M</mi><mi mathvariant="normal">L</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝛉</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mo>log</mo><mo>det</mo><mi>G</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝛉</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mo>tr</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>S</mi><mi>G</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝛉</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mo>log</mo><mo>det</mo><mi>S</mi><mo>−</mo><mi>p</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+F_{\mathrm{ML}}(\boldsymbol\theta)=
+\log\det G(\boldsymbol\theta)+
+\operatorname{tr}(SG(\boldsymbol\theta)^{-1})
+-\log\det S-p.
+</annotation></semantics></math></p>
+<p>Here
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>
+should be on the sample normalization convention used by the likelihood
+and the model-implied matrix must be positive definite. Models estimated
+using other fitting functions require other test-statistic calibrations.
+If the full model exactly reproduces
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>,
+this discrepancy is zero. If a restricted covariance model leaves
+unexplained discrepancies, the statistic may be positive.</p>
+<p>Fit summaries such as chi-squared, CFI, TLI, RMSEA and SRMR serve
+different purposes. A saturated model has zero degrees of freedom; its
+perfect reproduction of the observed covariance matrix is mathematical,
+not a goodness-of-fit finding. Some fit indices become undefined,
+degenerate, or uninformative in that situation. For models with tiny
+degrees of freedom, a statistic such as RMSEA can be especially unstable
+and should not substitute for direct inspection of moment restrictions,
+residual magnitudes, and uncertainty. We develop fit evaluation more
+fully in later chapters.</p>
+<p>The first principle is to state exactly which restriction is being
+examined. In the chain model, the clear implication is one particular
+partial correlation equals zero. The residual matrix in Figure 3.2 shows
+this failure in a way that is directly interpretable. In a larger SEM,
+the reasons for lack of fit can be more complex and not isolated to one
+coefficient.</p>
+<h2 id="a-separate-simulated-person-level-example">3.7 A separate
+simulated person-level example</h2>
+<p>The file <a
+href="chapter-03-person-demo.csv">chapter-03-person-demo.csv</a>
+contains 400 independent synthetic rows generated from the population
+model in Worked Example 3.1. Independent normal source variables have
+variances 1, 0.70 and 0.60. For each row,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>X</mi><mi>i</mi></msub><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="1.0em"></mspace><msub><mi>M</mi><mi>i</mi></msub><mo>=</mo><mn>0.55</mn><msub><mi>X</mi><mi>i</mi></msub><mo>+</mo><msub><mi>ε</mi><mrow><mi>M</mi><mi>i</mi></mrow></msub><mo>,</mo><mspace width="1.0em"></mspace><msub><mi>Y</mi><mi>i</mi></msub><mo>=</mo><mn>0.15</mn><msub><mi>X</mi><mi>i</mi></msub><mo>+</mo><mn>0.65</mn><msub><mi>M</mi><mi>i</mi></msub><mo>+</mo><msub><mi>ε</mi><mrow><mi>Y</mi><mi>i</mi></mrow></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+X_i\sim N(0,1),\quad
+M_i=0.55X_i+\varepsilon_{Mi},\quad
+Y_i=0.15X_i+0.65M_i+\varepsilon_{Yi}.
+</annotation></semantics></math></p>
+<p>The supplied generation script records the random seed and computes
+reference results from the exact values stored in the CSV. These rows
+are not reconstructed from E01 or any of the other study matrices. Their
+sample moments differ naturally from the generating moments. The
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n-1</annotation></semantics></math>
+divisor sample covariance matrix is approximately</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>0.936560</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0.556018</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0.511659</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>0.556018</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0.985806</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0.726521</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>0.511659</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0.726521</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1.130152</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+S=\begin{pmatrix}
+0.936560&amp;0.556018&amp;0.511659\\
+0.556018&amp;0.985806&amp;0.726521\\
+0.511659&amp;0.726521&amp;1.130152
+\end{pmatrix}.
+</annotation></semantics></math></p>
+<p>For example, the sample estimate of a is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.556018</mn><mi>/</mi><mn>0.936560</mn><mo>≈</mo><mn>0.593680</mn></mrow><annotation encoding="application/x-tex">0.556018/0.936560\approx0.593680</annotation></semantics></math>.
+The unrestricted coefficients and their standardized versions,
+calculated from the matrix, are given below.</p>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Parameter</th>
+<th style="text-align: right;">Generating (raw)</th>
+<th style="text-align: right;">Estimated (raw)</th>
+<th style="text-align: right;">Estimated (std.)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">a</td>
+<td style="text-align: right;">0.550000</td>
+<td style="text-align: right;">0.593680</td>
+<td style="text-align: right;">0.578662</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">b</td>
+<td style="text-align: right;">0.650000</td>
+<td style="text-align: right;">0.644737</td>
+<td style="text-align: right;">0.602157</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">c-prime</td>
+<td style="text-align: right;">0.150000</td>
+<td style="text-align: right;">0.163549</td>
+<td style="text-align: right;">0.148884</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ab</td>
+<td style="text-align: right;">0.357500</td>
+<td style="text-align: right;">0.382768</td>
+<td style="text-align: right;">0.348445</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">total</td>
+<td style="text-align: right;">0.507500</td>
+<td style="text-align: right;">0.546317</td>
+<td style="text-align: right;">0.497329</td>
+</tr>
+</tbody>
+</table>
+<p>The estimated source variances on the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n-1</annotation></semantics></math>
+moment scale are 0.936560, 0.655709 and 0.578055. Their ML-scale
+analogues multiply these by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>399</mn><mi>/</mi><mn>400</mn></mrow><annotation encoding="application/x-tex">399/400</annotation></semantics></math>.
+The standardized residual variance of Y is 0.511485, leaving a
+standardized explained proportion of about 0.488515. The total raw
+association, 0.546317, is the simple Y-on-X regression slope.</p>
+<p>The raw-scale restricted Y-on-M coefficient is approximately
+0.736982, and its fitted X–Y covariance is 0.409775. The observed X–Y
+covariance is 0.511659. The restricted residual variance is 0.594718 on
+the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n-1</annotation></semantics></math>
+scale. Applying the likelihood comparison from Section 3.6 with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>400</mn></mrow><annotation encoding="application/x-tex">n=400</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo>≈</mo><mn>11.3673</mn></mrow><annotation encoding="application/x-tex">D\approx11.3673</annotation></semantics></math>
+and its chi-squared reference p-value is approximately 0.000748. Because
+the simulation itself includes a nonzero direct coefficient, this
+discrepancy is consistent with the specified data-generating model. The
+point is to learn the estimation procedure, not to produce a new
+empirical finding.</p>
+<h3 id="regression-covariance-input-and-sem">Regression, covariance
+input and SEM</h3>
+<p>The two ordinary regressions with intercepts produce the same slopes
+as the unrestricted covariance calculation. A normal covariance-based
+SEM with X treated as a random exogenous variable estimates the six
+covariance parameters together. For complete continuous observations and
+the stated model, these estimates agree with the regression
+decomposition (allowing for variance normalization). The advantage of
+the covariance formulation is evident when moment constraints, equality
+restrictions, multiple responses, latent variables or joint sampling
+uncertainty are introduced.</p>
+<p>A covariance matrix and its sample size may suffice to fit a
+covariance-only normal-theory SEM to a single study. This does not
+provide the individual records needed for case resampling, missing-data
+modeling based on individual missingness patterns, nonlinear effects, or
+nonnormality diagnostics. Without the original means, intercepts and
+latent means generally cannot be recovered. In a study-level
+meta-analysis, even the covariance or correlation entries are estimates
+with joint sampling uncertainty rather than raw observations in one
+population. We must not invent a single person-level sample size for a
+pooled correlation matrix merely to get SEM standard errors or fit
+statistics.</p>
+<h2 id="uncertainty-for-an-indirect-association">3.8 Uncertainty for an
+indirect association</h2>
+<p>An estimated indirect association
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>a</mi><mo accent="true">̂</mo></mover><mover><mi>b</mi><mo accent="true">̂</mo></mover></mrow><annotation encoding="application/x-tex">\hat a\hat b</annotation></semantics></math>
+is a nonlinear function of a vector of estimated coefficients. Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>V</mi><annotation encoding="application/x-tex">V</annotation></semantics></math>
+be the estimated joint sampling covariance matrix for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mrow><mo stretchy="true" form="prefix">(</mo><mover><mi>a</mi><mo accent="true">̂</mo></mover><mo>,</mo><mover><mi>b</mi><mo accent="true">̂</mo></mover><mo>,</mo><mover><mi>c</mi><mo accent="true">̂</mo></mover><mi>′</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>T</mi></msup><annotation encoding="application/x-tex">(\hat a,\hat b,\hat c&#39;)^T</annotation></semantics></math>.
+Define
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo>,</mo><mi>c</mi><mi>′</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>a</mi><mi>b</mi></mrow><annotation encoding="application/x-tex">g(a,b,c&#39;)=ab</annotation></semantics></math>.
+Its gradient is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>∇</mi><mi>g</mi><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>b</mi><mo>,</mo><mi>a</mi><mo>,</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">\nabla g=(b,a,0)^T</annotation></semantics></math>.
+A first-order Taylor expansion about the population parameters gives</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><mover><mi>𝛉</mi><mo accent="true">̂</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝛉</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>≈</mo><mi>∇</mi><mi>g</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝛉</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>T</mi></msup><mrow><mo stretchy="true" form="prefix">(</mo><mover><mi>𝛉</mi><mo accent="true">̂</mo></mover><mo>−</mo><mi>𝛉</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+g(\hat{\boldsymbol\theta})-g(\boldsymbol\theta)
+\approx \nabla g(\boldsymbol\theta)^T
+(\hat{\boldsymbol\theta}-\boldsymbol\theta).
+</annotation></semantics></math></p>
+<p>The multivariate delta method therefore gives</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><mover><mi>a</mi><mo accent="true">̂</mo></mover><mover><mi>b</mi><mo accent="true">̂</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mo>≈</mo><msup><mi>b</mi><mn>2</mn></msup><msub><mi>V</mi><mrow><mi>a</mi><mi>a</mi></mrow></msub><mo>+</mo><msup><mi>a</mi><mn>2</mn></msup><msub><mi>V</mi><mrow><mi>b</mi><mi>b</mi></mrow></msub><mo>+</mo><mn>2</mn><mi>a</mi><mi>b</mi><msub><mi>V</mi><mrow><mi>a</mi><mi>b</mi></mrow></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\operatorname{Var}(\hat a\hat b)\approx
+b^2V_{aa}+a^2V_{bb}+2abV_{ab}.
+</annotation></semantics></math></p>
+<p>Plug in estimates of the coefficients and covariance matrix for a
+large-sample standard error. Ignoring
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>V</mi><mrow><mi>a</mi><mi>b</mi></mrow></msub><annotation encoding="application/x-tex">V_{ab}</annotation></semantics></math>
+is justified only when the fitted sampling model establishes that
+covariance as negligible or zero. Paths estimated jointly from a MASEM
+analysis need not satisfy that simplification. The total coefficient
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mi>′</mi><mo>+</mo><mi>a</mi><mi>b</mi></mrow><annotation encoding="application/x-tex">c&#39;+ab</annotation></semantics></math>
+has gradient
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>b</mi><mo>,</mo><mi>a</mi><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>T</mi></msup><annotation encoding="application/x-tex">(b,a,1)^T</annotation></semantics></math>,
+so its approximate variance is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right"></mtd><mtd columnalign="left" style="text-align: left"><msup><mi>b</mi><mn>2</mn></msup><msub><mi>V</mi><mrow><mi>a</mi><mi>a</mi></mrow></msub><mo>+</mo><msup><mi>a</mi><mn>2</mn></msup><msub><mi>V</mi><mrow><mi>b</mi><mi>b</mi></mrow></msub><mo>+</mo><msub><mi>V</mi><mrow><mi>c</mi><mi>c</mi></mrow></msub></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"></mtd><mtd columnalign="left" style="text-align: left"><mspace width="2.0em"></mspace><mo>+</mo><mn>2</mn><mi>a</mi><mi>b</mi><msub><mi>V</mi><mrow><mi>a</mi><mi>b</mi></mrow></msub><mo>+</mo><mn>2</mn><mi>b</mi><msub><mi>V</mi><mrow><mi>a</mi><mi>c</mi></mrow></msub><mo>+</mo><mn>2</mn><mi>a</mi><msub><mi>V</mi><mrow><mi>b</mi><mi>c</mi></mrow></msub><mo>,</mo></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+&amp;b^2V_{aa}+a^2V_{bb}+V_{cc}\\
+&amp;\qquad+2abV_{ab}+2bV_{ac}+2aV_{bc},
+\end{aligned}
+</annotation></semantics></math></p>
+<p>where index c denotes
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mi>′</mi></mrow><annotation encoding="application/x-tex">c&#39;</annotation></semantics></math>.
+The covariance terms matter because the path estimates are not generally
+independent. The same principle applies to standardized coefficients,
+with additional dependence if standard deviations are also estimated. A
+delta interval can be useful, but the product of two uncertain estimates
+need not behave like a normal random variable; the approximation may be
+poor especially near zero or in smaller samples (MacKinnon et al.,
+2004).</p>
+<h3 id="a-numerical-delta-method-illustration">A numerical delta-method
+illustration</h3>
+<p>Suppose, independently of our simulated dataset, estimates are
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mn>0.50</mn><mo>,</mo><mi>b</mi><mo>=</mo><mn>0.40</mn><mo>,</mo><mi>c</mi><mi>′</mi><mo>=</mo><mn>0.20</mn></mrow><annotation encoding="application/x-tex">a=0.50,b=0.40,c&#39;=0.20</annotation></semantics></math>
+and an estimated sampling covariance has
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mrow><mi>a</mi><mi>a</mi></mrow></msub><mo>=</mo><mn>0.010</mn></mrow><annotation encoding="application/x-tex">V_{aa}=0.010</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mrow><mi>b</mi><mi>b</mi></mrow></msub><mo>=</mo><mn>0.0064</mn></mrow><annotation encoding="application/x-tex">V_{bb}=0.0064</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mrow><mi>a</mi><mi>b</mi></mrow></msub><mo>=</mo><mn>0.002</mn></mrow><annotation encoding="application/x-tex">V_{ab}=0.002</annotation></semantics></math>.
+Then
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mrow><mi>a</mi><mi>b</mi></mrow><mo accent="true">̂</mo></mover><mo>=</mo><mn>0.20</mn></mrow><annotation encoding="application/x-tex">\widehat{ab}=0.20</annotation></semantics></math>
+and</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mo>Var</mo><mo accent="true">̂</mo></mover><mrow><mo stretchy="true" form="prefix">(</mo><mover><mi>a</mi><mo accent="true">̂</mo></mover><mover><mi>b</mi><mo accent="true">̂</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0.16</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.010</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mn>0.25</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.0064</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mn>0.40</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.002</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0.0040</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\widehat{\operatorname{Var}}(\hat a\hat b)
+=0.16(0.010)+0.25(0.0064)+0.40(0.002)=0.0040.
+</annotation></semantics></math></p>
+<p>The approximate standard error is 0.06325, and an illustrative normal
+95% interval is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.20</mn><mo>±</mo><mn>1.96</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.06325</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">0.20\pm1.96(0.06325)</annotation></semantics></math>,
+or approximately [0.076, 0.324]. If the covariance term is omitted, the
+standard error becomes approximately 0.05657. These values are
+fabricated to demonstrate the calculation and are not uncertainty
+estimates from E01 or the 400-person simulated example.</p>
+<h3 id="case-resampling">Case resampling</h3>
+<p>For the separate 400-person demonstration, a nonparametric case
+bootstrap resamples complete rows with replacement, preserving the X, M
+and Y values as a joint observation. For each sample, regress M on X and
+regress Y on X and M. Multiply the fitted a and b. Repeating this
+procedure many times approximates the sampling distribution when the
+observed independent rows are representative of the population and the
+estimator has suitable regularity.</p>
+<p>The included Python computation generated 3,000 replicates, using a
+documented seed. The original unstandardized indirect estimate is
+0.382768 and the bootstrap percentile limits are approximately
+[0.308184, 0.461096]. The bootstrap standard deviation is about
+0.039067. Because the data are simulated, these demonstrate procedure
+only; an interval from the demonstration is not an inference about
+education generally. Alternative bootstrap intervals or delta-method
+intervals may differ. The R script includes a separately seeded
+bootstrap; its results will be similar in scale but not bit-identical to
+the Python replicates.</p>
+<figure>
+<img src="ch03-indirect-bootstrap.png" style="width:98.0%"
+alt="Figure 3.3. Case-bootstrap distribution of the unstandardized indirect association for the separate synthetic 400-person sample. The solid line identifies the original estimate and dashed lines the percentile limits." />
+<figcaption aria-hidden="true">Figure 3.3. Case-bootstrap distribution
+of the unstandardized indirect association for the separate synthetic
+400-person sample. The solid line identifies the original estimate and
+dashed lines the percentile limits.</figcaption>
+</figure>
+<p>A case bootstrap is not appropriate for a published correlation
+matrix without access to individual cases. A parametric simulation based
+on a specified sampling model can answer a different uncertainty
+question, and a study-level bootstrap resamples independent study units
+rather than individuals. Complex dependencies among effect sizes,
+clustered data, and small numbers of studies require special
+consideration. Resampling protocols and the estimand must be
+compatible.</p>
+<h3 id="why-association-is-not-causal-mediation">Why association is not
+causal mediation</h3>
+<p>A statistical path diagram encodes a directed model; causal mediation
+is a claim about what would happen under specified interventions. Even
+in a randomized study of X, the mediator M is typically not randomized.
+A mediator–outcome association may reflect unmeasured common causes,
+reverse causation, measurement error, or selection. Temporal ordering
+alone does not establish exchangeability. Identification of causal
+direct and indirect effects generally requires a well-defined treatment
+and mediator intervention interpretation, consistency and positivity
+conditions, and assumptions about treatment–outcome and mediator–outcome
+confounding, including appropriate treatment of confounders affected by
+treatment. Models with nonlinear links, interactions or exposure-induced
+mediator–outcome confounders cannot generally rely on a simple
+product-of-coefficients interpretation.</p>
+<p>Imai, Keele and Tingley (2010) discuss causal mediation as an
+identification problem distinct from conventional linear path
+computation. In observational meta-analysis, study-specific designs and
+confounding control may differ substantially. Even a carefully fitted
+MASEM path coefficient may summarize associations that do not identify a
+common causal estimand. Report the measurement, timing, population,
+proposed structural assumptions and the limits of the evidence. A
+nonzero indirect coefficient alone is not proof that changing engagement
+would change achievement.</p>
+<h2 id="implementing-observed-variable-sem-in-r">3.9 Implementing
+observed-variable SEM in R</h2>
+<p>This section uses base R first and then the lavaan package (Rosseel,
+2012). The complete <a href="chapter-03.R">Chapter 3 R script</a>
+contains both workflows and reference checks. Install lavaan in your own
+R installation if necessary using install.packages(“lavaan”). Run from
+the extracted source directory. Package behavior may change; consult the
+official documentation on <a
+href="https://lavaan.ugent.be/tutorial/mediation.html">mediation
+syntax</a> and <a
+href="https://lavaan.ugent.be/tutorial/cov.html">covariance
+input</a>.</p>
+<h3 id="step-1.-reproduce-the-sample-moments-and-regressions">Step 1.
+Reproduce the sample moments and regressions</h3>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">&quot;chapter-03-person-demo.csv&quot;</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>S <span class="ot">&lt;-</span> <span class="fu">cov</span>(d[<span class="fu">c</span>(<span class="st">&quot;X&quot;</span>,<span class="st">&quot;M&quot;</span>,<span class="st">&quot;Y&quot;</span>)])</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>fit_M <span class="ot">&lt;-</span> <span class="fu">lm</span>(M <span class="sc">~</span> X, <span class="at">data =</span> d)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>fit_Y <span class="ot">&lt;-</span> <span class="fu">lm</span>(Y <span class="sc">~</span> X <span class="sc">+</span> M, <span class="at">data =</span> d)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>fit_total <span class="ot">&lt;-</span> <span class="fu">lm</span>(Y <span class="sc">~</span> X, <span class="at">data =</span> d)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>a <span class="ot">&lt;-</span> <span class="fu">unname</span>(<span class="fu">coef</span>(fit_M)[<span class="st">&quot;X&quot;</span>])</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>b <span class="ot">&lt;-</span> <span class="fu">unname</span>(<span class="fu">coef</span>(fit_Y)[<span class="st">&quot;M&quot;</span>])</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>cp <span class="ot">&lt;-</span> <span class="fu">unname</span>(<span class="fu">coef</span>(fit_Y)[<span class="st">&quot;X&quot;</span>])</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">indirect =</span> a<span class="sc">*</span>b, <span class="at">total =</span> cp<span class="sc">+</span>a<span class="sc">*</span>b)</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="fu">coef</span>(fit_total)[<span class="st">&quot;X&quot;</span>]</span></code></pre></div>
+<p>Compare the output with the raw estimates in Section 3.7. The
+intercepts are estimated by lm. The variance of the regression residuals
+divided by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
+is the ML conditional variance, while summary(lm(…)) uses the
+appropriate residual degrees of freedom. For a comparison on the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n-1</annotation></semantics></math>
+moment scale, use the residual sum of squares divided by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n-1</annotation></semantics></math>.</p>
+<h3 id="step-2.-fit-the-full-covariance-sem-using-individual-data">Step
+2. Fit the full covariance SEM using individual data</h3>
+<p>The model syntax uses the regression operator ~, coefficient labels
+a, b and cp, and defined parameters introduced with :=. Set fixed.x =
+FALSE to model the variance of X and meanstructure = FALSE for
+covariance-only fitting.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(lavaan)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>full_model <span class="ot">&lt;-</span> <span class="st">&#39;</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="st">  M ~ a*X</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="st">  Y ~ cp*X + b*M</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="st">  X ~~ X</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="st">  M ~~ M</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="st">  Y ~~ Y</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="st">  M ~~ 0*Y</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="st">  indirect := a*b</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="st">  total := cp + a*b</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a><span class="st">&#39;</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>fit_full <span class="ot">&lt;-</span> <span class="fu">sem</span>(full_model, <span class="at">data =</span> d,</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>                <span class="at">estimator =</span> <span class="st">&quot;ML&quot;</span>,</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>                <span class="at">fixed.x =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>                <span class="at">meanstructure =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(fit_full, <span class="at">standardized =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>        <span class="at">fit.measures =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a><span class="fu">parameterEstimates</span>(fit_full)</span></code></pre></div>
+<p>The model explicitly fixes the covariance between the disturbances of
+M and Y to zero. The variance lines request source variances, not
+unconditional endogenous variances. The defined parameters are functions
+of estimated paths and do not add independent free covariance
+parameters. The expected raw slopes are 0.593680, 0.644737 and 0.163549.
+In the full model, the covariance moment degrees of freedom should be
+zero. Inspect the standardized column for the path rows or use
+standardizedSolution; calculate standardized indirect associations from
+their consistently standardized paths rather than treating every package
+column for a defined parameter as a separately verified causal
+target.</p>
+<h3 id="step-3.-fit-the-same-model-from-the-sample-covariance">Step 3.
+Fit the same model from the sample covariance</h3>
+<p>The sample covariance computed by cov uses divisor
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n-1</annotation></semantics></math>.
+With normal ML, lavaan typically rescales the matrix to divisor
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
+internally. Explicitly declare sample.cov.rescale = TRUE so the intended
+convention is documented. The covariance matrix must carry variable
+names.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>fit_cov <span class="ot">&lt;-</span> <span class="fu">sem</span>(full_model, <span class="at">sample.cov =</span> S,</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>               <span class="at">sample.nobs =</span> <span class="fu">nrow</span>(d),</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>               <span class="at">sample.cov.rescale =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>               <span class="at">estimator =</span> <span class="st">&quot;ML&quot;</span>,</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>               <span class="at">fixed.x =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>               <span class="at">meanstructure =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="fu">coef</span>(fit_full)</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="fu">coef</span>(fit_cov)</span></code></pre></div>
+<p>The paths from the two analyses should agree to numerical precision.
+The reconstructed model matrix is compared on the ML scale, not
+indiscriminately with the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n-1</annotation></semantics></math>
+sample matrix. If a reported covariance already uses the ML divisor, do
+not apply the scale conversion a second time. The official package
+covariance-input documentation describes the available rescaling
+options. For a summary-data analysis, label the source, measurement
+units, sample size, missingness and covariance convention. These
+assumptions are especially important in later MASEM models.</p>
+<h3 id="step-4.-fit-and-compare-the-restricted-chain">Step 4. Fit and
+compare the restricted chain</h3>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>chain_model <span class="ot">&lt;-</span> <span class="st">&#39;</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="st">  M ~ a*X</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="st">  Y ~ 0*X + b*M</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="st">  X ~~ X</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="st">  M ~~ M</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="st">  Y ~~ Y</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="st">  M ~~ 0*Y</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="st">  indirect := a*b</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="st">&#39;</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>fit_chain <span class="ot">&lt;-</span> <span class="fu">sem</span>(chain_model, <span class="at">data =</span> d,</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>                 <span class="at">estimator =</span> <span class="st">&quot;ML&quot;</span>,</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>                 <span class="at">fixed.x =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>                 <span class="at">meanstructure =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a><span class="fu">lavTestLRT</span>(fit_chain, fit_full)</span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a><span class="fu">fitted</span>(fit_chain)<span class="sc">$</span>cov</span></code></pre></div>
+<p>The M equation is unchanged; the Y equation now omits the direct
+coefficient. The expected difference in chi-squared for regular normal
+ML is approximately 11.367 on one degree of freedom. The implied X–Y
+covariance on the ML scale is approximately
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.409775</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>399</mn><mi>/</mi><mn>400</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0.408751</mn></mrow><annotation encoding="application/x-tex">0.409775(399/400)=0.408751</annotation></semantics></math>.
+This is smaller than the observed ML-scale covariance. Do not compare
+fit indices from models estimated on different sets of cases or
+incompatible matrices as though the models were nested.</p>
+<h3 id="step-5.-fit-e01-from-its-study-level-correlation-matrix">Step 5.
+Fit E01 from its study-level correlation matrix</h3>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>pilot <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">&quot;education-pilot-wide.csv&quot;</span>)</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>z <span class="ot">&lt;-</span> pilot[pilot<span class="sc">$</span>study_id <span class="sc">==</span> <span class="st">&quot;E01&quot;</span>, ]</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>R1 <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">c</span>(<span class="dv">1</span>,z<span class="sc">$</span>r_XM,z<span class="sc">$</span>r_XY,</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>               z<span class="sc">$</span>r_XM,<span class="dv">1</span>,z<span class="sc">$</span>r_MY,</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>               z<span class="sc">$</span>r_XY,z<span class="sc">$</span>r_MY,<span class="dv">1</span>), <span class="dv">3</span>, <span class="dv">3</span>,</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>             <span class="at">dimnames=</span><span class="fu">list</span>(<span class="fu">c</span>(<span class="st">&quot;X&quot;</span>,<span class="st">&quot;M&quot;</span>,<span class="st">&quot;Y&quot;</span>),</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>                           <span class="fu">c</span>(<span class="st">&quot;X&quot;</span>,<span class="st">&quot;M&quot;</span>,<span class="st">&quot;Y&quot;</span>)))</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>fit_e01 <span class="ot">&lt;-</span> <span class="fu">sem</span>(full_model, <span class="at">sample.cov =</span> R1,</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>                <span class="at">sample.nobs =</span> z<span class="sc">$</span>n,</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>                <span class="at">sample.cov.rescale =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>                <span class="at">fixed.x =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>                <span class="at">meanstructure =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a><span class="fu">parameterEstimates</span>(fit_e01, <span class="at">standardized=</span><span class="cn">TRUE</span>)</span></code></pre></div>
+<p>For this introductory demonstration, the correlation matrix is
+treated as the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n-1</annotation></semantics></math>
+sample covariance of standardized complete observations. The individual
+standard deviations are not known and the E01 entries are synthetic. The
+paths and model constraints on the association scale can be checked
+against Worked Example 3.2. This is not a meta-analytic fit and does not
+supply the true sampling structure for all 12 matrices. We will handle
+joint sampling covariance and between-study heterogeneity later.</p>
+<h3 id="step-6.-estimate-uncertainty">Step 6. Estimate uncertainty</h3>
+<p>For the raw demo, a bootstrap is possible because we have complete
+person-level rows. The full companion script includes base R case
+resampling and the option to use lavaan’s bootstrap standard errors. In
+the latter case, for complete independent continuous observations under
+normal ML, the syntax includes se = “bootstrap”, bootstrap = 2000. It
+may take time and software should be checked for failed or inadmissible
+fits. Save the random seed and the number of usable replicates. The
+defined indirect parameter can also be evaluated with the package’s
+standard delta-method calculation; compare that uncertainty with a
+case-bootstrap percentile interval. These are distinct
+approximations.</p>
+<p>The derivations, sample matrices, regression coefficients,
+normal-theory model comparisons and Python bootstrap were independently
+computed and validated. The R/lavaan runtime was not available during
+preparation of this proof; execute the companion on a local R
+installation before relying on the software output. The expected point
+estimates and checks are provided in <a
+href="chapter-03-demo-estimates.csv">chapter-03-demo-estimates.csv</a>.</p>
+<h2 id="interactive-laboratory-and-the-bridge-to-masem">3.10 Interactive
+laboratory and the bridge to MASEM</h2>
+<p>Open the <a href="chapter-03-lab.html">Path coefficient and implied
+correlation explorer</a>. It operates on the standardized path model
+with X variance one and computes residual variances that keep M and Y
+standardized. The laboratory displays the current path diagram,
+direct/indirect/total associations, implied correlation matrix,
+determinant and validity status. It flags a negative residual variance
+rather than interpreting an invalid covariance matrix. The model sliders
+permit coefficients outside
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><mi>−</mi><mn>1</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[-1,1]</annotation></semantics></math>
+within an illustrative range; validity is decided by the source
+variances, not a coefficient bound alone.</p>
+<p><strong>Investigation A.</strong> Choose E01. Record a, b, c-prime
+and the two residual variances. Verify that the three implied
+correlations reproduce E01. Make sure the total association equals the
+observed X–Y correlation.</p>
+<p><strong>Investigation B.</strong> Keep the E01 a and b values and set
+c-prime to zero. Record the resulting implied X–Y and M–Y correlations.
+Then choose “Fit selected chain” (with E01 selected). The second changes
+b to the observed M–Y correlation. Explain the difference between fixing
+a coefficient while holding others constant and refitting a restricted
+model.</p>
+<p><strong>Investigation C.</strong> Select the cancellation preset
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mn>0.50</mn><mo>,</mo><mi>b</mi><mo>=</mo><mi>−</mi><mn>0.60</mn><mo>,</mo><mi>c</mi><mi>′</mi><mo>=</mo><mn>0.30</mn></mrow><annotation encoding="application/x-tex">a=0.50,b=-0.60,c&#39;=0.30</annotation></semantics></math>).
+Verify zero total association despite nonzero direct and indirect terms.
+Inspect the M–Y correlation and residual variance.</p>
+<p><strong>Investigation D.</strong> Select the incompatible preset
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mn>0.80</mn><mo>,</mo><mi>b</mi><mo>=</mo><mn>0.90</mn><mo>,</mo><mi>c</mi><mi>′</mi><mo>=</mo><mn>0.70</mn></mrow><annotation encoding="application/x-tex">a=0.80,b=0.90,c&#39;=0.70</annotation></semantics></math>).
+Interpret the negative residual variance and change b or c-prime until
+the matrix becomes admissible. Explain why taking an absolute value of
+the residual variance is not a valid solution to the standardized
+model.</p>
+<p><strong>Investigation E.</strong> Examine all 12 studies and record
+the estimated indirect coefficients. Use the supplied <a
+href="chapter-03-study-paths.csv">study paths CSV</a> to compare the
+unrestricted association decomposition and the predicted X–Y discrepancy
+of the restricted chain. Explain the roles of study variation and the
+covariance assumptions. Do not calculate a pooled effect merely by
+selecting the best-fitting or most significant study.</p>
+<h3 id="what-happens-when-there-are-many-studies">What happens when
+there are many studies?</h3>
+<p>Single-study SEM and MASEM ask different questions. If each study
+supplies a correlation vector, it is possible to calculate the
+study-specific descriptive paths as above, when complete valid matrices
+are available. For the 12 synthetic studies, the companion table
+contains the three slopes, indirect and total associations, residual
+variances and restricted chain comparisons. However, the mean of the
+study-specific indirect coefficients is generally not the product of the
+mean a and mean b, and each differs from the indirect coefficient
+obtained by fitting the average correlation matrix.</p>
+<p>In two-stage MASEM, an initial synthesis estimates the overall
+association structure and its uncertainty (Cheung &amp; Chan, 2005). A
+structural model is fitted using the estimated matrix and appropriate
+stage-one sampling covariance. A later one-stage approach can instead
+link study-level moment models to structural parameters directly under a
+joint statistical formulation. These strategies differ in estimands,
+parameterization, weighting, and treatment of heterogeneity and
+moderators. At this stage the key insight is that the function
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝛉</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">G(\boldsymbol\theta)</annotation></semantics></math>
+translates hypotheses into joint moment restrictions; it is precisely
+this function that the meta-analytic model must relate to the evidence.
+Replacing the synthesis with an ordinary SEM on a pooled correlation
+matrix and a fabricated sum of participant sample sizes does not provide
+appropriate inference.</p>
+<h2 id="chapter-summary">Chapter summary</h2>
+<p>Recursive path analysis expresses joint covariance as a function of
+directed regression coefficients and source variances. For acyclic
+models the inverse
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>I</mi><mo>−</mo><mi>B</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup><annotation encoding="application/x-tex">(I-B)^{-1}</annotation></semantics></math>
+is a finite sum of path products, and the predicted covariance is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>I</mi><mo>−</mo><mi>B</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>Ψ</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>I</mi><mo>−</mo><mi>B</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mi>T</mi></mrow></msup></mrow><annotation encoding="application/x-tex">(I-B)^{-1}\Psi(I-B)^{-T}</annotation></semantics></math>.
+Direct and indirect structural associations sum to a total coefficient,
+but meaningful causal interpretations require additional identification
+assumptions. An unrestricted recursive model of three observed variables
+exactly reproduces any positive definite covariance matrix, whereas a
+restricted chain imposes a testable conditional independence restriction
+in the normal model. The joint sampling covariance matters for nonlinear
+functions such as indirect coefficients. Regression and covariance-based
+SEM are closely related in this simple setup, yet SEM methods extend to
+structured latent and meta-analytic models. Chapter 4 introduces the
+measurement component of SEM.</p>
+<h2 id="exercises">Exercises</h2>
+<ol type="1">
+<li><p><strong>Model notation.</strong> Draw a recursive model with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>=</mo><mi>a</mi><mi>X</mi><mo>+</mo><msub><mi>ε</mi><mi>M</mi></msub></mrow><annotation encoding="application/x-tex">M=aX+\varepsilon_M</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Y</mi><mo>=</mo><mi>c</mi><mi>′</mi><mi>X</mi><mo>+</mo><mi>b</mi><mi>M</mi><mo>+</mo><msub><mi>ε</mi><mi>Y</mi></msub></mrow><annotation encoding="application/x-tex">Y=c&#39;X+bM+\varepsilon_Y</annotation></semantics></math>.
+Write
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Ψ</mi><annotation encoding="application/x-tex">\Psi</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>I</mi><mo>−</mo><mi>B</mi></mrow><annotation encoding="application/x-tex">I-B</annotation></semantics></math>.
+Distinguish exogenous and endogenous variables from claims of actual
+randomization.</p></li>
+<li><p><strong>General covariance derivation.</strong> Show that
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>B</mi><mn>3</mn></msup><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">B^3=0</annotation></semantics></math>
+for the three-variable model. Recover
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>=</mo><mi>I</mi><mo>+</mo><mi>B</mi><mo>+</mo><msup><mi>B</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">T=I+B+B^2</annotation></semantics></math>
+and derive the formulas for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Cov</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>M</mi><mo>,</mo><mi>Y</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\operatorname{Cov}(M,Y)</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>Y</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\operatorname{Var}(Y)</annotation></semantics></math>
+from
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mi>Ψ</mi><msup><mi>T</mi><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">T\Psi T^T</annotation></semantics></math>.</p></li>
+<li><p><strong>Numerical prediction.</strong> Take
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ϕ</mi><mo>=</mo><mn>2</mn><mo>,</mo><mi>a</mi><mo>=</mo><mn>0.4</mn><mo>,</mo><mi>b</mi><mo>=</mo><mn>0.5</mn><mo>,</mo><mi>c</mi><mi>′</mi><mo>=</mo><mn>0.2</mn><mo>,</mo><msub><mi>ψ</mi><mi>M</mi></msub><mo>=</mo><mn>0.8</mn><mo>,</mo><msub><mi>ψ</mi><mi>Y</mi></msub><mo>=</mo><mn>0.6</mn></mrow><annotation encoding="application/x-tex">\phi=2,a=0.4,b=0.5,c&#39;=0.2,\psi_M=0.8,\psi_Y=0.6</annotation></semantics></math>.
+Find the indirect and total coefficients, the complete predicted
+covariance matrix, determinant and X–Y correlation.</p></li>
+<li><p><strong>Standardized admissibility.</strong> For standardized
+coefficients a=0.6, b=0.5, c-prime=0.2, calculate the residual variances
+and three implied correlations. Repeat with b=0.9 and c-prime=0.7.
+Classify the resulting model and explain why coefficients below one in
+magnitude are insufficient.</p></li>
+<li><p><strong>Recover paths.</strong> A study supplies
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mrow><mi>X</mi><mi>M</mi></mrow></msub><mo>=</mo><mn>0.5</mn><mo>,</mo><msub><mi>r</mi><mrow><mi>X</mi><mi>Y</mi></mrow></msub><mo>=</mo><mn>0.35</mn><mo>,</mo><msub><mi>r</mi><mrow><mi>M</mi><mi>Y</mi></mrow></msub><mo>=</mo><mn>0.45</mn></mrow><annotation encoding="application/x-tex">r_{XM}=0.5,r_{XY}=0.35,r_{MY}=0.45</annotation></semantics></math>.
+Calculate the unrestricted a, b, c-prime, indirect association, total
+and residual variances. Verify the predicted entries.</p></li>
+<li><p><strong>Restricted model.</strong> Using Exercise 5, fit the
+no-direct-path chain and find its predicted X–Y correlation. If n=200
+independent normal observations are assumed, compute the illustrative
+normal-theory likelihood ratio statistic and asymptotic p-value.
+Interpret the tested restriction, not a claim of causation.</p></li>
+<li><p><strong>Standardization.</strong> A raw model has a=0.4, b=0.6,
+c-prime=0.2 and standard deviations
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo>,</mo><mn>3</mn><mo>,</mo><mn>4</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(2,3,4)</annotation></semantics></math>
+of X, M, Y. Compute standardized path coefficients, indirect and total
+associations. Explain why multiplying by the ratio of the mediator
+standard deviation is not needed for the indirect association after
+simplification.</p></li>
+<li><p><strong>Identification.</strong> For a three-variable covariance
+structure, count the free parameters and df for the unrestricted and
+chain models. Explain what happens if a residual covariance between M
+and Y is also freed in the unrestricted model. Why does the saturated
+fit fail to establish the directed ordering?</p></li>
+<li><p><strong>Uncertainty.</strong> Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mn>0.4</mn><mo>,</mo><mi>b</mi><mo>=</mo><mn>0.5</mn></mrow><annotation encoding="application/x-tex">a=0.4,b=0.5</annotation></semantics></math>
+and estimated sampling covariance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mrow><mi>a</mi><mi>a</mi></mrow></msub><mo>=</mo><mn>0.01</mn><mo>,</mo><msub><mi>V</mi><mrow><mi>b</mi><mi>b</mi></mrow></msub><mo>=</mo><mn>0.0225</mn><mo>,</mo><msub><mi>V</mi><mrow><mi>a</mi><mi>b</mi></mrow></msub><mo>=</mo><mi>−</mi><mn>0.003</mn></mrow><annotation encoding="application/x-tex">V_{aa}=0.01,V_{bb}=0.0225,V_{ab}=-0.003</annotation></semantics></math>.
+Calculate the first-order indirect estimate, variance and standard
+error, and an illustrative normal 95% confidence interval. Explain the
+role of the covariance term.</p></li>
+<li><p><strong>Serial pathways.</strong> In a four-variable DAG, X to M1
+has coefficient 0.4; M1 to M2, 0.5; M2 to Y, 0.6; X to Y, 0.1; M1 to Y,
+0.2. Find the sum of directed indirect paths and the total coefficient
+from X to Y.</p></li>
+<li><p><strong>R reproduction.</strong> Run the regressions and
+covariance SEM on the simulated person-level dataset. Compare them with
+the provided numerical results. Fit the chain and inspect both the
+likelihood comparison and residual X–Y covariance. Explain why the
+residual variances may look different under alternative
+denominators.</p></li>
+<li><p><strong>Synthesis and interpretation.</strong> Use the
+interactive lab and the 12-study table to identify the study with the
+largest unrestricted indirect association and the largest positive chain
+X–Y discrepancy. Explain why the average of these separately fitted
+paths is not automatically the appropriate MASEM parameter. List two
+design or identification issues that must be addressed before a causal
+mediation interpretation.</p></li>
+</ol>
+<h3 id="applied-mini-project">Applied mini-project</h3>
+<p>Prepare a reproducible path model analysis with the separate
+400-person synthetic dataset. State the theoretical diagram, the
+covariance and distribution assumptions, and the scientific limitation
+of the simulation. Estimate the unrestricted model by regression and by
+covariance SEM, report direct, indirect and total associations on both
+scales, and compare the covariance matrices reconstructed from the
+model. Fit the restricted chain and report the constraint, residual
+discrepancy, likelihood ratio and degrees of freedom. Calculate one
+indirect-association interval with the case bootstrap and compare its
+interpretation with a first-order normal approximation. Include the path
+diagram, a model comparison table, and an appropriately labeled
+uncertainty plot. Finally, describe how the analysis would change if you
+had only correlations and sample sizes from multiple independent studies
+rather than individual data. Do not claim that your analysis provides
+real evidence about student outcomes.</p>
+<h2 id="references">References</h2>
+<p>Bollen, K. A. (1989). <em>Structural equations with latent
+variables</em>. Wiley. <a
+href="https://doi.org/10.1002/9781118619179">doi:10.1002/9781118619179</a></p>
+<p>Cheung, M. W.-L., &amp; Chan, W. (2005). Meta-analytic structural
+equation modeling: A two-stage approach. <em>Psychological Methods,
+10</em>(1), 40–64. <a
+href="https://doi.org/10.1037/1082-989X.10.1.40">doi:10.1037/1082-989X.10.1.40</a></p>
+<p>Imai, K., Keele, L., &amp; Tingley, D. (2010). A general approach to
+causal mediation analysis. <em>Psychological Methods, 15</em>(4),
+309–334. <a
+href="https://doi.org/10.1037/a0020761">doi:10.1037/a0020761</a></p>
+<p>MacKinnon, D. P., Lockwood, C. M., &amp; Williams, J. (2004).
+Confidence limits for the indirect effect: Distribution of the product
+and resampling methods. <em>Multivariate Behavioral Research,
+39</em>(1), 99–128. <a
+href="https://doi.org/10.1207/s15327906mbr3901_4">doi:10.1207/s15327906mbr3901_4</a></p>
+<p>Rosseel, Y. (2012). lavaan: An R package for structural equation
+modeling. <em>Journal of Statistical Software, 48</em>(2), 1–36. <a
+href="https://doi.org/10.18637/jss.v048.i02">doi:10.18637/jss.v048.i02</a></p>
+<p>lavaan project. (n.d.). <em>Mediation</em> and <em>Covariance matrix
+input</em>. Official package tutorials. <a
+href="https://lavaan.ugent.be/tutorial/mediation.html">Mediation</a>; <a
+href="https://lavaan.ugent.be/tutorial/cov.html">Covariance
+input</a>.</p>
+<div class="page-nav"><a href="chapter-02.html">← Previous</a><a href="chapter-04.html">Next →</a></div><footer>Abraham Ayebo · Meta-Analysis Made Practical, Volume V · Reader review edition</footer></main></body></html>

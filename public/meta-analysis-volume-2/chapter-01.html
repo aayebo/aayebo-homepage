@@ -1,0 +1,510 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>From Individual Studies to Evidence Synthesis | Meta-Analysis Made Practical</title><link rel="stylesheet" href="book.css"></head><body><a class="skip" href="#content">Skip to content</a><aside><a class="brand" href="index.html">Meta-Analysis Made Practical<span>Volume II · Fixed and Random Effects</span></a><nav aria-label="Book contents"><section><h2>Start</h2><a href="index.html">Preface</a></section><section><h2>Preparing evidence</h2><a href="chapter-01.html" aria-current="page">1. From Individual Studies to Evidence Synthesis</a><a href="chapter-02.html">2. Systematic Review Questions, Protocols and Eligibility</a><a href="chapter-03.html">3. Searching, Screening and Risk of Bias</a><a href="chapter-04.html">4. Data Extraction and Harmonization</a></section><section><h2>Common-effect synthesis</h2><a href="chapter-05.html">5. Inverse-Variance Pooling and Its Mathematical Derivation</a><a href="chapter-06.html">6. Common-Effect versus Fixed-Effects Estimands</a><a href="chapter-07.html">7. Confidence Intervals and Statistical Inference</a></section><section><h2>Random effects and heterogeneity</h2><a href="chapter-08.html">8. Random-Effects Models and Hierarchical Intuition</a><a href="chapter-09.html">9. Estimating Between-Study Variance</a><a href="chapter-10.html">10. Random-Effects Inference: Wald and Hartung–Knapp Approaches</a><a href="chapter-11.html">11. Prediction Intervals and Generalizability</a><a href="chapter-12.html">12. Cochran&#x27;s Q, I-squared and Heterogeneity Interpretation</a></section><section><h2>Extensions and dependencies</h2><a href="chapter-13.html">13. Rare Events and Sparse Binary Data</a><a href="chapter-14.html">14. Subgroup Analysis and Tests of Interaction</a><a href="chapter-15.html">15. Meta-Regression and Ecological Bias</a><a href="chapter-16.html">16. Multilevel and Multivariate Meta-Analysis</a><a href="chapter-17.html">17. Robust Variance Estimation and Dependent Effects</a></section><section><h2>Reporting and assessment</h2><a href="chapter-18.html">18. Forest Plots and Transparent Reporting</a><a href="chapter-19.html">19. Small-Study Effects and Publication Bias</a><a href="chapter-20.html">20. Sensitivity, Influence and Specification Analysis</a><a href="chapter-21.html">21. Certainty of Evidence and Clinical Interpretation</a></section><section><h2>Software and integrated studies</h2><a href="chapter-22.html">22. Reproducible Meta-Analysis with R</a><a href="chapter-23.html">23. Meta-Analysis with JASP</a><a href="chapter-24.html">Chapter 24 — Individual Participant Data and Integrated Research Case Studies</a></section><section><h2>Capstones and resources</h2><a href="clinical-capstone.html">Clinical capstone: Exercise and systolic blood pressure</a><a href="education-capstone.html">Education capstone: Active learning and achievement</a><a href="public-health-capstone.html">Public health capstone: Prevention, sparse events and absolute benefit</a><a href="activity-gallery.html">Interactive activity gallery</a><a href="appendix-a.html">Mathematical and Statistical Foundations</a><a href="appendix-b.html">Matrix Algebra for Meta-Analysis</a><a href="appendix-c.html">Probability Distributions and Statistical Tables</a><a href="appendix-d.html">Meta-Analysis Formula Reference</a><a href="appendix-e.html">Statistical Decision Trees and Model Selection</a><a href="appendix-f.html">R and JASP Computational Reference</a><a href="appendix-g.html">Research Protocols, Reporting and Reproducibility Templates</a><a href="appendix-h.html">Companion Datasets and Data Dictionaries</a><a href="research-report.html">Reproducible meta-analysis: teaching report</a><a href="references.html">References</a></section></nav></aside><main id="content"><h1 id="from-individual-studies-to-evidence-synthesis">From Individual
+Studies to Evidence Synthesis</h1>
+<h2 id="a-motivating-question">A motivating question</h2>
+<p>Three independent trials evaluate the same blood-pressure
+intervention at twelve weeks. Their estimated treatment-minus-control
+mean differences are −4, −7 and −2 mmHg. Should a clinician conclude
+that the intervention lowers blood pressure by about four millimeters of
+mercury? The answer depends on the precision of the estimates, the
+comparability of the trials and the scientific quantity we want to
+estimate.</p>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>By the end of this chapter, readers should be able to distinguish a
+systematic review from a meta-analysis, define a synthesis estimand,
+calculate an inverse-variance weighted mean, explain why heterogeneity
+matters, and identify situations where pooling is inappropriate.</p>
+<h2 id="from-a-research-question-to-a-synthesis">From a research
+question to a synthesis</h2>
+<p>A systematic review uses explicit methods to identify, select,
+appraise and synthesize evidence. Meta-analysis is a statistical
+component of a review, not a substitute for the review process. A
+systematic review can legitimately conclude that quantitative pooling is
+inappropriate.</p>
+<p>For our hypothetical trials, define the population, intervention,
+comparator, outcome and time point before extracting results. The
+outcome is systolic blood pressure in mmHg at twelve weeks, and the
+contrast is intervention minus control. Negative values favor
+intervention. A study measuring six-month diastolic pressure is not
+automatically compatible simply because it also concerns blood
+pressure.</p>
+<h2 id="the-statistical-model">The statistical model</h2>
+<p>Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>y</mi><mi>i</mi></msub><annotation encoding="application/x-tex">y_i</annotation></semantics></math>
+denote an estimated effect,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mi>i</mi></msub><annotation encoding="application/x-tex">v_i</annotation></semantics></math>
+its estimated sampling variance, and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>θ</mi><mi>i</mi></msub><annotation encoding="application/x-tex">\theta_i</annotation></semantics></math>
+the underlying study-specific effect. A working sampling model is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>i</mi></msub><mo>∣</mo><msub><mi>θ</mi><mi>i</mi></msub><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>θ</mi><mi>i</mi></msub><mo>,</mo><msub><mi>v</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">y_i\mid\theta_i\sim N(\theta_i,v_i).</annotation></semantics></math></p>
+<p>This approximation treats estimated variances as known for inference
+and assumes independent study estimates. It can be inadequate for sparse
+events, small samples or dependent estimates.</p>
+<p>Under a common-effect model,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>θ</mi><mi>i</mi></msub><mo>=</mo><mi>μ</mi></mrow><annotation encoding="application/x-tex">\theta_i=\mu</annotation></semantics></math>
+for every study. Minimizing the weighted sum of squared deviations
+gives</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>μ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>k</mi></munderover><mfrac><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mi>μ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><msub><mi>v</mi><mi>i</mi></msub></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">S(\mu)=\sum_{i=1}^k\frac{(y_i-\mu)^2}{v_i}.</annotation></semantics></math></p>
+<p>Differentiating and setting the derivative to zero,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>2</mn><munder><mo>∑</mo><mi>i</mi></munder><mfrac><mrow><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mover><mi>μ</mi><mo accent="true">̂</mo></mover></mrow><msub><mi>v</mi><mi>i</mi></msub></mfrac><mo>=</mo><mn>0</mn><mo>,</mo></mrow><annotation encoding="application/x-tex">-2\sum_i\frac{y_i-\widehat\mu}{v_i}=0,</annotation></semantics></math></p>
+<p>so with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mi>i</mi></msub><mo>=</mo><mn>1</mn><mi>/</mi><msub><mi>v</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">w_i=1/v_i</annotation></semantics></math>,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>μ</mi><mo accent="true">̂</mo></mover><mo>=</mo><mfrac><mrow><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>w</mi><mi>i</mi></msub><msub><mi>y</mi><mi>i</mi></msub></mrow><mrow><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>w</mi><mi>i</mi></msub></mrow></mfrac><mo>,</mo><mspace width="2.0em"></mspace><mi>S</mi><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><mover><mi>μ</mi><mo accent="true">̂</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msqrt><mfrac><mn>1</mn><mrow><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>w</mi><mi>i</mi></msub></mrow></mfrac></msqrt><mi>.</mi></mrow><annotation encoding="application/x-tex">\widehat\mu=\frac{\sum_i w_i y_i}{\sum_i w_i},\qquad SE(\widehat\mu)=\sqrt{\frac{1}{\sum_i w_i}}.</annotation></semantics></math></p>
+<p>The variance formula follows by independence: the variance of a
+weighted sum is the sum of squared normalized weights times individual
+variances. Under the working normal model, a 95% Wald interval is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>μ</mi><mo accent="true">̂</mo></mover><mo>±</mo><mn>1.96</mn><mi>S</mi><mi>E</mi></mrow><annotation encoding="application/x-tex">\widehat\mu\pm1.96SE</annotation></semantics></math>.</p>
+<h2 id="worked-example-blood-pressure">Worked example: blood
+pressure</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Study</th>
+<th style="text-align: right;">Mean difference</th>
+<th style="text-align: right;">SE</th>
+<th style="text-align: right;">Variance</th>
+<th style="text-align: right;">Weight</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A</td>
+<td style="text-align: right;">−4</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="even">
+<td>B</td>
+<td style="text-align: right;">−7</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">0.25</td>
+</tr>
+<tr class="odd">
+<td>C</td>
+<td style="text-align: right;">−2</td>
+<td style="text-align: right;">1.5</td>
+<td style="text-align: right;">2.25</td>
+<td style="text-align: right;">0.4444</td>
+</tr>
+</tbody>
+</table>
+<p>The unweighted average is −4.333 mmHg. The inverse-variance estimate
+is −3.918 mmHg, with SE 0.768 and 95% CI approximately −5.424 to −2.412.
+Study A contributes 59.0% of the weight, B 14.8%, and C 26.2%. Greater
+precision is not the same as better methodological quality.</p>
+<figure>
+<img src="forest.png"
+alt="Hypothetical study estimates and common-effect synthesis; square areas proportional to inverse variance." />
+<figcaption aria-hidden="true">Hypothetical study estimates and
+common-effect synthesis; square areas proportional to inverse
+variance.</figcaption>
+</figure>
+<h2 id="what-changes-when-effects-differ">What changes when effects
+differ?</h2>
+<p>A random-effects working model adds a distribution of study-specific
+true effects:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>θ</mi><mi>i</mi></msub><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>μ</mi><mo>,</mo><msup><mi>τ</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>y</mi><mi>i</mi></msub><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>μ</mi><mo>,</mo><msub><mi>v</mi><mi>i</mi></msub><mo>+</mo><msup><mi>τ</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\theta_i\sim N(\mu,\tau^2),\qquad y_i\sim N(\mu,v_i+\tau^2).</annotation></semantics></math></p>
+<p>The parameter
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>τ</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\tau^2</annotation></semantics></math>
+is between-study variance, measured in squared effect units. For an
+illustrative assumed value of 4 mmHg squared, weights become
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>v</mi><mi>i</mi></msub><mo>+</mo><mn>4</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">1/(v_i+4)</annotation></semantics></math>.
+The pooled estimate becomes approximately −4.113 mmHg. The conditional
+standard error increases to about 1.436 mmHg. This is a demonstration
+with known assumed heterogeneity, not an estimate of heterogeneity or a
+recommended small-sample inference procedure.</p>
+<p>A random-effects mean describes the center of a modeled distribution
+of effects; it does not assert that every setting has that effect. Later
+chapters develop estimation of heterogeneity and prediction intervals.
+Neither model can rescue incompatible outcomes or serious bias.</p>
+<h2 id="defining-the-scientific-target-before-pooling">Defining the
+scientific target before pooling</h2>
+<p>An estimand is the quantity we want to learn about, not the algorithm
+used to estimate it. For the blood-pressure example, a candidate
+estimand is the average treatment-minus-control difference in systolic
+blood pressure at twelve weeks in a specified population. The
+population, treatment strategy, comparator, measurement time and outcome
+definition all matter. A common-effect model adds the assumption that
+this contrast is identical across the included studies. A random-effects
+model instead describes a distribution of study-specific contrasts; its
+mean is not necessarily a patient-weighted population effect.</p>
+<p>Consider three other hypothetical reviews:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Research question</th>
+<th>Candidate effect</th>
+<th>Compatibility issue</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Does active learning improve exam performance?</td>
+<td>Mean difference or Hedges’
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math></td>
+<td>Different constructs and scoring scales</td>
+</tr>
+<tr class="even">
+<td>Is diabetes associated with cardiovascular disease?</td>
+<td>Log risk ratio</td>
+<td>Follow-up duration and adjustment sets</td>
+</tr>
+<tr class="odd">
+<td>Does a cancer treatment improve survival?</td>
+<td>Log hazard ratio</td>
+<td>Proportional hazards and comparator</td>
+</tr>
+</tbody>
+</table>
+<p>A standardized effect does not make unrelated constructs comparable.
+An adjusted association does not automatically estimate the same
+quantity as an unadjusted association. These decisions precede model
+selection.</p>
+<h3 id="a-decision-pathway">A decision pathway</h3>
+<ol type="1">
+<li>Define the target contrast and eligible designs.</li>
+<li>Identify comparable effect estimates and their uncertainty.</li>
+<li>Check direction, units, follow-up and dependence.</li>
+<li>Decide whether a quantitative synthesis answers the research
+question.</li>
+<li>Specify the model and inference procedure, then assess
+sensitivity.</li>
+<li>Report the estimate, uncertainty, assumptions and limitations.</li>
+</ol>
+<p>A structured narrative synthesis is appropriate when pooling would
+obscure important differences. Do not use a random-effects model as
+permission to combine fundamentally incompatible studies.</p>
+<h2 id="why-inverse-variance-weighting-works">Why inverse-variance
+weighting works</h2>
+<p>Consider a linear estimator
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>=</mo><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>a</mi><mi>i</mi></msub><msub><mi>y</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">T=\sum_i a_i y_i</annotation></semantics></math>
+with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>a</mi><mi>i</mi></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\sum_i a_i=1</annotation></semantics></math>.
+Under the common-effect model it is unbiased because</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>T</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>a</mi><mi>i</mi></msub><mi>μ</mi><mo>=</mo><mi>μ</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">E(T)=\sum_i a_i\mu=\mu.</annotation></semantics></math></p>
+<p>Independence gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>T</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mo>∑</mo><mi>i</mi></msub><msubsup><mi>a</mi><mi>i</mi><mn>2</mn></msubsup><msub><mi>v</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">\operatorname{Var}(T)=\sum_i a_i^2v_i</annotation></semantics></math>.
+To minimize this variance subject to the weights summing to one,
+introduce a Lagrange multiplier:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><msubsup><mi>a</mi><mi>i</mi><mn>2</mn></msubsup><msub><mi>v</mi><mi>i</mi></msub><mo>−</mo><mi>λ</mi><mrow><mo stretchy="true" form="prefix">(</mo><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>a</mi><mi>i</mi></msub><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">L=\sum_i a_i^2v_i-\lambda(\sum_i a_i-1).</annotation></semantics></math></p>
+<p>The derivative with respect to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>a</mi><mi>i</mi></msub><annotation encoding="application/x-tex">a_i</annotation></semantics></math>
+is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><msub><mi>a</mi><mi>i</mi></msub><msub><mi>v</mi><mi>i</mi></msub><mo>−</mo><mi>λ</mi></mrow><annotation encoding="application/x-tex">2a_iv_i-\lambda</annotation></semantics></math>.
+Setting it equal to zero gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mi>i</mi></msub><mo>=</mo><mi>λ</mi><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><msub><mi>v</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">a_i=\lambda/(2v_i)</annotation></semantics></math>.
+Summing over studies and using the constraint yields</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mi>i</mi></msub><mo>=</mo><mfrac><mrow><mn>1</mn><mi>/</mi><msub><mi>v</mi><mi>i</mi></msub></mrow><mrow><munder><mo>∑</mo><mi>j</mi></munder><mn>1</mn><mi>/</mi><msub><mi>v</mi><mi>j</mi></msub></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">a_i=\frac{1/v_i}{\sum_j 1/v_j}.</annotation></semantics></math></p>
+<p>The second derivative is positive for every positive variance, so the
+constrained solution minimizes variance. Substitution gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>T</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>1</mn><mi>/</mi><msub><mo>∑</mo><mi>i</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mi>/</mi><msub><mi>v</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\operatorname{Var}(T)=1/\sum_i(1/v_i)</annotation></semantics></math>.
+This result concerns linear unbiased estimators under the stated model;
+it does not guarantee protection against bias or dependence.</p>
+<h3 id="equal-weights-versus-precision-weights">Equal weights versus
+precision weights</h3>
+<p>For the three trials, equal weighting has variance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mn>4</mn><mo>+</mo><mn>2.25</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>9</mn><mo>=</mo><mn>0.8056</mn></mrow><annotation encoding="application/x-tex">(1+4+2.25)/9=0.8056</annotation></semantics></math>,
+whereas inverse-variance weighting has variance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mn>0.25</mn><mo>+</mo><mn>1</mn><mi>/</mi><mn>2.25</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0.5902</mn></mrow><annotation encoding="application/x-tex">1/(1+0.25+1/2.25)=0.5902</annotation></semantics></math>.
+The relative variance reduction is approximately 26.7%. Equal weighting
+remains unbiased under the common-effect model, but is less efficient
+here.</p>
+<p>If the true effects differ, these two estimators generally target
+different weighted averages. Efficiency alone cannot determine which
+scientific estimand is appropriate.</p>
+<h2 id="simulation-seeing-sampling-variability">Simulation: seeing
+sampling variability</h2>
+<p>Imagine repeating all three trials 10,000 times under a common true
+mean difference of -4 mmHg, with independent normal estimates and known
+variances 1, 4 and 2.25. In each repetition calculate both pooled
+estimates. The simulation isolates sampling variation: no selection
+bias, confounding or heterogeneity is introduced.</p>
+<figure>
+<img src="sampling.png"
+alt="Sampling distributions from 10,000 hypothetical repetitions. The dashed line marks the common true effect." />
+<figcaption aria-hidden="true">Sampling distributions from 10,000
+hypothetical repetitions. The dashed line marks the common true
+effect.</figcaption>
+</figure>
+<p>The theoretical standard deviations are 0.7682 for inverse-variance
+weighting and 0.8975 for equal weighting. The narrower distribution
+illustrates efficiency, not greater clinical importance. The 95%
+interval procedure covers the common true effect in approximately 95% of
+repetitions under the model; this does not assign a 95% probability to a
+fixed parameter after observing one interval.</p>
+<p>The <a href="sampling-simulation.csv">simulation dataset</a> contains
+every replicate. Calculate the empirical mean, standard deviation and
+coverage, and compare them with the theoretical values.</p>
+<h2
+id="heterogeneity-changes-both-weights-and-uncertainty">Heterogeneity
+changes both weights and uncertainty</h2>
+<p>Under independent random effects, write
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>i</mi></msub><mo>=</mo><mi>μ</mi><mo>+</mo><msub><mi>u</mi><mi>i</mi></msub><mo>+</mo><msub><mi>e</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">y_i=\mu+u_i+e_i</annotation></semantics></math>,
+where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>u</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>e</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">E(u_i)=E(e_i)=0</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>u</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mi>τ</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">\operatorname{Var}(u_i)=\tau^2</annotation></semantics></math>,
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>e</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mi>v</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">\operatorname{Var}(e_i)=v_i</annotation></semantics></math>.
+If the components are independent, their variances add. Consequently the
+marginal inverse-variance weights are
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>v</mi><mi>i</mi></msub><mo>+</mo><msup><mi>τ</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">1/(v_i+\tau^2)</annotation></semantics></math>.</p>
+<figure>
+<img src="weight-path.png"
+alt="Relative weights as assumed heterogeneity increases." />
+<figcaption aria-hidden="true">Relative weights as assumed heterogeneity
+increases.</figcaption>
+</figure>
+<p>As assumed heterogeneity grows, the ratios of weights approach one:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>v</mi><mi>j</mi></msub><mo>+</mo><msup><mi>τ</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>v</mi><mi>i</mi></msub><mo>+</mo><msup><mi>τ</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo>→</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">(v_j+\tau^2)/(v_i+\tau^2)\to1</annotation></semantics></math>.
+This does not mean small studies become intrinsically more trustworthy.
+Rather, between-study variation becomes increasingly important relative
+to sampling precision.</p>
+<figure>
+<img src="uncertainty-path.png"
+alt="Conditional Wald interval for the pooled mean at different assumed heterogeneity values." />
+<figcaption aria-hidden="true">Conditional Wald interval for the pooled
+mean at different assumed heterogeneity values.</figcaption>
+</figure>
+<p>The shaded region is an interval for the mean conditional on the
+specified variance, not a prediction interval and not a confidence
+interval accounting for estimated heterogeneity. With only three
+studies, inference about heterogeneity is especially uncertain. Later
+chapters address estimation and small-sample adjustments.</p>
+<h2 id="dependence-and-bias-two-limits-of-precision">Dependence and
+bias: two limits of precision</h2>
+<p>Suppose two estimates have variance 4 each and covariance 2 because
+they share a control group. Their equal-weight mean has variance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>4</mn><mo>+</mo><mn>4</mn><mo>+</mo><mn>2</mn><mo>×</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>4</mn><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">(4+4+2\times2)/4=3</annotation></semantics></math>,
+not 2. Ignoring covariance would understate uncertainty. Extracting
+multiple effects from the same participants requires an explicit
+dependence strategy.</p>
+<p>Likewise, if every study has an additive bias of +2 mmHg, the
+expected weighted mean is shifted by +2 mmHg regardless of the number of
+studies. A narrow interval can surround a biased estimate. Risk-of-bias
+appraisal and sensitivity analysis are essential companions to
+statistical synthesis.</p>
+<h2 id="interpreting-the-result-for-a-decision">Interpreting the result
+for a decision</h2>
+<p>The common-effect estimate of -3.918 mmHg has a 95% interval from
+-5.424 to -2.412. Suppose a hypothetical decision maker considers a
+reduction of 5 mmHg clinically important. The interval excludes zero but
+spans -5. Thus the evidence is compatible with a benefit smaller or
+larger than the illustrative threshold. Statistical evidence against
+zero is not the same as evidence that the benefit exceeds the threshold.
+The threshold is a teaching assumption, not a clinical guideline.</p>
+<h2 id="implementation-in-r">Implementation in R</h2>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">&quot;blood-pressure.csv&quot;</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>w <span class="ot">&lt;-</span> <span class="dv">1</span><span class="sc">/</span>d<span class="sc">$</span>vi</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>mu <span class="ot">&lt;-</span> <span class="fu">sum</span>(w<span class="sc">*</span>d<span class="sc">$</span>yi)<span class="sc">/</span><span class="fu">sum</span>(w)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>se <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(<span class="dv">1</span><span class="sc">/</span><span class="fu">sum</span>(w))</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">estimate=</span>mu, <span class="at">lower=</span>mu<span class="fl">-1.96</span><span class="sc">*</span>se, <span class="at">upper=</span>mu<span class="fl">+1.96</span><span class="sc">*</span>se)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Optional package implementation</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(metafor)</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">rma</span>(yi, vi, <span class="at">data=</span>d, <span class="at">method=</span><span class="st">&quot;FE&quot;</span>)</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="fu">forest</span>(fit, <span class="at">slab=</span>d<span class="sc">$</span>study, <span class="at">xlab=</span><span class="st">&quot;Mean difference (mmHg)&quot;</span>)</span></code></pre></div>
+<h2 id="implementation-in-jasp">Implementation in JASP</h2>
+<p>Import <code>blood-pressure.csv</code>. In the classical
+meta-analysis module, select <code>yi</code> as effect estimate,
+<code>sei</code> as standard error and <code>study</code> as label if
+supported. Select the common/fixed-effect model and a 95% confidence
+interval. Compare the estimate and interval with the manual results. Do
+not enter <code>vi</code> into a standard-error field. Menu names depend
+on version; these steps have not been execution-tested.</p>
+<h2 id="interactive-laboratory">Interactive laboratory</h2>
+<p>Open <a href="lab.html">the weighting laboratory</a> and vary the
+assumed between-study variance. Explain how the relative weights change
+and why this exercise is not an estimator of heterogeneity.</p>
+<h2 id="common-mistakes">Common mistakes</h2>
+<ul>
+<li>Combining incompatible outcome definitions or follow-up
+periods.</li>
+<li>Weighting by sample size instead of precision without
+justification.</li>
+<li>Interpreting a pooled association as causal without examining study
+designs.</li>
+<li>Selecting a model solely from a heterogeneity test p-value.</li>
+<li>Treating a confidence interval for the mean effect as a prediction
+interval.</li>
+</ul>
+<h2 id="exercises">Exercises</h2>
+<ol type="1">
+<li>Recompute the common-effect estimate and interval using only A and
+B.</li>
+<li>Double the SE of A and explain the change in weights and
+estimate.</li>
+<li>Calculate the weights when assumed tau-squared is 4. Compare with
+common-effect weights.</li>
+<li>Explain why a trial reporting diastolic blood pressure at six months
+should not automatically enter this synthesis.</li>
+<li>Explain the distinction between sampling variance and between-study
+variance, including units.</li>
+</ol>
+<h2 id="additional-computational-activity">Additional computational
+activity</h2>
+<p>Run <a href="simulation.R">the reproducible R simulation</a> or use
+the supplied CSV. Compare the two estimators, then change the assumed
+true effects to -4, -7 and -2. Explain why the estimators now target
+different averages. Use the same seed for reproducibility; R and Python
+random streams need not match.</p>
+<h2 id="research-transfer-exercises">Research transfer exercises</h2>
+<ol start="6" type="1">
+<li>Derive the minimum-variance weights using the constraint that they
+sum to one.</li>
+<li>Compute the percentage variance reduction relative to equal
+weights.</li>
+<li>For assumed between-study variance 4, calculate the conditional 95%
+interval.</li>
+<li>Two estimates each have variance 9 and covariance 3. Calculate the
+variance of their equal-weight average with and without covariance.</li>
+<li>Explain why the blood-pressure interval does not establish a
+reduction of at least 5 mmHg.</li>
+<li>Compare the empirical standard deviations and coverage in the
+supplied simulation with theoretical values.</li>
+<li>Draft a two-sentence synthesis eligibility rule for a review of
+active learning.</li>
+</ol>
+<h2 id="chapter-summary">Chapter summary</h2>
+<p>A defensible synthesis begins with a compatible estimand.
+Inverse-variance weights minimize the variance of a linear unbiased
+estimator under independent common-effect assumptions. Random-effects
+weighting adds between-study variance, but does not eliminate bias or
+incompatibility. Model assumptions, uncertainty and clinical relevance
+must be reported separately.</p>
+<h2
+id="extended-foundations-sampling-precision-and-scientific-targets">Extended
+foundations: sampling, precision and scientific targets</h2>
+<p>Imagine repeating each trial with a new random sample from its own
+population. Its estimate changes even if the underlying effect does not.
+The sampling distribution describes that variation; the distribution of
+true effects across settings is a different object. Confusing these
+distributions leads to treating a narrow confidence interval for a mean
+as evidence that every setting benefits.</p>
+<h3 id="deriving-the-variance-of-a-weighted-estimator">Deriving the
+variance of a weighted estimator</h3>
+<p>For independent estimates with known variances, let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>a</mi><mi>i</mi></msub><annotation encoding="application/x-tex">a_i</annotation></semantics></math>
+be prespecified coefficients satisfying
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>a</mi><mi>i</mi></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\sum_i a_i=1</annotation></semantics></math>.
+Linearity of expectation gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>a</mi><mi>i</mi></msub><msub><mi>Y</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>a</mi><mi>i</mi></msub><msub><mi>θ</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">E(\sum_i a_iY_i)=\sum_i a_i\theta_i</annotation></semantics></math>.
+Independence gives</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>a</mi><mi>i</mi></msub><msub><mi>Y</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><msubsup><mi>a</mi><mi>i</mi><mn>2</mn></msubsup><msub><mi>v</mi><mi>i</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">\operatorname{Var}(\sum_i a_iY_i)=\sum_i a_i^2v_i.</annotation></semantics></math></p>
+<p>Under a common effect, minimize this expression subject to the sum
+constraint. Differentiating
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mi>i</mi></msub><msubsup><mi>a</mi><mi>i</mi><mn>2</mn></msubsup><msub><mi>v</mi><mi>i</mi></msub><mo>−</mo><mn>2</mn><mi>λ</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>a</mi><mi>i</mi></msub><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\sum_i a_i^2v_i-2\lambda(\sum_i a_i-1)</annotation></semantics></math>
+gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mi>i</mi></msub><msub><mi>v</mi><mi>i</mi></msub><mo>=</mo><mi>λ</mi></mrow><annotation encoding="application/x-tex">a_iv_i=\lambda</annotation></semantics></math>.
+Summing the coefficients yields
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mn>1</mn><mi>/</mi><msub><mo>∑</mo><mi>i</mi></msub><mn>1</mn><mi>/</mi><msub><mi>v</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">\lambda=1/\sum_i1/v_i</annotation></semantics></math>.
+This proves that inverse-variance weighting is the minimum-variance
+linear unbiased estimator under the stated assumptions. It does not
+prove that precision weighting is the best way to represent a target
+population with unequal true effects.</p>
+<h3 id="a-precision-experiment">A precision experiment</h3>
+<p>Suppose three trials have effects −4, −7 and −2, with standard errors
+1, 2 and 1.5. If the first trial quadruples its sample size while
+retaining the same outcome variance and allocation, its standard error
+halves. The estimate itself need not remain unchanged in a real repeated
+experiment; holding it fixed here isolates the effect of precision. The
+figure traces the resulting pooled estimate and confidence interval.</p>
+<figure>
+<img src="part1-precision.png" style="width:95.0%"
+alt="Conditional precision experiment." />
+<figcaption aria-hidden="true">Conditional precision
+experiment.</figcaption>
+</figure>
+<p>The curve is not a forecast of what a larger trial will find. It
+answers a conditional question about weights. A large biased trial may
+dominate a synthesis precisely because it is precise. For a bias
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>b</mi><mi>i</mi></msub><annotation encoding="application/x-tex">b_i</annotation></semantics></math>
+in each study, the pooled bias is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>a</mi><mi>i</mi></msub><msub><mi>b</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">\sum_i a_ib_i</annotation></semantics></math>;
+variance reduction cannot remove it.</p>
+<h3 id="a-research-decision-exercise">A research decision exercise</h3>
+<p>An education review includes a large introductory engineering course
+and two smaller health-science statistics courses. The engineering
+course has the smallest standard error. A precision-weighted synthesis
+may be reasonable for a common-effect question, but it need not estimate
+the average effect in health-science courses. Define the target
+population, assess outcome comparability and consider separate estimates
+before selecting weights. Report the scientific reason for the choice,
+not merely the software default.</p>
+<h3 id="extended-practice">Extended practice</h3>
+<ol type="1">
+<li>Derive the variance of the equal-weight estimator for three
+independent studies with variances 1, 4 and 2.25.</li>
+<li>Repeat the calculation when the first variance is 0.25. Compare
+inverse-variance and equal weights.</li>
+<li>Explain why a narrow interval for the pooled mean does not imply a
+narrow distribution of setting-specific effects.</li>
+<li>If the first study has bias +2 and the other two are unbiased,
+calculate pooled bias under the original inverse-variance weights.</li>
+</ol>
+<h2 id="research-workshop-when-a-precise-study-is-biased">Research
+workshop: when a precise study is biased</h2>
+<p>Imagine three independent studies with true effect −4 mmHg, sampling
+variances 1, 4 and 9. The first study has additive bias +2 mmHg because
+of differential outcome measurement. The other two are unbiased. These
+are hypothetical assumptions, not clinical findings.</p>
+<p>For normalized weights
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>a</mi><mi>i</mi></msub><annotation encoding="application/x-tex">a_i</annotation></semantics></math>,
+the expectation and variance are</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><mover><mi>μ</mi><mo accent="true">̂</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>μ</mi><mo>+</mo><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>a</mi><mi>i</mi></msub><msub><mi>b</mi><mi>i</mi></msub><mo>,</mo><mspace width="2.0em"></mspace><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><mover><mi>μ</mi><mo accent="true">̂</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><msubsup><mi>a</mi><mi>i</mi><mn>2</mn></msubsup><msub><mi>v</mi><mi>i</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">E(\hat\mu)=\mu+\sum_i a_i b_i,\qquad \operatorname{Var}(\hat\mu)=\sum_i a_i^2v_i.</annotation></semantics></math></p>
+<p>Inverse-variance weights are proportional to 1, 1/4 and 1/9. Their
+normalized values are 36/49, 9/49 and 4/49. The bias is therefore 72/49
+= 1.469 mmHg and the variance is 36/49 = 0.735. The MSE is approximately
+2.894. Omitting the biased study gives variance 36/13 = 2.769 and zero
+bias. Equal weighting gives bias 2/3 and variance 14/9, hence MSE 2.000.
+These comparisons are conditional on the assumed bias, not a rule for
+excluding studies.</p>
+<figure>
+<img src="depth-bias.png"
+alt="Precision and bias trade-off for three estimators." />
+<figcaption aria-hidden="true">Precision and bias trade-off for three
+estimators.</figcaption>
+</figure>
+<h3 id="derive-the-tipping-point">Derive the tipping point</h3>
+<p>Let the bias of study A be
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>.
+The full inverse-variance estimator has MSE
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>36</mn><mi>/</mi><mn>49</mn><mo>+</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>36</mn><mi>b</mi><mi>/</mi><mn>49</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">36/49+(36b/49)^2</annotation></semantics></math>.
+The restricted estimator has MSE
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>36</mn><mi>/</mi><mn>13</mn></mrow><annotation encoding="application/x-tex">36/13</annotation></semantics></math>.
+Equating them yields
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">|</mo><mi>b</mi><mo stretchy="true" form="postfix">|</mo></mrow><mo>=</mo><msqrt><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>36</mn><mi>/</mi><mn>13</mn><mo>−</mo><mn>36</mn><mi>/</mi><mn>49</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>36</mn><mi>/</mi><mn>49</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mrow></msqrt></mrow><annotation encoding="application/x-tex">|b|=\sqrt{(36/13-36/49)/(36/49)^2}</annotation></semantics></math>,
+approximately 1.94. Below that magnitude the full estimator has smaller
+MSE than the restricted estimator; above it the restricted estimator has
+smaller MSE. In practice bias is unknown, and a sensitivity curve is
+more defensible than a data-driven deletion rule.</p>
+<h3 id="computational-experiment">Computational experiment</h3>
+<p>The companion CSV summarizes 10,000 independent repetitions per bias
+scenario. Each repetition generates three normal study estimates with
+the specified variances. Compare empirical MSE with the analytical
+curve. In R, read <code>depth-simulation.csv</code> and plot MSE against
+bias by method. In JASP, import the same summary and inspect the three
+method groups; the rows are simulation summaries, not independent
+clinical studies.</p>
+<h3 id="practice-and-research-transfer">Practice and research
+transfer</h3>
+<ol type="1">
+<li>Recalculate all weights when the first variance doubles.</li>
+<li>Derive the MSE of equal weighting for arbitrary bias b.</li>
+<li>Explain why an unbiased but imprecise study can still be
+valuable.</li>
+<li>Draft a protocol statement specifying how high-risk studies will be
+handled before results are inspected.</li>
+</ol>
+<h2 id="suggested-readings">Suggested readings</h2>
+<p>Borenstein, Hedges, Higgins and Rothstein (2009), <em>Introduction to
+Meta-Analysis</em>. Wiley.</p>
+<p>Higgins et al. (eds., 2019), <em>Cochrane Handbook for Systematic
+Reviews of Interventions</em>, second edition. Wiley.</p>
+<p>Viechtbauer (2010), Conducting meta-analyses in R with the metafor
+package. <em>Journal of Statistical Software</em>, 36(3), 1–48.</p>
+<div class="page-nav"><a href="index.html">← Previous</a><a href="chapter-02.html">Next →</a></div><footer>Abraham Ayebo · Meta-Analysis Made Practical, Volume II · Reader review edition</footer></main></body></html>

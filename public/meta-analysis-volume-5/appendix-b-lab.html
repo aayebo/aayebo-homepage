@@ -1,0 +1,349 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Appendix B | Identification and fit laboratory</title><style>
+:root{--navy:#17334c;--teal:#167c80;--muted:#587080;--line:#d3e1e3;--bg:#f4f7f8;--gold:#96703c}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#24384a;font:16px/1.55 system-ui,sans-serif}header{padding:2rem max(1rem,calc((100vw - 1080px)/2));background:var(--navy);color:white}header p{margin:0;color:#c0dce0}h1{margin:.25rem 0;line-height:1.2;font-size:clamp(1.6rem,4vw,2.35rem)}h2{font-size:1.3rem;color:var(--navy);margin:.1rem 0 .7rem}h3{font-size:1rem;color:var(--navy)}main{max-width:1100px;margin:auto;padding:1rem}section{padding:1.25rem;background:white;border:1px solid var(--line);border-radius:10px;margin-bottom:1rem}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:1rem}.metric{padding:.75rem;background:#eaf5f3;border-radius:8px}.metric strong{display:block;font-size:1.4rem;font-variant-numeric:tabular-nums;color:var(--navy)}label{display:block;font-weight:650;margin:.45rem 0}select,input[type=number],button{font:inherit;padding:.4rem .6rem;border:1px solid #9fb3bc;border-radius:6px;max-width:100%;color:var(--navy);background:white}input[type=range]{width:100%;accent-color:var(--teal)}button{background:var(--teal);color:white;cursor:pointer;border:0;font-weight:650}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #bf8f42;outline-offset:2px}.wrap{overflow:auto}table{border-collapse:collapse;width:100%;font-size:.92rem}th,td{padding:.4rem .55rem;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}th{background:#eff5f5}th:first-child,td:first-child{text-align:left}.note{font-size:.93rem;color:var(--muted)}.notice{padding:.8rem;background:#fff4e6;color:#6b4518;border:1px solid #ead1aa;border-radius:7px}.pass{padding:.8rem;background:#eaf5f3;color:#175b60;border-radius:7px}.rangebar{height:18px;background:#e0e7e9;position:relative;margin:1.1rem 0 .35rem;border-radius:4px}.allowed{height:100%;position:absolute;background:#67b1ad;border-radius:4px}.marker{position:absolute;background:#17415d;width:3px;height:26px;top:-4px;transform:translateX(-1px)}.between{display:flex;justify-content:space-between;font-size:.85rem;color:var(--muted)}footer{padding:1rem;text-align:center;color:var(--muted)}code{overflow-wrap:anywhere}.stack{display:grid;gap:.8rem}.vector{font: .95rem/1.6 monospace;overflow-wrap:anywhere;padding:.65rem;background:#f3f7f7;border-radius:5px}@media(max-width:550px){main{padding:.55rem}section{padding:.8rem}}
+ .metric strong{font-size:1.22rem}.matrixcell{min-width:3.7rem}.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:.65rem}button{margin:.35rem 0} .compare{border-left:4px solid var(--teal);padding-left:.8rem}</style></head><body><nav aria-label="Return to book" style="max-width:1100px;margin:12px auto;padding:0 16px;font:15px system-ui,sans-serif"><a href="appendix-b.html" style="color:#146d77;background:white;display:inline-block;padding:8px;border-radius:4px;text-decoration:underline">← Return to chapter or appendix</a> · <a href="laboratories.html" style="color:#146d77;background:white;display:inline-block;padding:8px;border-radius:4px;text-decoration:underline">All laboratories</a></nav><header><p>Meta-Analysis Made Practical · Volume V</p><h1>SEM identification and fit laboratory</h1><p>Appendix B · Abraham Ayebo</p></header><main>
+<section><h2>1. Identification: count versus rank</h2><p>Each preset is a frozen covariance Jacobian evaluated at the reference loadings, or at the stated zero-loading configuration. Choose a parameterization to inspect the number of independent directions.</p><label for="rankcase">Parameterization</label><select id="rankcase"></select>
+<div class="metrics" style="margin-top:1rem"><div class="metric">Moment count<strong id="coords"></strong></div><div class="metric">Free parameters<strong id="npar"></strong></div><div class="metric">Jacobian rank<strong id="rank"></strong></div><div class="metric">Count df<strong id="countdf"></strong></div><div class="metric">Nullity<strong id="nullity"></strong></div></div><p id="rankstatus" aria-live="polite"></p><p class="note">Moment image codimension is not automatically valid test df for a singular model. Full rank indicates regular local identification, not global uniqueness.</p></section>
+<section><h2>2. Latent scale invariance</h2><p>Change all reference loadings by a factor c and the factor variance by 1/c². The implied covariance stays unchanged.</p><label for="scale">Scale multiplier c: <output id="scaleval"></output></label><input id="scale" type="range" min=".5" max="2" step=".05" value="1">
+<div class="metrics"><div class="metric">Factor variance<strong id="phi"></strong></div><div class="metric">Loadings<strong id="loadings"></strong></div><div class="metric">Largest matrix change<strong id="difference"></strong></div></div><div class="wrap"><table id="invariant"></table></div><p class="note">Residual variances remain fixed. A fixed factor variance or marker loading anchors the scale.</p></section>
+<section><h2>3. Evaluate frozen covariance fits</h2><p>These are fixed covariance-likelihood solutions, not fresh fits generated by the browser. Change the stipulated reference n to see how fit statistics change while S and fitted parameter values stay fixed.</p><div class="grid"><div><label for="model">Covariance model</label><select id="model"><option value="one-factor">One factor</option><option value="residual-12">Residual 12 free</option><option value="independence">Independence</option><option value="saturated">Saturated</option></select></div><div><label for="n">Reference sample size: <output id="nval"></output></label><input id="n" type="range" min="50" max="1500" step="1" value="250"></div></div>
+<div class="metrics" style="margin-top:1rem"><div class="metric">df<strong id="df"></strong></div><div class="metric">Chi-square<strong id="T"></strong></div><div class="metric">RMSEA<strong id="rmsea"></strong></div><div class="metric">CFI<strong id="cfi"></strong></div><div class="metric">TLI (unclipped)<strong id="tli"></strong></div><div class="metric">SRMR<strong id="srmr"></strong></div><div class="metric">Relative AIC<strong id="aic"></strong></div><div class="metric">Relative BIC<strong id="bic"></strong></div></div>
+<p id="fitnote" class="notice"></p><div class="grid"><div><h3>Observed covariance</h3><div class="wrap"><table id="observed"></table></div></div><div><h3>Model-implied covariance</h3><div class="wrap"><table id="implied"></table></div></div></div><h3>Signed residuals (observed − implied)</h3><div class="wrap"><table id="residual"></table></div><p class="compare" id="nested"></p><p class="note">The formulas use T=(n−1)F; AIC/BIC omit the common saturated-likelihood contribution. Undefined indices are labeled. This is not a MASEM fit or an empirical study.</p></section>
+<section><h2>4. Correlation summary criteria</h2><p>Compare the three loading vectors using the same full GLS criterion. The raw optimized objectives differ in scale and are not comparable; their same-weight GLS residual is displayed below.</p><div class="wrap"><table id="summary"></table></div><p class="note">The weighting covariance is a fixed synthetic reference. No total meta-analysis sample size is assumed.</p><button id="reset">Reset laboratory</button></section></main><footer>Offline teaching resource · synthetic examples only · calculations run locally</footer><script type="application/json" id="data">{
+  "reference": [
+    [
+      1.0,
+      0.5599999999999999,
+      0.48,
+      0.4
+    ],
+    [
+      0.5599999999999999,
+      1.0,
+      0.42,
+      0.35
+    ],
+    [
+      0.48,
+      0.42,
+      1.0,
+      0.3
+    ],
+    [
+      0.4,
+      0.35,
+      0.3,
+      1.0
+    ]
+  ],
+  "observed": [
+    [
+      1.0,
+      0.7,
+      0.53,
+      0.4
+    ],
+    [
+      0.7,
+      1.0,
+      0.42,
+      0.35
+    ],
+    [
+      0.53,
+      0.42,
+      1.0,
+      0.3
+    ],
+    [
+      0.4,
+      0.35,
+      0.3,
+      1.0
+    ]
+  ],
+  "fits": {
+    "one-factor": {
+      "matrix": [
+        [
+          0.9999999828880826,
+          0.6980262153062358,
+          0.5280463105877994,
+          0.40943921528433336
+        ],
+        [
+          0.6980262153062358,
+          0.9999999825514845,
+          0.4391671408475772,
+          0.34052363575296407
+        ],
+        [
+          0.5280463105877994,
+          0.4391671408475772,
+          0.9999999887045379,
+          0.2576009977625406
+        ],
+        [
+          0.40943921528433336,
+          0.34052363575296407,
+          0.2576009977625406,
+          0.9999999720103935
+        ]
+      ],
+      "k": 8,
+      "F": 0.005842975104463299,
+      "SRMR": 0.015335148097972947
+    },
+    "residual-12": {
+      "matrix": [
+        [
+          0.9999999602473828,
+          0.6999999698635273,
+          0.5268840959022294,
+          0.40511246020740077
+        ],
+        [
+          0.6999999698635273,
+          0.9999999679761131,
+          0.4312334722966102,
+          0.3315682789527156
+        ],
+        [
+          0.5268840959022294,
+          0.4312334722966102,
+          0.9999999777156066,
+          0.2999999737137029
+        ],
+        [
+          0.40511246020740077,
+          0.3315682789527156,
+          0.2999999737137029,
+          1.0000000238206763
+        ]
+      ],
+      "k": 9,
+      "F": 0.0018649660649163735,
+      "SRMR": 0.007083539710678855
+    },
+    "independence": {
+      "matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "k": 4,
+      "F": 1.2067224143746884,
+      "SRMR": 0.3632905173549125
+    },
+    "saturated": {
+      "matrix": [
+        [
+          1.0,
+          0.7,
+          0.53,
+          0.4
+        ],
+        [
+          0.7,
+          1.0,
+          0.42,
+          0.35
+        ],
+        [
+          0.53,
+          0.42,
+          1.0,
+          0.3
+        ],
+        [
+          0.4,
+          0.35,
+          0.3,
+          1.0
+        ]
+      ],
+      "k": 10,
+      "F": 0,
+      "SRMR": 0.0
+    }
+  },
+  "rank_cases": [
+    {
+      "case": "scaled-factor",
+      "coordinates": 10,
+      "parameters": 8,
+      "rank": 8,
+      "count_df": 2,
+      "image_codimension": 2,
+      "nullity": 0,
+      "min_singular_value": 0.3938429170246759
+    },
+    {
+      "case": "free-factor-variance",
+      "coordinates": 10,
+      "parameters": 9,
+      "rank": 8,
+      "count_df": 1,
+      "image_codimension": 2,
+      "nullity": 1,
+      "min_singular_value": 1.602628762624262e-16
+    },
+    {
+      "case": "residual-12",
+      "coordinates": 10,
+      "parameters": 9,
+      "rank": 9,
+      "count_df": 1,
+      "image_codimension": 1,
+      "nullity": 0,
+      "min_singular_value": 0.20044594926549136
+    },
+    {
+      "case": "residual-12-and-34",
+      "coordinates": 10,
+      "parameters": 10,
+      "rank": 9,
+      "count_df": 0,
+      "image_codimension": 1,
+      "nullity": 1,
+      "min_singular_value": 1.4556547381580975e-16
+    },
+    {
+      "case": "zero-first-loading",
+      "coordinates": 10,
+      "parameters": 8,
+      "rank": 8,
+      "count_df": 2,
+      "image_codimension": 2,
+      "nullity": 0,
+      "min_singular_value": 0.2844828321353169
+    },
+    {
+      "case": "two-nonzero-loadings",
+      "coordinates": 10,
+      "parameters": 8,
+      "rank": 7,
+      "count_df": 2,
+      "image_codimension": 3,
+      "nullity": 1,
+      "min_singular_value": 2.3808420055788898e-18
+    }
+  ],
+  "nested": [
+    {
+      "n": 100,
+      "delta_chisq": 0.39382289491514566,
+      "delta_df": 1,
+      "p_value": 0.530296739745497
+    },
+    {
+      "n": 250,
+      "delta_chisq": 0.9905242508471845,
+      "delta_df": 1,
+      "p_value": 0.3196142767599752
+    },
+    {
+      "n": 1000,
+      "delta_chisq": 3.974031030507379,
+      "delta_df": 1,
+      "p_value": 0.046207031374747666
+    }
+  ],
+  "summary_fit": [
+    {
+      "model": "unweighted",
+      "loadings": [
+        0.9101257464332085,
+        0.7557410061931493,
+        0.581775121194735,
+        0.46209547199580053
+      ],
+      "objective": 0.0019303273950053272
+    },
+    {
+      "model": "diagonal",
+      "loadings": [
+        0.9141659600716118,
+        0.757560841435894,
+        0.5786598895506125,
+        0.4593774697266524
+      ],
+      "objective": 0.646660740243925
+    },
+    {
+      "model": "full-GLS",
+      "loadings": [
+        0.9151207479694197,
+        0.7594578972917218,
+        0.5748406669590002,
+        0.4506337006360456
+      ],
+      "objective": 1.2662795884172158
+    }
+  ],
+  "summary": [
+    {
+      "model": "unweighted",
+      "objective": 0.00193032739500533,
+      "full_GLS_residual": 1.35962756826498,
+      "lambda1": 0.910125746433209,
+      "lambda2": 0.755741006193149,
+      "lambda3": 0.581775121194735,
+      "lambda4": 0.462095471995801
+    },
+    {
+      "model": "diagonal",
+      "objective": 0.646660740243925,
+      "full_GLS_residual": 1.30258243998756,
+      "lambda1": 0.914165960071612,
+      "lambda2": 0.757560841435894,
+      "lambda3": 0.578659889550613,
+      "lambda4": 0.459377469726652
+    },
+    {
+      "model": "full-GLS",
+      "objective": 1.26627958841722,
+      "full_GLS_residual": 1.26627958841722,
+      "lambda1": 0.91512074796942,
+      "lambda2": 0.759457897291722,
+      "lambda3": 0.574840666959,
+      "lambda4": 0.450633700636046
+    }
+  ]
+}</script><script>
+const data=JSON.parse(document.getElementById('data').textContent);
+const $=id=>document.getElementById(id);
+const out=(id,x)=>{$(id).textContent=x};
+const fmt=(v,d=4)=>v==null||!Number.isFinite(v)?'Not defined':Number(v).toFixed(d);
+const human={'scaled-factor':'Fixed factor variance','free-factor-variance':'Free factor variance','residual-12':'Residual covariance 12','residual-12-and-34':'Residual covariances 12 and 34','zero-first-loading':'First loading zero','two-nonzero-loadings':'Only two nonzero loadings'};
+function stats(m,n){const f=data.fits[m],d=10-f.k,T=(n-1)*f.F,T0=(n-1)*data.fits.independence.F,d0=6,a=Math.max(T-d,0),den=Math.max(a,T0-d0,0);return {d,T,rmsea:d>0?Math.sqrt(a/(d*(n-1))):null,cfi:den>0?1-a/den:null,tli:d>0&&T0/d0>1?(T0/d0-T/d)/(T0/d0-1):null,srmr:f.SRMR,aic:T+2*f.k,bic:T+Math.log(n)*f.k}}
+function scaled(c){const l=[.8,.7,.6,.5],u=l.map(v=>1-v*v),z=l.map(v=>v*c),phi=1/(c*c),A=z.map((a,i)=>z.map((b,j)=>a*b*phi+(i===j?u[i]:0)));return {z,phi,A,diff:Math.max(...A.flatMap((row,i)=>row.map((v,j)=>Math.abs(v-data.reference[i][j]))))}}
+function table(id,A,heat=false){$(id).innerHTML='<thead><tr><th></th>'+A.map((_,i)=>'<th>Y'+(i+1)+'</th>').join('')+'</tr></thead><tbody>'+A.map((row,i)=>'<tr><th>Y'+(i+1)+'</th>'+row.map(v=>'<td class="matrixcell"'+(heat?' style="background:rgba('+(v<0?'55,111,170':'179,94,55')+','+Math.min(.45,Math.abs(v)*6)+')"':'')+'>'+fmt(v)+'</td>').join('')+'</tr>').join('')+'</tbody>'}
+function renderRank(){const x=data.rank_cases.find(r=>r.case===$('rankcase').value)||data.rank_cases[0];out('coords',x.coordinates);out('npar',x.parameters);out('rank',x.rank);out('countdf',x.count_df);out('nullity',x.nullity);out('rankstatus',x.nullity?'Rank deficient at this point: parameter count alone does not certify identification.':'Full column rank at this point: regular local identification.');$('rankstatus').className=x.nullity?'notice':'pass'}
+function renderScale(){const c=Number($('scale').value),x=scaled(c);out('scaleval',fmt(c,2));out('phi',fmt(x.phi));out('loadings',x.z.map(v=>fmt(v,3)).join(', '));out('difference',x.diff.toExponential(2));table('invariant',x.A)}
+function renderFit(){const n=Number($('n').value),m=$('model').value,x=stats(m,n);out('nval',n);out('df',x.d);out('T',fmt(x.T));for(const k of ['rmsea','cfi','tli','srmr','aic','bic'])out(k,fmt(x[k]));table('observed',data.observed);table('implied',data.fits[m].matrix);table('residual',data.observed.map((row,i)=>row.map((v,j)=>v-data.fits[m].matrix[i][j])),true);out('fitnote',x.d===0?'Saturated fit: no regular exact-fit test, RMSEA or TLI.':x.T<=x.d?'T ≤ df: RMSEA is truncated to zero. This does not prove exact population fit.':'T exceeds df. Assess the pattern of residuals, the reference assumptions and the substantive model.');out('nested','Ordinary nested difference (one factor minus residual 12): '+fmt((n-1)*(data.fits['one-factor'].F-data.fits['residual-12'].F))+' on 1 df, if regular ML assumptions hold.')}
+$('rankcase').innerHTML=data.rank_cases.map(x=>'<option value="'+x.case+'">'+human[x.case]+'</option>').join('');
+$('rankcase').value='scaled-factor';$('rankcase').addEventListener('change',renderRank);$('scale').addEventListener('input',renderScale);$('n').addEventListener('input',renderFit);$('model').addEventListener('change',renderFit);
+$('summary').innerHTML='<thead><tr><th>Weight</th><th>λ1</th><th>λ2</th><th>λ3</th><th>λ4</th><th>Common GLS Q</th></tr></thead><tbody>'+data.summary.map(x=>'<tr><th>'+x.model+'</th>'+[x.lambda1,x.lambda2,x.lambda3,x.lambda4,x.full_GLS_residual].map(v=>'<td>'+fmt(v)+'</td>').join('')+'</tr>').join('')+'</tbody>';
+$('reset').addEventListener('click',()=>{$('rankcase').value='scaled-factor';$('scale').value='1';$('model').value='one-factor';$('n').value='250';renderRank();renderScale();renderFit()});renderRank();renderScale();renderFit();
+</script></body></html>

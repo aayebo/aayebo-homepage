@@ -1,0 +1,31 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Chapter 12 · Global inconsistency lab</title><style>
+:root{font-family:system-ui,sans-serif;color:#142d44;background:#f7f9fa}body{max-width:920px;margin:auto;padding:24px;line-height:1.55}h1,h2{line-height:1.2}section{background:white;border:1px solid #d5e0e4;border-radius:12px;padding:20px;margin:18px 0}label{display:block;margin:.7rem 0}input[type=range]{width:min(100%,420px);accent-color:#167d83}select{font:inherit;padding:7px;max-width:100%}output{font-weight:bold;color:#167d83}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #d5e0e4;padding:8px;text-align:left}th{background:#e8f4f4}.note{background:#e8f4f4;padding:12px;border-left:4px solid #167d83}.bar{height:24px;display:flex;background:#eee;border-radius:4px;overflow:hidden}.within{background:#167d83}.between{background:#ce9438}.legend{font-size:.9rem}a{color:#11666d}button{font:inherit;background:#167d83;color:white;border:0;border-radius:5px;padding:8px 14px;cursor:pointer}
+</style><body><h1>Global Assessment of Inconsistency</h1><p>Meta-Analysis Made Practical · Volume IV · Abraham Ayebo</p><p>Explore synthetic evidence. No external services are required.</p>
+<section><h2>1. A three-design triangle</h2><p>Independent two-arm estimates, each with the same assumed standard error. Change an estimate or its uncertainty.</p>
+<label for="ab">B − A: <output id="abv"></output><br><input id="ab" type="range" min="-10" max="10" step=".5" value="-2"></label>
+<label for="bc">C − B: <output id="bcv"></output><br><input id="bc" type="range" min="-10" max="10" step=".5" value="-3"></label>
+<label for="ac">C − A: <output id="acv"></output><br><input id="ac" type="range" min="-10" max="10" step=".5" value="-1"></label>
+<label for="se">Standard error of each contrast: <output id="sev"></output><br><input id="se" type="range" min=".5" max="5" step=".1" value="1"></label>
+<table><tbody><tr><th>Indirect C − A</th><td id="ind"></td></tr><tr><th>Direct minus indirect</th><td id="gap"></td></tr><tr><th>Global Q (df = 1)</th><td id="qtri"></td></tr><tr><th>Conditional p</th><td id="ptri"></td></tr></tbody></table><p class="note">A larger uncertainty reduces the evidence against consistency even when the observed discrepancy is unchanged. This calculation assumes independent Gaussian estimates with known variances.</p><button id="reset">Reset triangle</button></section>
+<section><h2>2. Replicated six-treatment network</h2><p>Three studies per design; 33 studies, 39 contrast coordinates. Select a data-generating scenario and an assumed heterogeneity SD τ. Exact precomputed GLS results at each grid point are included in this offline file.</p>
+<label for="scenario">Scenario: <select id="scenario"><option value="common_coherent">Common-effect coherent</option><option value="random_coherent">Random-effects coherent (true τ = 2.5)</option><option value="random_inconsistent">Random-effects inconsistent (true τ = 2.5)</option></select></label>
+<label for="tau">Assumed τ (mmHg): <output id="tauv"></output><br><input id="tau" type="range" min="0" max="6" step=".1" value="2.5"></label>
+<table><tbody><tr><th>Q total (df 34)</th><td id="qt"></td></tr><tr><th>Q within (df 26)</th><td id="qw"></td></tr><tr><th>Q between (df 8)</th><td id="qb"></td></tr><tr><th>Conditional between-design p</th><td id="pb"></td></tr><tr><th>Conditional within-design p</th><td id="pw"></td></tr></tbody></table>
+<p>Partition of total Q</p><div class="bar" role="img" id="bar" aria-label="Partition of Q"><div id="within" class="within"></div><div id="between" class="between"></div></div><p class="legend">Teal: within-design residual Q. Gold: between-design residual Q.</p><p class="note">The χ²(8) 95th percentile is 15.507. The p-value has its nominal interpretation only for the correctly specified, fixed covariance under the coherent Gaussian null. Changing τ is sensitivity analysis, not a way to select a preferred conclusion.</p>
+<p><a href="inconsistency-12-sensitivity.csv" download>Download sensitivity grid (CSV)</a> · <a href="inconsistency-12-synthetic.csv" download>Download teaching data (CSV)</a></p></section>
+<script>
+const rows=__DATA__;
+const $=id=>document.getElementById(id);
+const fmt=v=>v.toFixed(3);
+function pval(v){return v<.0001?'<0.0001':v.toFixed(4)}
+// Accurate approximation to erfc(x), x >= 0 (absolute error ~1.5e-7).
+function erfc(x){const t=1/(1+.3275911*x);return Math.max(0,Math.min(1,(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x)))}
+function triangle(a,b,c,se){const d=c-a-b;const q=d*d/(3*se*se);return {ind:a+b,d,q,p:erfc(Math.sqrt(q/2))}}
+function updateTriangle(){const [a,b,c,s]=['ab','bc','ac','se'].map(id=>Number($(id).value));for(const [id,v] of [['abv',a],['bcv',b],['acv',c],['sev',s]])$(id).textContent=v.toFixed(1);const r=triangle(a,b,c,s);for(const [id,v] of [['ind',r.ind],['gap',r.d],['qtri',r.q]])$(id).textContent=fmt(v);$('ptri').textContent=pval(r.p)}
+function profile(s,t){return rows[s][Math.round(t*10)]}
+function updateProfile(){const t=Number($('tau').value),r=profile($('scenario').value,t);$('tauv').textContent=t.toFixed(1);for(const [id,k] of [['qt','Q_total'],['qw','Q_within'],['qb','Q_between']])$(id).textContent=fmt(r[k]);$('pb').textContent=pval(r.p_between);$('pw').textContent=pval(r.p_within);const p=100*r.Q_within/r.Q_total;$('within').style.width=p+'%';$('between').style.width=(100-p)+'%';$('bar').setAttribute('aria-label',fmt(r.Q_within)+' within and '+fmt(r.Q_between)+' between')}
+for(const id of ['ab','bc','ac','se'])$(id).addEventListener('input',updateTriangle);
+for(const id of ['tau','scenario'])$(id).addEventListener('input',updateProfile);
+$('reset').addEventListener('click',()=>{['ab','bc','ac','se'].forEach((id,i)=>$(id).value=[-2,-3,-1,1][i]);updateTriangle()});
+updateTriangle();updateProfile();
+</script></body></html>

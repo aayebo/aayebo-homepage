@@ -1,0 +1,1437 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Chapter 21. Planning, Reporting and Presenting a Network Meta-Analysis | Meta-Analysis Made Practical</title><link rel="stylesheet" href="book.css"></head><body><a class="skip" href="#content">Skip to content</a><aside><a class="brand" href="index.html">Meta-Analysis Made Practical<span>Volume IV · Network Meta-Analysis</span></a><nav aria-label="Book contents"><section><h2>Start</h2><a href="index.html">Preface</a><a href="contents.html">Table of contents</a><a href="copyright.html">Publication information</a></section><section><h2>Foundations and Assumptions</h2><a href="part-1.html">Part introduction</a><a href="chapter-01.html">1. Introduction to Network Meta-Analysis</a><a href="chapter-02.html">2. From Pairwise Meta-Analysis to Networks of Evidence</a><a href="chapter-03.html">3. Network Geometry and Graphical Representation</a><a href="chapter-04.html">4. Direct, Indirect and Mixed Treatment Comparisons</a><a href="chapter-05.html">5. Transitivity, Consistency and Exchangeability</a></section><section><h2>Statistical Models</h2><a href="part-2.html">Part introduction</a><a href="chapter-06.html">6. Mathematical Foundations of Network Models</a><a href="chapter-07.html">7. Common-Effect Network Meta-Analysis</a><a href="chapter-08.html">8. Random-Effects Network Meta-Analysis</a><a href="chapter-09.html">9. Between-Study Heterogeneity and Prediction</a><a href="chapter-10.html">10. Multi-Arm Trials, Correlated Contrasts and Complex Designs</a><a href="chapter-11.html">11. Binary, Continuous and Survival Outcomes</a></section><section><h2>Model Evaluation and Interpretation</h2><a href="part-3.html">Part introduction</a><a href="chapter-12.html">12. Global Assessment of Inconsistency</a><a href="chapter-13.html">13. Local Inconsistency and Node-Splitting</a><a href="chapter-14.html">14. Treatment Ranking and Its Uncertainty</a><a href="chapter-15.html">15. Network Meta-Regression and Effect Modification</a><a href="chapter-16.html">16. Small-Study Effects, Reporting Bias and Sensitivity Analysis</a><a href="chapter-17.html">17. Certainty of Evidence, Clinical Relevance and Decision-Making</a></section><section><h2>Computational Workflows</h2><a href="part-4.html">Part introduction</a><a href="chapter-18.html">18. Frequentist Network Meta-Analysis in R</a><a href="chapter-19.html">19. Bayesian Network Meta-Analysis</a><a href="chapter-20.html">20. Bayesian Computation, Diagnostics and Reproducible Workflows</a></section><section><h2>Applied Research and Reporting</h2><a href="part-5.html">Part introduction</a><a href="chapter-21.html" aria-current="page">21. Planning, Reporting and Presenting a Network Meta-Analysis</a><a href="chapter-22.html">22. Integrated Clinical, Educational and Public Health Capstones</a></section><section><h2>Appendices</h2><a href="appendix-a.html">A. Graph Theory and Matrix Algebra</a><a href="appendix-b.html">B. Effect Sizes, Transformations and Covariance</a><a href="appendix-c.html">C. Software Setup and Reproducible Analysis</a><a href="appendix-d.html">D. Data Dictionaries and Extraction Templates</a><a href="appendix-e.html">E. Worked Numerical Reference Tables</a><a href="appendix-f.html">F. Reporting, Appraisal and Reproducibility Checklist</a><a href="appendix-g.html">G. Interactive Laboratory Guide</a><a href="appendix-h.html">H. Supplementary Exercises and Applied Projects</a></section><section><h2>Resources</h2><a href="laboratories.html">Interactive laboratory directory</a><a href="references.html">Consolidated references</a><a href="glossary.html">Glossary</a><a href="subject-index.html">Subject index</a><a href="about-author.html">About the author</a></section></nav></aside><main id="content"><h1
+id="chapter-21.-planning-reporting-and-presenting-a-network-meta-analysis">21. Chapter
+21. Planning, Reporting and Presenting a Network Meta-Analysis</h1>
+<h2 id="a-motivating-question">A motivating question</h2>
+<p>A research team has identified several interventions for the same
+condition. Their network meta-analysis (NMA) produces an attractive
+network diagram, a forest plot, a league table and a rankogram. Yet
+reviewers ask questions that no statistical output can settle: Were all
+interventions eligible for the same population? How were multiple
+articles describing one trial connected? Was the primary outcome
+selected before seeing the estimates? Why does the network plot show
+more comparisons than the number of independent contrasts? What would
+happen in a different setting? Can the numerical results be reproduced
+from the information supplied?</p>
+<p>A credible NMA is a chain of defensible decisions, not just an
+estimation procedure. Chapters 1–20 developed its scientific
+assumptions, statistical models and computational diagnostics. This
+chapter connects those elements to a research protocol, extraction and
+analysis plan, evidence audit, manuscript and presentation. Its emphasis
+is on the decisions a researcher must document before, during and after
+analysis.</p>
+<p>We use the same six-treatment continuous-outcome teaching network
+developed earlier, specifically the coherent generating scenario from
+Chapter 18 (33 independent synthetic trials). We attach an entirely
+fabricated screening ledger and context records to illustrate reporting.
+No literature search was actually conducted; these records do not
+describe publications, real participants or evidence. The synthetic
+blood-pressure endpoint is not a basis for clinical recommendations. The
+chapter’s R script reproduces reporting computations at a fixed fitted
+heterogeneity benchmark; Python generates the figures, tables and
+interactive laboratory. R execution remains pending.</p>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>After working through this chapter, the reader should be able to:</p>
+<ol type="1">
+<li>Translate a research question into an eligible treatment network, an
+outcome-specific estimand and a prespecified statistical analysis
+plan.</li>
+<li>Distinguish records, reports, studies, arms, outcome measurements
+and correlated contrasts.</li>
+<li>Reconcile screening counts and construct an auditable extraction
+ledger with a study identifier.</li>
+<li>Plan and document searches, outcome selection, risk-of-bias
+assessment, handling of missing results and protocol amendments.</li>
+<li>Assess the plausibility of joint randomizability and transitivity
+using comparison-specific context rather than an omnibus significance
+test.</li>
+<li>Explain the relationship between network diagrams, direct evidence,
+independent contrast dimensions and participant counts.</li>
+<li>Prepare clear forest and summary-of-findings tables, with explicit
+effect direction, uncertainty and meaningful thresholds.</li>
+<li>Distinguish the primary analysis from sensitivity analyses,
+exploratory analyses and competing synthetic scenarios.</li>
+<li>Integrate PRISMA reporting guidance, NMA-specific reporting
+considerations and comparison-specific certainty judgments.</li>
+<li>Communicate results for scientific audiences without claiming that
+the highest-ranked intervention is universally best.</li>
+<li>Assemble a reproducible and appropriately shareable release with a
+decision log, data provenance and computational checks.</li>
+</ol>
+<h2 id="begin-with-a-question-not-a-graph">21.1 Begin with a question,
+not a graph</h2>
+<p>A network is meaningful only when its nodes correspond to
+sufficiently well-defined interventions that could plausibly be
+alternatives in the decision of interest. A graph with six connected
+nodes is mathematically sufficient for identifying five basic relative
+effects under a coherence model, but scientific inclusion cannot be
+decided by connectivity alone. A network may be connected through
+comparisons that were conducted in populations with substantially
+different eligibility criteria, levels of care, intensities of
+intervention, or follow-up durations. Connecting them with lines does
+not make the assumptions plausible.</p>
+<h3 id="a-protocol-as-an-explicit-scientific-contract">A protocol as an
+explicit scientific contract</h3>
+<p>Start with a question that distinguishes population, interventions,
+comparators, outcomes, timing and eligible study designs. In addition to
+defining those elements, describe the purpose of the synthesis. Is it to
+estimate effects for a specified population, to compare plausible
+competing strategies, to assess whether indirect estimates corroborate
+direct results, or to inform a later decision analysis? These are
+related but different goals.</p>
+<p>For the teaching example, imagine a review of six alternative
+intervention strategies for adults eligible for comparison among all
+six. Define the primary endpoint as change from baseline in systolic
+blood pressure, expressed in mmHg; negative change means a reduction.
+Define a 12-week target and a window of 10–14 weeks. The existing
+synthetic arm summaries do not carry real clinical timing or eligibility
+information, so this is a hypothetical design specification applied for
+teaching only, not a verified description of trial conduct.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Element</th>
+<th style="text-align: left;">Example specification</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Population</td>
+<td style="text-align: left;">Adults jointly eligible for the six
+specified teaching strategies</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Interventions</td>
+<td style="text-align: left;">Placebo, ACE inhibitor, ARB, CCB,
+thiazide, combination</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Study design</td>
+<td style="text-align: left;">Individually randomized parallel-group
+trials; multi-arm trials eligible</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Primary outcome</td>
+<td style="text-align: left;">Change in systolic blood pressure,
+mmHg</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Target time</td>
+<td style="text-align: left;">Closest to 12 weeks in the 10–14 week
+window</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Effect measure</td>
+<td style="text-align: left;">Mean change in first arm minus mean change
+in comparator</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Inference target</td>
+<td style="text-align: left;">Average relative effect and effect in a
+new exchangeable study</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Primary model</td>
+<td style="text-align: left;">Coherent random-effects contrast model,
+common heterogeneity SD</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Sensitivity</td>
+<td style="text-align: left;">Common-effect, fixed SD 1.5; assumption
+and influence checks</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Interpretation</td>
+<td style="text-align: left;">Illustrative importance margin 2 mmHg, not
+a clinical recommendation</td>
+</tr>
+</tbody>
+</table>
+<p>This specification is not a claim that all actual agents within a
+drug class have equivalent effects. For a real study, node definition
+would require clinical expertise and an explicit rationale for lumping
+or splitting doses, treatment combinations, delivery modes, and
+co-interventions. This matters particularly when combination treatment
+is a node: its eligibility is not automatically the same as that of a
+single-component strategy.</p>
+<p>Before screening, define the rules for placebo and usual care. They
+are not interchangeable labels merely because they serve as controls. If
+a usual-care arm includes active agents that overlap with intervention
+nodes, the apparent contrast may answer an entirely different question.
+Similarly, a class-level node can conceal differences in doses or
+mechanisms; an overly granular node system may fragment the network and
+make evidence sparse. Specify a primary classification, independent
+adjudication for ambiguous arms, and a justified sensitivity analysis
+for alternatives.</p>
+<h3 id="estimands-and-sign-convention">Estimands and sign
+convention</h3>
+<p>Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>Y</mi><mrow><mi>i</mi><mi>t</mi></mrow></msub><annotation encoding="application/x-tex">Y_{it}</annotation></semantics></math>
+represent an outcome for an individual in trial
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>
+under treatment
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
+at the chosen follow-up, or change from baseline if change is the
+prespecified measurement. Define an average arm-level quantity
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>μ</mi><mrow><mi>i</mi><mi>t</mi></mrow></msub><mo>=</mo><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>Y</mi><mrow><mi>i</mi><mi>t</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\mu_{it}=E(Y_{it})</annotation></semantics></math>.
+For treatments
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>,</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">a,b</annotation></semantics></math>
+the within-trial estimand is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>δ</mi><mrow><mi>i</mi><mo>,</mo><mi>a</mi><mi>b</mi></mrow></msub><mo>=</mo><msub><mi>μ</mi><mrow><mi>i</mi><mi>a</mi></mrow></msub><mo>−</mo><msub><mi>μ</mi><mrow><mi>i</mi><mi>b</mi></mrow></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">\delta_{i,ab}=\mu_{ia}-\mu_{ib}.</annotation></semantics></math></p>
+<p>Under the coherent random-effects model, define
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mi>t</mi></msub><annotation encoding="application/x-tex">d_t</annotation></semantics></math>
+relative to a reference treatment
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>
+with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mi>r</mi></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">d_r=0</annotation></semantics></math>.
+Then</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>δ</mi><mrow><mi>i</mi><mo>,</mo><mi>a</mi><mi>b</mi></mrow></msub><mo>=</mo><msub><mi>d</mi><mi>a</mi></msub><mo>−</mo><msub><mi>d</mi><mi>b</mi></msub><mo>+</mo><msub><mi>u</mi><mrow><mi>i</mi><mo>,</mo><mi>a</mi><mi>b</mi></mrow></msub><mo>,</mo><mspace width="2.0em"></mspace><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>u</mi><mrow><mi>i</mi><mo>,</mo><mi>a</mi><mi>b</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0</mn><mo>,</mo><mspace width="1.0em"></mspace><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>u</mi><mrow><mi>i</mi><mo>,</mo><mi>a</mi><mi>b</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mi>τ</mi><mn>2</mn></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">\delta_{i,ab}=d_a-d_b+u_{i,ab},\qquad E(u_{i,ab})=0,\quad \operatorname{Var}(u_{i,ab})=\tau^2.</annotation></semantics></math></p>
+<p>The mean relative effect
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mrow><mi>a</mi><mi>b</mi></mrow></msub><mo>=</mo><msub><mi>d</mi><mi>a</mi></msub><mo>−</mo><msub><mi>d</mi><mi>b</mi></msub></mrow><annotation encoding="application/x-tex">d_{ab}=d_a-d_b</annotation></semantics></math>
+concerns the modeled distribution of eligible trials. It is not
+automatically the effect for a particular patient, nor necessarily a
+participant-weighted causal contrast for a national population. A
+transportability analysis would require a defined target population and
+a credible account of effect modification.</p>
+<p>Changing the reference from
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>
+to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>
+replaces each basic effect by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mi>t</mi></msub><mo>−</mo><msub><mi>d</mi><mi>s</mi></msub></mrow><annotation encoding="application/x-tex">d_t-d_s</annotation></semantics></math>,
+while leaving
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mi>a</mi></msub><mo>−</mo><msub><mi>d</mi><mi>b</mi></msub></mrow><annotation encoding="application/x-tex">d_a-d_b</annotation></semantics></math>
+invariant. Changing the direction is different:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mrow><mi>b</mi><mi>a</mi></mrow></msub><mo>=</mo><mi>−</mi><msub><mi>d</mi><mrow><mi>a</mi><mi>b</mi></mrow></msub></mrow><annotation encoding="application/x-tex">d_{ba}=-d_{ab}</annotation></semantics></math>.
+If a confidence interval for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mrow><mi>a</mi><mi>b</mi></mrow></msub><annotation encoding="application/x-tex">d_{ab}</annotation></semantics></math>
+is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><mi>L</mi><mo>,</mo><mi>U</mi><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[L,U]</annotation></semantics></math>,
+the interval for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mrow><mi>b</mi><mi>a</mi></mrow></msub><annotation encoding="application/x-tex">d_{ba}</annotation></semantics></math>
+is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><mi>−</mi><mi>U</mi><mo>,</mo><mi>−</mi><mi>L</mi><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[-U,-L]</annotation></semantics></math>.
+A ratio measure requires reciprocals instead: reversing a risk ratio
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi><annotation encoding="application/x-tex">R</annotation></semantics></math>
+with interval
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><mi>L</mi><mo>,</mo><mi>U</mi><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[L,U]</annotation></semantics></math>
+produces
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mi>R</mi></mrow><annotation encoding="application/x-tex">1/R</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><mn>1</mn><mi>/</mi><mi>U</mi><mo>,</mo><mn>1</mn><mi>/</mi><mi>L</mi><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[1/U,1/L]</annotation></semantics></math>.
+Both transformations preserve uncertainty when performed
+consistently.</p>
+<p>The endpoint and effect definition must be recorded in every table,
+caption and dataset. Mean changes, final scores, standardized changes
+and binary responders are not the same estimand. Even an identical
+numerical value in two metrics has different interpretation. If
+standardized mean differences are used, explain how the standardization
+was performed and why the underlying constructs are comparable.</p>
+<h3 id="plan-the-outcomes-before-seeing-results">Plan the outcomes
+before seeing results</h3>
+<p>A trial may provide several instruments, time points and analysis
+populations. A review protocol must specify which measurements will
+contribute, in what order of preference and why. Suppose a report
+contains results at 8, 12 and 24 weeks. The hypothetical target rule
+selects 12 weeks regardless of which result looks most favorable. If
+results appear at 11 and 13 weeks only, a prespecified tie-breaker (for
+example, the earlier visit) prevents choosing according to direction or
+statistical significance. The same reasoning applies to final values
+versus change scores, adjusted versus unadjusted estimates and
+intention-to-treat versus per-protocol results.</p>
+<p>Do not condition eligibility on having a significant primary result.
+A trial meeting the population, intervention and design criteria may be
+eligible even if an outcome cannot be extracted. Distinguish included
+studies from studies contributing to a particular synthesis, document
+unavailable results and investigate whether missingness is related to
+outcome magnitude. If required, contact authors or implement a justified
+sensitivity analysis. An unavailable SD is not zero and absence of a
+safety result is not absence of events.</p>
+<p>Plan safety and other outcomes separately. The illustrative
+continuous network includes no adverse-event evidence; a favorable mean
+change cannot establish comparative safety, acceptability, cost or
+overall clinical priority. A real decision framework needs outcomes that
+represent benefits and harms, reliable absolute risks for binary
+outcomes and, where relevant, patient preferences.</p>
+<h2 id="write-a-reproducible-analysis-plan">21.2 Write a reproducible
+analysis plan</h2>
+<p>An analysis plan describes what will happen if the evidence supports
+the intended analysis, and what the review team will do if it does not.
+Registration, where appropriate and eligible, provides a public
+time-stamped account; a registered protocol is not an endorsement of its
+quality. Protocol reporting guidance such as PRISMA-P is relevant at the
+planning stage.</p>
+<p>A useful decision tree begins with study eligibility and data
+availability, then node assignment, network connectivity, plausible
+comparability and model identification. If the graph is disconnected for
+a particular outcome, analyze meaningful connected components
+separately; do not manufacture a link by treating unlike comparators as
+one treatment. If transitivity is implausible, restrict or redefine the
+evidence question with a documented rationale. A sophisticated model
+cannot repair a lack of meaningful overlap simply by extrapolation.</p>
+<p>The primary specification in this example is a Gaussian
+contrast-level model:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>i</mi></msub><mo>∣</mo><mi>d</mi><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>X</mi><mi>i</mi></msub><mi>d</mi><mo>,</mo><mspace width="0.222em"></mspace><msub><mi>S</mi><mi>i</mi></msub><mo>+</mo><msup><mi>τ</mi><mn>2</mn></msup><msub><mi>A</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo></mrow><annotation encoding="application/x-tex">y_i\mid d\sim N\left(X_i d,\ S_i+\tau^2 A_i\right),</annotation></semantics></math></p>
+<p>where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>S</mi><mi>i</mi></msub><annotation encoding="application/x-tex">S_i</annotation></semantics></math>
+contains sampling covariance and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>A</mi><mi>i</mi></msub><mo>=</mo><msub><mi>C</mi><mi>i</mi></msub><msubsup><mi>C</mi><mi>i</mi><mi>T</mi></msubsup><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">A_i=C_iC_i^T/2</annotation></semantics></math>
+under the shared heterogeneity structure from Chapters 8 and 10. For a
+trial with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>m</mi><mi>i</mi></msub><annotation encoding="application/x-tex">m_i</annotation></semantics></math>
+arms, a full-rank basis of contrasts can be formed using a local
+reference; the dimension is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>m</mi><mi>i</mi></msub><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">m_i-1</annotation></semantics></math>.
+Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>Z</mi><mi>i</mi></msub><annotation encoding="application/x-tex">Z_i</annotation></semantics></math>
+identify interventions and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>C</mi><mi>i</mi></msub><annotation encoding="application/x-tex">C_i</annotation></semantics></math>
+form those contrasts; then
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>X</mi><mi>i</mi></msub><mo>=</mo><msub><mi>C</mi><mi>i</mi></msub><msub><mi>Z</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">X_i=C_iZ_i</annotation></semantics></math>.
+Define
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mi>i</mi></msub><mo>=</mo><msub><mi>S</mi><mi>i</mi></msub><mo>+</mo><msup><mi>τ</mi><mn>2</mn></msup><msub><mi>A</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">V_i=S_i+\tau^2 A_i</annotation></semantics></math>.
+For a fixed SD, the pooled estimator is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>d</mi><mo accent="true">̂</mo></mover><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><munder><mo>∑</mo><mi>i</mi></munder><msubsup><mi>X</mi><mi>i</mi><mi>T</mi></msubsup><msubsup><mi>V</mi><mi>i</mi><mrow><mi>−</mi><mn>1</mn></mrow></msubsup><msub><mi>X</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup><munder><mo>∑</mo><mi>i</mi></munder><msubsup><mi>X</mi><mi>i</mi><mi>T</mi></msubsup><msubsup><mi>V</mi><mi>i</mi><mrow><mi>−</mi><mn>1</mn></mrow></msubsup><msub><mi>y</mi><mi>i</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">\widehat d=\left(\sum_i X_i^TV_i^{-1}X_i\right)^{-1}
+\sum_i X_i^TV_i^{-1}y_i.</annotation></semantics></math></p>
+<p>The covariance under the fixed parameter approximation is the inverse
+of the first matrix. With an estimated SD, this plug-in covariance does
+not fully propagate heterogeneity-estimation uncertainty. State the
+estimator for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>
+(here REML), all assumptions and the interval method. Specify
+alternative uncertainty methods in advance when the number of trials is
+small or the network is sparse. For Bayesian analyses, document
+likelihood, priors, parameterization, convergence and numerical
+diagnostics as in Chapters 19–20. Neither framework grants immunity from
+bias or incoherence.</p>
+<h3 id="decision-log-and-analysis-responsibilities">Decision log and
+analysis responsibilities</h3>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Decision</th>
+<th style="text-align: left;">Prespecify</th>
+<th style="text-align: left;">If insufficient evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Eligibility</td>
+<td style="text-align: left;">Population, design, nodes</td>
+<td style="text-align: left;">Explain restrictions and reasons</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Effect</td>
+<td style="text-align: left;">Unit, time, direction</td>
+<td style="text-align: left;">Record unavailable outcome</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Multi-arm trials</td>
+<td style="text-align: left;">Retain covariance</td>
+<td style="text-align: left;">Reconstruct or exclude with
+justification</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Heterogeneity</td>
+<td style="text-align: left;">Model and estimator or prior</td>
+<td style="text-align: left;">Show uncertainty or sensitivity</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Incoherence</td>
+<td style="text-align: left;">Global and local diagnostics</td>
+<td style="text-align: left;">Check context, not just fit</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Ranking</td>
+<td style="text-align: left;">Optional, with uncertainty</td>
+<td style="text-align: left;">Suppress if interpretation unreliable</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Certainty</td>
+<td style="text-align: left;">Contrast-specific approach</td>
+<td style="text-align: left;">Explain missing evidence</td>
+</tr>
+</tbody>
+</table>
+<p>Assign roles: two reviewers independently assess eligibility and
+extraction (or state another quality-controlled workflow), with rules
+for consensus or independent adjudication. A statistical lead verifies
+effect direction and modeling decisions; a clinical or disciplinary lead
+evaluates plausibility of competing interventions and effect modifiers.
+A reproducibility reviewer reruns the analysis independently where
+possible. One person may perform multiple roles in a student project,
+but the limitation must be stated.</p>
+<p>Keep a dated amendment register. A clarification made before
+extraction is not equivalent to adding an analysis because an unexpected
+result appeared. For each change, record what changed, why, when, which
+data or results were visible, whether the primary question changed, and
+whether prior planned analyses remain available. The original plan and
+amendment history are more informative than retrospectively rewriting
+the protocol to match the final analyses. An example <a
+href="report-21-amendments.csv">amendment log</a> is included; the
+entries are fictional.</p>
+<h2 id="search-screen-and-link-the-evidence">21.3 Search, screen and
+link the evidence</h2>
+<p>A literature search is an evidence collection procedure rather than a
+mechanism for obtaining a convenient network. Work with an information
+specialist when possible. Record all sources searched, the search
+platform, coverage and actual search date, full strategies, language or
+date restrictions and their rationale, and how records were merged and
+deduplicated. Consider registries and unpublished results to assess
+reporting bias. A strategy containing only names of the six already
+familiar interventions may miss alternative terminology and newer
+relevant strategies. Tests using seed studies can evaluate retrieval,
+but a strategy that retrieves those studies is not proof of
+completeness.</p>
+<p>In a real review, preserve the original search exports under
+appropriate access controls. Search logs should distinguish the date a
+search is performed from the coverage period, and should clarify when
+updates were performed. Store a count per source before deduplication
+and a combined count afterward. PRISMA-S provides guidance specific to
+reporting literature searches; the PRISMA 2020 statement pertains to the
+completed review. These guidelines guide transparent reporting rather
+than guaranteeing validity.</p>
+<h3 id="records-reports-and-studies">Records, reports and studies</h3>
+<p>A bibliographic record is a database or registry entry. A report is a
+document containing information about a study. A study is the underlying
+investigation. A trial can be described in an abstract, primary article,
+follow-up article, registry record and supplementary report. These may
+produce several independent bibliographic records but describe one set
+of participants.</p>
+<p>If two databases identify the same report, deduplicate the records.
+If two different reports describe the same trial, link both to a common
+study identifier rather than discarding useful information or counting
+the trial twice. Trial registration, sites, enrollment dates,
+interventions and overlapping participant descriptions can supply
+linkage clues. When linkage is uncertain, record the uncertainty and
+consider the effect of alternative linkage decisions on the
+synthesis.</p>
+<p>The teaching ledger in this chapter contains 90 invented search
+records, spread across two fictitious search sources. Fifteen are
+duplicate records, linked to their earlier records; 75 are screened.
+Twenty-five are excluded during title/abstract screening. Of 50 reports
+sought, three are not retrieved. Of 47 reports assessed, nine are
+excluded for specific full-text reasons. There are 38 included reports
+linked to 33 unique studies, with five secondary reports in addition to
+the 33 primary reports. All 33 hypothetical studies contribute to the
+continuous synthesis.</p>
+<figure>
+<img src="report-21-flow.png"
+alt="Original teaching evidence-flow diagram; the report-to-study change is not attrition." />
+<figcaption aria-hidden="true">Original teaching evidence-flow diagram;
+the report-to-study change is not attrition.</figcaption>
+</figure>
+<p>The detailed <a href="report-21-records.csv">record ledger</a> and <a
+href="report-21-flow.csv">reconciled flow counts</a> enable the reader
+to audit the arithmetic. This is an original teaching diagram, not the
+official PRISMA template. In a completed review, use the relevant
+official flow template and adapt it transparently to the evidence
+sources and review design.</p>
+<h3 id="flow-reconciliation">Flow reconciliation</h3>
+<p>Write
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>N</mi><mi>I</mi></msub><annotation encoding="application/x-tex">N_I</annotation></semantics></math>
+for records identified,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>N</mi><mi>D</mi></msub><annotation encoding="application/x-tex">N_D</annotation></semantics></math>
+for duplicates removed,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>N</mi><mi>S</mi></msub><annotation encoding="application/x-tex">N_S</annotation></semantics></math>
+for records screened and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>N</mi><mi>E</mi></msub><annotation encoding="application/x-tex">N_E</annotation></semantics></math>
+for exclusions at screening. In this simplified
+one-record-per-remaining-report example,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>N</mi><mi>S</mi></msub><mo>=</mo><msub><mi>N</mi><mi>I</mi></msub><mo>−</mo><msub><mi>N</mi><mi>D</mi></msub><mo>=</mo><mn>90</mn><mo>−</mo><mn>15</mn><mo>=</mo><mn>75</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">N_S=N_I-N_D=90-15=75.</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>N</mi><mtext mathvariant="normal">sought</mtext></msub><mo>=</mo><mn>75</mn><mo>−</mo><mn>25</mn><mo>=</mo><mn>50</mn><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>N</mi><mtext mathvariant="normal">assessed</mtext></msub><mo>=</mo><mn>50</mn><mo>−</mo><mn>3</mn><mo>=</mo><mn>47</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">N_{\text{sought}}=75-25=50,\qquad N_{\text{assessed}}=50-3=47.</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>N</mi><mtext mathvariant="normal">included reports</mtext></msub><mo>=</mo><mn>47</mn><mo>−</mo><mn>9</mn><mo>=</mo><mn>38</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">N_{\text{included reports}}=47-9=38.</annotation></semantics></math></p>
+<p>The last step is not generally another subtraction of bibliographic
+duplicates. Compute the distinct study IDs represented by included
+reports,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>N</mi><mtext mathvariant="normal">studies</mtext></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">|</mo><mo stretchy="false" form="prefix">{</mo><mi>s</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>:</mo><mi>r</mi><mo>∈</mo><msub><mi>R</mi><mtext mathvariant="normal">included</mtext></msub><mo stretchy="false" form="postfix">}</mo><mo stretchy="true" form="postfix">|</mo></mrow><mo>=</mo><mn>33</mn><mo>,</mo></mrow><annotation encoding="application/x-tex">N_{\text{studies}}=\left|\{s(r):r\in R_{\text{included}}\}\right|=33,</annotation></semantics></math></p>
+<p>where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">s(r)</annotation></semantics></math>
+links a report to its trial in this simplified example. More complex
+reports may contain multiple studies; use a many-to-many crosswalk. The
+number of eligible studies with usable results for an outcome can be
+less than the number of included studies.</p>
+<p>The nine fictional full-text exclusions represent three wrong
+populations, two wrong comparators, two nonrandomized designs and two
+wrong follow-up windows. These reasons are mutually exclusive primary
+reasons in the teaching ledger. In real work, decide how to select one
+primary exclusion reason among several possible reasons, and preserve
+other reasons in the audit log. Avoid constructing categories after
+seeing results simply to justify removals.</p>
+<h3 id="worked-example-why-linked-reports-cannot-be-independent">Worked
+example: why linked reports cannot be independent</h3>
+<p>Assume a study reports a mean difference of -5 mmHg with standard
+error 2. Another independent study reports -1 with standard error 2.
+Under a common-effect inverse-variance calculation, each has weight
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">1/4</annotation></semantics></math>:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>d</mi><mo accent="true">̂</mo></mover><mo>=</mo><mfrac><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>5</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>4</mn><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>4</mn></mrow><mrow><mn>1</mn><mi>/</mi><mn>4</mn><mo>+</mo><mn>1</mn><mi>/</mi><mn>4</mn></mrow></mfrac><mo>=</mo><mi>−</mi><mn>3</mn><mo>,</mo><mspace width="2.0em"></mspace><mi>S</mi><mi>E</mi><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mi>/</mi><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>1</mn><mi>/</mi><mn>2</mn></mrow></msup><mo>=</mo><msqrt><mn>2</mn></msqrt><mi>.</mi></mrow><annotation encoding="application/x-tex">\widehat d=\frac{(-5)/4+(-1)/4}{1/4+1/4}=-3,
+\qquad SE=(1/2)^{-1/2}=\sqrt{2}.</annotation></semantics></math></p>
+<p>A secondary article repeats the first estimate from the same
+participants. Treating it as independent gives</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>d</mi><mo accent="true">̂</mo></mover><mtext mathvariant="normal">wrong</mtext></msub><mo>=</mo><mfrac><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>5</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mn>5</mn><mo>−</mo><mn>1</mn></mrow><mn>3</mn></mfrac><mo>=</mo><mi>−</mi><mn>11</mn><mi>/</mi><mn>3</mn><mo>,</mo><mspace width="2.0em"></mspace><mi>S</mi><msub><mi>E</mi><mtext mathvariant="normal">wrong</mtext></msub><mo>=</mo><msqrt><mrow><mn>4</mn><mi>/</mi><mn>3</mn></mrow></msqrt><mi>.</mi></mrow><annotation encoding="application/x-tex">\widehat d_{\text{wrong}}=\frac{(-5)-5-1}{3}=-11/3,
+\qquad SE_{\text{wrong}}=\sqrt{4/3}.</annotation></semantics></math></p>
+<p>The point estimate moves toward the duplicated study and the
+estimated uncertainty becomes artificially small. The duplicated
+estimate is perfectly correlated, not a new randomization. In NMA the
+same error affects indirect pathways and possibly ranking. Keep the
+original trial ID throughout all transformations, and retain the source
+information for both reports.</p>
+<figure>
+<img src="report-21-trace.png"
+alt="Traceability from an identified record through a report, a study, an arm and a derived result." />
+<figcaption aria-hidden="true">Traceability from an identified record
+through a report, a study, an arm and a derived result.</figcaption>
+</figure>
+<h2 id="construct-an-extraction-and-data-provenance-system">21.4
+Construct an extraction and data-provenance system</h2>
+<p>The primary data table should be in a tidy arm-based or result-based
+format, but the audit trail must preserve information not used directly
+by the model. A minimal arm table contains the study ID, treatment node,
+number analyzed and relevant outcomes. In the continuous case the mean
+and SD are recorded for each arm. For a binary outcome record event
+count and denominator; for time-to-event evidence record log hazard
+ratio and sampling variance, or appropriate sufficient information
+regarding a reported contrast.</p>
+<p>A separate study table holds design and context such as setting,
+eligibility, follow-up, outcome definition, potential effect modifiers
+and outcome-specific bias judgments. A report-to-study crosswalk
+distinguishes bibliographic identity from the unit of randomization. A
+provenance table records the source location (page, table, supplement or
+registry field), original value and unit, transformation rule and final
+extracted value, reviewer identities and resolution.</p>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Table</th>
+<th style="text-align: left;">Primary key</th>
+<th style="text-align: left;">Why preserve it?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Records</td>
+<td style="text-align: left;">Record ID</td>
+<td style="text-align: left;">Search and deduplication</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Reports</td>
+<td style="text-align: left;">Report ID</td>
+<td style="text-align: left;">Document and retrieval</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Study crosswalk</td>
+<td style="text-align: left;">Report + study IDs</td>
+<td style="text-align: left;">Shared investigation</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Arms</td>
+<td style="text-align: left;">Study + outcome + time + arm</td>
+<td style="text-align: left;">Structure of randomization</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Context</td>
+<td style="text-align: left;">Study + relevant result</td>
+<td style="text-align: left;">Transferability and bias</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Derived contrasts</td>
+<td style="text-align: left;">Study + basis contrast</td>
+<td style="text-align: left;">Reproducible modeling</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Decisions</td>
+<td style="text-align: left;">Decision ID</td>
+<td style="text-align: left;">Version and rationale</td>
+</tr>
+</tbody>
+</table>
+<p>A starter <a href="report-21-extraction-template.csv">extraction
+provenance template</a> is provided. Treat blanks as missing, not zero.
+Store units independently of values. Retain original text where
+permitted, and document whether an SD was reported, reconstructed from a
+standard error, calculated from another statistic, imputed or
+unavailable. The source file must retain the data as extracted even if
+derived computations occur in a different file.</p>
+<h3 id="transformations-and-units">Transformations and units</h3>
+<p>If a trial reports an arm mean
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>y</mi><mo accent="true">‾</mo></mover><annotation encoding="application/x-tex">\bar y</annotation></semantics></math>
+with standard error of the mean
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><msub><mi>E</mi><mover><mi>y</mi><mo accent="true">‾</mo></mover></msub></mrow><annotation encoding="application/x-tex">SE_{\bar y}</annotation></semantics></math>,
+the relation</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mi>S</mi><msub><mi>E</mi><mover><mi>y</mi><mo accent="true">‾</mo></mover></msub><msqrt><mi>n</mi></msqrt></mrow><annotation encoding="application/x-tex">s=SE_{\bar y}\sqrt n</annotation></semantics></math></p>
+<p>holds under the ordinary independent-participant sampling
+interpretation of that standard error. Do not blindly apply it to a
+model-adjusted standard error, a cluster-adjusted result or a standard
+error of a difference. For change scores, if baseline and follow-up SDs
+are known, the change-score SD depends on their correlation:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>s</mi><mi>Δ</mi><mn>2</mn></msubsup><mo>=</mo><msubsup><mi>s</mi><mn>0</mn><mn>2</mn></msubsup><mo>+</mo><msubsup><mi>s</mi><mn>1</mn><mn>2</mn></msubsup><mo>−</mo><mn>2</mn><mi>r</mi><msub><mi>s</mi><mn>0</mn></msub><msub><mi>s</mi><mn>1</mn></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">s_{\Delta}^2=s_0^2+s_1^2-2rs_0s_1.</annotation></semantics></math></p>
+<p>If
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>
+is unavailable, justify any imputation and examine plausible
+alternatives. In a real review, obtain suitable estimates and report
+which values were imputed. As an example, with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mn>0</mn></msub><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">s_0=10</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mn>1</mn></msub><mo>=</mo><mn>12</mn></mrow><annotation encoding="application/x-tex">s_1=12</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>.5</mn></mrow><annotation encoding="application/x-tex">r=.5</annotation></semantics></math>,
+the change-score SD is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mn>124</mn></msqrt><mo>≈</mo><mn>11.14</mn></mrow><annotation encoding="application/x-tex">\sqrt{124}\approx11.14</annotation></semantics></math>.
+With
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>.8</mn></mrow><annotation encoding="application/x-tex">r=.8</annotation></semantics></math>,
+it is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mn>52</mn></msqrt><mo>≈</mo><mn>7.21</mn></mrow><annotation encoding="application/x-tex">\sqrt{52}\approx7.21</annotation></semantics></math>.
+Both values can produce the same mean difference but different
+precision. The more favorable precision must not be chosen after
+inspecting significance.</p>
+<p>For binary data, verify that
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>≤</mo><mi>e</mi><mo>≤</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">0\le e\le n</annotation></semantics></math>
+with integer counts. For every dataset, test uniqueness of keys, valid
+treatments and time windows, and the consistency of study totals. When
+entering a multi-arm trial, confirm that the same control is represented
+once at arm level. Avoid turning each pair into an independent study
+with a fresh copy of the same control. Chapter 10 explains why the
+corresponding contrast covariance is required.</p>
+<h3 id="outcome-specific-risk-of-bias">Outcome-specific risk of
+bias</h3>
+<p>Risk of bias concerns a result, not an arbitrary numerical quality
+score assigned to an entire paper. A trial may be at different risk for
+a blinded laboratory outcome and an unblinded patient-reported outcome.
+For randomized trials, a tool such as Cochrane RoB 2 considers
+mechanisms through which results may be biased and provides a structured
+way to justify the judgments. The appropriate tool depends on design and
+estimand. Preserve reviewer reasoning and the supporting information,
+and distinguish missing information from an observed methodological
+problem.</p>
+<p>Do not add arbitrary quality weights to inverse-variance weights and
+assume the result is less biased. Within-study bias, selective reporting
+and outcome missingness affect interpretation and sensitivity analyses;
+the uncertainty associated with measurement error or sampling variance
+is a different issue. Explicitly prespecify how judgments influence
+sensitivity or stratification. The synthetic studies in this chapter
+have no actual reports to appraise; no RoB 2 assessments are
+manufactured.</p>
+<h2 id="describe-a-network-before-fitting-the-synthesis">21.5 Describe a
+network before fitting the synthesis</h2>
+<p>A report should make the evidence structure intelligible. Define
+nodes and the visual encoding of node size and line width, and say
+whether an edge shows at least one direct comparison, the number of
+studies, precision, or another quantity. A three-arm trial can
+contribute three edges. It still has only two linearly independent
+contrast dimensions.</p>
+<p>For a trial with arms
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>,</mo><mi>B</mi><mo>,</mo><mi>C</mi></mrow><annotation encoding="application/x-tex">A,B,C</annotation></semantics></math>
+and mean vector
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>y</mi><mo accent="true">‾</mo></mover><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mover><mi>y</mi><mo accent="true">‾</mo></mover><mi>A</mi></msub><mo>,</mo><msub><mover><mi>y</mi><mo accent="true">‾</mo></mover><mi>B</mi></msub><mo>,</mo><msub><mover><mi>y</mi><mo accent="true">‾</mo></mover><mi>C</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">\bar y=(\bar y_A,\bar y_B,\bar y_C)^T</annotation></semantics></math>,
+one possible all-pairs contrast matrix is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mtext mathvariant="normal">all</mtext></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">C_{\text{all}}=
+\begin{pmatrix}
+-1&amp;1&amp;0\\
+-1&amp;0&amp;1\\
+0&amp;-1&amp;1
+\end{pmatrix}.</annotation></semantics></math></p>
+<p>Its rows obey
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mrow><mi>B</mi><mi>C</mi></mrow></msub><mo>=</mo><msub><mi>c</mi><mrow><mi>A</mi><mi>C</mi></mrow></msub><mo>−</mo><msub><mi>c</mi><mrow><mi>A</mi><mi>B</mi></mrow></msub></mrow><annotation encoding="application/x-tex">c_{BC}=c_{AC}-c_{AB}</annotation></semantics></math>.
+Therefore
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>rank</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>C</mi><mtext mathvariant="normal">all</mtext></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\operatorname{rank}(C_{\text{all}})=2</annotation></semantics></math>.
+Even though three edges may appear in the network figure, the model has
+only two independent coordinate directions for that trial. Using the
+full all-pairs covariance requires accounting for its singularity;
+treating each edge independently violates the sampling structure.</p>
+<p>The teaching dataset comprises 33 studies: 27 two-arm studies and six
+three-arm studies. Hence the number of arms is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>27</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mn>6</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>3</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>72</mn><mo>,</mo></mrow><annotation encoding="application/x-tex">27(2)+6(3)=72,</annotation></semantics></math></p>
+<p>the number of independent within-study contrast coordinates is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>27</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mn>6</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>39</mn><mo>,</mo></mrow><annotation encoding="application/x-tex">27(1)+6(2)=39,</annotation></semantics></math></p>
+<p>and the number of study-specific unordered treatment pairs is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>27</mn><mrow><mo stretchy="true" form="prefix">(</mo><mfrac linethickness="0"><mn>2</mn><mn>2</mn></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mn>6</mn><mrow><mo stretchy="true" form="prefix">(</mo><mfrac linethickness="0"><mn>3</mn><mn>2</mn></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>45</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">27\binom22+6\binom32=45.</annotation></semantics></math></p>
+<p>There are six treatment nodes; a connected network has five basic
+effects. With 39 independent contrast coordinates, the common coherent
+model has 34 residual dimensions, before considering the estimation of
+variance components and the exact reference distribution of any
+statistical test. The data contain 10 distinct observed edges (out of 15
+possible unordered treatment pairs) and 11 distinct trial designs. The
+45 study-specific pairs are distributed across these 10 edge types; the
+downloadable edge table provides the mapping and counts.</p>
+<figure>
+<img src="report-21-network.png"
+alt="Network geometry from the 33-study coherent scenario. Node area is proportional to arm participant totals; edge width increases with the number of direct studies. Labels show treatment abbreviations and synthetic participant counts." />
+<figcaption aria-hidden="true">Network geometry from the 33-study
+coherent scenario. Node area is proportional to arm participant totals;
+edge width increases with the number of direct studies. Labels show
+treatment abbreviations and synthetic participant counts.</figcaption>
+</figure>
+<p>The synthetic total of 7,908 participants is calculated by summing
+each study arm’s denominator once, not by adding denominators from all
+pairwise comparisons. The <a href="report-21-nodes.csv">node
+summary</a>, <a href="report-21-edges.csv">edge summary</a>, and <a
+href="report-21-studies.csv">study context table</a> make these counts
+reproducible. Node totals may be added across treatments if each arm
+belongs to only one treatment category and each participant belongs to
+exactly one arm. Edge totals cannot generally be added to obtain the
+total number of studies.</p>
+<h3 id="transitivity-the-scientific-comparison">Transitivity: the
+scientific comparison</h3>
+<p>Imagine placebo comparisons with ACE inhibitors enrolled one clinical
+subgroup, while placebo comparisons with ARBs enrolled a substantially
+different clinical subgroup. The indirect ACE inhibitor–ARB comparison
+combines effects across the two populations. If the subgroup modifies
+relative treatment effects, the indirect estimate may be misleading for
+either target population. Randomization protects treatment contrasts
+within a trial, not comparisons among sets of trials.</p>
+<p>The Cochrane Handbook chapter on NMA emphasizes the need to evaluate
+contextual comparability and whether competing interventions could be
+randomized together. A practical way to assess measured modifiers is to
+summarize the distribution across trial designs, not merely across
+treatment arms. For each candidate modifier, document its definition,
+measurement, availability and relation to the target population. Use
+descriptive plots; avoid interpreting a large p-value for an imbalance
+test as proof of exchangeability.</p>
+<p>In the teaching example, the source clinical dataset supplies an
+invented study-level proportion, carried into each replicated design.
+The same modifier value is inherited by the three replicate trials of
+that design. Thus the plot is a visualization of sparse design-specific
+support, not independent information about patient-level responses. Even
+if some ranges overlap, missing or unmeasured effect modifiers and
+differences in treatment application remain unresolved.</p>
+<figure>
+<img src="report-21-modifier.png"
+alt="Design-specific modifier support. Each point represents a study, but replicas share the same synthetic proportion and may overlap." />
+<figcaption aria-hidden="true">Design-specific modifier support. Each
+point represents a study, but replicas share the same synthetic
+proportion and may overlap.</figcaption>
+</figure>
+<p>Download the <a href="report-21-design.csv">design summary</a>.
+Because some designs contain only a single inherited modifier value,
+their plotted range has zero width. Three replications do not expand
+covariate support. In a real network, examine outcome-specific effect
+modifiers and record how imbalance might affect particular indirect
+paths. Use Chapter 15’s network meta-regression only when the support
+and model are credible; study-level modifiers cannot generally identify
+patient-level interactions.</p>
+<h3
+id="model-assumptions-and-diagnostics-belong-in-different-columns">Model
+assumptions and diagnostics belong in different columns</h3>
+<p>Do not conflate heterogeneity with incoherence or transitivity.
+Heterogeneity represents variation among underlying effects within
+comparisons under a specified model. Coherence concerns agreement of
+relative-effect pathways on the chosen scale. Transitivity is a
+scientific condition for valid indirect comparisons. A global
+incoherence test assesses a model discrepancy, not the total credibility
+of the review. A nonsignificant result can reflect few studies, low
+power or a weakly informative comparison.</p>
+<p>Report the global design-based discrepancy and local direct–indirect
+disagreement (Chapters 12–13), including the method, which contrasts
+were estimable and how shared multi-arm evidence was handled. In the
+coherent synthetic scenario, the random-effects design-based calculation
+from Chapter 18 yields
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Q</mi><mi>B</mi></msub><mo>=</mo><mn>9.47</mn></mrow><annotation encoding="application/x-tex">Q_B=9.47</annotation></semantics></math>
+on 8 degrees of freedom (approximate p=.304). This illustrates a
+scenario where the discrepancy is not conspicuous under the chosen
+model; it does not establish that an arbitrary real network is free of
+inconsistency. The data were generated for instruction and cannot
+establish actual transitivity.</p>
+<h2 id="present-estimates-with-both-direction-and-uncertainty">21.6
+Present estimates with both direction and uncertainty</h2>
+<p>A results section answers the prespecified question before secondary
+analyses. Begin with the evidence inventory: studies, arms,
+participants, designs, nodes, outcome availability and context. Then
+provide the primary model’s results, with a clearly labelled effect
+scale, treatment direction, uncertainty intervals and heterogeneity
+estimate. Report diagnostics and sensitivity analyses rather than
+selecting only the most favorable graph.</p>
+<p>For any contrast
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mrow><mi>a</mi><mi>b</mi></mrow></msub><mo>=</mo><msup><mi>c</mi><mi>T</mi></msup><mi>d</mi></mrow><annotation encoding="application/x-tex">d_{ab}=c^Td</annotation></semantics></math>,
+the plug-in estimate and standard error are</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>d</mi><mo accent="true">̂</mo></mover><mrow><mi>a</mi><mi>b</mi></mrow></msub><mo>=</mo><msup><mi>c</mi><mi>T</mi></msup><mover><mi>d</mi><mo accent="true">̂</mo></mover><mo>,</mo><mspace width="2.0em"></mspace><mi>S</mi><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mover><mi>d</mi><mo accent="true">̂</mo></mover><mrow><mi>a</mi><mi>b</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msqrt><mrow><msup><mi>c</mi><mi>T</mi></msup><mover><mo>Cov</mo><mo accent="true">̂</mo></mover><mrow><mo stretchy="true" form="prefix">(</mo><mover><mi>d</mi><mo accent="true">̂</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mi>c</mi></mrow></msqrt><mi>.</mi></mrow><annotation encoding="application/x-tex">\widehat d_{ab}=c^T\widehat d,\qquad
+SE(\widehat d_{ab})=\sqrt{c^T\widehat{\operatorname{Cov}}(\widehat d)c}.</annotation></semantics></math></p>
+<p>Using the normal approximation, a 95% confidence interval is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>d</mi><mo accent="true">̂</mo></mover><mrow><mi>a</mi><mi>b</mi></mrow></msub><mo>±</mo><msub><mi>z</mi><mn>.975</mn></msub><mi>S</mi><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mover><mi>d</mi><mo accent="true">̂</mo></mover><mrow><mi>a</mi><mi>b</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\widehat d_{ab}\pm z_{.975}SE(\widehat d_{ab}).</annotation></semantics></math></p>
+<p>For the latent true effect in one exchangeable future study, the
+plug-in prediction interval is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>d</mi><mo accent="true">̂</mo></mover><mrow><mi>a</mi><mi>b</mi></mrow></msub><mo>±</mo><msub><mi>z</mi><mn>.975</mn></msub><msqrt><mrow><mi>S</mi><mi>E</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mover><mi>d</mi><mo accent="true">̂</mo></mover><mrow><mi>a</mi><mi>b</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo>+</mo><msup><mover><mi>τ</mi><mo accent="true">̂</mo></mover><mn>2</mn></msup></mrow></msqrt><mi>.</mi></mrow><annotation encoding="application/x-tex">\widehat d_{ab}\pm z_{.975}\sqrt{SE(\widehat d_{ab})^2+\widehat\tau^2}.</annotation></semantics></math></p>
+<p>This is not a predictive interval for a future noisy estimate or an
+individual participant’s response. Those targets require further
+variance components and assumptions. The calculation also treats
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>τ</mi><mo accent="true">̂</mo></mover><annotation encoding="application/x-tex">\widehat\tau</annotation></semantics></math>
+as fixed. In small networks, uncertainty in heterogeneity can be
+substantial; label the approximation and consider alternatives as
+appropriate.</p>
+<h3 id="worked-reporting-example">Worked reporting example</h3>
+<p>From the coherent scenario, the primary model’s REML estimate of
+heterogeneity SD is 2.621 mmHg. The estimated mean change for ARB minus
+placebo is -5.023 mmHg with standard error .945. Using 1.96, the
+mean-effect confidence interval is approximately [-6.88, -3.17]. The
+future latent effect has plug-in standard deviation</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mrow><msup><mn>.945</mn><mn>2</mn></msup><mo>+</mo><msup><mn>2.621</mn><mn>2</mn></msup></mrow></msqrt><mo>≈</mo><mn>2.79</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">\sqrt{.945^2+2.621^2}\approx2.79.</annotation></semantics></math></p>
+<p>The prediction interval is approximately [-10.48, .44]. The
+mean-effect interval excludes zero and lies beyond the hypothetical -2
+mmHg importance margin, whereas the prediction interval includes a
+region of smaller benefit and slightly positive effects. It would be
+misleading to state that all eligible settings necessarily have a
+benefit of at least 2 mmHg.</p>
+<figure>
+<img src="report-21-forest.png"
+alt="Mean-effect and prediction intervals for five comparisons against placebo. The shaded region marks the illustrative range -2 to +2 mmHg; the gray vertical line is the null." />
+<figcaption aria-hidden="true">Mean-effect and prediction intervals for
+five comparisons against placebo. The shaded region marks the
+illustrative range -2 to +2 mmHg; the gray vertical line is the
+null.</figcaption>
+</figure>
+<p>The table below emphasizes a selection of contrasts instead of every
+pair in the main text. Use the full <a
+href="report-21-effects.csv">contrast table</a> in the supplement. The
+abbreviation MD refers to the estimated first-minus-second mean
+difference; CI is the mean-effect confidence interval and PI is the
+future-study latent-effect prediction interval. Negative values indicate
+larger reductions in the first arm. The figures and tables are estimates
+from teaching data, not clinical evidence.</p>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Contrast</th>
+<th style="text-align: right;">MD</th>
+<th style="text-align: left;">95% CI</th>
+<th style="text-align: left;">95% PI</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">ACE inhibitor vs P</td>
+<td style="text-align: right;">-7.24</td>
+<td style="text-align: left;">[-9.21, -5.27]</td>
+<td style="text-align: left;">[-12.74, -1.74]</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ARB vs P</td>
+<td style="text-align: right;">-5.02</td>
+<td style="text-align: left;">[-6.88, -3.17]</td>
+<td style="text-align: left;">[-10.48, 0.44]</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">CCB vs P</td>
+<td style="text-align: right;">-7.48</td>
+<td style="text-align: left;">[-9.78, -5.17]</td>
+<td style="text-align: left;">[-13.11, -1.84]</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Thiazide vs P</td>
+<td style="text-align: right;">-7.43</td>
+<td style="text-align: left;">[-9.84, -5.01]</td>
+<td style="text-align: left;">[-13.10, -1.75]</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Combination vs P</td>
+<td style="text-align: right;">-12.85</td>
+<td style="text-align: left;">[-15.49, -10.20]</td>
+<td style="text-align: left;">[-18.62, -7.07]</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Combination vs ACE</td>
+<td style="text-align: right;">-5.61</td>
+<td style="text-align: left;">[-8.19, -3.02]</td>
+<td style="text-align: left;">[-11.35, 0.14]</td>
+</tr>
+</tbody>
+</table>
+<p>Consider CCB minus ACE inhibitor: the estimate is approximately -0.24
+with CI [-2.78, 2.30]. A careless result statement might declare these
+agents equivalent because the interval includes zero. But the CI spans
+important negative and positive effects under the example margin.
+Equivalence would require a defensible margin, a suitable analysis plan
+and interval support for equivalence; a failure to reject zero is not
+equivalence. In a real report, the meaning of a margin depends on the
+target outcome, population and expert or stakeholder judgment. The
+margin here is arbitrary for demonstration.</p>
+<h3 id="reporting-ratio-measures-and-absolute-effects">Reporting ratio
+measures and absolute effects</h3>
+<p>If the outcome is binary, state whether event means benefit or harm.
+For a risk ratio
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi><annotation encoding="application/x-tex">R</annotation></semantics></math>
+and target comparator risk
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mn>0</mn></msub><annotation encoding="application/x-tex">p_0</annotation></semantics></math>,
+the corresponding risk under a transportable relative-risk assumption is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mn>1</mn></msub><mo>=</mo><msub><mi>p</mi><mn>0</mn></msub><mi>R</mi></mrow><annotation encoding="application/x-tex">p_1=p_0R</annotation></semantics></math>.
+The result must remain in [0,1]; if it does not, the assumed ratio and
+baseline risk are incompatible. A risk difference is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mn>0</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>R</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">p_0(R-1)</annotation></semantics></math>.
+For an odds ratio
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>O</mi><annotation encoding="application/x-tex">O</annotation></semantics></math>,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mn>1</mn></msub><mo>=</mo><mfrac><mrow><mi>O</mi><msub><mi>p</mi><mn>0</mn></msub></mrow><mrow><mn>1</mn><mo>−</mo><msub><mi>p</mi><mn>0</mn></msub><mo>+</mo><mi>O</mi><msub><mi>p</mi><mn>0</mn></msub></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">p_1=\frac{Op_0}{1-p_0+Op_0}.</annotation></semantics></math></p>
+<p>Absolute changes depend on the comparator baseline risk and effect
+transportability. For example, a hypothetical RR of .75 for an adverse
+event corresponds to 25 fewer events per 1000 at comparator risk .10,
+but 100 fewer per 1000 at .40. A common relative effect does not imply a
+common absolute effect. Include uncertainty about both the effect and
+baseline risk where appropriate; do not mix OR and RR as if
+interchangeable. If using time-to-event results, avoid interpreting a
+hazard ratio as a risk ratio at a fixed time without a suitable survival
+model.</p>
+<h3 id="league-tables-without-ambiguity">League tables without
+ambiguity</h3>
+<p>A league table compactly represents all
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>K</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">K(K-1)/2</annotation></semantics></math>
+unordered contrasts. For six treatments this is 15 contrasts. A square
+display typically has mirrored entries with opposite directions on a
+difference scale, so report only one triangle or explain exactly how the
+triangles differ. If one triangle reports direct estimates and another
+NMA estimates, it is not a redundant symmetric display. Diagonal cells
+do not represent empirical evidence of a zero effect; they represent
+comparison with self.</p>
+<p>Each table needs a legend, row/column orientation, outcome, time and
+units. State whether all cells use NMA, or whether one triangle
+represents direct evidence. Differentiate “no direct studies” from “not
+estimable even indirectly”. A comparison with no direct evidence can be
+estimated under a connected coherent model; this is not the same as
+direct randomization. For two network nodes in distinct components, the
+relative effect is not identified by the observed randomized
+evidence.</p>
+<h2 id="document-robustness-rather-than-select-a-favorable-model">21.7
+Document robustness rather than select a favorable model</h2>
+<p>A primary analysis answers the primary question; sensitivity analyses
+challenge its credible assumptions. The same dataset analyzed under
+common-effect and random-effects assumptions may yield similar point
+estimates and importantly different standard errors. In the teaching
+network, the common-effect calculation constrains heterogeneity SD to
+zero, the fixed-SD sensitivity sets it to 1.5 mmHg and the primary
+analysis uses the estimated REML SD of 2.621. The model choice should
+not be driven solely by which treatment achieves a significant
+result.</p>
+<figure>
+<img src="report-21-sensitivity.png"
+alt="Model sensitivity in the same coherent dataset. The intervals are 95% mean-effect CIs; the estimates are not independent analyses of distinct trials." />
+<figcaption aria-hidden="true">Model sensitivity in the same coherent
+dataset. The intervals are 95% mean-effect CIs; the estimates are not
+independent analyses of distinct trials.</figcaption>
+</figure>
+<p>The <a href="report-21-sensitivity.csv">sensitivity data</a> retain
+separate labels for the coherent and inconsistent generating scenarios.
+They are not different evidence sources to combine. The inconsistent
+scenario illustrates how an introduced design-level departure can alter
+interpretation; it is not a sensitivity revision of actual trial
+conduct. Do not pool the two synthetic scenarios because they share a
+design construction and participant counts. Compare alternative models
+within each scenario.</p>
+<h3 id="prespecified-sensitivity-and-exploratory-analysis">Prespecified
+sensitivity and exploratory analysis</h3>
+<p>Sensitivity analysis assesses how the result or its interpretability
+depends on reasonable analytical alternatives, such as outcome rules,
+data imputations, treatment-node assignments, eligibility and
+heterogeneity priors. Subgroup analysis attempts to characterize
+possible effect modification and raises separate multiplicity and
+support issues. Influence analysis examines dependence on particular
+studies; identify entire studies when removing evidence from multi-arm
+trials. Alternative models can change the estimand rather than merely
+the method, in which case state that difference clearly.</p>
+<p>Avoid a “winner’s table” that highlights only models supporting the
+desired conclusion. Report the estimates and intervals for the
+prespecified analyses and meaningful departures. If additional analyses
+arose after seeing results, label them exploratory. Resist reading an
+inconsistency test as a switch between coherent and incoherent models
+without scientific investigation: inconsistency may indicate eligibility
+differences, missing modifiers, extraction errors or unstable
+estimates.</p>
+<p>The main model may fail to be scientifically supportable even if the
+software converges. If indirect evidence is not credible, consider a
+restricted synthesis, separate pairwise summaries, qualitative synthesis
+or a carefully justified alternative model. If the original analysis
+question becomes unanswerable, communicate why. A transparent conclusion
+of insufficient evidence can be more useful than a complete ranking
+based on unsupported assumptions.</p>
+<h2 id="certainty-applicability-and-presentation-for-decisions">21.8
+Certainty, applicability and presentation for decisions</h2>
+<p>Chapter 17 developed comparison-specific certainty judgments. A large
+number of trials in the overall network does not ensure high certainty
+for each pair. Each estimate may depend on very different combinations
+of studies and indirect pathways. Report the direct and indirect
+contributions when available, within-study bias, possible missing
+results, indirectness, imprecision, heterogeneity and incoherence. The
+CINeMA framework is an established approach for organizing these
+considerations; consult the primary methodological source and tool
+documentation for actual applications.</p>
+<p>Meaningful-effect thresholds help connect uncertainty to
+interpretation, but a threshold does not automatically produce a
+certainty category. For the ARB-placebo example, the plug-in CI lies
+below -2 mmHg, while the PI crosses -2 and zero. That supports a
+discussion of precision for the mean and heterogeneity across modeled
+settings, not a categorical judgment that the evidence is of high
+certainty. A true review would need credible estimates of bias, the
+target population and the potential importance of the outcome.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Selected contrast</th>
+<th style="text-align: left;">Mean-effect interpretation</th>
+<th style="text-align: left;">Future-study uncertainty</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">ARB vs placebo</td>
+<td style="text-align: left;">CI below -2</td>
+<td style="text-align: left;">PI crosses -2 and zero</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Combination vs ACE</td>
+<td style="text-align: left;">CI below -2</td>
+<td style="text-align: left;">PI crosses -2 and zero</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">CCB vs ACE</td>
+<td style="text-align: left;">CI crosses -2 and +2</td>
+<td style="text-align: left;">PI spans both important regions</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Combination vs placebo</td>
+<td style="text-align: left;">CI below -2</td>
+<td style="text-align: left;">PI stays below -2</td>
+</tr>
+</tbody>
+</table>
+<p>No actual certainty assessment is available for these hypothetical
+contrasts. No hypothetical categories are represented as established
+findings. Include a separate comparison-specific judgment table in an
+actual review with supporting rationale and links to its evidence. The
+chapter’s teaching <a href="report-21-audit-template.csv">audit
+template</a> prompts documentation, not a checklist score or a
+substitute for a formal assessment.</p>
+<h3 id="ranking-is-a-secondary-description">Ranking is a secondary
+description</h3>
+<p>Rankings compress multivariate uncertainty. A treatment may have a
+high P-score or SUCRA because it has large estimated effects on one
+endpoint, yet have poor safety evidence or uncertain acceptability.
+Another may have wide rank uncertainty because only sparse indirect
+evidence supports it. Present absolute effect size and uncertainty with
+ranking if ranking is relevant, and discuss whether rankings change
+across outcomes, assumptions and target populations. A treatment that is
+first with respect to mean change can coexist with a different first
+choice under a benefit–harm decision criterion.</p>
+<p>In a scientific presentation, avoid dramatic winner-take-all visuals.
+If comparing six strategies, show a forest or appropriately oriented
+league table before a rank distribution. If you include a rankogram,
+show rank uncertainty and specify whether ranks reflect mean effects or
+predictive effects. Explicitly state if the model does not address
+safety or costs. If the clinical question depends on those outcomes, the
+analysis cannot by itself recommend a strategy.</p>
+<h2 id="build-a-publication-quality-manuscript">21.9 Build a
+publication-quality manuscript</h2>
+<p>Reporting guidance is concerned with making the work comprehensible
+and assessable. PRISMA 2020 addresses systematic review reporting
+generally; the 2015 PRISMA-NMA extension adds guidance specific to
+reviews with network meta-analysis. PRISMA-P is used for protocols, and
+PRISMA-S addresses searches. Consult the actual guidance and journal
+requirements rather than treating this textbook chapter as a
+reproduction of official checklists. The NMA extension predates PRISMA
+2020, so consult both in preparing a contemporary submission. Complete
+the relevant official checklists separately where required.</p>
+<p>The table below is an original manuscript planning guide. It is
+intentionally organized by artifact rather than official item
+numbers.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Section</th>
+<th style="text-align: left;">Evidence to prepare</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Title and abstract</td>
+<td style="text-align: left;">Identify NMA, question, design, key
+estimates and limitations</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Introduction</td>
+<td style="text-align: left;">Rationale for comparing multiple
+interventions</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Methods</td>
+<td style="text-align: left;">Protocol, eligibility, search, linkage,
+extraction, estimand and model</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Assumptions</td>
+<td style="text-align: left;">Node decisions, modifier support,
+consistency and heterogeneity</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Results</td>
+<td style="text-align: left;">Evidence flow, network, outcomes,
+estimates, diagnostics, sensitivity</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Discussion</td>
+<td style="text-align: left;">Certainty, directness, applicability,
+limitations and unresolved gaps</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Declarations</td>
+<td style="text-align: left;">Funding, conflicts, roles, registration
+and deviations</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Supplement</td>
+<td style="text-align: left;">Searches, decisions, extraction data,
+code, complete tables</td>
+</tr>
+</tbody>
+</table>
+<p>Abstract results should use the correct denominator and effect scale.
+Do not report 38 trials when the 38 documents describe 33 trials. Report
+uncertainty alongside the primary effect. Distinguish the number of
+records from the included studies and participants, and do not claim
+that a nonsignificant diagnostic proves validity.</p>
+<h3 id="a-worked-structured-abstract">A worked structured abstract</h3>
+<p>The following fictional abstract is deliberately labelled as a
+teaching demonstration. It is not a systematic review publication and
+has no registration number or literature search.</p>
+<p><strong>Objective.</strong> To demonstrate how to plan, report and
+present a network meta-analysis of six hypothetical intervention
+strategies for a continuous outcome.</p>
+<p><strong>Methods.</strong> A fabricated record-to-study ledger was
+attached to the coherent synthetic continuous network used in Chapter
+18. A contrast-based Gaussian random-effects model used REML
+heterogeneity estimation, a shared SD and sampling covariance for
+multi-arm studies. Mean differences were oriented as the first minus
+second arm in mmHg, with plug-in normal confidence and prediction
+intervals. Model sensitivity was illustrated under common-effect and
+fixed-SD specifications.</p>
+<p><strong>Results.</strong> The ledger linked 38 included fictional
+reports to 33 unique synthetic studies (7,908 synthetic participants, 72
+arms, 39 independent contrast coordinates). Mean differences for ARB and
+combination intervention versus placebo were -5.02 mmHg (95% CI -6.88 to
+-3.17) and -12.85 mmHg (95% CI -15.49 to -10.20), respectively. The
+corresponding future-study prediction intervals were -10.48 to 0.44 and
+-18.62 to -7.07. Heterogeneity SD was estimated at 2.62 mmHg. The
+calculation is illustrative and does not assess actual transitivity,
+patient-level effects, safety or evidence certainty.</p>
+<p><strong>Conclusion.</strong> A traceable linkage between records,
+studies, assumptions and uncertainty displays supports transparent
+reporting. These results cannot inform clinical practice because all
+studies and screening records are synthetic.</p>
+<h3 id="methods-language-and-reporting-discipline">Methods language and
+reporting discipline</h3>
+<p>A weak methods statement says, “Network meta-analysis was performed
+in R and the best treatment was selected using SUCRA.” It does not
+specify what was estimated, the effect direction, model or assumptions.
+A stronger description identifies the outcome, model and estimator,
+covariance handling, heterogeneity, interval method, diagnostics,
+software versions, and where readers can obtain the analysis code. For
+the benchmark used in this chapter, describe the computation as
+independent Python block GLS at a previously estimated REML SD. The R
+companion code is supplied but not executed in this environment, so do
+not describe the reported outputs as R output.</p>
+<p>A weak results statement says, “All treatments were significant and
+consistency was confirmed.” A stronger description reports
+contrast-specific estimates, uncertainty and diagnostic limitations: for
+example, “Under the prespecified mean-effect model, ARB versus placebo
+was estimated to be -5.02 mmHg (95% CI -6.88 to -3.17); under a plug-in
+future-study prediction calculation the interval included zero. The
+global discrepancy test was not conspicuous under the model, but the
+test alone cannot establish the scientific comparability of
+studies.”</p>
+<p>The discussion should begin with the question and principal findings,
+then examine whether the evidence supports the claimed interpretation.
+Link each limitation to a specific consequence. Sparse direct
+comparisons may widen uncertainty and make local diagnostics difficult.
+Unmeasured effect modification may bias indirect comparisons. Missing
+safety outcomes preclude assessing overall benefit–harm. Estimated
+heterogeneity and small comparison sets may make plug-in intervals
+optimistic. This is stronger than a boilerplate list of generic
+limitations.</p>
+<h3 id="reporting-results-across-audiences">Reporting results across
+audiences</h3>
+<p>A conference talk may have only five minutes for the synthesis. A
+useful sequence is: the question, evidence inventory, network, one or
+two decision-relevant estimates, and limitations. Display one clear
+contrast per major claim rather than attempting to read every cell of a
+league table. A written technical supplement should contain the full
+tables, diagnostics, data transformation rules and computation. A
+nontechnical summary can state what was compared, how uncertainty was
+assessed and what remains unknown.</p>
+<p>Do not choose the most impressive estimate just to make a
+presentation compelling. An uncertainty display can tell a more useful
+story: the mean-effect interval may indicate a difference, while the
+prediction interval reflects variation in a future comparable study. The
+gap between those targets is exactly the kind of methodological insight
+that helps a research audience interpret results appropriately.</p>
+<h2 id="reproducibility-and-the-release-package">21.10 Reproducibility
+and the release package</h2>
+<p>A reproducible research package should have a clear entry point and
+distinguish raw inputs, derived files, analysis scripts, figures,
+manuscript source and verification records. Preserve the earliest
+permitted source data, then produce all analysis-ready files with code
+or a documented transformation. Record software versions and random
+seeds if simulations or Bayesian sampling are used. Save commands in
+execution order, not just an interactive session history.</p>
+<p>A suitable release structure is:</p>
+<ul>
+<li>Protocol and amendments, including the prespecified outcome and
+model.</li>
+<li>Search strategies and screening log with study-to-report
+linkage.</li>
+<li>Data dictionary and extraction provenance, with permitted input
+files.</li>
+<li>Analysis source, software environment information and model
+files.</li>
+<li>Derived result tables and figures tied to the analysis.</li>
+<li>Manuscript and supplement, with accessible alternative text and
+figure legends.</li>
+<li>Validation report, limitations and rerun instructions.</li>
+</ul>
+<p>Do not assume that downloaded full-text articles, patient-level
+information or proprietary database exports may be redistributed in a
+public repository. Share only material authorized for release. When data
+cannot be publicly posted, document the reason, access procedure and
+permitted reproducibility substitutes (such as synthetic data and code).
+Keep private instructor solutions and restricted sources outside the
+public reader edition. Git history can preserve old files even when they
+are removed from a later commit, so prepare a separate reader package
+rather than publishing the full production archive.</p>
+<h3 id="a-numerical-validation-contract">A numerical validation
+contract</h3>
+<p>Create a small set of tests before generating the final manuscript.
+At minimum, verify:</p>
+<ol type="1">
+<li>Screening counts reconcile exactly, and included reports map to the
+stated number of unique studies.</li>
+<li>Each study and arm appear once for the target outcome/time window;
+sample sizes and SDs are valid.</li>
+<li>The network’s node and edge counts agree with the arm table;
+multi-arm dimensions are correct.</li>
+<li>Treatment direction agrees across effect measures, tables and
+captions.</li>
+<li>Primary estimates and uncertainty reproduce from a fresh
+execution.</li>
+<li>A different choice of local reference gives the same relative
+estimates.</li>
+<li>Model and scenario labels prevent accidental pooling.</li>
+<li>Tables and figures agree with the manuscript’s rounded numbers.</li>
+<li>Restricted inputs and private solutions do not enter the public
+release.</li>
+</ol>
+<p>In this example the separate Python reporting script rebuilds the
+block covariance model from the 33-study arm data using a different
+local contrast reference from Chapter 18. At the Chapter 18 REML
+benchmark SD, all 15 contrast means agree with the earlier analysis to
+numerical precision. The calculation also reproduces direct study counts
+and the CI and PI formulas. The detailed output is available in the
+checkpoint quality-assurance materials.</p>
+<p>A checksum manifest can establish that a file has not changed after
+release, but it cannot establish that the file is scientifically
+correct. Version control helps explain change histories, while
+independent checks address computational correctness. Both are needed. A
+package that reruns perfectly can still contain a poorly framed
+question, biased extraction or invalid transitivity assumptions.</p>
+<h2 id="r-workflow-build-auditable-summaries">21.11 R workflow: build
+auditable summaries</h2>
+<p>The accompanying <a href="chapter-21.R">R script</a> uses base R and
+the chapter datasets to reconstruct the screening flow and fixed-SD
+model report. Run it from the book’s source directory after downloading
+the <a href="workflow-18-continuous.csv">Chapter 18 arm data</a> and the
+indicated reporting CSVs. The script is a reference implementation, not
+a replacement for the complete statistical workflow in Chapter 18.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">&quot;workflow-18-continuous.csv&quot;</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">subset</span>(d, scenario <span class="sc">==</span> <span class="st">&quot;coherent&quot;</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>records <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">&quot;report-21-records.csv&quot;</span>)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>included <span class="ot">&lt;-</span> <span class="fu">subset</span>(records, status <span class="sc">==</span> <span class="st">&quot;included_report&quot;</span>)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>n_reports <span class="ot">&lt;-</span> <span class="fu">nrow</span>(included)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>n_studies <span class="ot">&lt;-</span> <span class="fu">length</span>(<span class="fu">unique</span>(included<span class="sc">$</span>study_id))</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>n_arms <span class="ot">&lt;-</span> <span class="fu">nrow</span>(d)</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>n_participants <span class="ot">&lt;-</span> <span class="fu">sum</span>(d<span class="sc">$</span>n)</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>independent_contrasts <span class="ot">&lt;-</span> <span class="fu">sum</span>(<span class="fu">table</span>(d<span class="sc">$</span>study) <span class="sc">-</span> <span class="dv">1</span>)</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(n_reports <span class="sc">==</span> <span class="dv">38</span>, n_studies <span class="sc">==</span> <span class="dv">33</span>,</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>          n_arms <span class="sc">==</span> <span class="dv">72</span>, independent_contrasts <span class="sc">==</span> <span class="dv">39</span>)</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">setequal</span>(<span class="fu">unique</span>(included<span class="sc">$</span>study_id),</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>                  <span class="fu">unique</span>(d<span class="sc">$</span>study)))</span></code></pre></div>
+<p>The equality of unique included study IDs with study IDs in the model
+data is specific to this example where all included studies contribute.
+In a real review, eligible studies with unavailable primary outcomes
+would not necessarily appear in the model table. A crosswalk should show
+exactly which included studies contribute to each synthesis.</p>
+<p>For each trial, construct a contrast matrix using a local reference,
+form the sampling variance from independent arm mean variances, add the
+modeled heterogeneity covariance and accumulate the information
+matrix.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Within a trial, arms are ordered explicitly.</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>m <span class="ot">&lt;-</span> <span class="fu">nrow</span>(g)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>C <span class="ot">&lt;-</span> <span class="fu">cbind</span>(<span class="sc">-</span><span class="fu">rep</span>(<span class="dv">1</span>, m<span class="dv">-1</span>), <span class="fu">diag</span>(m<span class="dv">-1</span>))</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>y <span class="ot">&lt;-</span> C <span class="sc">%*%</span> g<span class="sc">$</span>mean</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>S <span class="ot">&lt;-</span> C <span class="sc">%*%</span> <span class="fu">diag</span>(g<span class="sc">$</span>sd<span class="sc">^</span><span class="dv">2</span> <span class="sc">/</span> g<span class="sc">$</span>n) <span class="sc">%*%</span> <span class="fu">t</span>(C)</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>V <span class="ot">&lt;-</span> S <span class="sc">+</span> tau<span class="sc">^</span><span class="dv">2</span> <span class="sc">*</span> <span class="fu">tcrossprod</span>(C) <span class="sc">/</span> <span class="dv">2</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>X <span class="ot">&lt;-</span> C <span class="sc">%*%</span> Z</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>I <span class="ot">&lt;-</span> I <span class="sc">+</span> <span class="fu">crossprod</span>(X, <span class="fu">solve</span>(V, X))</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>h <span class="ot">&lt;-</span> h <span class="sc">+</span> <span class="fu">crossprod</span>(X, <span class="fu">solve</span>(V, y))</span></code></pre></div>
+<p>After accumulating all studies, solve the linear system
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>I</mi><mover><mi>d</mi><mo accent="true">̂</mo></mover><mo>=</mo><mi>h</mi></mrow><annotation encoding="application/x-tex">I\widehat d=h</annotation></semantics></math>,
+obtain the inverse information matrix, and construct all 15 ordered
+reporting contrasts with their uncertainty. Do not add the variance of
+two basic effects while discarding covariance. For the contrast
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mi>b</mi></msub><mo>−</mo><msub><mi>d</mi><mi>a</mi></msub></mrow><annotation encoding="application/x-tex">d_b-d_a</annotation></semantics></math>,
+the variance is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mover><mi>d</mi><mo accent="true">̂</mo></mover><mi>b</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mover><mi>d</mi><mo accent="true">̂</mo></mover><mi>a</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mn>2</mn><mo>Cov</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mover><mi>d</mi><mo accent="true">̂</mo></mover><mi>a</mi></msub><mo>,</mo><msub><mover><mi>d</mi><mo accent="true">̂</mo></mover><mi>b</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\operatorname{Var}(\widehat d_b)+\operatorname{Var}(\widehat d_a)
+-2\operatorname{Cov}(\widehat d_a,\widehat d_b).</annotation></semantics></math></p>
+<p>A checksum or numerical tolerance comparison with an independently
+executed reference table checks agreement. The Python version of this
+chapter ran successfully; the R example and standalone companion script
+require an R installation and remain unexecuted here.</p>
+<h2 id="laboratory-from-ledger-to-manuscript">21.12 Laboratory: from
+ledger to manuscript</h2>
+<p>Open the <a href="report-21-lab.html">interactive reporting audit
+laboratory</a> in a browser. It works offline without external libraries
+and reads precomputed synthetic summaries. The interface is a teaching
+aid, not a clinical decision tool.</p>
+<ol type="1">
+<li><strong>Link records.</strong> Enter 38 as the claimed number of
+unique studies. Explain why the laboratory rejects it. Enter 33. Trace
+the difference from included reports to unique trial IDs in the
+ledger.</li>
+<li><strong>Inspect the counts.</strong> Reconcile all stages from 90
+records to 33 studies. Explain why missing full texts are counted
+separately from assessed but ineligible reports.</li>
+<li><strong>Choose a contrast.</strong> Select ARB versus placebo.
+Compare the confidence and prediction intervals. Identify which crosses
+zero and the hypothetical importance margin.</li>
+<li><strong>Change the threshold.</strong> Increase the margin from 2 to
+4 mmHg. Explain why the estimate and interval do not change, but
+interpretation of practical importance can change. Discuss why this is
+not an automatic certainty judgment.</li>
+<li><strong>Compare models.</strong> View the three models within the
+coherent scenario. Change to the inconsistent scenario and explain why
+it is not another independent dataset to pool.</li>
+<li><strong>Write an audit note.</strong> Identify a claim that the
+laboratory cannot support (for example, actual clinical efficacy or
+safety) and specify what information would be required.</li>
+</ol>
+<p>For a group activity, assign a protocol reviewer, a data auditor, an
+analyst and a manuscript reviewer. Each person documents a concern and a
+validation step. Then prepare a short mock abstract containing the
+correct study count, a selected comparison with both uncertainty
+intervals, an explicit synthetic-data label and one unresolved
+limitation. Exchange abstracts with another group for audit and revise
+them without changing results.</p>
+<h2 id="exercises">Exercises</h2>
+<ol type="1">
+<li><strong>Study linkage.</strong> A search identifies 390 records.
+After removing 80 duplicates, 310 are screened; 240 are excluded; four
+reports cannot be retrieved. Of the retrieved reports, 22 are excluded.
+Forty-four reports describe 36 unique trials. Reconcile the flow and
+explain why 44 is not the study count.</li>
+<li><strong>Duplicated publication.</strong> For the two equal-variance
+estimates -5 and -1 with SE 2, derive the correct common-effect summary
+and the erroneous result if the second estimate is duplicated twice
+(three copies in total). Explain the effect on precision and
+direction.</li>
+<li><strong>Network geometry.</strong> Suppose a network contains 12
+two-arm, four three-arm and two four-arm studies. Calculate the total
+number of studies, arms, independent contrast coordinates and
+study-specific unordered pairs. Explain why distinct edge types cannot
+be inferred from these counts alone.</li>
+<li><strong>Outcome selection.</strong> Design a prospective outcome
+rule for studies reporting at 6, 10, 12 and 26 weeks. Identify a
+tie-breaker, missing outcome process and how to handle different
+instruments or change-score SDs.</li>
+<li><strong>Variance reconstruction.</strong> Compute a change-score SD
+for baseline SD 9, follow-up SD 12 and correlations .2 and .7. Explain
+how to report an imputed correlation and why selecting the smaller SD
+after seeing results is problematic.</li>
+<li><strong>Mean and prediction intervals.</strong> For a mean
+difference -3.2, SE .8 and heterogeneity SD 2.0, calculate the normal CI
+and plug-in PI. Use an importance margin of 2. Interpret each interval
+separately.</li>
+<li><strong>Orientation.</strong> Reverse the CCB versus ACE inhibitor
+contrast and its CI from the chapter. What does the reversed sign mean?
+Reverse an OR of .6 with interval [.4,.9].</li>
+<li><strong>Absolute effects.</strong> Suppose a hypothetical risk ratio
+of .8 for harm is applied to comparator risks .05 and .30. Translate to
+events prevented per 1000. State the assumptions and why the resulting
+absolute effects differ.</li>
+<li><strong>Transitivity.</strong> Construct a three-treatment connected
+network in which the direct comparison sets have no overlap in an effect
+modifier. Explain why connectivity and nonsignificant tests cannot
+justify the indirect estimate.</li>
+<li><strong>Sensitivity versus exploration.</strong> A researcher
+changes the primary model after seeing that one intervention becomes
+significant. Write two sentences for an amendment log and propose a
+transparent reporting approach.</li>
+<li><strong>Reproducible report.</strong> Using the provided ledger and
+contrast CSVs, write a four-sentence synthetic NMA results paragraph
+that specifies study count, effect direction, estimate, CI, PI and one
+important limitation. Audit every numerical claim.</li>
+<li><strong>Peer review.</strong> Evaluate the following invented
+assertion: “The top-ranked treatment is universally the best because
+inconsistency was nonsignificant and the CI excluded zero.” List at
+least four distinct flaws and give a responsible alternative.</li>
+</ol>
+<h2 id="chapter-summary">Chapter summary</h2>
+<p>Planning, analysis and reporting should form one traceable process.
+Begin with a question and estimand; define nodes and outcome rules
+before results are known. Preserve the report-to-study mapping, sampling
+structure and outcome-specific provenance. Describe the network and
+evaluate the scientific plausibility of transitivity before relying on
+synthesis. Present the primary estimate with direction, uncertainty,
+heterogeneity, and the extent of direct evidence. Distinguish a
+confidence interval for the mean from a prediction interval for a future
+study. Use sensitivity analyses to understand dependence on assumptions
+rather than to select the most desirable result. Explicitly document
+unresolved certainty, safety and applicability questions.</p>
+<p>A credible manuscript is supported by an auditable research package,
+not merely a graph or ranking. The next chapter will apply these
+principles to integrated clinical, educational and public-health
+capstones.</p>
+<h2 id="references-and-further-reading">References and further
+reading</h2>
+<ul>
+<li>Hutton, B., Salanti, G., Caldwell, D. M., et al. (2015). The PRISMA
+extension statement for reporting of systematic reviews incorporating
+network meta-analyses of health care interventions: checklist and
+explanations. <em>Annals of Internal Medicine, 162</em>(11), 777–784. <a
+href="https://doi.org/10.7326/M14-2385">doi:10.7326/M14-2385</a>.</li>
+<li>Page, M. J., McKenzie, J. E., Bossuyt, P. M., et al. (2021). The
+PRISMA 2020 statement: an updated guideline for reporting systematic
+reviews. <em>BMJ, 372</em>, n71. <a
+href="https://doi.org/10.1136/bmj.n71">doi:10.1136/bmj.n71</a>.</li>
+<li>Moher, D., Shamseer, L., Clarke, M., et al. (2015). Preferred
+Reporting Items for Systematic Review and Meta-Analysis Protocols
+(PRISMA-P) 2015 statement. <em>Systematic Reviews, 4</em>, 1. <a
+href="https://doi.org/10.1186/2046-4053-4-1">doi:10.1186/2046-4053-4-1</a>.</li>
+<li>Rethlefsen, M. L., Kirtley, S., Waffenschmidt, S., et al. (2021).
+PRISMA-S: an extension to the PRISMA Statement for Reporting Literature
+Searches in Systematic Reviews. <em>Systematic Reviews, 10</em>, 39. <a
+href="https://doi.org/10.1186/s13643-020-01542-z">doi:10.1186/s13643-020-01542-z</a>.</li>
+<li>Nikolakopoulou, A., Higgins, J. P. T., Papakonstantinou, T., et
+al. (2020). CINeMA: An approach for assessing confidence in the results
+of a network meta-analysis. <em>PLoS Medicine, 17</em>(4), e1003082. <a
+href="https://doi.org/10.1371/journal.pmed.1003082">doi:10.1371/journal.pmed.1003082</a>.</li>
+<li>Cochrane. <em>Handbook for Systematic Reviews of Interventions</em>,
+Chapter 11: Undertaking network meta-analyses. <a
+href="https://www.cochrane.org/authors/handbooks-and-manuals/handbook/current/chapter-11">Chapter
+11</a>.</li>
+<li>Cochrane. About Risk of Bias 2 (RoB 2). <a
+href="https://www.cochrane.org/learn/courses-and-resources/cochrane-methodology/risk-bias/about-risk-bias-2-rob-2">RoB
+2 guidance</a>.</li>
+<li>PRISMA. <a href="https://www.prisma-statement.org/nma">Official NMA
+extension materials</a> and <a
+href="https://www.prisma-statement.org/protocols">protocol
+guidance</a>.</li>
+</ul>
+<div class="page-nav"><a href="part-5.html">← Previous</a><a href="chapter-22.html">Next →</a></div><footer>Abraham Ayebo · Meta-Analysis Made Practical, Volume IV · Reader review edition</footer></main></body></html>

@@ -1,0 +1,1578 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Chapter 21. Bayesian MASEM and Prior Sensitivity | Meta-Analysis Made Practical</title><link rel="stylesheet" href="book.css"></head><body><a class="skip" href="#content">Skip to content</a><aside><a class="brand" href="index.html">Meta-Analysis Made Practical<span>Volume V · Meta-Analytic Structural Equation Modeling</span></a><nav aria-label="Book contents"><section><h2>Start</h2><a href="index.html">Preface</a><a href="contents.html">Table of contents</a><a href="copyright.html">Publication information</a><a href="notation.html">Notation and abbreviations</a><a href="acknowledgments.html">Acknowledgments</a><a href="series.html">About the series</a></section><section><h2>Foundations of Structural Equation Modeling</h2><a href="part-1.html">Part introduction</a><a href="chapter-01.html">1. From Meta-Analysis to Structural Equation Modeling</a><a href="chapter-02.html">2. Correlation, Covariance and Matrix Algebra</a><a href="chapter-03.html">3. Path Analysis and Recursive Structural Models</a><a href="chapter-04.html">4. Latent Variables and Confirmatory Factor Analysis</a><a href="chapter-05.html">5. Identification, Estimation and Model Fit</a></section><section><h2>Synthesizing Correlation and Covariance Matrices</h2><a href="part-2.html">Part introduction</a><a href="chapter-06.html">6. Systematic Review and Data Extraction for MASEM</a><a href="chapter-07.html">7. Correlation Effect Sizes and Sampling Distributions</a><a href="chapter-08.html">8. Dependence Among Correlations</a><a href="chapter-09.html">9. Common-Effect Multivariate Meta-Analysis</a><a href="chapter-10.html">10. Random-Effects Multivariate Meta-Analysis and Missing Matrices</a></section><section><h2>Two-Stage and One-Stage MASEM</h2><a href="part-3.html">Part introduction</a><a href="chapter-11.html">11. Two-Stage MASEM: Stage 1, Common-Effect Synthesis</a><a href="chapter-12.html">12. Two-Stage MASEM: Stage 1, Random-Effects Synthesis</a><a href="chapter-13.html">13. Two-Stage MASEM: Stage 2, Structural Model Fitting</a><a href="chapter-14.html">14. One-Stage Meta-Analytic Structural Equation Modeling</a><a href="chapter-15.html">15. Comparing MASEM Estimators and Model Specifications</a></section><section><h2>Advanced Models and Robustness</h2><a href="part-4.html">Part introduction</a><a href="chapter-16.html">16. Meta-Analytic Mediation and Indirect Effects</a><a href="chapter-17.html">17. Moderation and Subgroup MASEM</a><a href="chapter-18.html">18. Meta-Analytic Factor Analysis and Measurement Invariance</a><a href="chapter-19.html">19. Multilevel Evidence, Overlapping Samples and Complex Dependence</a><a href="chapter-20.html">20. Model Diagnostics, Bias and Sensitivity Analysis</a></section><section><h2>Research Workflows and Reproducible Capstones</h2><a href="part-5.html">Part introduction</a><a href="chapter-21.html" aria-current="page">21. Bayesian MASEM and Prior Sensitivity</a><a href="chapter-22.html">22. Educational Research Capstone: Motivation and Achievement</a><a href="chapter-23.html">23. Health and Behavioral Sciences Capstone: Psychosocial Pathways</a><a href="chapter-24.html">24. Reporting, Reproducibility and Independent Research Projects</a></section><section><h2>Appendices</h2><a href="appendix-a.html">A. Matrix Algebra and Probability Reference</a><a href="appendix-b.html">B. SEM Notation, Identification and Fit</a><a href="appendix-c.html">C. Correlation Extraction and Harmonization Templates</a><a href="appendix-d.html">D. R, lavaan, OpenMx and metaSEM Setup</a><a href="appendix-e.html">E. Sampling Covariance and Simulation Reference</a><a href="appendix-f.html">F. TSSEM and One-Stage Modeling Workflow Recipes</a><a href="appendix-g.html">Appendix G: Bayesian and Sensitivity-Analysis Reference</a><a href="appendix-h.html">H. Reproducibility, Glossary and Reporting Checklist</a></section><section><h2>Resources</h2><a href="laboratories.html">Laboratory and resource directory</a><a href="glossary.html">Glossary</a><a href="references.html">Consolidated references</a><a href="subject-index.html">Subject index</a><a href="about-author.html">About the author</a></section></nav></aside><main id="content"><h1 id="chapter-21.-bayesian-masem-and-prior-sensitivity">21. Bayesian MASEM and Prior Sensitivity</h1>
+<p>Suppose a researcher wishes to synthesize correlations among
+students’ self-efficacy
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math>),
+engagement
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>),
+and achievement
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Y</mi><annotation encoding="application/x-tex">Y</annotation></semantics></math>).
+Some studies are large, others small; the underlying relationships may
+vary from one setting to another. Previous chapters have developed
+methods for synthesizing moments and fitting structural models. We now
+ask how prior information, sampling uncertainty and between-study
+variation can be integrated into a coherent probability model.</p>
+<p>The Bayesian approach does not simply replace a confidence interval
+with a credible interval. It requires a probability distribution for the
+observed evidence, a distribution describing variation in underlying
+study parameters, and priors for unknown population quantities. In
+structural equation modeling, parameters must also obey joint covariance
+constraints. A useful Bayesian analysis makes those constraints explicit
+and tracks uncertainty from the evidence to the structural estimand.</p>
+<p>This chapter bridges Volume III’s introduction to Bayesian
+meta-analysis and Volume V’s treatment of structural models. It develops
+a transparent, low-dimensional Bayesian correlation-summary model,
+derives an exact conditional normal distribution, benchmarks its
+heterogeneity posterior using one-dimensional quadrature, and compares
+the benchmark with a four-chain Markov chain Monte Carlo (MCMC)
+implementation. All data are synthetic. This is not a native
+implementation of every Bayesian MASEM method, a causal model, or
+evidence of actual educational or health relationships.</p>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>After completing this chapter, readers should be able to:</p>
+<ol type="1">
+<li>Explain Bayesian updating in a multivariate hierarchical evidence
+model.</li>
+<li>Construct a positive definite correlation matrix using unconstrained
+Fisher-transformed vine coordinates.</li>
+<li>Derive a Gaussian sampling covariance approximation and recognize
+its limitations.</li>
+<li>Obtain the conditional posterior of a population location and
+marginal posterior of heterogeneity.</li>
+<li>Independently benchmark MCMC via numerical integration, including
+the Jacobian for a positive parameter.</li>
+<li>Evaluate regularizing, skeptical and broader priors using prior
+predictive analysis.</li>
+<li>Distinguish representative, mean-study, mean-matrix and new-study
+structural estimands.</li>
+<li>Assess computation and predictive adequacy and communicate the
+limitations of prior sensitivity.</li>
+</ol>
+<h2 id="bayesian-structural-synthesis">21.1 Bayesian structural
+synthesis</h2>
+<p>Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>y</mi><mi>i</mi></msub><annotation encoding="application/x-tex">y_i</annotation></semantics></math>
+denote a vector of reported moments from independent study
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>,
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mi>i</mi></msub><annotation encoding="application/x-tex">z_i</annotation></semantics></math>
+its underlying moment parameters. A generic hierarchical specification
+is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo>,</mo><mi>Ω</mi><mo>,</mo><msub><mi>z</mi><mrow><mn>1</mn><mo>:</mo><mi>k</mi></mrow></msub><mo>∣</mo><msub><mi>y</mi><mrow><mn>1</mn><mo>:</mo><mi>k</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>∝</mo><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo>,</mo><mi>Ω</mi><mo stretchy="true" form="postfix">)</mo></mrow><munderover><mo>∏</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>k</mi></munderover><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>z</mi><mi>i</mi></msub><mo>∣</mo><mi>θ</mi><mo>,</mo><mi>Ω</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>∣</mo><msub><mi>z</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+p(\theta,\Omega,z_{1:k}\mid y_{1:k})\propto
+p(\theta,\Omega)\prod_{i=1}^k p(z_i\mid\theta,\Omega)
+p(y_i\mid z_i).
+</annotation></semantics></math></p>
+<p>Here
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math>
+denotes a population location,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Ω</mi><annotation encoding="application/x-tex">\Omega</annotation></semantics></math>
+the between-study covariance, and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mrow><mn>1</mn><mo>:</mo><mi>k</mi></mrow></msub><annotation encoding="application/x-tex">z_{1:k}</annotation></semantics></math>
+the collection of latent study parameters. The likelihood indicates
+which observations are more plausible given parameter values; the prior
+describes uncertainty before observing the dataset; the posterior
+combines them conditional on the assumed model.</p>
+<p>The first level represents sampling uncertainty. A highly precise
+study can provide information about its own underlying parameters. The
+second level represents variation across studies. If two precise studies
+differ, the difference may reflect heterogeneity rather than sampling
+noise. The third level represents uncertainty about the population and
+heterogeneity parameters. These are distinct, particularly when
+separating a representative setting from a prediction for a new
+setting.</p>
+<table>
+<caption>Table 21.1. Distinct levels of a Bayesian structural
+synthesis.</caption>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Distribution</th>
+<th style="text-align: left;">Quantity</th>
+<th style="text-align: left;">Scientific role</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Sampling model</td>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>∣</mo><msub><mi>z</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">p(y_i\mid z_i)</annotation></semantics></math></td>
+<td style="text-align: left;">Variation in the observed estimate</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Population model</td>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>z</mi><mi>i</mi></msub><mo>∣</mo><mi>θ</mi><mo>,</mo><mi>Ω</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">p(z_i\mid\theta,\Omega)</annotation></semantics></math></td>
+<td style="text-align: left;">Variation across settings</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Prior</td>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo>,</mo><mi>Ω</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">p(\theta,\Omega)</annotation></semantics></math></td>
+<td style="text-align: left;">Pre-data uncertainty</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Posterior</td>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo>,</mo><mi>Ω</mi><mo>,</mo><msub><mi>z</mi><mrow><mn>1</mn><mo>:</mo><mi>k</mi></mrow></msub><mo>∣</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">p(\theta,\Omega,z_{1:k}\mid y)</annotation></semantics></math></td>
+<td style="text-align: left;">Updated uncertainty</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Prediction</td>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>z</mi><mrow><mi mathvariant="normal">n</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">w</mi></mrow></msub><mo>∣</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">p(z_{\mathrm{new}}\mid y)</annotation></semantics></math></td>
+<td style="text-align: left;">Underlying new-study parameters</td>
+</tr>
+</tbody>
+</table>
+<p>The frequentist random-effects framework already separates sampling
+and heterogeneity. Bayesian modeling makes uncertainty in heterogeneity
+an explicit part of the posterior, rather than conditioning later
+inference on one fitted heterogeneity value. This is especially relevant
+when few independent studies are available. It does not eliminate the
+need for identifying assumptions or a defensible target population.</p>
+<h3 id="different-approaches">Different approaches</h3>
+<p>One can model individual-level covariance data with a normal-theory
+likelihood, study-level moment vectors using a sampling covariance
+approximation, or impose a structural model directly on the
+study-specific matrices. Another possibility is to synthesize moments
+and fit the structural model to posterior draws. These methods do not
+necessarily define the same estimands.</p>
+<p>For example, consider a structural model
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>β</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">R(\beta)</annotation></semantics></math>
+with constrained paths
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math>.
+A Bayesian synthesis might place priors on those paths, their
+study-specific deviations and residual variances, and compute the
+implied matrix within the likelihood. Alternatively, one may model all
+correlations and derive implied paths after sampling. This latter
+approach, used here, is saturated for a three-variable mediation-style
+diagram. It does not test a zero-direct-path restriction merely by
+computing the direct path. To compare structural models, specify
+distinct restrictions and likelihoods and assess their evidence or
+predictive adequacy.</p>
+<h3 id="scalar-updating-as-a-reminder">Scalar updating as a
+reminder</h3>
+<p>If
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>∣</mo><mi>θ</mi><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo>,</mo><mi>v</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">y\mid\theta\sim N(\theta,v)</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>θ</mi><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>m</mi><mn>0</mn></msub><mo>,</mo><msubsup><mi>s</mi><mn>0</mn><mn>2</mn></msubsup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\theta\sim N(m_0,s_0^2)</annotation></semantics></math>,
+completing the square gives</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mo>*</mo></msub><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>v</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mo>+</mo><msubsup><mi>s</mi><mn>0</mn><mrow><mi>−</mi><mn>2</mn></mrow></msubsup><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>m</mi><mo>*</mo></msub><mo>=</mo><msub><mi>v</mi><mo>*</mo></msub><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>v</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>y</mi><mo>+</mo><msubsup><mi>s</mi><mn>0</mn><mrow><mi>−</mi><mn>2</mn></mrow></msubsup><msub><mi>m</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+v_*=(v^{-1}+s_0^{-2})^{-1},\qquad
+m_*=v_*(v^{-1}y+s_0^{-2}m_0).
+</annotation></semantics></math></p>
+<p>The posterior is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>m</mi><mo>*</mo></msub><mo>,</mo><msub><mi>v</mi><mo>*</mo></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">N(m_*,v_*)</annotation></semantics></math>.
+Its location combines data and prior weighted by precision. When the
+sampling variance is large, the prior has more influence. A regularizing
+prior can stabilize estimates; an incompatible tight prior can pull them
+toward the wrong region. The multivariate model below extends this
+calculation with matrix-valued precision and unknown heterogeneity.</p>
+<h2 id="positive-definite-correlation-matrices">21.2 Positive definite
+correlation matrices</h2>
+<p>Use the notation from Chapters 16 and 20:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>a</mi></mtd><mtd columnalign="center" style="text-align: center"><mi>d</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>a</mi></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>e</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>d</mi></mtd><mtd columnalign="center" style="text-align: center"><mi>e</mi></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mi>a</mi><mo>=</mo><msub><mi>r</mi><mrow><mi>X</mi><mi>M</mi></mrow></msub><mo>,</mo><mspace width="1.0em"></mspace><mi>d</mi><mo>=</mo><msub><mi>r</mi><mrow><mi>X</mi><mi>Y</mi></mrow></msub><mo>,</mo><mspace width="1.0em"></mspace><mi>e</mi><mo>=</mo><msub><mi>r</mi><mrow><mi>M</mi><mi>Y</mi></mrow></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+R=\begin{pmatrix}1&amp;a&amp;d\\a&amp;1&amp;e\\d&amp;e&amp;1\end{pmatrix},
+\qquad a=r_{XM},\quad d=r_{XY},\quad e=r_{MY}.
+</annotation></semantics></math></p>
+<p>Its determinant is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><msup><mi>a</mi><mn>2</mn></msup><mo>−</mo><msup><mi>d</mi><mn>2</mn></msup><mo>−</mo><msup><mi>e</mi><mn>2</mn></msup><mo>+</mo><mn>2</mn><mi>a</mi><mi>d</mi><mi>e</mi></mrow><annotation encoding="application/x-tex">1-a^2-d^2-e^2+2ade</annotation></semantics></math>.
+Even though each individual correlation is in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>1</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(-1,1)</annotation></semantics></math>,
+the joint matrix may not be positive definite. The example
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>.8</mn><mo>,</mo><mn>.8</mn><mo>,</mo><mi>−</mi><mn>.3</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(.8,.8,-.3)</annotation></semantics></math>
+violates the determinant condition. Independent uniform priors on all
+the raw correlations assign positive probability to impossible matrices;
+rejecting invalid draws changes the joint prior.</p>
+<p>An unconstrained parameterization solves this problem. Define the
+partial correlation</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><msub><mi>r</mi><mrow><mi>M</mi><mi>Y</mi><mo>∣</mo><mi>X</mi></mrow></msub><mo>=</mo><mfrac><mrow><mi>e</mi><mo>−</mo><mi>a</mi><mi>d</mi></mrow><msqrt><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msup><mi>a</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msup><mi>d</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow></msqrt></mfrac><mo>,</mo><mspace width="2.0em"></mspace><mi>e</mi><mo>=</mo><mi>a</mi><mi>d</mi><mo>+</mo><msqrt><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msup><mi>a</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msup><mi>d</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow></msqrt><mi>p</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+p=r_{MY\mid X}=\frac{e-ad}{\sqrt{(1-a^2)(1-d^2)}},
+\qquad
+e=ad+\sqrt{(1-a^2)(1-d^2)}p.
+</annotation></semantics></math></p>
+<p>Define three real coordinates</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>z</mi><mn>1</mn></msub><mo>=</mo><mo>atanh</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="1.0em"></mspace><msub><mi>z</mi><mn>2</mn></msub><mo>=</mo><mo>atanh</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>d</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="1.0em"></mspace><msub><mi>z</mi><mn>3</mn></msub><mo>=</mo><mo>atanh</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>p</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+z_1=\operatorname{atanh}(a),\quad z_2=\operatorname{atanh}(d),\quad
+z_3=\operatorname{atanh}(p).
+</annotation></semantics></math></p>
+<p>The inverse applies
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>tanh</mo><annotation encoding="application/x-tex">\tanh</annotation></semantics></math>
+to each coordinate. Substitution into the determinant yields</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right"><mo>det</mo><mi>R</mi></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msup><mi>a</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msup><mi>d</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>e</mi><mo>−</mo><mi>a</mi><mi>d</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msup><mi>a</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msup><mi>d</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msup><mi>p</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo>&gt;</mo><mn>0</mn><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+\det R&amp;=(1-a^2)(1-d^2)-(e-ad)^2\\
+&amp;=(1-a^2)(1-d^2)(1-p^2)&gt;0.
+\end{aligned}
+</annotation></semantics></math></p>
+<p>Every finite
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>
+generates a positive definite matrix by Sylvester’s criterion. The
+ordering matters: changing the variables changes the interpretation of
+the partial correlation and the induced prior. Independent normal priors
+on these coordinates are not an order-invariant uniform prior or an LKJ
+distribution. Independence of the coordinates does not imply
+independence of the raw correlations. Higher-dimensional
+parameterizations can use Cholesky or vine constructions (Lewandowski et
+al., 2009).</p>
+<p>Admissibility is not the same as good conditioning. A large
+coordinate can produce correlations close to one in magnitude and
+determinants close to zero. Near-collinearity can make structural
+regression coefficients unstable. Inspect condition numbers and the
+prior predictive implications rather than assuming admissibility is
+sufficient.</p>
+<h3 id="structural-paths">Structural paths</h3>
+<p>For standardized variables with residuals orthogonal to corresponding
+predictors, write</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>=</mo><mi>a</mi><mi>X</mi><mo>+</mo><msub><mi>ε</mi><mi>M</mi></msub><mo>,</mo><mspace width="2.0em"></mspace><mi>Y</mi><mo>=</mo><mi>c</mi><mi>′</mi><mi>X</mi><mo>+</mo><mi>b</mi><mi>M</mi><mo>+</mo><msub><mi>ε</mi><mi>Y</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+M=aX+\varepsilon_M,\qquad Y=c&#39;X+bM+\varepsilon_Y.
+</annotation></semantics></math></p>
+<p>The correlation equations are
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>=</mo><mi>c</mi><mi>′</mi><mo>+</mo><mi>a</mi><mi>b</mi></mrow><annotation encoding="application/x-tex">d=c&#39;+ab</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi><mo>=</mo><mi>a</mi><mi>c</mi><mi>′</mi><mo>+</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">e=ac&#39;+b</annotation></semantics></math>.
+Solving gives</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><mfrac><mrow><mi>e</mi><mo>−</mo><mi>a</mi><mi>d</mi></mrow><mrow><mn>1</mn><mo>−</mo><msup><mi>a</mi><mn>2</mn></msup></mrow></mfrac><mo>,</mo><mspace width="1.0em"></mspace><mi>c</mi><mi>′</mi><mo>=</mo><mi>d</mi><mo>−</mo><mi>a</mi><mi>b</mi><mo>,</mo><mspace width="1.0em"></mspace><mi>I</mi><mo>=</mo><mi>a</mi><mi>b</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+b=\frac{e-ad}{1-a^2},\quad c&#39;=d-ab,\quad I=ab.
+</annotation></semantics></math></p>
+<p>In terms of the transformed coordinates,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right"><mi>a</mi></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><mo>tanh</mo><msub><mi>z</mi><mn>1</mn></msub><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"><mi>b</mi></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><mo>cosh</mo><msub><mi>z</mi><mn>1</mn></msub><mo>sech</mo><msub><mi>z</mi><mn>2</mn></msub><mo>tanh</mo><msub><mi>z</mi><mn>3</mn></msub><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"><mi>I</mi></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><mo>sinh</mo><msub><mi>z</mi><mn>1</mn></msub><mo>sech</mo><msub><mi>z</mi><mn>2</mn></msub><mo>tanh</mo><msub><mi>z</mi><mn>3</mn></msub><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"><mi>c</mi><mi>′</mi></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><mo>tanh</mo><msub><mi>z</mi><mn>2</mn></msub><mo>−</mo><mi>I</mi><mo>,</mo></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+a&amp;=\tanh z_1,\\
+b&amp;=\cosh z_1\operatorname{sech} z_2\tanh z_3,\\
+I&amp;=\sinh z_1\operatorname{sech} z_2\tanh z_3,\\
+c&#39;&amp;=\tanh z_2-I,
+\end{aligned}
+</annotation></semantics></math></p>
+<p>where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>sech</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>1</mn><mi>/</mi><mo>cosh</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\operatorname{sech}(x)=1/\cosh(x)</annotation></semantics></math>.
+The total association is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>.
+A standardized multiple regression coefficient can exceed one in
+magnitude even in an admissible correlation matrix; a large coefficient
+may reflect suppression or collinearity. The indirect association is a
+product of regression coefficients, not automatically a causal mediation
+effect.</p>
+<p><strong>Worked example 21.1: An admissible structural
+model.</strong></p>
+<p>Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>.42</mn><mo>,</mo><mn>.25</mn><mo>,</mo><mn>.25</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">z=(.42,.25,.25)^\top</annotation></semantics></math>.
+The marginal correlations are
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mn>.39693</mn></mrow><annotation encoding="application/x-tex">a=.39693</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>=</mo><mn>.24492</mn></mrow><annotation encoding="application/x-tex">d=.24492</annotation></semantics></math>,
+and the partial correlation is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>.24492</mn></mrow><annotation encoding="application/x-tex">p=.24492</annotation></semantics></math>.
+Hence</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi><mo>=</mo><mn>.39693</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>.24492</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><msqrt><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msup><mn>.39693</mn><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msup><mn>.24492</mn><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow></msqrt><mrow><mo stretchy="true" form="prefix">(</mo><mn>.24492</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>.31517</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
+e=.39693(.24492)+\sqrt{(1-.39693^2)(1-.24492^2)}(.24492)
+=.31517.
+</annotation></semantics></math></p>
+<p>The determinant is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>.74441</mn><annotation encoding="application/x-tex">.74441</annotation></semantics></math>.
+The structural coefficients are
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><mn>.25871</mn></mrow><annotation encoding="application/x-tex">b=.25871</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>I</mi><mo>=</mo><mn>.10269</mn></mrow><annotation encoding="application/x-tex">I=.10269</annotation></semantics></math>,
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mi>′</mi><mo>=</mo><mn>.14223</mn></mrow><annotation encoding="application/x-tex">c&#39;=.14223</annotation></semantics></math>.
+The decomposition
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>.14223</mn><mo>+</mo><mn>.10269</mn><mo>=</mo><mn>.24492</mn></mrow><annotation encoding="application/x-tex">.14223+.10269=.24492</annotation></semantics></math>
+recovers the total association to rounding precision. None of these
+calculations identifies temporal ordering, confounding or causal
+intervention effects.</p>
+<h2 id="the-sampling-model-and-covariance-approximation">21.3 The
+sampling model and covariance approximation</h2>
+<p>In a complete multivariate-normal sample, Chapter 8 derived the
+large-sample covariance of sample covariance entries:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mspace width="0.167em"></mspace><mo>Cov</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>S</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>,</mo><msub><mi>S</mi><mrow><mi>k</mi><mi>l</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>≈</mo><msub><mi>Σ</mi><mrow><mi>i</mi><mi>k</mi></mrow></msub><msub><mi>Σ</mi><mrow><mi>j</mi><mi>l</mi></mrow></msub><mo>+</mo><msub><mi>Σ</mi><mrow><mi>i</mi><mi>l</mi></mrow></msub><msub><mi>Σ</mi><mrow><mi>j</mi><mi>k</mi></mrow></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+n\,\operatorname{Cov}(S_{ij},S_{kl})\approx
+\Sigma_{ik}\Sigma_{jl}+\Sigma_{il}\Sigma_{jk}.
+</annotation></semantics></math></p>
+<p>At a standardized reference covariance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi><annotation encoding="application/x-tex">R</annotation></semantics></math>,
+the differential of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><msub><mi>S</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mi>/</mi><msqrt><mrow><msub><mi>S</mi><mrow><mi>i</mi><mi>i</mi></mrow></msub><msub><mi>S</mi><mrow><mi>j</mi><mi>j</mi></mrow></msub></mrow></msqrt></mrow><annotation encoding="application/x-tex">r_{ij}=S_{ij}/\sqrt{S_{ii}S_{jj}}</annotation></semantics></math>
+is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><msub><mi>r</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mi>d</mi><msub><mi>S</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>−</mo><mfrac><msub><mi>r</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mn>2</mn></mfrac><mrow><mo stretchy="true" form="prefix">(</mo><mi>d</mi><msub><mi>S</mi><mrow><mi>i</mi><mi>i</mi></mrow></msub><mo>+</mo><mi>d</mi><msub><mi>S</mi><mrow><mi>j</mi><mi>j</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+dr_{ij}=dS_{ij}-\frac{r_{ij}}2(dS_{ii}+dS_{jj}).
+</annotation></semantics></math></p>
+<p>Define the symmetric matrix
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>G</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">G_{ij}</annotation></semantics></math>
+having off-diagonal entries
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">1/2</annotation></semantics></math>
+at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>i</mi><mo>,</mo><mi>j</mi><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(i,j)</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>j</mi><mo>,</mo><mi>i</mi><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(j,i)</annotation></semantics></math>
+and diagonal entries
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><msub><mi>r</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">-r_{ij}/2</annotation></semantics></math>
+at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>,</mo><mi>i</mi></mrow><annotation encoding="application/x-tex">i,i</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>j</mi><mo>,</mo><mi>j</mi></mrow><annotation encoding="application/x-tex">j,j</annotation></semantics></math>.
+All remaining entries are zero. Then
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><msub><mi>r</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mo>tr</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>G</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mi>d</mi><mi>S</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">dr_{ij}=\operatorname{tr}(G_{ij}dS)</annotation></semantics></math>.
+The Gaussian fourth-moment identity gives the asymptotic covariance
+constant of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mo>,</mo><mi>d</mi><mo>,</mo><mi>e</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">u=(a,d,e)^\top</annotation></semantics></math>:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>A</mi><mi>u</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>i</mi><mi>j</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>k</mi><mi>l</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow></msub><mo>=</mo><mn>2</mn><mo>tr</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>G</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mi>R</mi><msub><mi>G</mi><mrow><mi>k</mi><mi>l</mi></mrow></msub><mi>R</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+(A_u)_{(ij),(kl)}=2\operatorname{tr}(G_{ij}R G_{kl}R).
+</annotation></semantics></math></p>
+<p>The sampling covariance of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math>
+is approximately
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>A</mi><mi>u</mi></msub><mi>/</mi><mi>n</mi></mrow><annotation encoding="application/x-tex">A_u/n</annotation></semantics></math>.
+It retains the dependence among correlations from the same sample.
+Replacing it with a diagonal matrix changes the likelihood.</p>
+<p>For the Fisher-vine transformation write
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><msqrt><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msup><mi>a</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msup><mi>d</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow></msqrt></mrow><annotation encoding="application/x-tex">s=\sqrt{(1-a^2)(1-d^2)}</annotation></semantics></math>.
+Differentiation of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>e</mi><mo>−</mo><mi>a</mi><mi>d</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mi>s</mi></mrow><annotation encoding="application/x-tex">p=(e-ad)/s</annotation></semantics></math>
+gives</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>a</mi></msub><mo>=</mo><mi>−</mi><mfrac><mi>d</mi><mi>s</mi></mfrac><mo>+</mo><mfrac><mrow><mi>p</mi><mi>a</mi></mrow><mrow><mn>1</mn><mo>−</mo><msup><mi>a</mi><mn>2</mn></msup></mrow></mfrac><mo>,</mo><mspace width="1.0em"></mspace><msub><mi>p</mi><mi>d</mi></msub><mo>=</mo><mi>−</mi><mfrac><mi>a</mi><mi>s</mi></mfrac><mo>+</mo><mfrac><mrow><mi>p</mi><mi>d</mi></mrow><mrow><mn>1</mn><mo>−</mo><msup><mi>d</mi><mn>2</mn></msup></mrow></mfrac><mo>,</mo><mspace width="1.0em"></mspace><msub><mi>p</mi><mi>e</mi></msub><mo>=</mo><mfrac><mn>1</mn><mi>s</mi></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+p_a=-\frac d s+\frac{pa}{1-a^2},\quad
+p_d=-\frac a s+\frac{pd}{1-d^2},\quad p_e=\frac1s.
+</annotation></semantics></math></p>
+<p>Since the derivative of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>atanh</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\operatorname{atanh}(x)</annotation></semantics></math>
+is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msup><mi>x</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup><annotation encoding="application/x-tex">(1-x^2)^{-1}</annotation></semantics></math>,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>J</mi><mi>z</mi></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msup><mi>a</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msup><mi>d</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>p</mi><mi>a</mi></msub><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msup><mi>p</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>p</mi><mi>d</mi></msub><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msup><mi>p</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>p</mi><mi>e</mi></msub><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msup><mi>p</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+J_z=\begin{pmatrix}
+(1-a^2)^{-1}&amp;0&amp;0\\
+0&amp;(1-d^2)^{-1}&amp;0\\
+p_a/(1-p^2)&amp;p_d/(1-p^2)&amp;p_e/(1-p^2)
+\end{pmatrix}.
+</annotation></semantics></math></p>
+<p>The delta-method covariance constant is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>A</mi><mi>z</mi></msub><mo>=</mo><msub><mi>J</mi><mi>z</mi></msub><msub><mi>A</mi><mi>u</mi></msub><msubsup><mi>J</mi><mi>z</mi><mi>⊤</mi></msubsup></mrow><annotation encoding="application/x-tex">A_z=J_z A_u J_z^\top</annotation></semantics></math>.
+Approximate
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mi>i</mi></msub><mo>=</mo><msub><mi>A</mi><mi>z</mi></msub><mi>/</mi><msub><mi>n</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">V_i=A_z/n_i</annotation></semantics></math>.
+In real research this constant would usually depend on study-specific
+moments, and care is required regarding sample overlap, estimated
+standard errors, finite-sample corrections, and departures from joint
+normality. If part of a matrix is missing, the partial correlation may
+not be calculable. One then needs an appropriate observed-data
+likelihood rather than zero substitution.</p>
+<h3 id="the-synthetic-reference">The synthetic reference</h3>
+<p>To isolate the Bayesian machinery, we use fixed, known
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>A</mi><mi>z</mi></msub><annotation encoding="application/x-tex">A_z</annotation></semantics></math>
+evaluated at the reference coordinates
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>.42</mn><mo>,</mo><mn>.25</mn><mo>,</mo><mn>.25</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>⊤</mi></msup><annotation encoding="application/x-tex">(.42,.25,.25)^\top</annotation></semantics></math>:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>A</mi><mi>z</mi></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>.26948</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>.04861</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>.26948</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>.02999</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>.04861</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>.02999</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+A_z=\begin{pmatrix}
+1&amp;.26948&amp;-.04861\\
+.26948&amp;1&amp;-.02999\\
+-.04861&amp;-.02999&amp;1
+\end{pmatrix}.
+</annotation></semantics></math></p>
+<p>The analytic delta covariance agrees with an independent
+finite-difference calculation using all six distinct sample covariance
+entries within
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mi>−</mi><mn>8</mn></mrow></msup><annotation encoding="application/x-tex">10^{-8}</annotation></semantics></math>.
+The reported summaries are generated directly from a stipulated Gaussian
+sampling model rather than computed from simulated individual
+participants. Thus this experiment checks the specified summary model
+and inference, not how accurately the normal approximation describes
+finite-sample correlations.</p>
+<p>There are 36 independent synthetic studies with sample sizes 61–249.
+The first eight IDs, S01–S08, are designated in advance as a smaller
+evidence set, not selected on outcomes. The subset and the entire
+dataset are not independent replicates, and their differences reflect
+both evidence quantity and the realized studies.</p>
+<p><strong>Worked example 21.2: Joint sampling uncertainty.</strong></p>
+<p>With
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">n=100</annotation></semantics></math>,
+each coordinate has sampling variance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>.01</mn><annotation encoding="application/x-tex">.01</annotation></semantics></math>.
+The covariance between the first two is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>.0026948</mn><annotation encoding="application/x-tex">.0026948</annotation></semantics></math>.
+Hence</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right"><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mn>1</mn></msub><mo>−</mo><msub><mi>y</mi><mn>2</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><mn>.02</mn><mo>−</mo><mn>2</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>.0026948</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>.0146104</mn><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mn>1</mn></msub><mo>+</mo><msub><mi>y</mi><mn>2</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><mn>.02</mn><mo>+</mo><mn>2</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>.0026948</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>.0253896</mn><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+\operatorname{Var}(y_1-y_2)&amp;=.02-2(.0026948)=.0146104,\\
+\operatorname{Var}(y_1+y_2)&amp;=.02+2(.0026948)=.0253896.
+\end{aligned}
+</annotation></semantics></math></p>
+<p>An independence approximation would give
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>.02</mn><annotation encoding="application/x-tex">.02</annotation></semantics></math>
+for both, overstating the difference variance by about 37% and
+understating the sum variance. Ignoring dependence is not necessarily
+conservative.</p>
+<h2 id="the-bayesian-hierarchy">21.4 The Bayesian hierarchy</h2>
+<p>Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mi>i</mi></msub><annotation encoding="application/x-tex">z_i</annotation></semantics></math>
+denote true study-specific coordinates. The population and sampling
+models are</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>z</mi><mi>i</mi></msub><mo>∣</mo><mi>θ</mi><mo>,</mo><mi>τ</mi><mo>∼</mo><msub><mi>N</mi><mn>3</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo>,</mo><msup><mi>τ</mi><mn>2</mn></msup><msub><mi>I</mi><mn>3</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>y</mi><mi>i</mi></msub><mo>∣</mo><msub><mi>z</mi><mi>i</mi></msub><mo>∼</mo><msub><mi>N</mi><mn>3</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>z</mi><mi>i</mi></msub><mo>,</mo><msub><mi>V</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+z_i\mid\theta,\tau\sim N_3(\theta,\tau^2I_3),\qquad
+y_i\mid z_i\sim N_3(z_i,V_i).
+</annotation></semantics></math></p>
+<p>Studies are independent conditional on the parameters. The common
+between-study SD
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>
+is on the transformed coordinate scale, not the raw-correlation scale.
+An isotropic covariance is deliberately restrictive: it does not allow
+distinct heterogeneity scales or correlated random effects conditional
+on
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>θ</mi><mo>,</mo><mi>τ</mi></mrow><annotation encoding="application/x-tex">\theta,\tau</annotation></semantics></math>.
+This provides a tractable benchmark, not a general recommendation. The
+generating values are
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>θ</mi><mn>0</mn></msub><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>.42</mn><mo>,</mo><mn>.25</mn><mo>,</mo><mn>.25</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">\theta_0=(.42,.25,.25)^\top</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>τ</mi><mn>0</mn></msub><mo>=</mo><mn>.18</mn></mrow><annotation encoding="application/x-tex">\tau_0=.18</annotation></semantics></math>;
+the fitted models do not use point priors at those values.</p>
+<p>We place independent priors</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>θ</mi><mo>∼</mo><msub><mi>N</mi><mn>3</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><msubsup><mi>s</mi><mi>θ</mi><mn>2</mn></msubsup><msub><mi>I</mi><mn>3</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mi>τ</mi><mo>∼</mo><mo>HalfNormal</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>s</mi><mi>τ</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\theta\sim N_3(0,s_\theta^2I_3),\qquad
+\tau\sim\operatorname{HalfNormal}(s_\tau).
+</annotation></semantics></math></p>
+<p>The half-normal density for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">t\geq0</annotation></semantics></math>
+is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mrow><mn>2</mn><mi>/</mi><mi>π</mi></mrow></msqrt><msubsup><mi>s</mi><mi>τ</mi><mrow><mi>−</mi><mn>1</mn></mrow></msubsup><mo>exp</mo><mrow><mo stretchy="true" form="prefix">[</mo><mi>−</mi><msup><mi>t</mi><mn>2</mn></msup><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><msubsup><mi>s</mi><mi>τ</mi><mn>2</mn></msubsup><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">\sqrt{2/\pi}s_\tau^{-1}\exp[-t^2/(2s_\tau^2)]</annotation></semantics></math>.
+It is continuous, so the model does not assign a positive point
+probability to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\tau=0</annotation></semantics></math>.
+A question about the posterior probability of an exactly common-effect
+model requires an explicit mixture prior including a point mass.</p>
+<h3 id="interpreting-prior-scales">Interpreting prior scales</h3>
+<p>For
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mi>θ</mi></msub><mo>=</mo><mn>.65</mn></mrow><annotation encoding="application/x-tex">s_\theta=.65</annotation></semantics></math>,
+the central prior 95% interval for a single representative coordinate is
+about
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><mi>−</mi><mn>1.274</mn><mo>,</mo><mn>1.274</mn><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[-1.274,1.274]</annotation></semantics></math>.
+Back-transforming to the marginal or partial correlation gives about
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><mi>−</mi><mn>.855</mn><mo>,</mo><mn>.855</mn><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[-.855,.855]</annotation></semantics></math>.
+A skeptical prior with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mi>θ</mi></msub><mo>=</mo><mn>.15</mn></mrow><annotation encoding="application/x-tex">s_\theta=.15</annotation></semantics></math>
+gives approximately
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><mi>−</mi><mn>.286</mn><mo>,</mo><mn>.286</mn><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[-.286,.286]</annotation></semantics></math>.
+These intervals describe location parameters, not the distribution of
+correlations in a random individual study, which also depends on
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>.</p>
+<p>The 95th percentile of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>HalfNormal</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>.25</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\operatorname{HalfNormal}(.25)</annotation></semantics></math>
+is about
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>.490</mn><annotation encoding="application/x-tex">.490</annotation></semantics></math>.
+A value of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>
+has different raw-correlation implications near zero and near one
+because the derivative of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>tanh</mo><mi>z</mi></mrow><annotation encoding="application/x-tex">\tanh z</annotation></semantics></math>
+is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><msup><mo>tanh</mo><mn>2</mn></msup><mi>z</mi></mrow><annotation encoding="application/x-tex">1-\tanh^2z</annotation></semantics></math>.
+Prior elicitation should translate transformed scales to quantities that
+are meaningful to the investigator.</p>
+<table>
+<caption>Table 21.2. Five prespecified prior scenarios.</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Prior label</th>
+<th
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mi>θ</mi></msub><annotation encoding="application/x-tex">s_\theta</annotation></semantics></math></th>
+<th
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mi>τ</mi></msub><annotation encoding="application/x-tex">s_\tau</annotation></semantics></math></th>
+<th style="text-align: left;">Interpretation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Regular</td>
+<td style="text-align: right;">.65</td>
+<td style="text-align: right;">.25</td>
+<td style="text-align: left;">Primary, moderately broad</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Skeptical</td>
+<td style="text-align: right;">.15</td>
+<td style="text-align: right;">.25</td>
+<td style="text-align: left;">Stronger pull toward zero</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Diffuse</td>
+<td style="text-align: right;">1.20</td>
+<td style="text-align: right;">.25</td>
+<td style="text-align: left;">Broad location prior</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Small heterogeneity</td>
+<td style="text-align: right;">.65</td>
+<td style="text-align: right;">.08</td>
+<td style="text-align: left;">Greater concentration near zero</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Wide heterogeneity</td>
+<td style="text-align: right;">.65</td>
+<td style="text-align: right;">.60</td>
+<td style="text-align: left;">Broader heterogeneity prior</td>
+</tr>
+</tbody>
+</table>
+<p>The labels are descriptive, not universal recommendations. A diffuse
+prior on one scale can concentrate raw correlations near boundaries
+after nonlinear transformation. A skeptical prior may be overly
+restrictive when substantive evidence supports a strong association.
+Avoid using the same data to construct a prior and likelihood without
+explicitly modeling that reuse.</p>
+<h2 id="prior-predictive-analysis">21.5 Prior predictive analysis</h2>
+<p>Prior predictive analysis asks what the model generates before
+learning from the observed dataset. Draw
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>θ</mi><mo>,</mo><mi>τ</mi></mrow><annotation encoding="application/x-tex">\theta,\tau</annotation></semantics></math>
+from their priors, and then
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>
+from the population distribution. Transform each draw to a valid matrix
+and compute the structural paths. This is the prior predictive
+distribution of an underlying new study. An observed future summary
+additionally includes sampling variation.</p>
+<p>Three descriptive diagnostics are the fraction with any marginal
+correlation exceeding
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>.95</mn><annotation encoding="application/x-tex">.95</annotation></semantics></math>
+in magnitude, the fraction with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">|</mo><mi>b</mi><mo stretchy="false" form="postfix">|</mo><mo>&gt;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\lvert b\rvert&gt;1</annotation></semantics></math>,
+and the fraction with determinant below
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>.01</mn><annotation encoding="application/x-tex">.01</annotation></semantics></math>.
+These are teaching thresholds, not hard validity tests. A small
+determinant may reflect substantively overlapping measures; extreme
+coefficients may nonetheless be inconsistent with prior knowledge.</p>
+<p>Each scenario uses 30,000 independent prior predictive draws.</p>
+<table>
+<caption>Table 21.3. Prior predictive proportions for a latent
+study.</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Prior</th>
+<th style="text-align: right;">Any
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">|</mo><mi>r</mi><mo stretchy="false" form="postfix">|</mo><mo>&gt;</mo><mn>.95</mn></mrow><annotation encoding="application/x-tex">\lvert r\rvert&gt;.95</annotation></semantics></math></th>
+<th
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">|</mo><mi>b</mi><mo stretchy="false" form="postfix">|</mo><mo>&gt;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\lvert b\rvert&gt;1</annotation></semantics></math></th>
+<th
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>det</mo><mi>R</mi><mo>&lt;</mo><mn>.01</mn></mrow><annotation encoding="application/x-tex">\det R&lt;.01</annotation></semantics></math></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Regular</td>
+<td style="text-align: right;">.0220</td>
+<td style="text-align: right;">.0685</td>
+<td style="text-align: right;">.0051</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Skeptical</td>
+<td style="text-align: right;">.0007</td>
+<td style="text-align: right;">.0025</td>
+<td style="text-align: right;">.0001</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Diffuse</td>
+<td style="text-align: right;">.2779</td>
+<td style="text-align: right;">.2491</td>
+<td style="text-align: right;">.2073</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Small heterogeneity</td>
+<td style="text-align: right;">.0121</td>
+<td style="text-align: right;">.0535</td>
+<td style="text-align: right;">.0013</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Wide heterogeneity</td>
+<td style="text-align: right;">.0915</td>
+<td style="text-align: right;">.1196</td>
+<td style="text-align: right;">.0563</td>
+</tr>
+</tbody>
+</table>
+<p>The diffuse prior yields nearly singular matrices in about one fifth
+of prior predictive draws, despite the mathematical admissibility of
+every finite draw. The prior concentrates substantial probability on
+extreme designs. The regular prior generates fewer extremes, but is not
+automatically suitable for every research question.</p>
+<p><strong>Worked example 21.3: Monte Carlo precision of a predictive
+proportion.</strong></p>
+<p>Under the diffuse prior, the near-singular proportion is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>.207267</mn><annotation encoding="application/x-tex">.207267</annotation></semantics></math>.
+The Monte Carlo SE, treating the draws as independent, is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mrow><mn>.207267</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mn>.207267</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>30000</mn></mrow></msqrt><mo>=</mo><mn>.00234</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\sqrt{.207267(1-.207267)/30000}=.00234.
+</annotation></semantics></math></p>
+<p>A Monte Carlo error margin of about
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>.0046</mn><annotation encoding="application/x-tex">.0046</annotation></semantics></math>
+describes precision of the simulated probability; it does not quantify
+uncertainty about whether the prior is substantively appropriate. A
+colleague might disagree with the determinant threshold while accepting
+the numerical result.</p>
+<p>Prior predictive assessment becomes more important with
+high-dimensional models. Independently broad priors on multiple loadings
+or paths may imply extreme outcome variances, nearly singular matrices
+or compensating residual covariances. Joint implications can be much
+less plausible than individual parameter distributions suggest. Prior
+predictive checks help discover those issues before the observed
+evidence is interpreted.</p>
+<h2 id="integrate-out-the-latent-studies">21.6 Integrate out the latent
+studies</h2>
+<p>Because
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>z</mi><mi>i</mi></msub><mo>=</mo><mi>θ</mi><mo>+</mo><msub><mi>δ</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">z_i=\theta+\delta_i</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>i</mi></msub><mo>=</mo><msub><mi>z</mi><mi>i</mi></msub><mo>+</mo><msub><mi>ϵ</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">y_i=z_i+\epsilon_i</annotation></semantics></math>,
+with independent normal deviations, the marginal sampling model is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>i</mi></msub><mo>∣</mo><mi>θ</mi><mo>,</mo><mi>τ</mi><mo>∼</mo><msub><mi>N</mi><mn>3</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo>,</mo><msub><mi>M</mi><mi>i</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>τ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>M</mi><mi>i</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>τ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mi>V</mi><mi>i</mi></msub><mo>+</mo><msup><mi>τ</mi><mn>2</mn></msup><msub><mi>I</mi><mn>3</mn></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+y_i\mid\theta,\tau\sim N_3(\theta,M_i(\tau)),
+\qquad M_i(\tau)=V_i+\tau^2I_3.
+</annotation></semantics></math></p>
+<p>This is the multivariate counterpart of the random-effects model in
+Volume III. Integrating out study-specific parameters reduces the
+numerical dimension but preserves the assumed hierarchy. They can be
+recovered later.</p>
+<p>For fixed
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>,
+let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>W</mi><mi>i</mi></msub><mo>=</mo><msubsup><mi>M</mi><mi>i</mi><mrow><mi>−</mi><mn>1</mn></mrow></msubsup></mrow><annotation encoding="application/x-tex">W_i=M_i^{-1}</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mn>0</mn></msub><mo>=</mo><msubsup><mi>s</mi><mi>θ</mi><mn>2</mn></msubsup><msub><mi>I</mi><mn>3</mn></msub></mrow><annotation encoding="application/x-tex">P_0=s_\theta^2I_3</annotation></semantics></math>,
+and allow a general prior center
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>m</mi><mn>0</mn></msub><annotation encoding="application/x-tex">m_0</annotation></semantics></math>.
+Ignoring constants independent of parameters, the joint log density of
+the data and location is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mfrac><mn>1</mn><mn>2</mn></mfrac><mrow><mo stretchy="true" form="prefix">[</mo><munder><mo>∑</mo><mi>i</mi></munder><mo>log</mo><mrow><mo stretchy="true" form="prefix">|</mo><msub><mi>M</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">|</mo></mrow><mo>+</mo><mo>log</mo><mrow><mo stretchy="true" form="prefix">|</mo><msub><mi>P</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">|</mo></mrow><mo>+</mo><munder><mo>∑</mo><mi>i</mi></munder><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>⊤</mi></msup><msub><mi>W</mi><mi>i</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo>−</mo><msub><mi>m</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>⊤</mi></msup><msubsup><mi>P</mi><mn>0</mn><mrow><mi>−</mi><mn>1</mn></mrow></msubsup><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo>−</mo><msub><mi>m</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+-\frac12\left[
+\sum_i\log|M_i|+\log|P_0|
++\sum_i(y_i-\theta)^\top W_i(y_i-\theta)
++(\theta-m_0)^\top P_0^{-1}(\theta-m_0)\right].
+</annotation></semantics></math></p>
+<p>Collect terms in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math>:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo>=</mo><msubsup><mi>P</mi><mn>0</mn><mrow><mi>−</mi><mn>1</mn></mrow></msubsup><mo>+</mo><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>W</mi><mi>i</mi></msub><mo>,</mo><mspace width="2.0em"></mspace><mi>h</mi><mo>=</mo><msubsup><mi>P</mi><mn>0</mn><mrow><mi>−</mi><mn>1</mn></mrow></msubsup><msub><mi>m</mi><mn>0</mn></msub><mo>+</mo><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>W</mi><mi>i</mi></msub><msub><mi>y</mi><mi>i</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+H=P_0^{-1}+\sum_iW_i,\qquad
+h=P_0^{-1}m_0+\sum_iW_i y_i.
+</annotation></semantics></math></p>
+<p>Put
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>=</mo><msup><mi>H</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup></mrow><annotation encoding="application/x-tex">C=H^{-1}</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>=</mo><mi>C</mi><mi>h</mi></mrow><annotation encoding="application/x-tex">m=Ch</annotation></semantics></math>.
+Completing the square yields</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right"></mtd><mtd columnalign="left" style="text-align: left"><munder><mo>∑</mo><mi>i</mi></munder><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>⊤</mi></msup><msub><mi>W</mi><mi>i</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo>−</mo><msub><mi>m</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>⊤</mi></msup><msubsup><mi>P</mi><mn>0</mn><mrow><mi>−</mi><mn>1</mn></mrow></msubsup><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo>−</mo><msub><mi>m</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo>−</mo><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>⊤</mi></msup><mi>H</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo>−</mo><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mi>q</mi><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"><mi>q</mi></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>⊤</mi></msup><msub><mi>W</mi><mi>i</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>m</mi><mo>−</mo><msub><mi>m</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>⊤</mi></msup><msubsup><mi>P</mi><mn>0</mn><mrow><mi>−</mi><mn>1</mn></mrow></msubsup><mrow><mo stretchy="true" form="prefix">(</mo><mi>m</mi><mo>−</mo><msub><mi>m</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+&amp;\sum_i(y_i-\theta)^\top W_i(y_i-\theta)
++(\theta-m_0)^\top P_0^{-1}(\theta-m_0)\\
+&amp;=(\theta-m)^\top H(\theta-m)+q,\\
+q&amp;=\sum_i(y_i-m)^\top W_i(y_i-m)
++(m-m_0)^\top P_0^{-1}(m-m_0).
+\end{aligned}
+</annotation></semantics></math></p>
+<p>This residual expression for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>
+avoids cancellation of large quadratic quantities. The conditional
+posterior is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>θ</mi><mo>∣</mo><mi>τ</mi><mo>,</mo><mi>y</mi><mo>∼</mo><msub><mi>N</mi><mn>3</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>m</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>τ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mi>C</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>τ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\theta\mid\tau,y\sim N_3(m(\tau),C(\tau)).
+</annotation></semantics></math></p>
+<p>The matrix-valued weights integrate evidence jointly. When prior
+precision tends to zero, conditional posterior location approaches
+multivariate GLS for fixed
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>,
+provided data supply full-rank information.</p>
+<h3 id="marginal-posterior">Marginal posterior</h3>
+<p>Integrate the Gaussian kernel in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math>;
+it contributes
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mi>π</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mn>3</mn><mi>/</mi><mn>2</mn></mrow></msup><msup><mrow><mo stretchy="true" form="prefix">|</mo><mi>C</mi><mo stretchy="true" form="postfix">|</mo></mrow><mrow><mn>1</mn><mi>/</mi><mn>2</mn></mrow></msup></mrow><annotation encoding="application/x-tex">(2\pi)^{3/2}|C|^{1/2}</annotation></semantics></math>.
+Thus up to an additive constant,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>ℓ</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>τ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>−</mi><mfrac><mn>1</mn><mn>2</mn></mfrac><mrow><mo stretchy="true" form="prefix">[</mo><munder><mo>∑</mo><mi>i</mi></munder><mo>log</mo><mrow><mo stretchy="true" form="prefix">|</mo><msub><mi>M</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">|</mo></mrow><mo>+</mo><mo>log</mo><mrow><mo stretchy="true" form="prefix">|</mo><msub><mi>P</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">|</mo></mrow><mo>−</mo><mo>log</mo><mrow><mo stretchy="true" form="prefix">|</mo><mi>C</mi><mo stretchy="true" form="postfix">|</mo></mrow><mo>+</mo><mi>q</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>+</mo><mo>log</mo><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>τ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\ell(\tau)=-\frac12\left[\sum_i\log|M_i|+\log|P_0|
+-\log|C|+q\right]+\log p(\tau).
+</annotation></semantics></math></p>
+<p>The sign of the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>log</mo><mrow><mo stretchy="true" form="prefix">|</mo><mi>C</mi><mo stretchy="true" form="postfix">|</mo></mrow></mrow><annotation encoding="application/x-tex">\log|C|</annotation></semantics></math>
+term is important. Merely evaluating the likelihood and prior at the
+conditional mode would miss the determinant adjustment. Maximizing over
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math>
+and integrating over
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math>
+answer distinct questions.</p>
+<p>An independent check stacks the observed vectors. If
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo>=</mo><mo>blockdiag</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>M</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>M</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">D=\operatorname{blockdiag}(M_1,\ldots,M_k)</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><msub><mn>𝟏</mn><mi>k</mi></msub><mo>⊗</mo><msub><mi>I</mi><mn>3</mn></msub></mrow><annotation encoding="application/x-tex">L=\mathbf{1}_k\otimes I_3</annotation></semantics></math>,
+then at fixed
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">k</mi></mrow></msub><mo>∣</mo><mi>τ</mi><mo>∼</mo><msub><mi>N</mi><mrow><mn>3</mn><mi>k</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>L</mi><msub><mi>m</mi><mn>0</mn></msub><mo>,</mo><mi>D</mi><mo>+</mo><mi>L</mi><msub><mi>P</mi><mn>0</mn></msub><msup><mi>L</mi><mi>⊤</mi></msup><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+y_{\mathrm{stack}}\mid\tau\sim N_{3k}(Lm_0,D+LP_0L^\top).
+</annotation></semantics></math></p>
+<p>A direct multivariate normal density calculation gives the same
+marginal likelihood curve. This is less efficient for large datasets but
+offers a useful benchmark independent of completing the square.</p>
+<h3 id="common-eigenbasis-acceleration">Common eigenbasis
+acceleration</h3>
+<p>In this example
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mi>i</mi></msub><mo>=</mo><msub><mi>A</mi><mi>z</mi></msub><mi>/</mi><msub><mi>n</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">V_i=A_z/n_i</annotation></semantics></math>.
+Write
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>A</mi><mi>z</mi></msub><mo>=</mo><mi>U</mi><mi>Λ</mi><msup><mi>U</mi><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">A_z=U\Lambda U^\top</annotation></semantics></math>,
+with orthogonal
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>U</mi><annotation encoding="application/x-tex">U</annotation></semantics></math>
+and positive eigenvalues
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>λ</mi><mi>j</mi></msub><annotation encoding="application/x-tex">\lambda_j</annotation></semantics></math>.
+The covariance matrices share this eigenbasis. Set
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>y</mi><mo accent="true">̃</mo></mover><mi>i</mi></msub><mo>=</mo><msup><mi>U</mi><mi>⊤</mi></msup><msub><mi>y</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">\tilde y_i=U^\top y_i</annotation></semantics></math>.
+With zero prior center the conditional variance and mean in
+eigen-coordinate
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>
+are</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>C</mi><mo accent="true">̃</mo></mover><mi>j</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>τ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">[</mo><msubsup><mi>s</mi><mi>θ</mi><mrow><mi>−</mi><mn>2</mn></mrow></msubsup><mo>+</mo><munder><mo>∑</mo><mi>i</mi></munder><mfrac><mn>1</mn><mrow><msub><mi>λ</mi><mi>j</mi></msub><mi>/</mi><msub><mi>n</mi><mi>i</mi></msub><mo>+</mo><msup><mi>τ</mi><mn>2</mn></msup></mrow></mfrac><mo stretchy="true" form="postfix">]</mo></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup><mo>,</mo></mrow><annotation encoding="application/x-tex">
+\tilde C_j(\tau)=\left[s_\theta^{-2}+
+\sum_i\frac1{\lambda_j/n_i+\tau^2}\right]^{-1},
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>m</mi><mo accent="true">̃</mo></mover><mi>j</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>τ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mover><mi>C</mi><mo accent="true">̃</mo></mover><mi>j</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>τ</mi><mo stretchy="true" form="postfix">)</mo></mrow><munder><mo>∑</mo><mi>i</mi></munder><mfrac><msub><mover><mi>y</mi><mo accent="true">̃</mo></mover><mrow><mi>i</mi><mi>j</mi></mrow></msub><mrow><msub><mi>λ</mi><mi>j</mi></msub><mi>/</mi><msub><mi>n</mi><mi>i</mi></msub><mo>+</mo><msup><mi>τ</mi><mn>2</mn></msup></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\tilde m_j(\tau)=\tilde C_j(\tau)
+\sum_i\frac{\tilde y_{ij}}{\lambda_j/n_i+\tau^2}.
+</annotation></semantics></math></p>
+<p>The original conditional mean is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>U</mi><mover><mi>m</mi><mo accent="true">̃</mo></mover></mrow><annotation encoding="application/x-tex">U\tilde m</annotation></semantics></math>,
+and covariance is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>U</mi><mo>diag</mo><mrow><mo stretchy="true" form="prefix">(</mo><mover><mi>C</mi><mo accent="true">̃</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><msup><mi>U</mi><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">U\operatorname{diag}(\tilde C)U^\top</annotation></semantics></math>.
+The isotropic prior remains isotropic after rotation. In a general model
+with distinct study covariances, there may not be a common eigenbasis,
+in which case use the original matrix formulas and stable
+decompositions.</p>
+<h2 id="numerical-integration-as-a-reference">21.7 Numerical integration
+as a reference</h2>
+<p>Since
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>
+is one-dimensional, evaluate
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>ℓ</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>t</mi><mi>j</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\ell(t_j)</annotation></semantics></math>
+at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>t</mi><mi>j</mi></msub><mo>=</mo><mn>0</mn><mo>,</mo><mn>.001</mn><mo>,</mo><mi>…</mi><mo>,</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">t_j=0,.001,\ldots,2</annotation></semantics></math>.
+Use trapezoidal weights
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mi>j</mi></msub><mo>=</mo><mn>1</mn><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">d_j=1/2</annotation></semantics></math>
+at endpoints and 1 elsewhere. Subtract the maximum log ordinate
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math>
+before exponentiating:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mi>j</mi></msub><mo>=</mo><mfrac><mrow><msub><mi>d</mi><mi>j</mi></msub><mo>exp</mo><mrow><mo stretchy="true" form="prefix">(</mo><mo>ℓ</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>t</mi><mi>j</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mi>L</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><munder><mo>∑</mo><mi>l</mi></munder><msub><mi>d</mi><mi>l</mi></msub><mo>exp</mo><mrow><mo stretchy="true" form="prefix">(</mo><mo>ℓ</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>t</mi><mi>l</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mi>L</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+w_j=\frac{d_j\exp(\ell(t_j)-L)}
+{\sum_l d_l\exp(\ell(t_l)-L)}.
+</annotation></semantics></math></p>
+<p>These are approximate probability masses associated with grid
+locations, not density ordinates. The common grid spacing cancels in the
+normalization. Internal masses divided by grid spacing approximate
+density values.</p>
+<p>The exact conditional moments and approximate integration give</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo>∣</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>≈</mo><munder><mo>∑</mo><mi>j</mi></munder><msub><mi>w</mi><mi>j</mi></msub><mi>m</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>t</mi><mi>j</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>τ</mi><mo>∣</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>≈</mo><munder><mo>∑</mo><mi>j</mi></munder><msub><mi>w</mi><mi>j</mi></msub><msub><mi>t</mi><mi>j</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+E(\theta\mid y)\approx\sum_jw_jm(t_j),\qquad
+E(\tau\mid y)\approx\sum_jw_jt_j.
+</annotation></semantics></math></p>
+<p>By the law of total covariance,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo>∣</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>≈</mo><munder><mo>∑</mo><mi>j</mi></munder><msub><mi>w</mi><mi>j</mi></msub><mrow><mo stretchy="true" form="prefix">[</mo><mi>C</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>t</mi><mi>j</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mi>m</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>t</mi><mi>j</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>m</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>t</mi><mi>j</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>⊤</mi></msup><mo stretchy="true" form="postfix">]</mo></mrow><mo>−</mo><mover><mi>m</mi><mo accent="true">‾</mo></mover><msup><mover><mi>m</mi><mo accent="true">‾</mo></mover><mi>⊤</mi></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\operatorname{Var}(\theta\mid y)\approx
+\sum_jw_j[C(t_j)+m(t_j)m(t_j)^\top]-\bar m\bar m^\top.
+</annotation></semantics></math></p>
+<p>The term involving
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>t</mi><mi>j</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">m(t_j)</annotation></semantics></math>
+propagates uncertainty in heterogeneity; it would be missed by plugging
+in a single
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>.
+For nonlinear credible intervals, sample a grid location with
+probability
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>w</mi><mi>j</mi></msub><annotation encoding="application/x-tex">w_j</annotation></semantics></math>
+and then sample the conditional normal vector. Transform each draw and
+calculate quantiles of the transformed draws. Multiplying marginal
+credible interval endpoints generally does not produce a desired
+credible interval for a product.</p>
+<p>Repeat each fit on a grid from zero to 2.5 with spacing .0005 to
+check truncation and resolution. Posterior means of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mo>,</mo><mi>θ</mi></mrow><annotation encoding="application/x-tex">\tau,\theta</annotation></semantics></math>
+changed by less than
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mi>−</mi><mn>8</mn></mrow></msup><annotation encoding="application/x-tex">10^{-8}</annotation></semantics></math>
+for all ten fits. An independent audit checked log-density ratios
+against the direct stacked normal calculation and integrated
+heterogeneity means via adaptive quadrature. The accuracy is specific to
+this model and dataset.</p>
+<p><strong>Worked example 21.4: Estimating heterogeneity.</strong></p>
+<p>For the regular prior and full evidence, the quadrature posterior
+mean of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>
+is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>.174203</mn><annotation encoding="application/x-tex">.174203</annotation></semantics></math>.
+The 40,000-draw grid mixture yields an equal-tailed 95% credible
+interval
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><mn>.147</mn><mo>,</mo><mn>.205</mn><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[.147,.205]</annotation></semantics></math>.
+The generating value
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>.18</mn><annotation encoding="application/x-tex">.18</annotation></semantics></math>
+falls within the interval; one dataset does not establish
+repeated-sampling coverage. For the first eight studies, the
+regular-prior quadrature mean is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>.136635</mn><annotation encoding="application/x-tex">.136635</annotation></semantics></math>.
+This is not evidence that heterogeneity necessarily falls as evidence
+becomes sparse: the realized subset is different. Figure 21.1
+illustrates how priors influence the distribution in each case.</p>
+<figure>
+<img src="ch21-heterogeneity.png" style="width:96.0%"
+alt="Figure 21.1. Posterior densities of heterogeneity under five priors and two prespecified evidence sets." />
+<figcaption aria-hidden="true">Figure 21.1. Posterior densities of
+heterogeneity under five priors and two prespecified evidence
+sets.</figcaption>
+</figure>
+<h2 id="a-benchmarked-mcmc-algorithm">21.8 A benchmarked MCMC
+algorithm</h2>
+<p>MCMC is often needed when a posterior cannot be integrated directly.
+We use a simple sampler whose target can be independently benchmarked.
+Instead of proposing
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>
+directly, define
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>η</mi><mo>=</mo><mo>log</mo><mi>τ</mi></mrow><annotation encoding="application/x-tex">\eta=\log\tau</annotation></semantics></math>.
+Its density must include the change-of-variables factor:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>log</mo><msub><mi>π</mi><mi>η</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>η</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mo>ℓ</mo><mrow><mo stretchy="true" form="prefix">(</mo><mo>exp</mo><mi>η</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mi>η</mi><mo>+</mo><mtext mathvariant="normal">constant</mtext><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\log\pi_\eta(\eta)=\ell(\exp\eta)+\eta+\text{constant}.
+</annotation></semantics></math></p>
+<p>The additional
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>η</mi><annotation encoding="application/x-tex">\eta</annotation></semantics></math>
+is the log Jacobian of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mi>τ</mi><mi>/</mi><mi>d</mi><mi>η</mi><mo>=</mo><mo>exp</mo><mi>η</mi></mrow><annotation encoding="application/x-tex">d\tau/d\eta=\exp\eta</annotation></semantics></math>.
+Omitting it leads to a different target on the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>
+scale, with density proportional to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>τ</mi><mo>∣</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mi>τ</mi></mrow><annotation encoding="application/x-tex">p(\tau\mid y)/\tau</annotation></semantics></math>
+(which can be improper near zero). In software that automatically
+transforms constrained parameters the Jacobian may already be handled
+internally. Here we transform explicitly.</p>
+<p>A symmetric random walk proposes
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>η</mi><mo>*</mo></msup><mo>=</mo><mi>η</mi><mo>+</mo><mi>ε</mi></mrow><annotation encoding="application/x-tex">\eta^*=\eta+\varepsilon</annotation></semantics></math>
+with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ε</mi><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><msubsup><mi>s</mi><mi>q</mi><mn>2</mn></msubsup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\varepsilon\sim N(0,s_q^2)</annotation></semantics></math>.
+The acceptance probability is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>=</mo><mo>min</mo><mo stretchy="false" form="prefix">{</mo><mn>1</mn><mo>,</mo><mo>exp</mo><mrow><mo stretchy="true" form="prefix">[</mo><mo>ℓ</mo><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>e</mi><msup><mi>η</mi><mo>*</mo></msup></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><msup><mi>η</mi><mo>*</mo></msup><mo>−</mo><mo>ℓ</mo><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>e</mi><mi>η</mi></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mi>η</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo stretchy="false" form="postfix">}</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\alpha=\min\{1,\exp[\ell(e^{\eta^*})+\eta^*-
+\ell(e^\eta)-\eta]\}.
+</annotation></semantics></math></p>
+<p>At each retained step draw
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math>
+exactly from the conditional posterior at the current
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>.
+This yields joint draws with serial dependence in the heterogeneity
+component. A rejected proposal retains the current
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>η</mi><annotation encoding="application/x-tex">\eta</annotation></semantics></math>
+but
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math>
+is still resampled.</p>
+<h3 id="four-chain-implementation">Four-chain implementation</h3>
+<p>Four chains begin at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mo>=</mo><mn>.04</mn><mo>,</mo><mn>.12</mn><mo>,</mo><mn>.30</mn><mo>,</mo><mn>.65</mn></mrow><annotation encoding="application/x-tex">\tau=.04,.12,.30,.65</annotation></semantics></math>.
+With proposal SD .5 on the log scale, run 7,500 iterations each, discard
+the first 1,500, and retain 6,000 per chain. No adaptive proposals are
+used. In total there are 24,000 retained draws, generated using a
+separate seed from the synthetic evidence and grid-mixture draws. Each
+iteration follows this outline:</p>
+<pre><code>eta_star = eta + Normal(0, 0.5^2)
+log_ratio = logpost(exp(eta_star)) + eta_star
+            - logpost(exp(eta)) - eta
+if log(Uniform(0,1)) &lt; log_ratio:
+    eta = eta_star
+tau = exp(eta)
+draw theta from Normal(m(tau), C(tau))
+store tau, theta and derived paths</code></pre>
+<p>The retained-chain acceptance proportions range from .198 to .211.
+Acceptance rate alone cannot establish efficient exploration. The trace,
+rank-normalized split diagnostics, effective sample sizes and numerical
+comparison give complementary evidence.</p>
+<h3 id="convergence-and-monte-carlo-precision">Convergence and Monte
+Carlo precision</h3>
+<p>A trace plot can reveal chains trapped in different regions or
+changing systematically over time. Rank-normalized split
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>R</mi><mo accent="true">̂</mo></mover><annotation encoding="application/x-tex">\widehat R</annotation></semantics></math>
+checks between- and within-chain variation after splitting chains and
+rank-normalizing their values. Folding about the median helps detect
+scale discrepancies. We report the maximum of rank-normalized and folded
+rank-normalized split values. A value close to one is desirable, not
+proof of convergence.</p>
+<p>Effective sample size (ESS) estimates the number of independent draws
+yielding comparable Monte Carlo precision. Bulk ESS concerns central
+exploration; tail ESS examines lower and upper quantile regions. The
+benchmark uses autocorrelation with an initial-positive monotone
+sequence adjustment, capped at the number of retained draws, as a
+pedagogical implementation. Batch means from 100-iteration batches give
+approximate MCSE for each posterior mean. Small MCSE is not the same as
+small posterior SD.</p>
+<table style="width:100%;">
+<caption>Table 21.4. MCMC diagnostics and numerical reference. The
+indirect-association reference is from a 40,000-draw grid mixture; the
+others use quadrature.</caption>
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Parameter</th>
+<th style="text-align: right;">MCMC mean</th>
+<th style="text-align: right;">Reference mean</th>
+<th style="text-align: right;">MCSE</th>
+<th
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>R</mi><mo accent="true">̂</mo></mover><annotation encoding="application/x-tex">\widehat R</annotation></semantics></math></th>
+<th style="text-align: right;">Bulk ESS</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math></td>
+<td style="text-align: right;">.174272</td>
+<td style="text-align: right;">.174203</td>
+<td style="text-align: right;">.000265</td>
+<td style="text-align: right;">1.0021</td>
+<td style="text-align: right;">3,019</td>
+</tr>
+<tr class="even">
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>θ</mi><mn>1</mn></msub><annotation encoding="application/x-tex">\theta_1</annotation></semantics></math></td>
+<td style="text-align: right;">.423799</td>
+<td style="text-align: right;">.423781</td>
+<td style="text-align: right;">.000222</td>
+<td style="text-align: right;">1.0000</td>
+<td style="text-align: right;">24,000</td>
+</tr>
+<tr class="odd">
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>θ</mi><mn>2</mn></msub><annotation encoding="application/x-tex">\theta_2</annotation></semantics></math></td>
+<td style="text-align: right;">.235941</td>
+<td style="text-align: right;">.235578</td>
+<td style="text-align: right;">.000197</td>
+<td style="text-align: right;">1.0000</td>
+<td style="text-align: right;">23,993</td>
+</tr>
+<tr class="even">
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>θ</mi><mn>3</mn></msub><annotation encoding="application/x-tex">\theta_3</annotation></semantics></math></td>
+<td style="text-align: right;">.239793</td>
+<td style="text-align: right;">.239864</td>
+<td style="text-align: right;">.000217</td>
+<td style="text-align: right;">1.0001</td>
+<td style="text-align: right;">24,000</td>
+</tr>
+<tr class="odd">
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mi>b</mi></mrow><annotation encoding="application/x-tex">ab</annotation></semantics></math></td>
+<td style="text-align: right;">.099841</td>
+<td style="text-align: right;">.099839</td>
+<td style="text-align: right;">.000104</td>
+<td style="text-align: right;">1.0002</td>
+<td style="text-align: right;">24,000</td>
+</tr>
+</tbody>
+</table>
+<p>The smallest tail ESS is approximately 3,355, for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>.
+The MCMC means agree with the reference within a few MCSEs. The
+grid-mixture indirect-association estimate also has simulation error.
+These comparisons are important because a well-mixed sampler may have
+the wrong target if a covariance term, prior or Jacobian is omitted.</p>
+<figure>
+<img src="ch21-mcmc.png" style="width:96.0%"
+alt="Figure 21.2. Retained heterogeneity traces of four chains and their combined marginal histogram compared with the quadrature approximation." />
+<figcaption aria-hidden="true">Figure 21.2. Retained heterogeneity
+traces of four chains and their combined marginal histogram compared
+with the quadrature approximation.</figcaption>
+</figure>
+<p><strong>Worked example 21.5: Interpreting Monte Carlo
+discrepancy.</strong></p>
+<p>For
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>θ</mi><mn>2</mn></msub><annotation encoding="application/x-tex">\theta_2</annotation></semantics></math>,
+subtract the quadrature mean from the MCMC mean:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>.235941</mn><mo>−</mo><mn>.235578</mn><mo>=</mo><mn>.000363</mn></mrow><annotation encoding="application/x-tex">.235941-.235578=.000363</annotation></semantics></math>.
+Dividing by MCSE
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>.000197</mn><annotation encoding="application/x-tex">.000197</annotation></semantics></math>
+gives about 1.84. The discrepancy is modest relative to the algorithm’s
+precision; the posterior SD is much larger (about
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>.0326</mn><annotation encoding="application/x-tex">.0326</annotation></semantics></math>).
+Agreement to all printed decimal places is not required. If
+discrepancies are substantial, inspect model code and target, then
+increase computation if appropriate. More iterations cannot correct the
+wrong target.</p>
+<p>More complex models may benefit from Hamiltonian Monte Carlo. In such
+software, divergences, treedepth and energy diagnostics also need
+consideration; these are specific to that algorithm and not meaningful
+for our simple random walk. See Vehtari et al. (2021) for modern
+diagnostic guidance.</p>
+<h2 id="distinct-structural-estimands">21.9 Distinct structural
+estimands</h2>
+<p>Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>z</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">g(z)</annotation></semantics></math>
+be the indirect association computed through the admissible moment
+matrix. In a homogeneous population the same coordinates describe every
+underlying study. Under heterogeneity, several different targets
+matter:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right"><msub><mi>I</mi><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">p</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"><msub><mi>I</mi><mrow><mi mathvariant="normal">a</mi><mi mathvariant="normal">v</mi><mi mathvariant="normal">g</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo>,</mo><mi>τ</mi><mo stretchy="true" form="postfix">)</mo></mrow></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><mi>E</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>z</mi><mrow><mi mathvariant="normal">n</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">w</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>∣</mo><mi>θ</mi><mo>,</mo><mi>τ</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"><msub><mi>I</mi><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">x</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo>,</mo><mi>τ</mi><mo stretchy="true" form="postfix">)</mo></mrow></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><msub><mi>g</mi><mi>R</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>E</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>R</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>z</mi><mrow><mi mathvariant="normal">n</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">w</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>∣</mo><mi>θ</mi><mo>,</mo><mi>τ</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"><msub><mi>I</mi><mrow><mi mathvariant="normal">n</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">w</mi></mrow></msub></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>z</mi><mrow><mi mathvariant="normal">n</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">w</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+I_{\mathrm{rep}}(\theta)&amp;=g(\theta),\\
+I_{\mathrm{avg}}(\theta,\tau)&amp;=E[g(z_{\mathrm{new}})\mid\theta,\tau],\\
+I_{\mathrm{matrix}}(\theta,\tau)&amp;=g_R(E[R(z_{\mathrm{new}})\mid\theta,\tau]),\\
+I_{\mathrm{new}}&amp;=g(z_{\mathrm{new}}).
+\end{aligned}
+</annotation></semantics></math></p>
+<p>Here
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>g</mi><mi>R</mi></msub><annotation encoding="application/x-tex">g_R</annotation></semantics></math>
+is the path calculated from a raw correlation matrix. The first is the
+representative model at the center of the transformed coordinates, not
+the path at the mean raw matrix. Nor is it the average of the individual
+study paths. Nonlinearity matters (Chapter 16).</p>
+<h3 id="average-study-path">Average study path</h3>
+<p>Under the isotropic model the three components of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Z</mi><annotation encoding="application/x-tex">Z</annotation></semantics></math>
+are conditionally independent. Hence</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>I</mi><mrow><mi mathvariant="normal">a</mi><mi mathvariant="normal">v</mi><mi mathvariant="normal">g</mi></mrow></msub><mo>=</mo><mi>E</mi><mrow><mo stretchy="true" form="prefix">[</mo><mo>sinh</mo><msub><mi>Z</mi><mn>1</mn></msub><mo stretchy="true" form="postfix">]</mo></mrow><mi>E</mi><mrow><mo stretchy="true" form="prefix">[</mo><mo>sech</mo><msub><mi>Z</mi><mn>2</mn></msub><mo stretchy="true" form="postfix">]</mo></mrow><mi>E</mi><mrow><mo stretchy="true" form="prefix">[</mo><mo>tanh</mo><msub><mi>Z</mi><mn>3</mn></msub><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+I_{\mathrm{avg}}=
+E[\sinh Z_1]E[\operatorname{sech}Z_2]E[\tanh Z_3].
+</annotation></semantics></math></p>
+<p>For
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Z</mi><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>μ</mi><mo>,</mo><msup><mi>τ</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">Z\sim N(\mu,\tau^2)</annotation></semantics></math>,
+the normal moment generating function gives</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><mo>sinh</mo><mi>Z</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mi>e</mi><mrow><msup><mi>τ</mi><mn>2</mn></msup><mi>/</mi><mn>2</mn></mrow></msup><mo>sinh</mo><mi>μ</mi><mo>,</mo><mspace width="1.0em"></mspace><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><mo>cosh</mo><mi>Z</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mi>e</mi><mrow><msup><mi>τ</mi><mn>2</mn></msup><mi>/</mi><mn>2</mn></mrow></msup><mo>cosh</mo><mi>μ</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+E(\sinh Z)=e^{\tau^2/2}\sinh\mu,\quad
+E(\cosh Z)=e^{\tau^2/2}\cosh\mu.
+</annotation></semantics></math></p>
+<p>The remaining scalar expectations can be evaluated by Gauss–Hermite
+quadrature. For a function
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>f</mi><annotation encoding="application/x-tex">f</annotation></semantics></math>,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right"><mi>E</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>Z</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><mfrac><mn>1</mn><msqrt><mi>π</mi></msqrt></mfrac><msubsup><mo>∫</mo><mrow><mi>−</mi><mi>∞</mi></mrow><mi>∞</mi></msubsup><msup><mi>e</mi><mrow><mi>−</mi><msup><mi>x</mi><mn>2</mn></msup></mrow></msup><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>μ</mi><mo>+</mo><msqrt><mn>2</mn></msqrt><mi>τ</mi><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mspace width="0.167em"></mspace><mi>d</mi><mi>x</mi></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"></mtd><mtd columnalign="left" style="text-align: left"><mo>≈</mo><mfrac><mn>1</mn><msqrt><mi>π</mi></msqrt></mfrac><munder><mo>∑</mo><mi>l</mi></munder><msub><mi>h</mi><mi>l</mi></msub><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>μ</mi><mo>+</mo><msqrt><mn>2</mn></msqrt><mi>τ</mi><msub><mi>x</mi><mi>l</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+E[f(Z)]
+&amp;=\frac1{\sqrt\pi}\int_{-\infty}^{\infty}
+ e^{-x^2} f(\mu+\sqrt2\tau x)\,dx\\
+&amp;\approx\frac1{\sqrt\pi}\sum_l h_l
+ f(\mu+\sqrt2\tau x_l).
+\end{aligned}
+</annotation></semantics></math></p>
+<p>Here
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mi>l</mi></msub><mo>,</mo><msub><mi>h</mi><mi>l</mi></msub></mrow><annotation encoding="application/x-tex">x_l,h_l</annotation></semantics></math>
+are nodes and weights. The factorization is valid because of conditional
+coordinate independence, not a general property of MASEM. A full
+between-study covariance would require joint integration or draws from
+its multivariate distribution.</p>
+<h3 id="structural-path-at-the-mean-matrix">Structural path at the mean
+matrix</h3>
+<p>Similarly,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>a</mi><mo accent="true">‾</mo></mover><mo>=</mo><mi>E</mi><mrow><mo stretchy="true" form="prefix">[</mo><mo>tanh</mo><msub><mi>Z</mi><mn>1</mn></msub><mo stretchy="true" form="postfix">]</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mover><mi>d</mi><mo accent="true">‾</mo></mover><mo>=</mo><mi>E</mi><mrow><mo stretchy="true" form="prefix">[</mo><mo>tanh</mo><msub><mi>Z</mi><mn>2</mn></msub><mo stretchy="true" form="postfix">]</mo></mrow><mo>,</mo></mrow><annotation encoding="application/x-tex">
+\bar a=E[\tanh Z_1],\qquad \bar d=E[\tanh Z_2],
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>e</mi><mo accent="true">‾</mo></mover><mo>=</mo><mover><mi>a</mi><mo accent="true">‾</mo></mover><mover><mi>d</mi><mo accent="true">‾</mo></mover><mo>+</mo><mi>E</mi><mrow><mo stretchy="true" form="prefix">[</mo><mo>sech</mo><msub><mi>Z</mi><mn>1</mn></msub><mo stretchy="true" form="postfix">]</mo></mrow><mi>E</mi><mrow><mo stretchy="true" form="prefix">[</mo><mo>sech</mo><msub><mi>Z</mi><mn>2</mn></msub><mo stretchy="true" form="postfix">]</mo></mrow><mi>E</mi><mrow><mo stretchy="true" form="prefix">[</mo><mo>tanh</mo><msub><mi>Z</mi><mn>3</mn></msub><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\bar e=\bar a\bar d+E[\operatorname{sech}Z_1]
+E[\operatorname{sech}Z_2]E[\tanh Z_3].
+</annotation></semantics></math></p>
+<p>The indirect path at this expected matrix is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>I</mi><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">x</mi></mrow></msub><mo>=</mo><mover><mi>a</mi><mo accent="true">‾</mo></mover><mrow><mo stretchy="true" form="prefix">(</mo><mover><mi>e</mi><mo accent="true">‾</mo></mover><mo>−</mo><mover><mi>a</mi><mo accent="true">‾</mo></mover><mover><mi>d</mi><mo accent="true">‾</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msup><mover><mi>a</mi><mo accent="true">‾</mo></mover><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">I_{\mathrm{matrix}}=\bar a(\bar e-\bar a\bar d)/(1-\bar a^2)</annotation></semantics></math>.
+The expectation of valid positive definite correlation matrices is
+positive definite in this model. But nonlinear regression calculations
+need not preserve expectations. To compute both population-level
+summaries, use 24-node Gauss–Hermite quadrature at every grid-mixture
+draw. Increasing to 48 nodes for the first 1,000 full-review primary
+posterior draws confirms numerical convergence for these draws, not
+universally.</p>
+<h3 id="prediction">Prediction</h3>
+<p>Draw
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo>,</mo><mi>τ</mi><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(\theta,\tau)</annotation></semantics></math>
+from the posterior and then draw
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>z</mi><mrow><mi mathvariant="normal">n</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">w</mi></mrow></msub><mo>∼</mo><msub><mi>N</mi><mn>3</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo>,</mo><msup><mi>τ</mi><mn>2</mn></msup><mi>I</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">z_{\mathrm{new}}\sim N_3(\theta,\tau^2I)</annotation></semantics></math>.
+The spread includes uncertainty about the population and heterogeneity
+of future settings. If predicting the observed summary
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>y</mi><mrow><mi mathvariant="normal">n</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">w</mi></mrow></msub><annotation encoding="application/x-tex">y_{\mathrm{new}}</annotation></semantics></math>,
+add sampling noise according to a specified sample size and covariance.
+This would be a different prediction target.</p>
+<table>
+<caption>Table 21.5. Indirect-association targets for 36 studies under
+the regular prior.</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Target</th>
+<th style="text-align: right;">Mean</th>
+<th style="text-align: left;">Equal-tailed 95% interval</th>
+<th
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>I</mi><mo>&gt;</mo><mn>.05</mn><mo>∣</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">P(I&gt;.05\mid y)</annotation></semantics></math></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Representative</td>
+<td style="text-align: right;">.0998</td>
+<td style="text-align: left;">[.0707, .1315]</td>
+<td style="text-align: right;">.9998</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Average study path</td>
+<td style="text-align: right;">.0973</td>
+<td style="text-align: left;">[.0688, .1282]</td>
+<td style="text-align: right;">.9996</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">At mean matrix</td>
+<td style="text-align: right;">.0917</td>
+<td style="text-align: left;">[.0646, .1207]</td>
+<td style="text-align: right;">.9989</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Underlying new study</td>
+<td style="text-align: right;">.0971</td>
+<td style="text-align: left;">[-.0445, .3013]</td>
+<td style="text-align: right;">.6795</td>
+</tr>
+</tbody>
+</table>
+<p>The first three intervals are credible intervals for population
+summaries; the last is a predictive interval for an underlying new-study
+association. The representative indirect path is almost certainly
+greater than .05 under the specified model, yet the probability of
+exceeding .05 in a new study is about .68. The threshold .05 is
+illustrative, not a validated criterion of practical importance. The
+mean-matrix path and average path differ by about .006. These
+differences can be much larger with stronger heterogeneity. A report
+saying only “pooled indirect effect” does not identify which quantity is
+intended.</p>
+<h2 id="prior-sensitivity">21.10 Prior sensitivity</h2>
+<p>The full evidence set provides relatively stable representative
+indirect associations across five priors. The skeptical location prior
+pulls the estimate toward zero, as intended, but the effect is moderate
+compared with the likelihood from 36 studies. With only eight studies,
+this difference is more pronounced. A narrow heterogeneity prior shifts
+the heterogeneity distribution toward zero and can narrow the population
+interval.</p>
+<table>
+<caption>Table 21.6. Prior sensitivity of the representative indirect
+association.</caption>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Prior</th>
+<th style="text-align: right;">36-study mean</th>
+<th style="text-align: left;">95% interval</th>
+<th style="text-align: right;">8-study mean</th>
+<th style="text-align: left;">95% interval</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Regular</td>
+<td style="text-align: right;">.0998</td>
+<td style="text-align: left;">[.0707, .1315]</td>
+<td style="text-align: right;">.0772</td>
+<td style="text-align: left;">[.0344, .1268]</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Skeptical</td>
+<td style="text-align: right;">.0916</td>
+<td style="text-align: left;">[.0642, .1211]</td>
+<td style="text-align: right;">.0601</td>
+<td style="text-align: left;">[.0217, .1010]</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Diffuse</td>
+<td style="text-align: right;">.1002</td>
+<td style="text-align: left;">[.0712, .1314]</td>
+<td style="text-align: right;">.0779</td>
+<td style="text-align: left;">[.0348, .1281]</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Small heterogeneity</td>
+<td style="text-align: right;">.0998</td>
+<td style="text-align: left;">[.0715, .1306]</td>
+<td style="text-align: right;">.0775</td>
+<td style="text-align: left;">[.0380, .1225]</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Wide heterogeneity</td>
+<td style="text-align: right;">.0999</td>
+<td style="text-align: left;">[.0710, .1310]</td>
+<td style="text-align: right;">.0772</td>
+<td style="text-align: left;">[.0342, .1270]</td>
+</tr>
+</tbody>
+</table>
+<figure>
+<img src="ch21-sensitivity.png" style="width:96.0%"
+alt="Figure 21.3. Posterior means and equal-tailed 95% credible intervals for the representative indirect association across five priors and two evidence sets." />
+<figcaption aria-hidden="true">Figure 21.3. Posterior means and
+equal-tailed 95% credible intervals for the representative indirect
+association across five priors and two evidence sets.</figcaption>
+</figure>
+<p>Compare the two location priors in the small subset. The probability
+that
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>I</mi><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">p</mi></mrow></msub><mo>&gt;</mo><mn>.05</mn></mrow><annotation encoding="application/x-tex">I_{\mathrm{rep}}&gt;.05</annotation></semantics></math>
+is about .690 under the skeptical prior and .888 under the regular
+prior. Both may support a positive association while supporting the
+illustrative practical threshold to different degrees. Prior sensitivity
+is not limited to whether an interval includes zero.</p>
+<p>Prespecify the primary prior and report alternatives without favoring
+the one that gives the desired result. A diffuse prior may produce
+similar posterior estimates but be scientifically unappealing due to its
+prior predictive implications. Large variation across plausible priors
+shows that the observed likelihood does not completely determine the
+answer.</p>
+<p>Many assumptions are fixed here: the sampling model, complete
+matrices, known covariance, independent studies and isotropic
+heterogeneity. Robustness to five prior scales is not evidence of
+robustness to covariance misspecification, selective reporting,
+dependence or a different structural model. Prior sensitivity is one
+part of a scientific analysis, not an all-purpose validation.</p>
+<h2 id="study-specific-posterior-estimates-and-predictive-checks">21.11
+Study-specific posterior estimates and predictive checks</h2>
+<h3 id="partial-pooling">Partial pooling</h3>
+<p>For
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\tau&gt;0</annotation></semantics></math>,
+completing the square in the conditional distribution of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mi>i</mi></msub><annotation encoding="application/x-tex">z_i</annotation></semantics></math>
+gives</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>B</mi><mi>i</mi></msub><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><msubsup><mi>V</mi><mi>i</mi><mrow><mi>−</mi><mn>1</mn></mrow></msubsup><mo>+</mo><msup><mi>τ</mi><mrow><mi>−</mi><mn>2</mn></mrow></msup><mi>I</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>m</mi><mi>i</mi></msub><mo>=</mo><msub><mi>B</mi><mi>i</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msubsup><mi>V</mi><mi>i</mi><mrow><mi>−</mi><mn>1</mn></mrow></msubsup><msub><mi>y</mi><mi>i</mi></msub><mo>+</mo><msup><mi>τ</mi><mrow><mi>−</mi><mn>2</mn></mrow></msup><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+B_i=(V_i^{-1}+\tau^{-2}I)^{-1},\qquad
+m_i=B_i(V_i^{-1}y_i+\tau^{-2}\theta).
+</annotation></semantics></math></p>
+<p>An equivalent expression avoids division by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>τ</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\tau^2</annotation></semantics></math>
+near zero:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>m</mi><mi>i</mi></msub><mo>=</mo><mi>θ</mi><mo>+</mo><msup><mi>τ</mi><mn>2</mn></msup><msubsup><mi>M</mi><mi>i</mi><mrow><mi>−</mi><mn>1</mn></mrow></msubsup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>B</mi><mi>i</mi></msub><mo>=</mo><msup><mi>τ</mi><mn>2</mn></msup><mi>I</mi><mo>−</mo><msup><mi>τ</mi><mn>4</mn></msup><msubsup><mi>M</mi><mi>i</mi><mrow><mi>−</mi><mn>1</mn></mrow></msubsup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+m_i=\theta+\tau^2M_i^{-1}(y_i-\theta),\qquad
+B_i=\tau^2I-\tau^4M_i^{-1}.
+</annotation></semantics></math></p>
+<p>As
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>
+approaches zero the study estimates approach
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math>;
+as sampling variance approaches zero they approach their own
+observations. In the common eigenbasis each multiplier is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>τ</mi><mn>2</mn></msup><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>τ</mi><mn>2</mn></msup><mo>+</mo><msub><mi>λ</mi><mi>j</mi></msub><mi>/</mi><msub><mi>n</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\tau^2/(\tau^2+\lambda_j/n_i)</annotation></semantics></math>.
+These are precision-dependent combinations, not identical scalar weights
+on the raw correlations. Posterior draws of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo>,</mo><mi>τ</mi><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(\theta,\tau)</annotation></semantics></math>
+propagate uncertainty in population and heterogeneity estimates. An
+existing study’s posterior conditional on its own data is not a
+leave-one-out or new-study prediction.</p>
+<p><strong>Worked example 21.6: Two studies with similar estimates but
+different precision.</strong></p>
+<p>The smallest and largest samples are S21
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>61</mn></mrow><annotation encoding="application/x-tex">n=61</annotation></semantics></math>)
+and S06
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>249</mn></mrow><annotation encoding="application/x-tex">n=249</annotation></semantics></math>).
+Their observed first coordinates are nearly identical,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>.23366</mn><annotation encoding="application/x-tex">.23366</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>.23497</mn><annotation encoding="application/x-tex">.23497</annotation></semantics></math>.
+Yet their posterior means are
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>.30408</mn><annotation encoding="application/x-tex">.30408</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>.25608</mn><annotation encoding="application/x-tex">.25608</annotation></semantics></math>.
+The less precise S21 moves farther toward the population location
+(posterior mean about
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>.4238</mn><annotation encoding="application/x-tex">.4238</annotation></semantics></math>).
+Its equal-tailed 95% interval is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><mn>.1014</mn><mo>,</mo><mn>.5072</mn><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[.1014,.5072]</annotation></semantics></math>,
+whereas S06’s is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><mn>.1399</mn><mo>,</mo><mn>.3724</mn><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[.1399,.3724]</annotation></semantics></math>.
+These calculations use the entire review and all three coordinates.</p>
+<figure>
+<img src="ch21-estimands.png" style="width:96.0%"
+alt="Figure 21.4. Left: four distinct indirect-association targets. Right: latent study coordinate posterior intervals; crosses mark the observed summaries." />
+<figcaption aria-hidden="true">Figure 21.4. Left: four distinct
+indirect-association targets. Right: latent study coordinate posterior
+intervals; crosses mark the observed summaries.</figcaption>
+</figure>
+<h3 id="posterior-predictive-checks">Posterior predictive checks</h3>
+<p>At each posterior draw define the marginal summary discrepancy</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Q</mi><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">b</mi><mi mathvariant="normal">s</mi></mrow></msub><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>⊤</mi></msup><msubsup><mi>M</mi><mi>i</mi><mrow><mi>−</mi><mn>1</mn></mrow></msubsup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+Q_{\mathrm{obs}}=\sum_i(y_i-\theta)^\top M_i^{-1}(y_i-\theta).
+</annotation></semantics></math></p>
+<p>Replicated study summaries satisfy
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>y</mi><mi>i</mi><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">p</mi></mrow></msubsup><mo>∼</mo><msub><mi>N</mi><mn>3</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo>,</mo><msub><mi>M</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">y_i^{\mathrm{rep}}\sim N_3(\theta,M_i)</annotation></semantics></math>
+conditional on the draw, maintaining the sample sizes. The replicated
+discrepancy is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>χ</mi><mrow><mn>3</mn><mi>k</mi></mrow><mn>2</mn></msubsup><annotation encoding="application/x-tex">\chi^2_{3k}</annotation></semantics></math>
+because whitening independent three-dimensional normal residuals gives
+standard normal variates. This permits analytic evaluation of the
+conditional tail area; average over posterior draws:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>B</mi></msub><mo>=</mo><msub><mi>E</mi><mrow><mi>θ</mi><mo>,</mo><mi>τ</mi><mo>∣</mo><mi>y</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">[</mo><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><msubsup><mi>χ</mi><mrow><mn>3</mn><mi>k</mi></mrow><mn>2</mn></msubsup><mo>≥</mo><msub><mi>Q</mi><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">b</mi><mi mathvariant="normal">s</mi></mrow></msub><mo>∣</mo><mi>θ</mi><mo>,</mo><mi>τ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+p_B=E_{\theta,\tau\mid y}
+[P(\chi^2_{3k}\geq Q_{\mathrm{obs}}\mid\theta,\tau)].
+</annotation></semantics></math></p>
+<p>Consider also the largest single-study squared distance. Since
+replicated distances are independent
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>χ</mi><mn>3</mn><mn>2</mn></msubsup><annotation encoding="application/x-tex">\chi^2_3</annotation></semantics></math>,
+their maximum has cumulative distribution
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mrow><mo stretchy="true" form="prefix">[</mo><msub><mi>F</mi><msubsup><mi>χ</mi><mn>3</mn><mn>2</mn></msubsup></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow><mi>k</mi></msup><annotation encoding="application/x-tex">[F_{\chi^2_3}(q)]^k</annotation></semantics></math>.
+The full-review posterior predictive tail areas are approximately .545
+for total discrepancy and .518 for maximum discrepancy. Neither is
+extreme by these particular checks.</p>
+<p>These tail areas are not ordinary frequentist p-values with a uniform
+null distribution—the data are used in forming the posterior and
+calculating the observed discrepancy. See Gelman et al. (1996). The
+checks could miss non-Gaussianity, covariate-dependent heterogeneity,
+selection, or systematic deviations in specific coordinates. For an
+applied analysis, compare observed and replicated summaries by study
+size and domain, examine residual structure, inspect subgroup patterns,
+and use leave-one-out prediction where an entirely new independent study
+is the target.</p>
+<h3 id="model-fit-and-causal-claims">Model fit and causal claims</h3>
+<p>The three-variable structural calculation is a saturated
+representation of the correlation summaries. Model fit establishes only
+that the statistical model reproduces those properties of the evidence
+that were assessed. It cannot establish causal mediation, correct
+measurement, temporal ordering or representative sampling. A Bayesian
+posterior probability is conditional on the likelihood, prior and model
+assumptions; it is not the probability that all scientific assumptions
+are correct.</p>
+<h2 id="beyond-the-benchmark">21.12 Beyond the benchmark</h2>
+<p>A more flexible model uses</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>z</mi><mi>i</mi></msub><mo>∣</mo><mi>θ</mi><mo>,</mo><mi>Ω</mi><mo>∼</mo><msub><mi>N</mi><mi>p</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo>,</mo><mi>Ω</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mi>Ω</mi><mo>=</mo><msub><mi>D</mi><mi>σ</mi></msub><mi>K</mi><msub><mi>D</mi><mi>σ</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+z_i\mid\theta,\Omega\sim N_p(\theta,\Omega),\qquad
+\Omega=D_\sigma K D_\sigma.
+</annotation></semantics></math></p>
+<p>Here
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>D</mi><mi>σ</mi></msub><annotation encoding="application/x-tex">D_\sigma</annotation></semantics></math>
+contains positive heterogeneity SDs and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>
+is a correlation matrix for the random effects, distinct from the
+within-study construct matrix
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>z</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">R(z_i)</annotation></semantics></math>.
+Priors on heterogeneity scales and an admissible prior on
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>
+complete the model. With few independent studies, many covariance
+parameters may be weakly identified. Regularization helps but cannot
+replace information; evaluate the implications of the priors and
+population covariance.</p>
+<p>An integrated structural model may define study correlations through
+paths, latent loadings and residual variances directly. It must maintain
+positive semidefinite covariance components and identify latent scales.
+Comparing structural restrictions requires separate likelihoods and
+priors and appropriate predictive or model evidence. A moderator
+specification can let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>θ</mi><mi>i</mi></msub><mo>=</mo><msup><mi>B</mi><mi>⊤</mi></msup><msub><mi>x</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">\theta_i=B^\top x_i</annotation></semantics></math>;
+the target then becomes a conditional population location and
+conditional structural estimands. Between-study moderator associations
+are not automatically individual-level interactions.</p>
+<p>If a study reports
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mi>M</mi></mrow><annotation encoding="application/x-tex">XM</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mi>Y</mi></mrow><annotation encoding="application/x-tex">XY</annotation></semantics></math>
+but not
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mi>Y</mi></mrow><annotation encoding="application/x-tex">MY</annotation></semantics></math>,
+the third transformed coordinate is unavailable. Deleting incomplete
+reports can induce selection bias. One strategy is to define a latent
+admissible matrix and use an observed-raw-moment likelihood marginalized
+over missing components, with an appropriate sampling covariance.
+Missingness mechanisms are central (Chapter 20). If reports share
+participants, independent-study likelihoods are inappropriate unless the
+dependence is modeled. The extent of evidence sharing and overlap needs
+to be documented, not fixed by a prior.</p>
+<p>With individual-level normal data a sample covariance likelihood may
+replace the Gaussian summary approximation. Ordinal measures,
+nonnormality, or differing effect metrics can require other likelihoods.
+Each extension changes assumptions and requires validation beyond this
+chapter.</p>
+<h2 id="r-and-computational-reproducibility">21.13 R and computational
+reproducibility</h2>
+<p>The <a href="chapter-21.R">R script</a> reproduces the conditional
+Gaussian posterior and heterogeneity grid using base R matrix
+operations. It reads the supplied synthetic summaries and covariance
+constant. It uses direct matrix calculations, independently of the
+Python eigenbasis implementation, and does not require a specialized
+MASEM package. The Python computation produces all data, posterior
+summaries, four-chain draws, diagnostic files and figures; the
+independent audit validates the stacked likelihood and direct
+conditional means. R reproduction is supplied for execution in an R
+environment.</p>
+<p>For a fixed heterogeneity value, the core conditional computation
+is</p>
+<pre><code>W &lt;- lapply(n, function(ni)
+  solve(A / ni + tau^2 * diag(3)))
+H &lt;- diag(1 / s_theta^2, 3) + Reduce(&quot;+&quot;, W)
+C &lt;- solve(H)
+h &lt;- Reduce(&quot;+&quot;, lapply(seq_along(n), function(i)
+  W[[i]] %*% Y[i, ]))
+m &lt;- drop(C %*% h)</code></pre>
+<p>Rows of the matrix Y correspond to studies; columns are the three
+Fisher-vine coordinates. The conditional covariance is C, not H. The
+complete script calculates the determinant adjustment at every grid
+point and uses stable normalization. Its fixed-seed independent draws
+and random-walk sampler should reproduce summaries up to Monte Carlo
+error, not match Python’s random draws individually.</p>
+<p>For a reproducible analysis record model code, input data,
+transformations, prior definitions, estimands, seeds, algorithm settings
+and package versions. The supplied benchmark deliberately fixes the
+covariance model. Report that condition clearly when adapting the
+workflow, rather than describing the model as a general native software
+implementation of Bayesian MASEM.</p>
+<h2 id="interactive-laboratory">21.14 Interactive laboratory</h2>
+<p>Open the <a href="chapter-21-lab.html">Bayesian MASEM and prior
+sensitivity laboratory</a> in a modern browser. No internet connection
+is needed. First adjust three coordinates to construct a valid matrix
+and observe changes in its determinant and structural paths. Then
+compare the 36-study and eight-study evidence sets across five priors.
+Examine the heterogeneity density, representative path interval,
+practical-threshold probability and prior predictive extreme-matrix
+probability. The third panel contrasts population and predictive
+estimands. The fourth shows retained-chain traces and numerical
+diagnostics.</p>
+<p>Except for the live coordinate transformation, the lab displays
+precomputed reference results. It does not fit arbitrary evidence or run
+a new MCMC chain in the browser. Ask learners to specify plausible
+priors and a practical threshold before looking at the fitted results,
+and explain how conclusions change with the amount of evidence and the
+estimand.</p>
+<h2 id="chapter-summary">Chapter summary</h2>
+<p>Bayesian MASEM specifies sampling variation, population heterogeneity
+and uncertainty about model parameters in a probability hierarchy. A
+Fisher-vine representation ensures joint admissibility for
+three-variable correlations, but priors depend on the chosen coordinates
+and ordering. Prior predictive checks can reveal implausible
+near-boundary matrices.</p>
+<p>The Gaussian-summary benchmark has a normal conditional posterior for
+population location and a one-dimensional heterogeneity posterior.
+Quadrature, the direct stacked likelihood, and four-chain MCMC provide
+complementary checks. The log-heterogeneity Jacobian is essential. Chain
+diagnostics and posterior predictive checks answer different questions
+and cannot prove substantive validity.</p>
+<p>Nonlinear structural associations require clear estimands.
+Representative, average-study and mean-matrix paths need not agree.
+Credible uncertainty for a population summary differs from predictive
+variation for a future study. Prior sensitivity should be reported
+transparently alongside the limitations of the likelihood, data and
+structural model.</p>
+<h2 id="exercises">Exercises</h2>
+<ol type="1">
+<li><strong>Joint admissibility.</strong> Derive the determinant
+factorization. Construct the matrix at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>.5</mn><mo>,</mo><mi>−</mi><mn>.2</mn><mo>,</mo><mn>.7</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">z=(.5,-.2,.7)</annotation></semantics></math>,
+calculate the standardized paths and recover the total association.</li>
+<li><strong>Prior scales.</strong> With
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mi>θ</mi></msub><mo>=</mo><mn>.35</mn></mrow><annotation encoding="application/x-tex">s_\theta=.35</annotation></semantics></math>,
+compute the central 95% location prior interval on the Fisher scale and
+the corresponding marginal or partial correlation scale. Why is this not
+a new-study predictive interval?</li>
+<li><strong>Sampling covariance.</strong> Derive the three partial
+derivatives of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>.
+With
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>80</mn></mrow><annotation encoding="application/x-tex">n=80</annotation></semantics></math>,
+calculate the variance of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mn>1</mn></msub><mo>+</mo><msub><mi>y</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">y_1+y_2</annotation></semantics></math>
+using the benchmark covariance constant and compare with an independence
+approximation.</li>
+<li><strong>Conditional updating.</strong> In a scalar version suppose
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>.1</mn><mo>,</mo><mn>.4</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">y=(.1,.4)</annotation></semantics></math>,
+sampling variances
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>.04</mn><mo>,</mo><mn>.01</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(.04,.01)</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mo>=</mo><mn>.2</mn></mrow><annotation encoding="application/x-tex">\tau=.2</annotation></semantics></math>,
+and a
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><msup><mn>.5</mn><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">N(0,.5^2)</annotation></semantics></math>
+prior. Calculate the conditional posterior mean and variance. How does
+heterogeneity affect the study weights?</li>
+<li><strong>Marginal likelihood.</strong> Complete the square for
+general
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>m</mi><mn>0</mn></msub><annotation encoding="application/x-tex">m_0</annotation></semantics></math>
+and derive the log determinant term. Explain why evaluating the joint
+density at the conditional mode is not integration.</li>
+<li><strong>Quadrature.</strong> Reproduce the regular full-evidence
+posterior mean of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>.
+Halve the grid step. Explain why the continuous model does not assign
+positive posterior mass to exactly zero heterogeneity.</li>
+<li><strong>Jacobian.</strong> Derive the target in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>η</mi><mo>=</mo><mo>log</mo><mi>τ</mi></mrow><annotation encoding="application/x-tex">\eta=\log\tau</annotation></semantics></math>.
+What happens to the target on the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>
+scale if the Jacobian is omitted? Explain why good mixing is
+insufficient to validate a sampler.</li>
+<li><strong>Prior prediction.</strong> Calculate the MCSE of the regular
+prior’s near-singular proportion. Explain why
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">|</mo><mi>b</mi><mo stretchy="false" form="postfix">|</mo><mo>&gt;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\lvert b\rvert&gt;1</annotation></semantics></math>
+is not necessarily invalid but may be scientifically undesirable.</li>
+<li><strong>Estimands.</strong> Derive the average-study indirect
+association under conditional coordinate independence. Show why the
+representative, mean-matrix and average-study targets coincide when
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\tau=0</annotation></semantics></math>.</li>
+<li><strong>Partial pooling.</strong> In a scalar coordinate model let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mo>=</mo><mn>.04</mn></mrow><annotation encoding="application/x-tex">V=.04</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>τ</mi><mn>2</mn></msup><mo>=</mo><mn>.01</mn></mrow><annotation encoding="application/x-tex">\tau^2=.01</annotation></semantics></math>,
+observed
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mn>.6</mn></mrow><annotation encoding="application/x-tex">y=.6</annotation></semantics></math>
+and fixed
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>θ</mi><mo>=</mo><mn>.3</mn></mrow><annotation encoding="application/x-tex">\theta=.3</annotation></semantics></math>.
+Compute the conditional posterior mean and variance. Repeat for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mo>=</mo><mn>.0025</mn></mrow><annotation encoding="application/x-tex">V=.0025</annotation></semantics></math>.</li>
+<li><strong>Sensitivity.</strong> From the sensitivity CSV compare
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>I</mi><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">p</mi></mrow></msub><mo>&gt;</mo><mn>.05</mn><mo>∣</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">P(I_{\mathrm{rep}}&gt;.05\mid y)</annotation></semantics></math>
+under regular and skeptical priors in each evidence set. Compare the
+full-review representative and latent new-study probabilities and
+interpret their difference.</li>
+<li><strong>Model assessment.</strong> Derive the maximum discrepancy
+CDF. Why is the posterior predictive tail area not an ordinary p-value?
+Propose three additional checks for a review with overlapping samples
+and missing correlations.</li>
+</ol>
+<h2 id="applied-mini-project">Applied mini-project</h2>
+<p>Choose three constructs in a domain of interest. Define their coding
+directions, sampling unit, study eligibility, intended population and
+structural estimands. Formulate a Bayesian hierarchy and explain which
+parameters should be elicited with substantive information. Distinguish
+regression-based indirect associations from causal effects.</p>
+<p>First reproduce the artificial benchmark: verify admissibility and
+the sampling covariance transformation, state prior scales through their
+raw-correlation implications, and run at least three prior predictive
+scenarios. Reproduce the conditional posterior and heterogeneity grid.
+Implement the sampler or reproduce the supplied one and report chain
+diagnostics and numerical agreement. Construct a report comparing all
+four estimands and study-specific shrinkage.</p>
+<p>Next investigate an alternative defensible prior or covariance
+assumption. Justify it before interpreting the fitted results. If the
+alternative changes the likelihood beyond the benchmark, label it
+exploratory and verify its computation separately. Include the study
+extraction plan, data dictionary, model code, diagnostic outputs,
+sensitivity table and interpretation. List the assumptions and data
+requirements for a real review, including handling of overlapping
+samples, missing evidence and measurement comparability. Do not
+represent artificial data as empirical research.</p>
+<h2 id="references">References</h2>
+<p>Cheung, M. W.-L. (2015). metaSEM: An R package for meta-analysis
+using structural equation modeling. <em>Frontiers in Psychology, 5</em>,
+1521. <a href="https://doi.org/10.3389/fpsyg.2014.01521">DOI</a></p>
+<p>Gelman, A., Meng, X.-L., &amp; Stern, H. (1996). Posterior predictive
+assessment of model fitness via realized discrepancies. <em>Statistica
+Sinica, 6</em>, 733–807.</p>
+<p>Lewandowski, D., Kurowicka, D., &amp; Joe, H. (2009). Generating
+random correlation matrices based on vines and extended onion method.
+<em>Journal of Multivariate Analysis, 100</em>, 1989–2001. <a
+href="https://doi.org/10.1016/j.jmva.2009.04.008">DOI</a></p>
+<p>Röver, C. (2020). Bayesian random-effects meta-analysis using the
+bayesmeta R package. <em>Journal of Statistical Software, 93</em>(6),
+1–51. <a href="https://doi.org/10.18637/jss.v093.i06">DOI</a></p>
+<p>Vehtari, A., Gelman, A., Simpson, D., Carpenter, B., &amp; Bürkner,
+P.-C. (2021). Rank-normalization, folding, and localization: An improved
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>R</mi><mo accent="true">̂</mo></mover><annotation encoding="application/x-tex">\widehat R</annotation></semantics></math>
+for assessing convergence of MCMC. <em>Bayesian Analysis, 16</em>,
+667–718. <a href="https://doi.org/10.1214/20-BA1221">DOI</a></p>
+<h2 id="downloadable-resources">Downloadable resources</h2>
+<ul>
+<li><a href="chapter-21-studies.csv">Synthetic study summaries</a>, <a
+href="chapter-21-covariance.csv">fixed sampling covariance constant</a>
+and <a href="chapter-21-design.csv">generating design</a>.</li>
+<li><a href="chapter-21-prior-predictive.csv">Prior predictive
+results</a>, <a href="chapter-21-sensitivity.csv">posterior sensitivity
+summaries</a>, <a href="chapter-21-grid.csv">grid weights</a> and <a
+href="chapter-21-grid-means.csv">quadrature reference means</a>.</li>
+<li><a href="chapter-21-reference-draws.csv">Grid-mixture reference
+draws</a>, <a href="chapter-21-mcmc-draws.csv">MCMC draws</a>, <a
+href="chapter-21-mcmc-diagnostics.csv">diagnostics</a> and <a
+href="chapter-21-acceptance.csv">acceptance results</a>.</li>
+<li><a href="chapter-21-ppc.csv">Posterior predictive checks</a>, <a
+href="chapter-21-shrinkage.csv">study-specific shrinkage</a>, <a
+href="chapter-21-DATA-DICTIONARY.md">data dictionary</a>, <a
+href="chapter-21.R">R reproduction code</a>, and <a
+href="chapter-21-lab.html">interactive laboratory</a>.</li>
+</ul>
+<div class="page-nav"><a href="part-5.html">← Previous</a><a href="chapter-22.html">Next →</a></div><footer>Abraham Ayebo · Meta-Analysis Made Practical, Volume V · Reader review edition</footer></main></body></html>

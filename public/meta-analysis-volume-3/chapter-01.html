@@ -1,0 +1,458 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Introduction to Bayesian Thinking | Meta-Analysis Made Practical</title><link rel="stylesheet" href="book.css"></head><body><a class="skip" href="#content">Skip to content</a><aside><a class="brand" href="index.html">Meta-Analysis Made Practical<span>Volume III · Bayesian Meta-Analysis</span></a><nav aria-label="Book contents"><section><h2>Start</h2><a href="index.html">Preface</a></section><section><h2>Foundations of Bayesian Statistics</h2><a href="part-1.html">Part introduction</a><a href="chapter-01.html" aria-current="page">1. Introduction to Bayesian Thinking</a><a href="chapter-02.html">2. Probability, Conditional Probability and Bayes&#x27; Theorem</a><a href="chapter-03.html">3. Prior, Likelihood and Posterior Distributions</a><a href="chapter-04.html">4. Conjugate Priors and Analytical Bayesian Inference</a><a href="chapter-05.html">5. Credible Intervals, Prediction and Bayesian Decision-Making</a></section><section><h2>Bayesian Meta-Analysis Models</h2><a href="part-2.html">Part introduction</a><a href="chapter-06.html">6. Bayesian Common-Effect Meta-Analysis</a><a href="chapter-07.html">7. Bayesian Random-Effects Meta-Analysis</a><a href="chapter-08.html">8. Hierarchical Models and Partial Pooling</a><a href="chapter-09.html">9. Prior Distributions for Between-Study Heterogeneity</a><a href="chapter-10.html">10. Bayesian Prediction and Generalizability</a></section><section><h2>Bayesian Computation</h2><a href="part-3.html">Part introduction</a><a href="chapter-11.html">11. Numerical Integration and Monte Carlo Methods</a><a href="chapter-12.html">12. Markov Chain Monte Carlo</a><a href="chapter-13.html">13. Gibbs Sampling, Metropolis–Hastings and Hamiltonian Monte Carlo</a><a href="chapter-14.html">14. Convergence Diagnostics and Effective Sample Size</a></section><section><h2>Model Evaluation and Advanced Methods</h2><a href="part-4.html">Part introduction</a><a href="chapter-15.html">15. Prior and Posterior Predictive Checks</a><a href="chapter-16.html">16. Bayesian Model Comparison and Bayes Factors</a><a href="chapter-17.html">17. Prior Sensitivity and Robust Bayesian Inference</a><a href="chapter-18.html">18. Bayesian Meta-Regression and Dependent Effects</a></section><section><h2>Software and Research Applications</h2><a href="part-5.html">Part introduction</a><a href="chapter-19.html">19. Bayesian Meta-Analysis Using R and bayesmeta</a><a href="chapter-20.html">20. Bayesian Hierarchical Modeling Using brms and Stan</a><a href="chapter-21.html">21. Bayesian Meta-Analysis Using JASP</a><a href="chapter-22.html">22. Integrated Research Applications and Reproducible Reporting</a></section><section><h2>Resources</h2><a href="appendix-a.html">Probability Distributions for Bayesian Analysis</a><a href="appendix-b.html">Mathematical Foundations and Matrix Algebra</a><a href="appendix-c.html">Numerical Integration and Computational Algorithms</a><a href="appendix-d.html">Practical Guide to Bayesian Prior Selection</a><a href="appendix-e.html">Bayesian Meta-Analysis with R</a><a href="appendix-f.html">Stan Programming for Bayesian Meta-Analysis</a><a href="appendix-g.html">Bayesian Meta-Analysis with JASP</a><a href="appendix-h.html">Companion Datasets and Research Projects</a><a href="laboratories.html">Interactive laboratory gallery</a><a href="glossary.html">Glossary</a><a href="subject-index.html">Subject index</a><a href="chapter-reading.html">Chapter reading guide</a><a href="references.html">References</a></section></nav></aside><main id="content"><h1 id="introduction-to-bayesian-thinking">Introduction to Bayesian
+Thinking</h1>
+<h2 id="a-clinical-question">A clinical question</h2>
+<p>Suppose a small randomized trial estimates that an intervention
+reduces systolic blood pressure by 4 mmHg, with standard error 1.5 mmHg.
+Is the treatment beneficial? Is the reduction large enough to matter
+clinically? How should earlier evidence influence our answer? These are
+distinct questions. Bayesian inference provides a coherent framework for
+expressing uncertainty about the underlying effect, conditional on a
+model and the evidence available.</p>
+<p>All numerical examples in this chapter are synthetic teaching
+examples, not clinical recommendations.</p>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>After studying this chapter, readers should be able to distinguish
+Bayesian and frequentist interpretations of probability, identify prior
+and likelihood components, calculate a simple posterior distribution,
+interpret credible intervals and explain how Bayesian updating relates
+to evidence synthesis.</p>
+<h2 id="two-perspectives-on-uncertainty">1.1 Two perspectives on
+uncertainty</h2>
+<p>In frequentist inference a parameter is treated as fixed, while data
+and statistics vary across hypothetical repetitions. A 95% confidence
+procedure is designed to cover the true parameter in 95% of repetitions
+under its assumptions. Once a particular interval has been calculated,
+that coverage statement does not assign a probability to the fixed
+parameter lying inside it.</p>
+<p>Bayesian inference represents uncertainty about a parameter using a
+probability distribution. A 95% posterior credible interval contains 95%
+of posterior probability under the specified model and prior. This is a
+conditional statement, not a guarantee of long-run coverage or model
+validity.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Question</th>
+<th>Frequentist approach</th>
+<th>Bayesian approach</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Unknown effect</td>
+<td>Fixed parameter</td>
+<td>Parameter with a probability distribution</td>
+</tr>
+<tr class="even">
+<td>Evidence</td>
+<td>Sampling distribution</td>
+<td>Likelihood</td>
+</tr>
+<tr class="odd">
+<td>Interval</td>
+<td>Repeated-sampling coverage</td>
+<td>Posterior probability</td>
+</tr>
+<tr class="even">
+<td>Earlier information</td>
+<td>Design or explicit model</td>
+<td>Prior distribution</td>
+</tr>
+</tbody>
+</table>
+<p>Neither approach eliminates the need to examine bias, study quality,
+heterogeneity and applicability. Thomas Bayes’ posthumous essay (1763)
+and Laplace’s subsequent work helped establish inverse probability;
+modern computational methods made complex Bayesian models practical.</p>
+<h2 id="updating-a-belief-using-evidence">1.2 Updating a belief using
+evidence</h2>
+<p>Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>H</mi><annotation encoding="application/x-tex">H</annotation></semantics></math>
+represent a hypothesis and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math>
+observed evidence. From the multiplication rule,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>H</mi><mo>,</mo><mi>D</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>D</mi><mo>∣</mo><mi>H</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>H</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>H</mi><mo>∣</mo><mi>D</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>D</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">P(H,D)=P(D\mid H)P(H)=P(H\mid D)P(D)</annotation></semantics></math>.
+Therefore,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>H</mi><mo>∣</mo><mi>D</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>D</mi><mo>∣</mo><mi>H</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>H</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>D</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">P(H\mid D)=\frac{P(D\mid H)P(H)}{P(D)}.</annotation></semantics></math></p>
+<p>Suppose 20% of candidate interventions are genuinely beneficial under
+a prespecified definition. A screening procedure returns a positive
+result with probability 0.80 for beneficial interventions and 0.10
+otherwise. Among 1,000 hypothetical interventions, 160 of 200 beneficial
+interventions and 80 of 800 nonbeneficial interventions test positive.
+Thus the posterior probability of benefit given a positive result is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>160</mn><mi>/</mi><mn>240</mn><mo>=</mo><mn>2</mn><mi>/</mi><mn>3</mn></mrow><annotation encoding="application/x-tex">160/240=2/3</annotation></semantics></math>.
+The sensitivity of the procedure is not the probability of benefit after
+a positive result.</p>
+<p>In odds form, posterior odds equal prior odds multiplied by the
+likelihood ratio. Here the prior odds are
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.2</mn><mi>/</mi><mn>0.8</mn><mo>=</mo><mn>0.25</mn></mrow><annotation encoding="application/x-tex">0.2/0.8=0.25</annotation></semantics></math>,
+the likelihood ratio is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.8</mn><mi>/</mi><mn>0.1</mn><mo>=</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">0.8/0.1=8</annotation></semantics></math>,
+and posterior odds are 2. The probability is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0.667</mn></mrow><annotation encoding="application/x-tex">2/(1+2)=0.667</annotation></semantics></math>.</p>
+<h2 id="from-discrete-hypotheses-to-continuous-effects">1.3 From
+discrete hypotheses to continuous effects</h2>
+<p>Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math>
+denote a true treatment effect and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>
+an estimate. Bayes’ rule becomes</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo>∣</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mrow><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>y</mi><mo>∣</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mo>∫</mo><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>y</mi><mo>∣</mo><mi>u</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>u</mi><mo stretchy="true" form="postfix">)</mo></mrow><mspace width="0.167em"></mspace><mi>d</mi><mi>u</mi></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">p(\theta\mid y)=\frac{p(y\mid\theta)p(\theta)}{\int p(y\mid u)p(u)\,du}.</annotation></semantics></math></p>
+<p>The prior describes uncertainty before incorporating the current
+data. The likelihood describes how the observed data depend on the
+parameter. The denominator normalizes the product to integrate to one. A
+likelihood is not generally a probability density over the parameter,
+even though it may be plotted on the same axis after normalization in a
+simple normal example.</p>
+<h2 id="worked-clinical-example-normal-updating">1.4 Worked clinical
+example: normal updating</h2>
+<p>Assume
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>∣</mo><mi>θ</mi><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo>,</mo><msup><mi>s</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">y\mid\theta\sim N(\theta,s^2)</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>θ</mi><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>m</mi><mn>0</mn></msub><mo>,</mo><msubsup><mi>s</mi><mn>0</mn><mn>2</mn></msubsup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\theta\sim N(m_0,s_0^2)</annotation></semantics></math>,
+where the second argument is variance. Multiplying the normal kernels
+gives</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo>∣</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>∝</mo><mo>exp</mo><mrow><mo stretchy="true" form="prefix">[</mo><mi>−</mi><mfrac><mn>1</mn><mn>2</mn></mfrac><mrow><mo stretchy="true" form="prefix">{</mo><mfrac><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo>−</mo><msub><mi>m</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><msubsup><mi>s</mi><mn>0</mn><mn>2</mn></msubsup></mfrac><mo>+</mo><mfrac><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>y</mi><mo>−</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><msup><mi>s</mi><mn>2</mn></msup></mfrac><mo stretchy="true" form="postfix">}</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">p(\theta\mid y)\propto\exp\left[-\frac12\left\{\frac{(\theta-m_0)^2}{s_0^2}+\frac{(y-\theta)^2}{s^2}\right\}\right].</annotation></semantics></math></p>
+<p>Collecting quadratic and linear terms in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math>
+and completing the square gives a normal posterior with variance and
+mean</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><msubsup><mi>s</mi><mn>0</mn><mrow><mi>−</mi><mn>2</mn></mrow></msubsup><mo>+</mo><msup><mi>s</mi><mrow><mi>−</mi><mn>2</mn></mrow></msup><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup><mo>,</mo><mspace width="2.0em"></mspace><mi>m</mi><mo>=</mo><mi>V</mi><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><msub><mi>m</mi><mn>0</mn></msub><msubsup><mi>s</mi><mn>0</mn><mn>2</mn></msubsup></mfrac><mo>+</mo><mfrac><mi>y</mi><msup><mi>s</mi><mn>2</mn></msup></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">V=\left(s_0^{-2}+s^{-2}\right)^{-1},\qquad m=V\left(\frac{m_0}{s_0^2}+\frac{y}{s^2}\right).</annotation></semantics></math></p>
+<p>For
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>m</mi><mn>0</mn></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">m_0=0</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mn>0</mn></msub><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">s_0=2</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mi>−</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">y=-4</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>1.5</mn></mrow><annotation encoding="application/x-tex">s=1.5</annotation></semantics></math>,
+the posterior mean is -2.56 and variance is 1.44. The posterior standard
+deviation is 1.20. The 95% equal-tailed credible interval is
+approximately (-4.912, -0.208) mmHg. The corresponding likelihood-based
+confidence interval is (-6.94, -1.06) mmHg. The prior pulls the estimate
+toward zero while adding precision.</p>
+<figure>
+<img src="updating.png"
+alt="Prior, normalized likelihood and posterior for the synthetic blood pressure example." />
+<figcaption aria-hidden="true">Prior, normalized likelihood and
+posterior for the synthetic blood pressure example.</figcaption>
+</figure>
+<p>The probability of any benefit is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo>&lt;</mo><mn>0</mn><mo>∣</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>Φ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>2.56</mn><mi>/</mi><mn>1.2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>≈</mo><mn>0.9835</mn></mrow><annotation encoding="application/x-tex">P(\theta&lt;0\mid y)=\Phi(2.56/1.2)\approx0.9835</annotation></semantics></math>.
+If a clinically meaningful reduction is at least 3 mmHg, the relevant
+probability is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo>&lt;</mo><mi>−</mi><mn>3</mn><mo>∣</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>Φ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>3</mn><mo>+</mo><mn>2.56</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>1.2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>≈</mo><mn>0.357</mn></mrow><annotation encoding="application/x-tex">P(\theta&lt;-3\mid y)=\Phi((-3+2.56)/1.2)\approx0.357</annotation></semantics></math>.
+A high probability of some benefit is not the same as a high probability
+of meaningful benefit.</p>
+<h2 id="prior-sensitivity">1.5 Prior sensitivity</h2>
+<p>Holding the observed estimate and its standard error fixed, changing
+the prior standard deviation changes the balance of information. A
+narrow prior centered at zero is skeptical of large effects. A broad
+prior gives more weight to the data. Neither choice is automatically
+correct: prior plausibility depends on units, context and earlier
+evidence. Prior information derived from the current data must not be
+counted twice.</p>
+<h2 id="education-example-and-sequential-updating">1.6 Education example
+and sequential updating</h2>
+<p>Suppose two independent studies estimate a common standardized
+effect, 0.30 and 0.50, each with standard error 0.20. Start with a
+normal prior centered at zero with standard deviation 0.50. The
+posterior precision is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>+</mo><mn>25</mn><mo>+</mo><mn>25</mn><mo>=</mo><mn>54</mn></mrow><annotation encoding="application/x-tex">4+25+25=54</annotation></semantics></math>,
+and the posterior mean is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>25</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.30</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mn>25</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.50</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>54</mn><mo>=</mo><mn>0.37037</mn></mrow><annotation encoding="application/x-tex">(25(0.30)+25(0.50))/54=0.37037</annotation></semantics></math>.
+The standard deviation is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><msqrt><mn>54</mn></msqrt><mo>=</mo><mn>0.13608</mn></mrow><annotation encoding="application/x-tex">1/\sqrt{54}=0.13608</annotation></semantics></math>.
+Updating with the first study and then the second yields the same
+posterior as joint updating because the likelihood factors under
+conditional independence. This equivalence does not hold if dependent
+evidence is incorrectly treated as independent.</p>
+<h2 id="connection-to-meta-analysis">1.7 Connection to
+meta-analysis</h2>
+<p>For independent estimates
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>y</mi><mi>i</mi></msub><annotation encoding="application/x-tex">y_i</annotation></semantics></math>
+with known variances
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mi>i</mi></msub><annotation encoding="application/x-tex">v_i</annotation></semantics></math>
+and a common effect
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math>,
+posterior precision is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>s</mi><mn>0</mn><mrow><mi>−</mi><mn>2</mn></mrow></msubsup><mo>+</mo><msub><mo>∑</mo><mi>i</mi></msub><msubsup><mi>v</mi><mi>i</mi><mrow><mi>−</mi><mn>1</mn></mrow></msubsup></mrow><annotation encoding="application/x-tex">s_0^{-2}+\sum_i v_i^{-1}</annotation></semantics></math>.
+The posterior mean is the precision-weighted combination of the prior
+mean and study estimates. As prior precision approaches zero, this
+approaches the conventional inverse-variance common-effect estimate.
+When true effects vary across studies, a hierarchical model is needed;
+later chapters introduce the heterogeneity standard deviation
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>
+and its prior. Bayesian modeling does not automatically remove
+publication bias or confounding.</p>
+<h2 id="implementation-in-r">1.8 Implementation in R</h2>
+<p>The following base R code calculates the clinical posterior without
+specialized packages.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>m0 <span class="ot">&lt;-</span> <span class="dv">0</span>; s0 <span class="ot">&lt;-</span> <span class="dv">2</span>; y <span class="ot">&lt;-</span> <span class="sc">-</span><span class="dv">4</span>; se <span class="ot">&lt;-</span> <span class="fl">1.5</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>V <span class="ot">&lt;-</span> <span class="dv">1</span> <span class="sc">/</span> (<span class="dv">1</span><span class="sc">/</span>s0<span class="sc">^</span><span class="dv">2</span> <span class="sc">+</span> <span class="dv">1</span><span class="sc">/</span>se<span class="sc">^</span><span class="dv">2</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>m <span class="ot">&lt;-</span> V <span class="sc">*</span> (m0<span class="sc">/</span>s0<span class="sc">^</span><span class="dv">2</span> <span class="sc">+</span> y<span class="sc">/</span>se<span class="sc">^</span><span class="dv">2</span>)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>SD <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(V)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">mean=</span>m, <span class="at">sd=</span>SD)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="fu">qnorm</span>(<span class="fu">c</span>(.<span class="dv">025</span>,.<span class="dv">975</span>), m, SD)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="fu">pnorm</span>(<span class="fu">c</span>(<span class="dv">0</span>,<span class="sc">-</span><span class="dv">3</span>), m, SD)</span></code></pre></div>
+<h2 id="jasp-implementation-guidance">1.9 JASP implementation
+guidance</h2>
+<p>JASP offers Bayesian analyses, but a generic Bayesian t test is not
+equivalent to the known-standard-error normal model above. Use the
+companion laboratory to reproduce this exact example. For later
+meta-analysis modules, inspect the installed version, effect measure,
+likelihood, prior parameterization and reported posterior summaries
+before comparing output. No version-specific menu sequence is asserted
+here.</p>
+<h2 id="interactive-activity">1.10 Interactive activity</h2>
+<p>Open <code>bayesian-updating.html</code> in a browser. Change the
+prior mean, prior standard deviation, observed effect and standard
+error. Compare the posterior mean, interval and probability of
+meaningful benefit. Record two settings where the posterior probability
+of any benefit is high but the probability of a reduction of at least 3
+mmHg is low.</p>
+<h2 id="common-mistakes">Common mistakes</h2>
+<p>Do not interpret a p-value as the probability of a null hypothesis.
+Do not treat a credible interval as independent of the prior and model.
+Do not confuse standard deviation with variance. Do not assume that a
+broad prior is harmless on every parameter scale. Do not use the same
+study twice when updating.</p>
+<h2 id="exercises">Exercises</h2>
+<ol type="1">
+<li>Explain the difference between a confidence interval and a credible
+interval.</li>
+<li>Repeat the screening example with prior probability 0.05.</li>
+<li>Derive posterior precision by collecting quadratic terms.</li>
+<li>Recalculate the clinical example using prior SD 1.</li>
+<li>Calculate the probability of a reduction of at least 3 mmHg in
+Exercise 4.</li>
+<li>Calculate the education posterior after only the first study.</li>
+<li>Show algebraically why independent sequential updates commute.</li>
+<li>Explain why a common-effect model may be inappropriate for studies
+from different settings.</li>
+</ol>
+<h2 id="extended-workshop-evidence-arriving-in-stages">Extended
+workshop: evidence arriving in stages</h2>
+<p>Suppose two independent trials report effects of -4 and -1 mmHg, each
+with standard error 2. Before either trial, let the effect have a normal
+prior with mean zero and variance 4. The prior precision is 1/4. Each
+trial contributes another 1/4. Precision measures information on the
+inverse-variance scale, not the number of participants directly.</p>
+<p>After the first trial the posterior mean is -2 and variance 2. After
+the second trial the posterior mean is -5/3 and variance 4/3. Reversing
+the order yields exactly the same final distribution. This follows
+because multiplication of independent likelihoods is commutative. If the
+trials share participants, however, multiplying marginal likelihoods can
+count the same information twice.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>m</mi><mi>j</mi></msub><mo>=</mo><mfrac><mrow><msub><mi>m</mi><mrow><mi>j</mi><mo>−</mo><mn>1</mn></mrow></msub><mi>/</mi><msub><mi>V</mi><mrow><mi>j</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>+</mo><msub><mi>y</mi><mi>j</mi></msub><mi>/</mi><msub><mi>v</mi><mi>j</mi></msub></mrow><mrow><mn>1</mn><mi>/</mi><msub><mi>V</mi><mrow><mi>j</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>+</mo><mn>1</mn><mi>/</mi><msub><mi>v</mi><mi>j</mi></msub></mrow></mfrac><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>V</mi><mi>j</mi></msub><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mi>/</mi><msub><mi>V</mi><mrow><mi>j</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>+</mo><mn>1</mn><mi>/</mi><msub><mi>v</mi><mi>j</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">m_j=\frac{m_{j-1}/V_{j-1}+y_j/v_j}{1/V_{j-1}+1/v_j},\qquad V_j=(1/V_{j-1}+1/v_j)^{-1}.</annotation></semantics></math></p>
+<figure>
+<img src="foundation-sequential.png"
+alt="Sequential updating with independent synthetic trials." />
+<figcaption aria-hidden="true">Sequential updating with independent
+synthetic trials.</figcaption>
+</figure>
+<h3
+id="interpreting-evidence-rather-than-declaring-success">Interpreting
+evidence rather than declaring success</h3>
+<p>The posterior probability of a reduction is approximately 0.926, but
+the probability of a reduction of at least 3 mmHg is only 0.124. A
+researcher should report both the direction and the magnitude of
+benefit. Neither probability establishes the absence of bias in the
+original studies.</p>
+<h3 id="guided-practice">Guided practice</h3>
+<ol type="1">
+<li>Reverse the trial order and calculate both intermediate and final
+distributions.</li>
+<li>Add a third independent trial with effect -5 and variance 1.
+Calculate the updated mean and variance.</li>
+<li>Explain why using the first trial to construct a prior and then
+including it again in the likelihood is inappropriate.</li>
+</ol>
+<h2
+id="research-workshop-ii-conflicting-evidence-and-the-common-effect-assumption">Research
+workshop II: conflicting evidence and the common-effect assumption</h2>
+<p>A posterior is conditional on a model, not a universal verdict.
+Suppose two independent studies estimate effects of -4 and +2 mmHg, each
+with standard error 1. Under a common-effect model and a normal prior
+with mean zero and variance 4, the posterior precision is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>4</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>1</mn><mo>=</mo><mn>2.25</mn></mrow><annotation encoding="application/x-tex">1/4+1+1=2.25</annotation></semantics></math>.
+The posterior mean is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>4</mn><mo>+</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>2.25</mn><mo>=</mo><mi>−</mi><mn>0.889</mn></mrow><annotation encoding="application/x-tex">(-4+2)/2.25=-0.889</annotation></semantics></math>
+and the standard deviation is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><msqrt><mn>2.25</mn></msqrt><mo>=</mo><mn>0.667</mn></mrow><annotation encoding="application/x-tex">1/\sqrt{2.25}=0.667</annotation></semantics></math>.</p>
+<p>The posterior is relatively narrow, yet the studies disagree sharply.
+Under the common-effect assumption their difference has mean zero and
+variance 2. The standardized difference is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>6</mn><mi>/</mi><msqrt><mn>2</mn></msqrt><mo>=</mo><mi>−</mi><mn>4.243</mn></mrow><annotation encoding="application/x-tex">-6/\sqrt{2}=-4.243</annotation></semantics></math>.
+This discrepancy motivates a hierarchical model rather than treating the
+narrow posterior as proof of agreement.</p>
+<figure>
+<img src="second-conflict.png"
+alt="Two conflicting study likelihoods and the common-effect posterior." />
+<figcaption aria-hidden="true">Two conflicting study likelihoods and the
+common-effect posterior.</figcaption>
+</figure>
+<h3
+id="derivation-information-from-independent-observations">Derivation:
+information from independent observations</h3>
+<p>For independent normal estimates with variances
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mi>i</mi></msub><annotation encoding="application/x-tex">v_i</annotation></semantics></math>,
+the log posterior, up to an additive constant, is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mfrac><mn>1</mn><mn>2</mn></mfrac><mrow><mo stretchy="true" form="prefix">[</mo><mfrac><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo>−</mo><msub><mi>m</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><msubsup><mi>s</mi><mn>0</mn><mn>2</mn></msubsup></mfrac><mo>+</mo><munder><mo>∑</mo><mi>i</mi></munder><mfrac><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><msub><mi>v</mi><mi>i</mi></msub></mfrac><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">-\frac12\left[\frac{(\theta-m_0)^2}{s_0^2}+\sum_i\frac{(y_i-\theta)^2}{v_i}\right].</annotation></semantics></math></p>
+<p>Collecting quadratic and linear terms gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><msubsup><mi>s</mi><mn>0</mn><mrow><mi>−</mi><mn>2</mn></mrow></msubsup><mo>+</mo><msub><mo>∑</mo><mi>i</mi></msub><msubsup><mi>v</mi><mi>i</mi><mrow><mi>−</mi><mn>1</mn></mrow></msubsup></mrow><annotation encoding="application/x-tex">A=s_0^{-2}+\sum_i v_i^{-1}</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>=</mo><msub><mi>m</mi><mn>0</mn></msub><msubsup><mi>s</mi><mn>0</mn><mrow><mi>−</mi><mn>2</mn></mrow></msubsup><mo>+</mo><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>y</mi><mi>i</mi></msub><mi>/</mi><msub><mi>v</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">B=m_0s_0^{-2}+\sum_i y_i/v_i</annotation></semantics></math>.
+Completing the square gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>B</mi><mi>/</mi><mi>A</mi><mo>,</mo><mn>1</mn><mi>/</mi><mi>A</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">N(B/A,1/A)</annotation></semantics></math>.
+The order of independent updates is immaterial. Reusing the same study
+twice violates the independence assumption and artificially increases
+precision.</p>
+<h3 id="research-interpretation">Research interpretation</h3>
+<p>A narrow posterior is not evidence that all studies share the same
+effect. In a systematic review, examine design, population, outcome
+definition and measurement before pooling. A model that permits
+heterogeneity is introduced in Chapter 7. Do not select a model solely
+because it yields a desirable conclusion.</p>
+<h3 id="practice">Practice</h3>
+<ol type="1">
+<li>Recompute the posterior if the second study has SE 2.</li>
+<li>Compute the standardized study difference under that change.</li>
+<li>Explain why duplicating the first study is not new evidence.</li>
+</ol>
+<h2 id="extended-lesson-evidence-accumulation-and-calibration">Extended
+lesson: evidence accumulation and calibration</h2>
+<p>A likelihood is a function of the unknown parameter for fixed
+observations; it need not integrate to one over that parameter. A
+posterior is a normalized probability distribution. This distinction
+matters when comparing models: constants that cancel in parameter
+estimation may not cancel in a marginal likelihood.</p>
+<p>Consider independent estimates
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mn>1</mn></msub><mo>=</mo><mi>−</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">y_1=-4</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mn>2</mn></msub><mo>=</mo><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">y_2=-1</annotation></semantics></math>,
+with standard errors 2 and 1 respectively. Use a normal prior with mean
+zero and variance 4. Multiplying the three normal kernels gives</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>log</mo><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo>∣</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>C</mi><mo>−</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mrow><mo stretchy="true" form="prefix">[</mo><msup><mi>θ</mi><mn>2</mn></msup><mi>/</mi><mn>4</mn><mo>+</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo>+</mo><mn>4</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mi>/</mi><mn>4</mn><mo>+</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo>+</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\log p(\theta\mid y)=C-\frac12[\theta^2/4+(\theta+4)^2/4+(\theta+1)^2].</annotation></semantics></math></p>
+<p>Expanding the squares yields
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mi>′</mi><mo>−</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mrow><mo stretchy="true" form="prefix">(</mo><mn>1.5</mn><msup><mi>θ</mi><mn>2</mn></msup><mo>+</mo><mn>4</mn><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">C&#39;-\frac12(1.5\theta^2+4\theta)</annotation></semantics></math>.
+Completing the square gives posterior mean
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>4</mn><mi>/</mi><mn>3</mn></mrow><annotation encoding="application/x-tex">-4/3</annotation></semantics></math>
+and variance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>/</mi><mn>3</mn></mrow><annotation encoding="application/x-tex">2/3</annotation></semantics></math>.
+The second study contributes four times as much precision as the first.
+This is a consequence of the assumed sampling model, not a judgment of
+study quality.</p>
+<figure>
+<img src="extended-evidence.png"
+alt="Sequential updating with unequal study precision." />
+<figcaption aria-hidden="true">Sequential updating with unequal study
+precision.</figcaption>
+</figure>
+<h3 id="a-calibration-experiment">A calibration experiment</h3>
+<p>A credible interval can have a different repeated-sampling coverage
+at different fixed true effects. For a single observation with standard
+error 1 and prior
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">N(0,1)</annotation></semantics></math>,
+the posterior is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>y</mi><mi>/</mi><mn>2</mn><mo>,</mo><mn>1</mn><mi>/</mi><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">N(y/2,1/2)</annotation></semantics></math>.
+At a fixed true effect
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>,
+the interval covers when
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">|</mo><mi>y</mi><mi>/</mi><mn>2</mn><mo>−</mo><mi>t</mi><mo stretchy="true" form="postfix">|</mo></mrow><mo>≤</mo><mn>1.96</mn><mi>/</mi><msqrt><mn>2</mn></msqrt></mrow><annotation encoding="application/x-tex">|y/2-t|\leq1.96/\sqrt{2}</annotation></semantics></math>.
+Writing
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mi>t</mi><mo>+</mo><mi>Z</mi></mrow><annotation encoding="application/x-tex">y=t+Z</annotation></semantics></math>
+gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">|</mo><mi>Z</mi><mo>−</mo><mi>t</mi><mo stretchy="true" form="postfix">|</mo></mrow><mo>≤</mo><mn>1.96</mn><msqrt><mn>2</mn></msqrt></mrow><annotation encoding="application/x-tex">|Z-t|\leq1.96\sqrt{2}</annotation></semantics></math>.
+Thus coverage is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Φ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo>+</mo><mn>1.96</mn><msqrt><mn>2</mn></msqrt><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mi>Φ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo>−</mo><mn>1.96</mn><msqrt><mn>2</mn></msqrt><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\Phi(t+1.96\sqrt{2})-\Phi(t-1.96\sqrt{2})</annotation></semantics></math>.
+Averaging coverage over the correctly specified prior yields 95%, but
+coverage at each fixed value need not be 95%. This reconciles the two
+interpretations without equating them.</p>
+<h3 id="research-checkpoint">Research checkpoint</h3>
+<ol type="1">
+<li>Reverse the order of the two studies. Does the final posterior
+change?</li>
+<li>Compute the posterior if the second study has standard error 2
+instead of 1.</li>
+<li>Calculate fixed-effect coverage at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">t=0</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">t=3</annotation></semantics></math>.</li>
+</ol>
+<h2
+id="teaching-module-from-study-estimates-to-scientific-claims">Teaching
+module: from study estimates to scientific claims</h2>
+<p>A study estimate is not the same object as its underlying effect.
+Imagine a blood-pressure intervention evaluated in two clinics. The
+first clinic estimates a reduction of 4 mmHg with standard error 2; the
+second estimates a reduction of 1 mmHg with standard error 1. The first
+estimate is larger in magnitude, but the second is more precise. Before
+combining them, ask whether the intervention, comparator, outcome
+definition and population justify a common effect assumption.</p>
+<h3 id="derivation-from-the-sampling-model">Derivation from the sampling
+model</h3>
+<p>For independent observations
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Y</mi><mi>i</mi></msub><mo>∣</mo><mi>θ</mi><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo>,</mo><msub><mi>v</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">Y_i\mid\theta\sim N(\theta,v_i)</annotation></semantics></math>,
+expand the log likelihood:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>2</mn><mo>log</mo><mi>L</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>C</mi><mo>+</mo><munder><mo>∑</mo><mi>i</mi></munder><msubsup><mi>y</mi><mi>i</mi><mn>2</mn></msubsup><mi>/</mi><msub><mi>v</mi><mi>i</mi></msub><mo>−</mo><mn>2</mn><mi>θ</mi><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>y</mi><mi>i</mi></msub><mi>/</mi><msub><mi>v</mi><mi>i</mi></msub><mo>+</mo><msup><mi>θ</mi><mn>2</mn></msup><munder><mo>∑</mo><mi>i</mi></munder><mn>1</mn><mi>/</mi><msub><mi>v</mi><mi>i</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">-2\log L(\theta)=C+\sum_i y_i^2/v_i-2\theta\sum_i y_i/v_i+\theta^2\sum_i1/v_i.</annotation></semantics></math></p>
+<p>Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi><mo>=</mo><msub><mo>∑</mo><mi>i</mi></msub><mn>1</mn><mi>/</mi><msub><mi>v</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">W=\sum_i1/v_i</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>=</mo><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>y</mi><mi>i</mi></msub><mi>/</mi><msub><mi>v</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">T=\sum_i y_i/v_i</annotation></semantics></math>.
+Completing the square shows that the likelihood is proportional to a
+normal density with mean
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mi>/</mi><mi>W</mi></mrow><annotation encoding="application/x-tex">T/W</annotation></semantics></math>
+and variance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mi>W</mi></mrow><annotation encoding="application/x-tex">1/W</annotation></semantics></math>.
+The pair
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>T</mi><mo>,</mo><mi>W</mi><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(T,W)</annotation></semantics></math>
+therefore contains all the information about the common effect in this
+known-variance model. This is not a claim that individual participant
+data are always dispensable: covariates, missing outcomes and estimated
+variances may matter in richer models.</p>
+<h3 id="worked-example-precision-and-evidence">Worked example: precision
+and evidence</h3>
+<p>For the two clinics,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi><mo>=</mo><mn>1.25</mn></mrow><annotation encoding="application/x-tex">W=1.25</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>=</mo><mi>−</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">T=-2</annotation></semantics></math>.
+The normalized likelihood has mean -1.6 and variance 0.8. With a prior
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>4</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">N(0,4)</annotation></semantics></math>,
+posterior precision is 1.5 and the posterior mean is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>2</mn><mi>/</mi><mn>1.5</mn><mo>=</mo><mi>−</mi><mn>1.3333</mn></mrow><annotation encoding="application/x-tex">-2/1.5=-1.3333</annotation></semantics></math>.
+Its standard deviation is 0.8165. The posterior probability of a
+negative effect is approximately 0.949, but the probability of a
+reduction of at least 3 mmHg is only 0.021. These are answers to
+different scientific questions.</p>
+<figure>
+<img src="teaching-01.png"
+alt="Precision-weighted updating for two clinics." />
+<figcaption aria-hidden="true">Precision-weighted updating for two
+clinics.</figcaption>
+</figure>
+<h3 id="interpreting-the-result">Interpreting the result</h3>
+<p>A posterior probability of benefit does not certify the study design,
+establish causality or eliminate publication bias. It is conditional on
+the model and evidence. A small probability of a large benefit can
+coexist with a high probability of any benefit. Report both when the
+distinction matters.</p>
+<h3 id="guided-exercises">Guided exercises</h3>
+<ol type="1">
+<li>Reverse the order of the two studies and show that the posterior is
+unchanged.</li>
+<li>Replace the second standard error by 2. Calculate the new posterior
+mean and variance.</li>
+<li>Explain why a random-effects model may be preferable when clinics
+differ systematically.</li>
+</ol>
+<h2 id="suggested-readings">Suggested readings</h2>
+<p>Bayes, T. (1763). An essay towards solving a problem in the doctrine
+of chances. <em>Philosophical Transactions</em>, 53, 370–418.</p>
+<p>Gelman, A., et al. (2013). <em>Bayesian Data Analysis</em> (3rd ed.).
+CRC Press.</p>
+<p>McElreath, R. (2020). <em>Statistical Rethinking</em> (2nd ed.). CRC
+Press.</p>
+<div class="page-nav"><a href="part-1.html">← Previous</a><a href="chapter-02.html">Next →</a></div><footer>Abraham Ayebo · Meta-Analysis Made Practical, Volume III · Reader review edition</footer></main></body></html>

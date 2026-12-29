@@ -1,0 +1,318 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Prior and Posterior Predictive Checks | Meta-Analysis Made Practical</title><link rel="stylesheet" href="book.css"></head><body><a class="skip" href="#content">Skip to content</a><aside><a class="brand" href="index.html">Meta-Analysis Made Practical<span>Volume III · Bayesian Meta-Analysis</span></a><nav aria-label="Book contents"><section><h2>Start</h2><a href="index.html">Preface</a></section><section><h2>Foundations of Bayesian Statistics</h2><a href="part-1.html">Part introduction</a><a href="chapter-01.html">1. Introduction to Bayesian Thinking</a><a href="chapter-02.html">2. Probability, Conditional Probability and Bayes&#x27; Theorem</a><a href="chapter-03.html">3. Prior, Likelihood and Posterior Distributions</a><a href="chapter-04.html">4. Conjugate Priors and Analytical Bayesian Inference</a><a href="chapter-05.html">5. Credible Intervals, Prediction and Bayesian Decision-Making</a></section><section><h2>Bayesian Meta-Analysis Models</h2><a href="part-2.html">Part introduction</a><a href="chapter-06.html">6. Bayesian Common-Effect Meta-Analysis</a><a href="chapter-07.html">7. Bayesian Random-Effects Meta-Analysis</a><a href="chapter-08.html">8. Hierarchical Models and Partial Pooling</a><a href="chapter-09.html">9. Prior Distributions for Between-Study Heterogeneity</a><a href="chapter-10.html">10. Bayesian Prediction and Generalizability</a></section><section><h2>Bayesian Computation</h2><a href="part-3.html">Part introduction</a><a href="chapter-11.html">11. Numerical Integration and Monte Carlo Methods</a><a href="chapter-12.html">12. Markov Chain Monte Carlo</a><a href="chapter-13.html">13. Gibbs Sampling, Metropolis–Hastings and Hamiltonian Monte Carlo</a><a href="chapter-14.html">14. Convergence Diagnostics and Effective Sample Size</a></section><section><h2>Model Evaluation and Advanced Methods</h2><a href="part-4.html">Part introduction</a><a href="chapter-15.html" aria-current="page">15. Prior and Posterior Predictive Checks</a><a href="chapter-16.html">16. Bayesian Model Comparison and Bayes Factors</a><a href="chapter-17.html">17. Prior Sensitivity and Robust Bayesian Inference</a><a href="chapter-18.html">18. Bayesian Meta-Regression and Dependent Effects</a></section><section><h2>Software and Research Applications</h2><a href="part-5.html">Part introduction</a><a href="chapter-19.html">19. Bayesian Meta-Analysis Using R and bayesmeta</a><a href="chapter-20.html">20. Bayesian Hierarchical Modeling Using brms and Stan</a><a href="chapter-21.html">21. Bayesian Meta-Analysis Using JASP</a><a href="chapter-22.html">22. Integrated Research Applications and Reproducible Reporting</a></section><section><h2>Resources</h2><a href="appendix-a.html">Probability Distributions for Bayesian Analysis</a><a href="appendix-b.html">Mathematical Foundations and Matrix Algebra</a><a href="appendix-c.html">Numerical Integration and Computational Algorithms</a><a href="appendix-d.html">Practical Guide to Bayesian Prior Selection</a><a href="appendix-e.html">Bayesian Meta-Analysis with R</a><a href="appendix-f.html">Stan Programming for Bayesian Meta-Analysis</a><a href="appendix-g.html">Bayesian Meta-Analysis with JASP</a><a href="appendix-h.html">Companion Datasets and Research Projects</a><a href="laboratories.html">Interactive laboratory gallery</a><a href="glossary.html">Glossary</a><a href="subject-index.html">Subject index</a><a href="chapter-reading.html">Chapter reading guide</a><a href="references.html">References</a></section></nav></aside><main id="content"><h1 id="prior-and-posterior-predictive-checks">Prior and Posterior
+Predictive Checks</h1>
+<p>A converged sampler does not guarantee a useful model. Predictive
+checks compare simulated and observed evidence. In a normal
+random-effects meta-analysis, generate
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>
+from their joint prior, then generate
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>y</mi><mi>i</mi><mrow><mi>r</mi><mi>e</mi><mi>p</mi></mrow></msubsup><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>μ</mi><mo>,</mo><msub><mi>v</mi><mi>i</mi></msub><mo>+</mo><msup><mi>τ</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">y_i^{rep}\sim N(\mu,v_i+\tau^2)</annotation></semantics></math>.
+This is a prior predictive check: no observed outcomes are used to fit
+the parameters. Assess plausible magnitudes on the original effect scale
+before fitting.</p>
+<p>For a posterior predictive check, draw
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>μ</mi><mo>,</mo><mi>τ</mi><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(\mu,\tau)</annotation></semantics></math>
+from the joint posterior and generate a replicated vector at the same
+sampling variances. This checks the marginal study-level model, not
+replication conditional on the original latent study effects.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>𝐲</mi><mrow><mi>r</mi><mi>e</mi><mi>p</mi></mrow></msup><mo>∣</mo><mi>𝐲</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mo>∫</mo><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>𝐲</mi><mrow><mi>r</mi><mi>e</mi><mi>p</mi></mrow></msup><mo>∣</mo><mi>μ</mi><mo>,</mo><mi>τ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>μ</mi><mo>,</mo><mi>τ</mi><mo>∣</mo><mi>𝐲</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>d</mi><mi>μ</mi><mi>d</mi><mi>τ</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">p(\mathbf y^{rep}\mid\mathbf y)=\int p(\mathbf y^{rep}\mid\mu,\tau)p(\mu,\tau\mid\mathbf y)d\mu d\tau.</annotation></semantics></math></p>
+<p>Use discrepancies relevant to the scientific question: mean, range,
+extremes, standardized residuals, or subgroup contrasts. The predictive
+tail probability
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>T</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>Y</mi><mrow><mi>r</mi><mi>e</mi><mi>p</mi></mrow></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo>≥</mo><mi>T</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>∣</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">P(T(Y^{rep})\ge T(y)\mid y)</annotation></semantics></math>
+is not a classical uniform null p-value because the data are used twice.
+A central value does not prove adequacy.</p>
+<figure>
+<img src="predictive-check-prior.png"
+alt="Prior predictive illustration" />
+<figcaption aria-hidden="true">Prior predictive
+illustration</figcaption>
+</figure>
+<p>For the four hypothetical blood-pressure studies (-4,-7,-2,-5), the
+observed mean is -4.5 and range is 5. The preserved simulation output
+gives posterior predictive upper-tail probabilities 0.8011 for the mean,
+0.37008 for the range and 0.79162 for the minimum. With only four
+studies, these checks have limited power. The results do not establish
+exchangeability or rule out selection bias.</p>
+<figure>
+<img src="predictive-check-range.png"
+alt="Replicated range distribution" />
+<figcaption aria-hidden="true">Replicated range
+distribution</figcaption>
+</figure>
+<h2 id="practice">Practice</h2>
+<ol type="1">
+<li>Explain why prior predictive simulation precedes fitting.</li>
+<li>Define a discrepancy sensitive to an unusually large study
+effect.</li>
+<li>Explain why posterior predictive probabilities are not ordinary
+p-values.</li>
+<li>Describe a check for a moderator omitted from the model.</li>
+</ol>
+<h2 id="workshop-designing-predictive-checks">Workshop: Designing
+predictive checks</h2>
+<h3 id="distinguish-the-replication-targets">Distinguish the replication
+targets</h3>
+<p>A prior predictive check simulates before observing the data. A
+posterior predictive check simulates after fitting. In a hierarchical
+model, replication for a new study draws a fresh latent effect;
+replication of measurements in an existing study may instead condition
+on its latent effect. The two checks answer different questions. Here we
+replicate four new study effects at the original sampling variances,
+conditional on shared posterior parameters.</p>
+<h3 id="worked-example-range-discrepancy">Worked example: range
+discrepancy</h3>
+<p>Use the clinical data and priors from Chapter 7. For each simulated
+pair
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>μ</mi><mo>,</mo><mi>τ</mi><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(\mu,\tau)</annotation></semantics></math>,
+generate four independent normal observations conditional on that pair.
+Compute
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mo>max</mo><mi>i</mi></msub><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub><mo>min</mo><mi>i</mi></msub><msub><mi>y</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">T(y)=\max_i y_i-\min_i y_i</annotation></semantics></math>.
+The observed range is 5 mmHg. In a fresh simulation of 50,000 replicated
+vectors, the fraction with range at least 5 is 0.3638. The simulation
+uses inverse-CDF sampling of heterogeneity on a grid from 0 to 16, with
+spacing 0.001, and conditional normal draws of the mean. This is an
+approximate posterior predictive calculation, not a calibrated
+hypothesis test.</p>
+<figure>
+<img src="evaluation-replication.png"
+alt="Posterior predictive range, new simulation" />
+<figcaption aria-hidden="true">Posterior predictive range, new
+simulation</figcaption>
+</figure>
+<p>The shared posterior draw induces dependence among replicated
+observations marginally. Drawing a separate overall mean for each study
+would change the replication distribution. A range check is sensitive to
+spread but may miss systematic subgroup differences. For a binary
+moderator, a difference between group means can reveal omitted
+structure; with sparse groups, its power is limited.</p>
+<h3 id="research-workflow">Research workflow</h3>
+<p>Before fitting, define plausible effect magnitudes and simulate prior
+predictions. After fitting, compare several discrepancies, including a
+scientifically important contrast. If a check reveals a mismatch,
+investigate data errors, sampling variance assumptions, omitted
+moderators and alternative likelihoods. Report the original and revised
+models rather than silently replacing an inconvenient result. Predictive
+adequacy is not evidence that publication bias is absent.</p>
+<h3 id="workshop-exercises">Workshop exercises</h3>
+<ol type="1">
+<li>Calculate the observed range after replacing study D by +12.</li>
+<li>Explain why separate posterior draws of the overall mean for each
+replicated study are inappropriate here.</li>
+<li>Propose a discrepancy sensitive to a missing delivery-mode
+moderator.</li>
+</ol>
+<h2
+id="second-research-workshop-targeted-predictive-discrepancies">Second
+research workshop: targeted predictive discrepancies</h2>
+<p>A model may reproduce the overall range while failing to reproduce a
+contrast of scientific interest. Suppose studies B and C in the clinical
+example were identified in the protocol as a comparison of two distinct
+implementation settings. Their observed difference is -5 mmHg. This is
+an illustrative contrast, not evidence of a real moderator.</p>
+<p>Conditional on the shared overall mean and heterogeneity,
+independently replicated study estimates satisfy</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>Y</mi><mi>B</mi><mrow><mi>r</mi><mi>e</mi><mi>p</mi></mrow></msubsup><mo>−</mo><msubsup><mi>Y</mi><mi>C</mi><mrow><mi>r</mi><mi>e</mi><mi>p</mi></mrow></msubsup><mo>∣</mo><mi>μ</mi><mo>,</mo><mi>τ</mi><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><msub><mi>v</mi><mi>B</mi></msub><mo>+</mo><msub><mi>v</mi><mi>C</mi></msub><mo>+</mo><mn>2</mn><msup><mi>τ</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">Y_B^{rep}-Y_C^{rep}\mid\mu,\tau\sim N(0,v_B+v_C+2\tau^2).</annotation></semantics></math></p>
+<p>The shared mean cancels. Consequently the two-sided predictive
+discrepancy probability conditional on heterogeneity is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>τ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>2</mn><mi>Φ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mfrac><mn>5</mn><msqrt><mrow><mn>6.25</mn><mo>+</mo><mn>2</mn><msup><mi>τ</mi><mn>2</mn></msup></mrow></msqrt></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">h(\tau)=2\Phi\left(-\frac{5}{\sqrt{6.25+2\tau^2}}\right).</annotation></semantics></math></p>
+<p>Integrate this expression over the posterior of heterogeneity. The
+accompanying Python script uses the same normal prior with SD 2 and
+half-normal heterogeneity prior with scale 2 as Chapter 7. It uses a
+trapezoidal grid from 0 to 20 with spacing 0.001. The resulting
+probability is approximately 0.1321. Unlike a simulation of replicated
+differences, this conditional calculation removes unnecessary Monte
+Carlo noise.</p>
+<figure>
+<img src="evaluation-second-check.png"
+alt="Conditional predictive tail probability for the prespecified contrast" />
+<figcaption aria-hidden="true">Conditional predictive tail probability
+for the prespecified contrast</figcaption>
+</figure>
+<h3 id="interpreting-a-targeted-check">Interpreting a targeted
+check</h3>
+<p>A large heterogeneity value makes a difference of 5 less surprising.
+A model that explains disagreement by increasing heterogeneity may still
+omit a scientifically relevant moderator. The check cannot distinguish
+those mechanisms by itself. If the contrast was selected because it was
+the largest observed discrepancy, the selection procedure should be
+repeated in each replicated dataset; otherwise the reference
+distribution does not reflect the selection rule.</p>
+<p>For an existing-study replication conditional on latent effects, the
+difference instead has conditional mean
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>θ</mi><mi>B</mi></msub><mo>−</mo><msub><mi>θ</mi><mi>C</mi></msub></mrow><annotation encoding="application/x-tex">\theta_B-\theta_C</annotation></semantics></math>
+and variance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mi>B</mi></msub><mo>+</mo><msub><mi>v</mi><mi>C</mi></msub></mrow><annotation encoding="application/x-tex">v_B+v_C</annotation></semantics></math>.
+This is a different predictive target. Report which replication scheme
+was used.</p>
+<h3 id="exercises">Exercises</h3>
+<ol type="1">
+<li>Compute the conditional tail probability at heterogeneity zero and
+at heterogeneity 2.</li>
+<li>Explain why the overall mean cancels from the replicated
+contrast.</li>
+<li>Describe how to check the largest absolute pairwise difference
+without treating the selected pair as prespecified.</li>
+</ol>
+<h2
+id="extended-lesson-predictive-calibration-and-diagnostic-design">Extended
+lesson: predictive calibration and diagnostic design</h2>
+<p>A predictive distribution is a distribution of possible observations,
+not a distribution of parameter values. To assess a held-out study, fit
+the model without that study, then evaluate its observed estimate under
+the resulting predictive distribution. This avoids using the same
+observation to fit and assess its own prediction. For a continuous
+predictive CDF
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>F</mi><mrow><mi>−</mi><mi>i</mi></mrow></msub><annotation encoding="application/x-tex">F_{-i}</annotation></semantics></math>,
+define
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>u</mi><mi>i</mi></msub><mo>=</mo><msub><mi>F</mi><mrow><mi>−</mi><mi>i</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">u_i=F_{-i}(y_i)</annotation></semantics></math>.
+If the conditional predictive distribution is correctly specified, the
+probability integral transform is uniform under repeated generation from
+that distribution. Across leave-one-out folds the transforms need not be
+independent, because training datasets overlap. With four studies, a
+histogram cannot reliably establish calibration.</p>
+<h3 id="worked-example-a-standardized-predictive-residual">Worked
+example: a standardized predictive residual</h3>
+<p>Suppose an independent held-out estimate is predicted by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>3</mn><mo>,</mo><mn>4</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">N(-3,4)</annotation></semantics></math>
+and the observed estimate is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>7</mn></mrow><annotation encoding="application/x-tex">-7</annotation></semantics></math>.
+Its standardized residual is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>7</mn><mo>+</mo><mn>3</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>2</mn><mo>=</mo><mi>−</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">z=(-7+3)/2=-2</annotation></semantics></math>.
+Its lower predictive tail is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Φ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0.02275</mn></mrow><annotation encoding="application/x-tex">\Phi(-2)=0.02275</annotation></semantics></math>;
+the two-sided tail area is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>Φ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0.04550</mn></mrow><annotation encoding="application/x-tex">2\Phi(-2)=0.04550</annotation></semantics></math>.
+This is an illustrative normal predictive distribution, not the mixture
+fitted in Chapter 7. For a nonnormal predictive distribution, use its
+actual CDF rather than a normal approximation. A small tail area prompts
+investigation of data quality, effect definitions, moderators and the
+predictive model; it does not establish misconduct or justify automatic
+exclusion.</p>
+<figure>
+<img src="extended-pit.png"
+alt="Two-sided tail area for a normal predictive distribution" />
+<figcaption aria-hidden="true">Two-sided tail area for a normal
+predictive distribution</figcaption>
+</figure>
+<h3 id="designing-a-predictive-assessment-protocol">Designing a
+predictive assessment protocol</h3>
+<p>First specify the prediction target: a new true effect, a new
+observed estimate, or a repeat measurement within an existing study.
+Next specify the discrepancy before inspecting results where possible.
+Compare the observed value with the full predictive distribution, not
+just its mean. For a new study, include sampling variance and
+heterogeneity; for a true effect, omit sampling variance. Record which
+studies were held out and whether the model was refitted. Finally,
+investigate patterns across effect magnitude, precision, study design
+and setting. A model can predict observed estimates adequately yet be
+biased by selective reporting.</p>
+<h3 id="research-checkpoints">Research checkpoints</h3>
+<ol type="1">
+<li>Calculate the two-sided predictive tail for a standardized residual
+of 3.</li>
+<li>Explain why overlapping training sets complicate a uniformity test
+of leave-one-out transforms.</li>
+<li>Describe a predictive assessment for an omitted delivery-mode
+moderator.</li>
+</ol>
+<h2 id="teaching-module-leave-one-study-out-predictive-scoring">Teaching
+module: leave-one-study-out predictive scoring</h2>
+<p>A predictive check asks whether a model can generate observations
+resembling the data. Predictive scoring asks how much probability
+density the model assigns to an observation not used for fitting. These
+questions are complementary. For continuous outcomes, density is not
+probability; its units depend on the outcome scale. Compare scores only
+for the same outcomes on the same scale.</p>
+<h3 id="derivation-of-the-logarithmic-score">Derivation of the
+logarithmic score</h3>
+<p>For independent study clusters, define the leave-one-study-out
+predictive density</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>∣</mo><msub><mi>y</mi><mrow><mi>−</mi><mi>i</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mo>∫</mo><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>∣</mo><mi>μ</mi><mo>,</mo><mi>τ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>μ</mi><mo>,</mo><mi>τ</mi><mo>∣</mo><msub><mi>y</mi><mrow><mi>−</mi><mi>i</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mspace width="0.167em"></mspace><mi>d</mi><mi>μ</mi><mspace width="0.167em"></mspace><mi>d</mi><mi>τ</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">p(y_i\mid y_{-i})=\int p(y_i\mid\mu,\tau)p(\mu,\tau\mid y_{-i})\,d\mu\,d\tau.</annotation></semantics></math></p>
+<p>At fixed heterogeneity, the training posterior of the mean is normal
+with mean
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>M</mi><mrow><mi>−</mi><mi>i</mi></mrow></msub><annotation encoding="application/x-tex">M_{-i}</annotation></semantics></math>
+and variance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>V</mi><mrow><mi>−</mi><mi>i</mi></mrow></msub><annotation encoding="application/x-tex">V_{-i}</annotation></semantics></math>.
+Integrating the mean gives a normal density with mean
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>M</mi><mrow><mi>−</mi><mi>i</mi></mrow></msub><annotation encoding="application/x-tex">M_{-i}</annotation></semantics></math>
+and variance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mi>i</mi></msub><mo>+</mo><msup><mi>τ</mi><mn>2</mn></msup><mo>+</mo><msub><mi>V</mi><mrow><mi>−</mi><mi>i</mi></mrow></msub></mrow><annotation encoding="application/x-tex">v_i+\tau^2+V_{-i}</annotation></semantics></math>.
+Integrate this density against the training posterior of heterogeneity.
+The sum of the logarithms of these densities is the leave-one-out
+expected log predictive density estimate (ELPD). Larger values indicate
+better predictive performance on this scoring rule. Do not average
+logarithms of conditional densities in place of taking the logarithm of
+the integrated density.</p>
+<h3 id="worked-clinical-example">Worked clinical example</h3>
+<p>The four clinical estimates are -4, -7, -2 and -5, with sampling
+variances 1, 4, 2.25 and 4. Use a normal prior with mean zero and SD 2.
+Compare a common-effect model with a random-effects model using a
+half-normal heterogeneity prior of scale 2. Refit each model four times,
+omitting one study at a time. The accompanying script computes the exact
+normal conditional densities and trapezoidal integration over
+heterogeneity from 0 to 20. The following table reports natural
+logarithms of predictive densities.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Study</th>
+<th style="text-align: right;">Common effect</th>
+<th style="text-align: right;">Random effects</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A</td>
+<td style="text-align: right;">-1.3738</td>
+<td style="text-align: right;">-1.7924</td>
+</tr>
+<tr class="even">
+<td>B</td>
+<td style="text-align: right;">-3.3082</td>
+<td style="text-align: right;">-3.2430</td>
+</tr>
+<tr class="odd">
+<td>C</td>
+<td style="text-align: right;">-2.1464</td>
+<td style="text-align: right;">-2.0999</td>
+</tr>
+<tr class="even">
+<td>D</td>
+<td style="text-align: right;">-1.9511</td>
+<td style="text-align: right;">-2.1974</td>
+</tr>
+<tr class="odd">
+<td>Total</td>
+<td style="text-align: right;">-8.7795</td>
+<td style="text-align: right;">-9.3327</td>
+</tr>
+</tbody>
+</table>
+<figure>
+<img src="teaching-eval-15.png"
+alt="Held-out log predictive density by study" />
+<figcaption aria-hidden="true">Held-out log predictive density by
+study</figcaption>
+</figure>
+<p>The difference is a descriptive comparison based on only four
+held-out observations. It is not a Bayes factor, nor does it establish
+that the preferred model is true. The folds share training observations.
+With so few studies, uncertainty in the comparison is substantial. A
+useful workflow is to report the per-study scores, examine influential
+folds, inspect predictive intervals and investigate scientific reasons
+for disagreement. If multiple outcomes share participants, omit the
+entire study rather than one outcome at a time.</p>
+<h3 id="guided-exercises">Guided exercises</h3>
+<ol type="1">
+<li>Explain why the held-out sampling variance appears in the predictive
+density.</li>
+<li>Compute the total score difference using the table and identify the
+fold most favoring random effects.</li>
+<li>Explain why a density can exceed one without violating probability
+axioms.</li>
+</ol>
+<p><a href="lab-predictive-check.html">Open the predictive tail check
+laboratory</a>.</p>
+<div class="page-nav"><a href="part-4.html">← Previous</a><a href="chapter-16.html">Next →</a></div><footer>Abraham Ayebo · Meta-Analysis Made Practical, Volume III · Reader review edition</footer></main></body></html>

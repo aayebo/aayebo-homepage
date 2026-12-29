@@ -1,0 +1,2045 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Chapter 15. Comparing MASEM Estimators and Model Specifications | Meta-Analysis Made Practical</title><link rel="stylesheet" href="book.css"></head><body><a class="skip" href="#content">Skip to content</a><aside><a class="brand" href="index.html">Meta-Analysis Made Practical<span>Volume V · Meta-Analytic Structural Equation Modeling</span></a><nav aria-label="Book contents"><section><h2>Start</h2><a href="index.html">Preface</a><a href="contents.html">Table of contents</a><a href="copyright.html">Publication information</a><a href="notation.html">Notation and abbreviations</a><a href="acknowledgments.html">Acknowledgments</a><a href="series.html">About the series</a></section><section><h2>Foundations of Structural Equation Modeling</h2><a href="part-1.html">Part introduction</a><a href="chapter-01.html">1. From Meta-Analysis to Structural Equation Modeling</a><a href="chapter-02.html">2. Correlation, Covariance and Matrix Algebra</a><a href="chapter-03.html">3. Path Analysis and Recursive Structural Models</a><a href="chapter-04.html">4. Latent Variables and Confirmatory Factor Analysis</a><a href="chapter-05.html">5. Identification, Estimation and Model Fit</a></section><section><h2>Synthesizing Correlation and Covariance Matrices</h2><a href="part-2.html">Part introduction</a><a href="chapter-06.html">6. Systematic Review and Data Extraction for MASEM</a><a href="chapter-07.html">7. Correlation Effect Sizes and Sampling Distributions</a><a href="chapter-08.html">8. Dependence Among Correlations</a><a href="chapter-09.html">9. Common-Effect Multivariate Meta-Analysis</a><a href="chapter-10.html">10. Random-Effects Multivariate Meta-Analysis and Missing Matrices</a></section><section><h2>Two-Stage and One-Stage MASEM</h2><a href="part-3.html">Part introduction</a><a href="chapter-11.html">11. Two-Stage MASEM: Stage 1, Common-Effect Synthesis</a><a href="chapter-12.html">12. Two-Stage MASEM: Stage 1, Random-Effects Synthesis</a><a href="chapter-13.html">13. Two-Stage MASEM: Stage 2, Structural Model Fitting</a><a href="chapter-14.html">14. One-Stage Meta-Analytic Structural Equation Modeling</a><a href="chapter-15.html" aria-current="page">15. Comparing MASEM Estimators and Model Specifications</a></section><section><h2>Advanced Models and Robustness</h2><a href="part-4.html">Part introduction</a><a href="chapter-16.html">16. Meta-Analytic Mediation and Indirect Effects</a><a href="chapter-17.html">17. Moderation and Subgroup MASEM</a><a href="chapter-18.html">18. Meta-Analytic Factor Analysis and Measurement Invariance</a><a href="chapter-19.html">19. Multilevel Evidence, Overlapping Samples and Complex Dependence</a><a href="chapter-20.html">20. Model Diagnostics, Bias and Sensitivity Analysis</a></section><section><h2>Research Workflows and Reproducible Capstones</h2><a href="part-5.html">Part introduction</a><a href="chapter-21.html">21. Bayesian MASEM and Prior Sensitivity</a><a href="chapter-22.html">22. Educational Research Capstone: Motivation and Achievement</a><a href="chapter-23.html">23. Health and Behavioral Sciences Capstone: Psychosocial Pathways</a><a href="chapter-24.html">24. Reporting, Reproducibility and Independent Research Projects</a></section><section><h2>Appendices</h2><a href="appendix-a.html">A. Matrix Algebra and Probability Reference</a><a href="appendix-b.html">B. SEM Notation, Identification and Fit</a><a href="appendix-c.html">C. Correlation Extraction and Harmonization Templates</a><a href="appendix-d.html">D. R, lavaan, OpenMx and metaSEM Setup</a><a href="appendix-e.html">E. Sampling Covariance and Simulation Reference</a><a href="appendix-f.html">F. TSSEM and One-Stage Modeling Workflow Recipes</a><a href="appendix-g.html">Appendix G: Bayesian and Sensitivity-Analysis Reference</a><a href="appendix-h.html">H. Reproducibility, Glossary and Reporting Checklist</a></section><section><h2>Resources</h2><a href="laboratories.html">Laboratory and resource directory</a><a href="glossary.html">Glossary</a><a href="references.html">Consolidated references</a><a href="subject-index.html">Subject index</a><a href="about-author.html">About the author</a></section></nav></aside><main id="content"><h1
+id="chapter-15.-comparing-masem-estimators-and-model-specifications">Chapter
+15. Comparing MASEM Estimators and Model Specifications</h1>
+<p>The previous four chapters developed common-effect and random-effects
+two-stage meta-analytic structural equation modeling (TSSEM), its
+weighted second-stage fit, and one-stage MASEM. This chapter brings
+these methods together. The aim is not to identify an estimator that
+invariably wins. Rather, it is to understand why two analyses of the
+same evidence can produce different path estimates, confidence
+intervals, and model-fit assessments.</p>
+<p>Imagine that we synthesize studies of self-efficacy, engagement, and
+achievement. One researcher pools correlations with sample-size weights
+and fits a structural model. A second estimates the covariance of the
+pooled moments while accounting for their dependence. A third estimates
+the between-study covariance and jointly fits the hypothesized
+structural model. They might all report a positive
+engagement-achievement path, yet disagree about whether the model that
+excludes a direct self-efficacy-achievement path is tenable. Is the
+difference the result of the structural theory, the weighting, the
+heterogeneity assumption, or the treatment of uncertainty?</p>
+<p>We begin with a common mathematical framework and then conduct a
+controlled, paired simulation. All observations in this chapter are
+synthetic. The comparison uses a Gaussian working model for correlation
+summaries with fixed, known sampling-covariance references. This is a
+deliberately controlled experiment rather than a simulation of every
+feature of real sample correlation matrices. It isolates principles that
+carry across methods; it does not purport to benchmark the exact
+software implementations of TSSEM or OSMASEM.</p>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>After studying this chapter, readers should be able to:</p>
+<ol type="1">
+<li>Specify the estimand, structural restrictions, sampling covariance,
+and between-study heterogeneity before comparing methods.</li>
+<li>Derive generalized least squares pooling, the covariance of a
+linearly pooled vector, and the conditional equivalence between
+two-stage WLS and one-stage fitting.</li>
+<li>Distinguish model-based uncertainty from study-score sandwich
+uncertainty and recognize their limitations.</li>
+<li>Explain how a restricted structural model projects a population
+correlation vector onto a nonlinear model manifold.</li>
+<li>Derive the first-order distribution of a one-restriction discrepancy
+and identify why treating working weights as correct can distort model
+tests.</li>
+<li>Design a paired simulation using known generating parameters,
+convergence diagnostics, bias, RMSE, coverage, and Monte Carlo standard
+errors.</li>
+<li>Interpret eight simulation conditions and distinguish undercoverage
+from structural misspecification.</li>
+<li>Reproduce the reference examples using R, explore the interactive
+laboratory, and document an estimator sensitivity analysis.</li>
+</ol>
+<h2 id="begin-with-scientific-targets-not-software-labels">15.1 Begin
+with scientific targets, not software labels</h2>
+<h3 id="mean-correlation-versus-mean-structural-parameter">Mean
+correlation versus mean structural parameter</h3>
+<p>Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math>
+denote self-efficacy,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>
+engagement, and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Y</mi><annotation encoding="application/x-tex">Y</annotation></semantics></math>
+achievement. Their standardized recursive model is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>=</mo><mi>a</mi><mi>X</mi><mo>+</mo><msub><mi>ε</mi><mi>M</mi></msub><mo>,</mo><mspace width="2.0em"></mspace><mi>Y</mi><mo>=</mo><mi>b</mi><mi>M</mi><mo>+</mo><mi>c</mi><mi>X</mi><mo>+</mo><msub><mi>ε</mi><mi>Y</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+M=aX+\varepsilon_M,\qquad
+Y=bM+cX+\varepsilon_Y.
+</annotation></semantics></math></p>
+<p>The model assumes the disturbance terms are uncorrelated with their
+predictors and with each other, in the sense developed in Chapter 3.
+With unit variances, the implied correlation vector in our established
+order is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo>,</mo><mi>c</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>r</mi><mrow><mi>X</mi><mi>M</mi></mrow></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>r</mi><mrow><mi>X</mi><mi>Y</mi></mrow></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>r</mi><mrow><mi>M</mi><mi>Y</mi></mrow></msub></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mi>a</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>a</mi><mi>b</mi><mo>+</mo><mi>c</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>b</mi><mo>+</mo><mi>a</mi><mi>c</mi></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+f(a,b,c)=
+\begin{pmatrix}r_{XM}\\r_{XY}\\r_{MY}\end{pmatrix}
+=
+\begin{pmatrix}a\\ab+c\\b+ac\end{pmatrix}.
+</annotation></semantics></math></p>
+<p>The corresponding matrix is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>f</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>a</mi></mtd><mtd columnalign="center" style="text-align: center"><mi>a</mi><mi>b</mi><mo>+</mo><mi>c</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>a</mi></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>b</mi><mo>+</mo><mi>a</mi><mi>c</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>a</mi><mi>b</mi><mo>+</mo><mi>c</mi></mtd><mtd columnalign="center" style="text-align: center"><mi>b</mi><mo>+</mo><mi>a</mi><mi>c</mi></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+R(f)=\begin{pmatrix}
+1&amp;a&amp;ab+c\\
+a&amp;1&amp;b+ac\\
+ab+c&amp;b+ac&amp;1
+\end{pmatrix}.
+</annotation></semantics></math></p>
+<p>The disturbance variances necessary for this statistical
+representation are</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ψ</mi><mi>M</mi></msub><mo>=</mo><mn>1</mn><mo>−</mo><msup><mi>a</mi><mn>2</mn></msup><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>ψ</mi><mi>Y</mi></msub><mo>=</mo><mn>1</mn><mo>−</mo><msup><mi>b</mi><mn>2</mn></msup><mo>−</mo><msup><mi>c</mi><mn>2</mn></msup><mo>−</mo><mn>2</mn><mi>a</mi><mi>b</mi><mi>c</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\psi_M=1-a^2,\qquad
+\psi_Y=1-b^2-c^2-2abc.
+</annotation></semantics></math></p>
+<p>The determinant is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msup><mi>a</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><msub><mi>ψ</mi><mi>Y</mi></msub></mrow><annotation encoding="application/x-tex">(1-a^2)\psi_Y</annotation></semantics></math>.
+Both disturbance variances must be positive for a nonsingular model. The
+full three-path model is just identified when the mean matrix is
+positive definite; therefore its exact fit does not by itself establish
+that the particular causal ordering is correct. Several structural
+descriptions of the same correlations may be observationally equivalent.
+A zero direct-path restriction,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">c=0</annotation></semantics></math>,
+implies one testable relationship between the three moments:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mrow><mi>X</mi><mi>Y</mi></mrow></msub><mo>=</mo><msub><mi>r</mi><mrow><mi>X</mi><mi>M</mi></mrow></msub><msub><mi>r</mi><mrow><mi>M</mi><mi>Y</mi></mrow></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+r_{XY}=r_{XM}r_{MY}.
+</annotation></semantics></math></p>
+<p>We refer to this as the <em>chain restriction</em>. The unrestricted
+model is called the <em>full model</em>. These labels describe
+statistical models; they do not prove that engagement is a causal
+mediator.</p>
+<p>Now consider a collection of studies with different population
+moments. We can give at least three mathematically distinct
+interpretations to the phrase “average path”:</p>
+<ul>
+<li>The path parameter implied by the unconditional mean correlation
+vector
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>r</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">E(r_i)</annotation></semantics></math>.</li>
+<li>The path parameter implied by a conditional mean vector
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>r</mi><mi>i</mi></msub><mo>∣</mo><msub><mi>z</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">E(r_i\mid z_i)</annotation></semantics></math>
+at a specified moderator value
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mi>i</mi></msub><annotation encoding="application/x-tex">z_i</annotation></semantics></math>.</li>
+<li>The expectation of study-specific path parameters computed from each
+population correlation matrix.</li>
+</ul>
+<p>The second is a target of the moderated one-stage analysis in Chapter
+14. The first is the target of our present comparison. The third
+generally differs from the first two, because the mapping from
+correlations to structural paths is nonlinear. A comparison that treats
+these as the same estimand is not a fair comparison.</p>
+<h3 id="worked-example-15.1-averaging-and-fitting-do-not-commute">Worked
+example 15.1 – Averaging and fitting do not commute</h3>
+<p>Consider two equally weighted population models, both with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">c=0</annotation></semantics></math>:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Population</th>
+<th
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math></th>
+<th
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math></th>
+<th
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mrow><mi>X</mi><mi>Y</mi></mrow></msub><mo>=</mo><mi>a</mi><mi>b</mi></mrow><annotation encoding="application/x-tex">r_{XY}=ab</annotation></semantics></math></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A</td>
+<td style="text-align: right;">.20</td>
+<td style="text-align: right;">.30</td>
+<td style="text-align: right;">.06</td>
+</tr>
+<tr class="even">
+<td>B</td>
+<td style="text-align: right;">.60</td>
+<td style="text-align: right;">.70</td>
+<td style="text-align: right;">.42</td>
+</tr>
+<tr class="odd">
+<td>Average</td>
+<td style="text-align: right;">.40</td>
+<td style="text-align: right;">.50</td>
+<td style="text-align: right;">.24</td>
+</tr>
+</tbody>
+</table>
+<p>For the average moment vector,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mrow><mi>X</mi><mi>M</mi></mrow></msub><mo>=</mo><mn>.40</mn></mrow><annotation encoding="application/x-tex">r_{XM}=.40</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mrow><mi>M</mi><mi>Y</mi></mrow></msub><mo>=</mo><mn>.50</mn></mrow><annotation encoding="application/x-tex">r_{MY}=.50</annotation></semantics></math>,
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mrow><mi>X</mi><mi>Y</mi></mrow></msub><mo>=</mo><mn>.24</mn></mrow><annotation encoding="application/x-tex">r_{XY}=.24</annotation></semantics></math>.
+The chain restriction evaluated at the average paths predicts
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>.40</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>.50</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>.20</mn></mrow><annotation encoding="application/x-tex">.40(.50)=.20</annotation></semantics></math>,
+not
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>.24</mn><annotation encoding="application/x-tex">.24</annotation></semantics></math>.
+In the full model fitted to the average matrix,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>c</mi><mo>*</mo></msup><mo>=</mo><mfrac><mrow><mn>.24</mn><mo>−</mo><mn>.40</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>.50</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mn>1</mn><mo>−</mo><msup><mn>.40</mn><mn>2</mn></msup></mrow></mfrac><mo>=</mo><mfrac><mn>.04</mn><mn>.84</mn></mfrac><mo>=</mo><mn>.047619</mn><mo>,</mo></mrow><annotation encoding="application/x-tex">
+c^*=\frac{.24-.40(.50)}{1-.40^2}
+=\frac{.04}{.84}=.047619,
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>b</mi><mo>*</mo></msup><mo>=</mo><mfrac><mrow><mn>.50</mn><mo>−</mo><mn>.40</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>.24</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mn>1</mn><mo>−</mo><msup><mn>.40</mn><mn>2</mn></msup></mrow></mfrac><mo>=</mo><mn>.480952</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
+b^*=\frac{.50-.40(.24)}{1-.40^2}
+=.480952.
+</annotation></semantics></math></p>
+<p>Although the direct path in each separate population is zero, the
+mean matrix has a nonzero implied direct path. In a population of chain
+models,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mi>b</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>b</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mo>Cov</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+E(ab)=E(a)E(b)+\operatorname{Cov}(a,b).
+</annotation></semantics></math></p>
+<p>This covariance of study-specific paths contributes to the
+discrepancy. The example isolates nonlinearity and does not require
+sampling error or an incorrect numerical optimizer. It explains why
+averaging correlations and fitting a structural model cannot
+automatically recover the average of the individual structural
+coefficients.</p>
+<p>Our experiment below generates variability around a mean
+<strong>correlation vector</strong>, not variability in the three
+individual structural paths. Its generating
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><mn>.50</mn></mrow><annotation encoding="application/x-tex">b=.50</annotation></semantics></math>
+is the path of the mean matrix, not an asserted average of study-level
+paths. Chapter 16 returns to this distinction for indirect
+associations.</p>
+<h2 id="a-common-framework-for-all-five-estimators">15.2 A common
+framework for all five estimators</h2>
+<h3 id="study-level-moment-model">Study-level moment model</h3>
+<p>Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>i</mi></msub><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>r</mi><mrow><mi>X</mi><mi>M</mi><mo>,</mo><mi>i</mi></mrow></msub><mo>,</mo><msub><mi>r</mi><mrow><mi>X</mi><mi>Y</mi><mo>,</mo><mi>i</mi></mrow></msub><mo>,</mo><msub><mi>r</mi><mrow><mi>M</mi><mi>Y</mi><mo>,</mo><mi>i</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">y_i=(r_{XM,i},r_{XY,i},r_{MY,i})^\top</annotation></semantics></math>
+be the reported correlations or teaching moment summaries from
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>
+independent studies. In the working model,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>i</mi></msub><mo>=</mo><mi>μ</mi><mo>+</mo><msub><mi>u</mi><mi>i</mi></msub><mo>+</mo><msub><mi>e</mi><mi>i</mi></msub><mo>,</mo></mrow><annotation encoding="application/x-tex">
+y_i=\mu+u_i+e_i,
+</annotation></semantics></math></p>
+<p>where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>u</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>e</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">E(u_i)=E(e_i)=0</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Cov</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>u</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>T</mi></mrow><annotation encoding="application/x-tex">\operatorname{Cov}(u_i)=T</annotation></semantics></math>,
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Cov</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>e</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mi>V</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">\operatorname{Cov}(e_i)=V_i</annotation></semantics></math>.
+The study-level marginal covariance is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Σ</mi><mi>i</mi></msub><mo>=</mo><msub><mi>V</mi><mi>i</mi></msub><mo>+</mo><mi>T</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\Sigma_i=V_i+T.
+</annotation></semantics></math></p>
+<p>We assume independence between studies and an appropriate zero
+cross-covariance between
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>u</mi><mi>i</mi></msub><annotation encoding="application/x-tex">u_i</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>e</mi><mi>i</mi></msub><annotation encoding="application/x-tex">e_i</annotation></semantics></math>.
+Generalizations for incomplete vectors use selection matrices as in
+Chapters 10 and 14. They are deliberately absent from the controlled
+experiment so that we can isolate weights and mean-model
+specification.</p>
+<p>Suppose a researcher selects a positive definite working covariance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>S</mi><mi>i</mi></msub><annotation encoding="application/x-tex">S_i</annotation></semantics></math>
+and uses the matrix weight
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>W</mi><mi>i</mi></msub><mo>=</mo><msubsup><mi>S</mi><mi>i</mi><mrow><mi>−</mi><mn>1</mn></mrow></msubsup></mrow><annotation encoding="application/x-tex">W_i=S_i^{-1}</annotation></semantics></math>.
+(The weights can also be chosen directly, as in sample-size pooling.)
+Minimize the first-stage quadratic</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>μ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></munderover><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mi>μ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>⊤</mi></msup><msub><mi>W</mi><mi>i</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mi>μ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+D(\mu)=\sum_{i=1}^K(y_i-\mu)^\top W_i(y_i-\mu).
+</annotation></semantics></math></p>
+<p>Differentiating gives</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>∂</mi><mi>D</mi></mrow><mrow><mi>∂</mi><mi>μ</mi></mrow></mfrac><mo>=</mo><mi>−</mi><mn>2</mn><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>W</mi><mi>i</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mi>μ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\frac{\partial D}{\partial \mu}
+=-2\sum_i W_i(y_i-\mu).
+</annotation></semantics></math></p>
+<p>Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>W</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">A=\sum_i W_i</annotation></semantics></math>.
+If the weights are fixed and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>
+is invertible,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>=</mo><mover><mi>μ</mi><mo accent="true">̂</mo></mover><mo>=</mo><msup><mi>A</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>W</mi><mi>i</mi></msub><msub><mi>y</mi><mi>i</mi></msub><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>L</mi><mi>i</mi></msub><msub><mi>y</mi><mi>i</mi></msub><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>L</mi><mi>i</mi></msub><mo>=</mo><msup><mi>A</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><msub><mi>W</mi><mi>i</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+m=\widehat\mu=A^{-1}\sum_i W_i y_i
+=\sum_i L_i y_i,\qquad L_i=A^{-1}W_i.
+</annotation></semantics></math></p>
+<p>The identity
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>L</mi><mi>i</mi></msub><mo>=</mo><mi>I</mi></mrow><annotation encoding="application/x-tex">\sum_i L_i=I</annotation></semantics></math>
+proves that
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>μ</mi></mrow><annotation encoding="application/x-tex">E(m)=\mu</annotation></semantics></math>
+for any such fixed weights under a common mean, regardless of whether
+the weights equal the true inverse covariances. Unbiased moment
+estimation does not imply equally precise estimation.</p>
+<p>The true sampling covariance of the pooled vector is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">e</mi></mrow></msub><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>L</mi><mi>i</mi></msub><msub><mi>Σ</mi><mi>i</mi></msub><msubsup><mi>L</mi><mi>i</mi><mi>⊤</mi></msubsup><mo>=</mo><msup><mi>A</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mrow><mo stretchy="true" form="prefix">(</mo><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>W</mi><mi>i</mi></msub><msub><mi>Σ</mi><mi>i</mi></msub><msub><mi>W</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><msup><mi>A</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+C_{\mathrm{true}}=\sum_i L_i\Sigma_iL_i^\top
+=A^{-1}\left(\sum_i W_i\Sigma_iW_i\right)A^{-1}.
+</annotation></semantics></math></p>
+<p>The second expression uses symmetric weights and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>.
+If
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>W</mi><mi>i</mi></msub><mo>=</mo><msubsup><mi>Σ</mi><mi>i</mi><mrow><mi>−</mi><mn>1</mn></mrow></msubsup></mrow><annotation encoding="application/x-tex">W_i=\Sigma_i^{-1}</annotation></semantics></math>,
+it reduces to</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">e</mi></mrow></msub><mo>=</mo><msup><mi>A</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mo>=</mo><msub><mi>C</mi><mrow><mi mathvariant="normal">w</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">k</mi></mrow></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+C_{\mathrm{true}}=A^{-1}=C_{\mathrm{work}}.
+</annotation></semantics></math></p>
+<p>But many procedures use
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>A</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><annotation encoding="application/x-tex">A^{-1}</annotation></semantics></math>
+regardless of whether the working covariance is correct. When this
+simplification fails, reported standard errors can misrepresent
+uncertainty. A diagonal covariance fit may discard information about the
+shared variables even when it uses the correct marginal variances.</p>
+<h3 id="efficiency-under-known-covariances">Efficiency under known
+covariances</h3>
+<p>We can formalize the best linear unbiased property of the oracle
+pooled vector. Define</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>A</mi><mo>*</mo></msub><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><msubsup><mi>Σ</mi><mi>i</mi><mrow><mi>−</mi><mn>1</mn></mrow></msubsup><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>L</mi><mrow><mi>i</mi><mo>*</mo></mrow></msub><mo>=</mo><msubsup><mi>A</mi><mo>*</mo><mrow><mi>−</mi><mn>1</mn></mrow></msubsup><msubsup><mi>Σ</mi><mi>i</mi><mrow><mi>−</mi><mn>1</mn></mrow></msubsup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+A_*=\sum_i\Sigma_i^{-1},\qquad
+L_{i*}=A_*^{-1}\Sigma_i^{-1}.
+</annotation></semantics></math></p>
+<p>Let another linear unbiased estimator have matrices
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>L</mi><mi>i</mi></msub><mo>=</mo><msub><mi>L</mi><mrow><mi>i</mi><mo>*</mo></mrow></msub><mo>+</mo><msub><mi>D</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">L_i=L_{i*}+D_i</annotation></semantics></math>,
+where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>D</mi><mi>i</mi></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\sum_i D_i=0</annotation></semantics></math>.
+Its covariance is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right"><msub><mi>C</mi><mi>L</mi></msub></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>L</mi><mrow><mi>i</mi><mo>*</mo></mrow></msub><mo>+</mo><msub><mi>D</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><msub><mi>Σ</mi><mi>i</mi></msub><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>L</mi><mrow><mi>i</mi><mo>*</mo></mrow></msub><mo>+</mo><msub><mi>D</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>⊤</mi></msup></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><msubsup><mi>A</mi><mo>*</mo><mrow><mi>−</mi><mn>1</mn></mrow></msubsup><mo>+</mo><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>D</mi><mi>i</mi></msub><msub><mi>Σ</mi><mi>i</mi></msub><msubsup><mi>D</mi><mi>i</mi><mi>⊤</mi></msubsup><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+C_L&amp;=\sum_i(L_{i*}+D_i)\Sigma_i(L_{i*}+D_i)^\top\\
+&amp;=A_*^{-1}+\sum_iD_i\Sigma_iD_i^\top.
+\end{aligned}
+</annotation></semantics></math></p>
+<p>The cross-products vanish because
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>L</mi><mrow><mi>i</mi><mo>*</mo></mrow></msub><msub><mi>Σ</mi><mi>i</mi></msub><mo>=</mo><msubsup><mi>A</mi><mo>*</mo><mrow><mi>−</mi><mn>1</mn></mrow></msubsup></mrow><annotation encoding="application/x-tex">L_{i*}\Sigma_i=A_*^{-1}</annotation></semantics></math>
+for every
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>,
+and the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>D</mi><mi>i</mi></msub><annotation encoding="application/x-tex">D_i</annotation></semantics></math>
+sum to zero. The second term is positive semidefinite. Thus for every
+linear contrast
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math>,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>v</mi><mi>⊤</mi></msup><msub><mi>m</mi><mi>L</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>≥</mo><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>v</mi><mi>⊤</mi></msup><msub><mi>m</mi><mo>*</mo></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\operatorname{Var}(v^\top m_L)
+\geq\operatorname{Var}(v^\top m_*).
+</annotation></semantics></math></p>
+<p>This theorem assumes known covariance and fixed linear unbiased
+weights. It is not a theorem ranking all nonlinear structural
+estimators, all finite-sample confidence intervals, or all adaptive
+procedures. In particular, unknown covariance has to be estimated. A
+noisily estimated matrix can adversely affect numerical precision, and
+structural estimates are nonlinear functions of the pooled moments.</p>
+<h3 id="the-five-comparison-methods">The five comparison methods</h3>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Method</th>
+<th>Stage 1 weight</th>
+<th>Stage 2 working covariance</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Oracle GLS</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>V</mi><mi>i</mi></msub><mo>+</mo><mi>T</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup><annotation encoding="application/x-tex">(V_i+T)^{-1}</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>A</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><annotation encoding="application/x-tex">A^{-1}</annotation></semantics></math></td>
+</tr>
+<tr class="even">
+<td>Diagonal GLS</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mrow><mo stretchy="true" form="prefix">[</mo><mo>diag</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>V</mi><mi>i</mi></msub><mo>+</mo><mi>T</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup><annotation encoding="application/x-tex">[\operatorname{diag}(V_i+T)]^{-1}</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>A</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><annotation encoding="application/x-tex">A^{-1}</annotation></semantics></math></td>
+</tr>
+<tr class="odd">
+<td>Common GLS</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>V</mi><mi>i</mi><mrow><mi>−</mi><mn>1</mn></mrow></msubsup><annotation encoding="application/x-tex">V_i^{-1}</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>A</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><annotation encoding="application/x-tex">A^{-1}</annotation></semantics></math></td>
+</tr>
+<tr class="even">
+<td>N-weighted diagonal</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>n</mi><mi>i</mi></msub><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>I</mi></mrow><annotation encoding="application/x-tex">(n_i-1)I</annotation></semantics></math></td>
+<td>diagonal of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>L</mi><mi>i</mi></msub><msub><mi>V</mi><mi>i</mi></msub><msubsup><mi>L</mi><mi>i</mi><mi>⊤</mi></msubsup></mrow><annotation encoding="application/x-tex">\sum_i L_i V_i L_i^\top</annotation></semantics></math></td>
+</tr>
+<tr class="odd">
+<td>Feasible GLS</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>V</mi><mi>i</mi></msub><mo>+</mo><mover><mi>T</mi><mo accent="true">̂</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup><annotation encoding="application/x-tex">(V_i+\widehat T)^{-1}</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>A</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><annotation encoding="application/x-tex">A^{-1}</annotation></semantics></math>,
+conditional on fitted weights</td>
+</tr>
+</tbody>
+</table>
+<p>The oracle knows the covariance used in generating data and is a
+reference, not a practical empirical estimator. Diagonal GLS also knows
+the true marginal variances but ignores the off-diagonal terms. This
+intentionally isolates the effect of dropping moment dependence. Common
+GLS assumes
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">T=0</annotation></semantics></math>.
+N-weighted diagonal pools summaries with sample-size weights and
+conducts a second-stage fit using only diagonal sampling uncertainty,
+omitting heterogeneity. It is a specific deliberately simplified
+comparator, not a representation of every naive SEM method.</p>
+<p>Feasible GLS estimates a common residual between-study covariance
+from the data as described below. Its conditional covariance neglects
+the uncertainty that enters through the estimated weights. It
+illustrates a two-stage moment-based random-effects workflow; it is not
+the ML or REML random-effects implementation in metaSEM. All five
+methods use the same study summaries and order of moments. Every method
+fits both the full and restricted structural model. Comparing both mean
+restrictions within every weight scheme is crucial.</p>
+<h2 id="estimating-the-between-study-covariance">15.3 Estimating the
+between-study covariance</h2>
+<p>When
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math>
+is unknown, one simple method is based on the unweighted sample
+covariance of the study summaries,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>y</mi><mo accent="true">‾</mo></mover><mo>=</mo><mfrac><mn>1</mn><mi>K</mi></mfrac><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>y</mi><mi>i</mi></msub><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>S</mi><mi>y</mi></msub><mo>=</mo><mfrac><mn>1</mn><mrow><mi>K</mi><mo>−</mo><mn>1</mn></mrow></mfrac><munder><mo>∑</mo><mi>i</mi></munder><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mover><mi>y</mi><mo accent="true">‾</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mover><mi>y</mi><mo accent="true">‾</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mi>⊤</mi></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\bar y=\frac{1}{K}\sum_i y_i,\qquad
+S_y=\frac{1}{K-1}\sum_i(y_i-\bar y)(y_i-\bar y)^\top.
+</annotation></semantics></math></p>
+<p>Under independence and the shared mean assumption, even when the
+study covariances vary,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>S</mi><mi>y</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mn>1</mn><mi>K</mi></mfrac><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>Σ</mi><mi>i</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+E(S_y)=\frac{1}{K}\sum_i\Sigma_i.
+</annotation></semantics></math></p>
+<p>To see this, expand the centered sum as</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><mo>∑</mo><mi>i</mi></munder><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mi>μ</mi><mo stretchy="true" form="postfix">)</mo></mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mi>μ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>⊤</mi></msup><mo>−</mo><mi>K</mi><mrow><mo stretchy="true" form="prefix">(</mo><mover><mi>y</mi><mo accent="true">‾</mo></mover><mo>−</mo><mi>μ</mi><mo stretchy="true" form="postfix">)</mo></mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><mover><mi>y</mi><mo accent="true">‾</mo></mover><mo>−</mo><mi>μ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>⊤</mi></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\sum_i(y_i-\mu)(y_i-\mu)^\top
+-K(\bar y-\mu)(\bar y-\mu)^\top.
+</annotation></semantics></math></p>
+<p>Its expectation is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mn>1</mn><mi>/</mi><mi>K</mi><mo stretchy="true" form="postfix">)</mo></mrow><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>Σ</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">(1-1/K)\sum_i\Sigma_i</annotation></semantics></math>.
+Division by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">K-1</annotation></semantics></math>
+yields the stated result. Therefore an unconstrained moment estimator of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math>
+is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>T</mi><mo accent="true">̃</mo></mover><mo>=</mo><msub><mi>S</mi><mi>y</mi></msub><mo>−</mo><mfrac><mn>1</mn><mi>K</mi></mfrac><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>V</mi><mi>i</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\widetilde T=S_y-\frac{1}{K}\sum_i V_i.
+</annotation></semantics></math></p>
+<p>Sampling noise may make
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>T</mi><mo accent="true">̃</mo></mover><annotation encoding="application/x-tex">\widetilde T</annotation></semantics></math>
+indefinite. To obtain a positive semidefinite working estimate,
+symmetrically diagonalize it as
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>U</mi><mo>diag</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>λ</mi><mi>j</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><msup><mi>U</mi><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">U\operatorname{diag}(\lambda_j)U^\top</annotation></semantics></math>
+and replace negative eigenvalues by zero:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>T</mi><mo accent="true">̂</mo></mover><mo>=</mo><mi>U</mi><mo>diag</mo><mrow><mo stretchy="true" form="prefix">(</mo><mo>max</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>λ</mi><mi>j</mi></msub><mo>,</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow><msup><mi>U</mi><mi>⊤</mi></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\widehat T=U\operatorname{diag}(\max(\lambda_j,0))U^\top.
+</annotation></semantics></math></p>
+<p>This is the closest positive semidefinite symmetric matrix to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>T</mi><mo accent="true">̃</mo></mover><annotation encoding="application/x-tex">\widetilde T</annotation></semantics></math>
+in Frobenius norm. It does not necessarily optimize the Gaussian
+likelihood. The projection changes the finite-sample expectation of the
+matrix estimator; our estimated
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math>
+cannot be treated as unbiased merely because the unprojected estimator
+is unbiased. A zero eigenvalue may indicate limited information rather
+than truly absent variation along that direction.</p>
+<p>Because each
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>V</mi><mi>i</mi></msub><annotation encoding="application/x-tex">V_i</annotation></semantics></math>
+in this experiment is positive definite,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mi>i</mi></msub><mo>+</mo><mover><mi>T</mi><mo accent="true">̂</mo></mover></mrow><annotation encoding="application/x-tex">V_i+\widehat T</annotation></semantics></math>
+remains positive definite even when
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>T</mi><mo accent="true">̂</mo></mover><annotation encoding="application/x-tex">\widehat T</annotation></semantics></math>
+is singular. This enables inversion, but does not eliminate instability
+when precision differs strongly between studies. Record the frequency of
+truncation and study the fitted covariance eigenvalues.</p>
+<p>If the true
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math>
+is zero, subtracting a sampling covariance from a noisy sample
+covariance readily produces negative eigenvalues. The method may also
+retain positive noise eigenvalues after truncation. Consequently a
+random-effects working analysis can sacrifice precision when the simpler
+common model is in fact correct. In actual research, homogeneity should
+not be assumed solely because a heterogeneity estimate is small or
+reaches a boundary.</p>
+<p>For empirical MASEM the sampling reference
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>V</mi><mi>i</mi></msub><annotation encoding="application/x-tex">V_i</annotation></semantics></math>
+is usually estimated, sometimes from an initially pooled correlation
+matrix, and the uncertainty is not exactly the same as in this
+known-reference benchmark. ML, REML, constrained structures, and
+regularization each make different choices. Earlier chapters introduced
+likelihood-based Stage 1 procedures. In the present chapter we use a
+moment estimator precisely because its construction can be independently
+reproduced with a few matrix operations.</p>
+<h2 id="structural-fit-and-conditional-equivalence">15.4 Structural fit
+and conditional equivalence</h2>
+<h3 id="stage-2-objective-and-tangent-matrix">Stage 2 objective and
+tangent matrix</h3>
+<p>Given
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math>
+and a positive definite working covariance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math>,
+specify
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi><mo>=</mo><msup><mi>C</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup></mrow><annotation encoding="application/x-tex">J=C^{-1}</annotation></semantics></math>,
+and minimize</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>m</mi><mo>−</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow><mi>⊤</mi></msup><mi>J</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>m</mi><mo>−</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+Q(\theta)=(m-f(\theta))^\top J(m-f(\theta)).
+</annotation></semantics></math></p>
+<p>For the full model, inversion of the correlation-to-path map
+gives</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>a</mi><mo accent="true">̂</mo></mover><mo>=</mo><msub><mi>m</mi><mrow><mi>X</mi><mi>M</mi></mrow></msub><mo>,</mo><mspace width="2.0em"></mspace><mover><mi>b</mi><mo accent="true">̂</mo></mover><mo>=</mo><mfrac><mrow><msub><mi>m</mi><mrow><mi>M</mi><mi>Y</mi></mrow></msub><mo>−</mo><msub><mi>m</mi><mrow><mi>X</mi><mi>M</mi></mrow></msub><msub><mi>m</mi><mrow><mi>X</mi><mi>Y</mi></mrow></msub></mrow><mrow><mn>1</mn><mo>−</mo><msubsup><mi>m</mi><mrow><mi>X</mi><mi>M</mi></mrow><mn>2</mn></msubsup></mrow></mfrac><mo>,</mo></mrow><annotation encoding="application/x-tex">
+\widehat a=m_{XM},\qquad
+\widehat b=\frac{m_{MY}-m_{XM}m_{XY}}{1-m_{XM}^2},
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>c</mi><mo accent="true">̂</mo></mover><mo>=</mo><mfrac><mrow><msub><mi>m</mi><mrow><mi>X</mi><mi>Y</mi></mrow></msub><mo>−</mo><msub><mi>m</mi><mrow><mi>X</mi><mi>M</mi></mrow></msub><msub><mi>m</mi><mrow><mi>M</mi><mi>Y</mi></mrow></msub></mrow><mrow><mn>1</mn><mo>−</mo><msubsup><mi>m</mi><mrow><mi>X</mi><mi>M</mi></mrow><mn>2</mn></msubsup></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\widehat c=\frac{m_{XY}-m_{XM}m_{MY}}{1-m_{XM}^2}.
+</annotation></semantics></math></p>
+<p>When the pooled matrix is admissible and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">|</mo><msub><mi>m</mi><mrow><mi>X</mi><mi>M</mi></mrow></msub><mo stretchy="true" form="postfix">|</mo></mrow><mo>&lt;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">|m_{XM}|&lt;1</annotation></semantics></math>,
+the full model fits exactly. The weights still affect the pooled
+estimate
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math>
+and its covariance. Hence a saturated fit does not remove estimator
+dependence.</p>
+<p>For the chain model,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mn>0</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mo>,</mo><mi>a</mi><mi>b</mi><mo>,</mo><mi>b</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">f_0(a,b)=(a,ab,b)^\top</annotation></semantics></math>.
+Its derivative matrix with respect to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(a,b)</annotation></semantics></math>
+is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>b</mi></mtd><mtd columnalign="center" style="text-align: center"><mi>a</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+G=\begin{pmatrix}1&amp;0\\b&amp;a\\0&amp;1\end{pmatrix}.
+</annotation></semantics></math></p>
+<p>The first-order optimality condition is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>G</mi><mi>⊤</mi></msup><mi>J</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>m</mi><mo>−</mo><msub><mi>f</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
+G^\top J(m-f_0)=0.
+</annotation></semantics></math></p>
+<p>If
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>
+is fixed, define
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>=</mo><mi>m</mi><mo>−</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mo>,</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">d=m-(a,0,0)^\top</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mi>a</mi><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">v=(0,a,1)^\top</annotation></semantics></math>.
+Then
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>d</mi><mo>−</mo><mi>b</mi><mi>v</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>⊤</mi></msup><mi>J</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>d</mi><mo>−</mo><mi>b</mi><mi>v</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">Q(a,b)=(d-bv)^\top J(d-bv)</annotation></semantics></math>.
+The conditional optimum is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>b</mi><mo accent="true">̂</mo></mover><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mrow><msup><mi>v</mi><mi>⊤</mi></msup><mi>J</mi><mi>d</mi></mrow><mrow><msup><mi>v</mi><mi>⊤</mi></msup><mi>J</mi><mi>v</mi></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\widehat b(a)=\frac{v^\top Jd}{v^\top Jv}.
+</annotation></semantics></math></p>
+<p>With a fixed interior bound on
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>,
+it is sufficient to clip this value to the permitted interval.
+Substituting it into
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Q</mi><annotation encoding="application/x-tex">Q</annotation></semantics></math>
+leaves a one-dimensional minimization over
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>.
+Analogously, for fixed
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mn>0</mn></msub><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo>,</mo><mi>b</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>⊤</mi></msup><mo>+</mo><mi>a</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mi>b</mi><mo>,</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">f_0=(0,0,b)^\top+a(1,b,0)^\top</annotation></semantics></math>,
+so the optimum in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>
+is also a quadratic solution. We use alternating exact conditional
+updates from three starting values, followed by a grid check of the
+profile and a score check. The numerical bounds are
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><mi>−</mi><mn>.98</mn><mo>,</mo><mn>.98</mn><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[-.98,.98]</annotation></semantics></math>
+for both coefficients; all fitted solutions in this benchmark are
+interior. The independent example checks instead use scalar profiling.
+These methods are particularly transparent for a three-correlation
+model; a large SEM needs more general optimization.</p>
+<h3 id="why-fixed-covariance-tssem-and-one-stage-gls-agree">Why
+fixed-covariance TSSEM and one-stage GLS agree</h3>
+<p>For fixed
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>W</mi><mi>i</mi></msub><annotation encoding="application/x-tex">W_i</annotation></semantics></math>,
+the study-level structural discrepancy is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow><mi>⊤</mi></msup><msub><mi>W</mi><mi>i</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+D(\theta)=\sum_i(y_i-f(\theta))^\top W_i(y_i-f(\theta)).
+</annotation></semantics></math></p>
+<p>Insert
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math>
+between the two terms:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>m</mi><mo>−</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+y_i-f(\theta)=(y_i-m)+(m-f(\theta)).
+</annotation></semantics></math></p>
+<p>Expanding and summing, the mixed terms are zero because
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>W</mi><mi>i</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\sum_i W_i(y_i-m)=0</annotation></semantics></math>.
+Thus</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>D</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>m</mi><mo>−</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow><mi>⊤</mi></msup><mi>A</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>m</mi><mo>−</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+D(\theta)=D(m)+(m-f(\theta))^\top A(m-f(\theta)).
+</annotation></semantics></math></p>
+<p>The term
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">D(m)</annotation></semantics></math>
+is independent of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math>.
+When Stage 2 uses
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>=</mo><msup><mi>A</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup></mrow><annotation encoding="application/x-tex">C=A^{-1}</annotation></semantics></math>,
+its minimizer and differences in minimized discrepancy are exactly those
+of the one-stage quadratic with the same fixed study weights and
+structural mean. The log determinants of the fixed working marginal
+covariance matrices are also independent of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math>,
+so the same argument holds for the Gaussian likelihood with those fixed
+covariances.</p>
+<p>This equality applies to oracle, diagonal, common, and feasible GLS
+after the corresponding weights are held fixed. The N-weighted diagonal
+procedure has a Stage 2 covariance that is not
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>A</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><annotation encoding="application/x-tex">A^{-1}</annotation></semantics></math>
+for its Stage 1 weights, so this general identity does not apply to it.
+Nor does the identity apply if the structural model changes the
+covariance references, if
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math>
+is re-estimated under each structural restriction, if study-level
+moderators change the mean across studies, or if the two stages use
+incompatible input scales.</p>
+<p>A practical one-stage model may jointly estimate
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math>
+and structural parameters as in Chapter 14. That changes the statistical
+problem. Equivalence under fixed
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math>
+is a diagnostic, not a reason to replace the joint likelihood by a
+two-stage procedure when their assumptions differ.</p>
+<h3 id="worked-example-15.2-a-comparison-with-the-original-pilot">Worked
+example 15.2 – A comparison with the original pilot</h3>
+<p>The twelve-study education pilot from earlier chapters gives a useful
+matched-covariance check. The Stage 1 diagonal-heterogeneity ML fit from
+Chapter 12 is passed to Chapter 13 for structural WLS. Chapter 14 fits
+the same unrestricted and chain mean in the fixed-covariance working
+likelihood and then re-estimates diagonal residual heterogeneity under
+both structures.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Comparison using pilot</th>
+<th style="text-align: right;">Difference in discrepancy</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Stage 2, full covariance</td>
+<td style="text-align: right;">74.762631</td>
+</tr>
+<tr class="even">
+<td>One stage, same fixed
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math></td>
+<td style="text-align: right;">74.762631</td>
+</tr>
+<tr class="odd">
+<td>One stage, joint re-estimation of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math></td>
+<td style="text-align: right;">23.936012</td>
+</tr>
+</tbody>
+</table>
+<p>The first two numbers agree to printed precision. In the third fit
+the restricted structural mean is allowed to alter the heterogeneity
+estimate; the likelihood also includes the covariance log-determinant
+terms. In this case the residual variance of the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math>-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Y</mi><annotation encoding="application/x-tex">Y</annotation></semantics></math>
+moment increases substantially under the chain restriction. The
+likelihood ratio is therefore different. Note that the shared
+fixed-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math>
+comparison is conditional on previously estimated covariance; it does
+not magically account for Stage 1 uncertainty. These are differences in
+the specified objectives, not evidence that one software program has
+committed an error.</p>
+<p>When models are compared by AIC, use maximized comparable likelihoods
+for the same observed data, include all estimated covariance parameters
+in the count, and maintain the same likelihood constants and response
+scales. Do not compare the WLS discrepancy to the AIC of a differently
+specified joint likelihood. REML criteria for variance parameters also
+should not be compared across different mean models as if they were
+ordinary ML likelihoods.</p>
+<h2 id="uncertainty-and-goodness-of-fit">15.5 Uncertainty and
+goodness-of-fit</h2>
+<h3 id="the-working-model-covariance">The working model covariance</h3>
+<p>At a correctly specified mean model
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>=</mo><msub><mi>f</mi><mn>0</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>θ</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mi>δ</mi></mrow><annotation encoding="application/x-tex">m=f_0(\theta_0)+\delta</annotation></semantics></math>,
+approximate
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mn>0</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>θ</mi><mn>0</mn></msub><mo>+</mo><mi>Δ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>≈</mo><msub><mi>f</mi><mn>0</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>θ</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mi>G</mi><mi>Δ</mi></mrow><annotation encoding="application/x-tex">f_0(\theta_0+\Delta)\approx f_0(\theta_0)+G\Delta</annotation></semantics></math>.
+Solving the linearized score equation gives</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Δ</mi><mo>≈</mo><mi>D</mi><mi>δ</mi><mo>,</mo><mspace width="2.0em"></mspace><mi>D</mi><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>G</mi><mi>⊤</mi></msup><mi>J</mi><mi>G</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup><msup><mi>G</mi><mi>⊤</mi></msup><mi>J</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\Delta\approx D\delta,\qquad
+D=(G^\top JG)^{-1}G^\top J.
+</annotation></semantics></math></p>
+<p>Therefore</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Cov</mo><mrow><mo stretchy="true" form="prefix">(</mo><mover><mi>θ</mi><mo accent="true">̂</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mo>≈</mo><mi>D</mi><msub><mi>C</mi><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">e</mi></mrow></msub><msup><mi>D</mi><mi>⊤</mi></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\operatorname{Cov}(\widehat\theta)\approx DC_{\mathrm{true}}D^\top.
+</annotation></semantics></math></p>
+<p>Under correct working weights this becomes the familiar</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>G</mi><mi>⊤</mi></msup><mi>J</mi><mi>G</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+H=(G^\top JG)^{-1}.
+</annotation></semantics></math></p>
+<p>The standard error of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>
+is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msqrt><msub><mi>H</mi><mn>22</mn></msub></msqrt><annotation encoding="application/x-tex">\sqrt{H_{22}}</annotation></semantics></math>
+in the working calculation. Our simulation also assesses a study-score
+sandwich using the original study vectors. Define</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>C</mi><mo accent="true">̂</mo></mover><mi>R</mi></msub><mo>=</mo><mfrac><mi>K</mi><mrow><mi>K</mi><mo>−</mo><mn>1</mn></mrow></mfrac><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>L</mi><mi>i</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>⊤</mi></msup><msubsup><mi>L</mi><mi>i</mi><mi>⊤</mi></msubsup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\widehat C_R=\frac{K}{K-1}
+\sum_i L_i(y_i-m)(y_i-m)^\top L_i^\top.
+</annotation></semantics></math></p>
+<p>This is the study-score covariance with a simple degrees-of-freedom
+multiplier. The associated first-order path covariance is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><msub><mover><mi>C</mi><mo accent="true">̂</mo></mover><mi>R</mi></msub><msup><mi>D</mi><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">D\widehat C_R D^\top</annotation></semantics></math>.
+Here
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math>
+and the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>L</mi><mi>i</mi></msub><annotation encoding="application/x-tex">L_i</annotation></semantics></math>
+are evaluated at the fitted solution. This provides a useful sensitivity
+calculation under covariance misspecification in a correctly specified
+mean model, but it is not a guarantee of nominal coverage. Small
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>,
+unequal study leverage, estimated covariance weights, and invalid
+independence assumptions all limit its reliability. The factor
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>K</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">K/(K-1)</annotation></semantics></math>
+does not remove all high-leverage bias.</p>
+<p>With unequal covariances, the fixed-weight formula for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>C</mi><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">e</mi></mrow></msub><annotation encoding="application/x-tex">C_{\mathrm{true}}</annotation></semantics></math>
+is also available in the simulation and stored for the example fits. In
+applications we do not know the generating
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math>
+or true sampling covariance exactly. For feasible GLS the formula at the
+realized weights is a frozen-weight diagnostic, not the exact
+unconditional covariance of the adaptive estimator.</p>
+<h3 id="mean-misspecification-changes-the-derivative">Mean
+misspecification changes the derivative</h3>
+<p>Under a false restriction, the best fitting population parameter
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>θ</mi><mo>*</mo></msup><annotation encoding="application/x-tex">\theta^*</annotation></semantics></math>
+minimizes</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>μ</mi><mo>−</mo><msub><mi>f</mi><mn>0</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow><mi>⊤</mi></msup><mi>J</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>μ</mi><mo>−</mo><msub><mi>f</mi><mn>0</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+(\mu-f_0(\theta))^\top J(\mu-f_0(\theta)).
+</annotation></semantics></math></p>
+<p>Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>d</mi><mo>*</mo></msup><mo>=</mo><mi>μ</mi><mo>−</mo><msub><mi>f</mi><mn>0</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>θ</mi><mo>*</mo></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">d^*=\mu-f_0(\theta^*)</annotation></semantics></math>
+be its nonzero residual. Differentiating the negative half-score
+produces the curvature</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>=</mo><msup><mi>G</mi><mi>⊤</mi></msup><mi>J</mi><mi>G</mi><mo>−</mo><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mn>3</mn></munderover><msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>J</mi><msup><mi>d</mi><mo>*</mo></msup><mo stretchy="true" form="postfix">)</mo></mrow><mi>j</mi></msub><mfrac><mrow><msup><mi>∂</mi><mn>2</mn></msup><msub><mi>f</mi><mrow><mn>0</mn><mi>j</mi></mrow></msub></mrow><mrow><mi>∂</mi><mi>θ</mi><mi>∂</mi><msup><mi>θ</mi><mi>⊤</mi></msup></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+B=G^\top JG-
+\sum_{j=1}^3(Jd^*)_j\frac{\partial^2 f_{0j}}{\partial\theta\partial\theta^\top}.
+</annotation></semantics></math></p>
+<p>The second derivative contribution for the second moment
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mi>b</mi></mrow><annotation encoding="application/x-tex">ab</annotation></semantics></math>
+is generally not zero. Thus the tangent formula using
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>H</mi><annotation encoding="application/x-tex">H</annotation></semantics></math>
+is not the fully misspecification-robust covariance around
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>θ</mi><mo>*</mo></msup><annotation encoding="application/x-tex">\theta^*</annotation></semantics></math>.
+A curvature-based sandwich would use
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>B</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><msup><mi>G</mi><mi>⊤</mi></msup><mi>J</mi></mrow><annotation encoding="application/x-tex">B^{-1}G^\top J</annotation></semantics></math>
+(if nonsingular) and an appropriate moment covariance. Estimated weights
+can further affect the limit. Our simulation intentionally retains the
+<em>same</em> tangent uncertainty formulas in the two structural
+conditions, and evaluates coverage against the generating coefficient.
+When the restriction is false, coverage of that coefficient is a
+performance measure of the entire wrong-model analysis, not the nominal
+confidence level for the projection
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>θ</mi><mo>*</mo></msup><annotation encoding="application/x-tex">\theta^*</annotation></semantics></math>.
+Changing the standard error alone cannot correct an estimand error.</p>
+<h3 id="the-direct-path-as-a-full-model-contrast">The direct path as a
+full-model contrast</h3>
+<p>For the full-model direct path
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>m</mi><mrow><mi>X</mi><mi>Y</mi></mrow></msub><mo>−</mo><msub><mi>m</mi><mrow><mi>X</mi><mi>M</mi></mrow></msub><msub><mi>m</mi><mrow><mi>M</mi><mi>Y</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msubsup><mi>m</mi><mrow><mi>X</mi><mi>M</mi></mrow><mn>2</mn></msubsup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">c=(m_{XY}-m_{XM}m_{MY})/(1-m_{XM}^2)</annotation></semantics></math>,
+define
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><msub><mi>m</mi><mrow><mi>X</mi><mi>M</mi></mrow></msub></mrow><annotation encoding="application/x-tex">a=m_{XM}</annotation></semantics></math>.
+Differentiating yields</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>g</mi><mi>c</mi></msub><mo>=</mo><mfrac><mn>1</mn><mrow><mn>1</mn><mo>−</mo><msup><mi>a</mi><mn>2</mn></msup></mrow></mfrac><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><msub><mi>m</mi><mrow><mi>M</mi><mi>Y</mi></mrow></msub><mo>+</mo><mn>2</mn><mi>a</mi><mi>c</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mi>a</mi></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+g_c=\frac{1}{1-a^2}
+\begin{pmatrix}
+-m_{MY}+2ac\\ 1\\-a
+\end{pmatrix}.
+</annotation></semantics></math></p>
+<p>For any chosen covariance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>C</mi><mo>⋄</mo></msub><annotation encoding="application/x-tex">C_\diamond</annotation></semantics></math>,
+the delta variance is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>g</mi><mi>c</mi><mi>⊤</mi></msubsup><msub><mi>C</mi><mo>⋄</mo></msub><msub><mi>g</mi><mi>c</mi></msub></mrow><annotation encoding="application/x-tex">g_c^\top C_\diamond g_c</annotation></semantics></math>.
+We use
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mover><mi>C</mi><mo accent="true">̂</mo></mover><mi>R</mi></msub><annotation encoding="application/x-tex">\widehat C_R</annotation></semantics></math>
+for working and study-score SEs. A Wald test of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">c=0</annotation></semantics></math>
+in the full model may be informative when the restricted-model
+discrepancy is calibrated incorrectly. Its validity still depends on the
+covariance estimator and asymptotic approximation. We record this test’s
+nominal rejection frequency separately.</p>
+<h3 id="deriving-the-one-restriction-reference">Deriving the
+one-restriction reference</h3>
+<p>Write the chain restriction as
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mi>m</mi><mrow><mi>X</mi><mi>Y</mi></mrow></msub><mo>−</mo><msub><mi>m</mi><mrow><mi>X</mi><mi>M</mi></mrow></msub><msub><mi>m</mi><mrow><mi>M</mi><mi>Y</mi></mrow></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">h(m)=m_{XY}-m_{XM}m_{MY}=0</annotation></semantics></math>.
+At the population mean, its derivative is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>g</mi><mi>h</mi></msub><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><msub><mi>μ</mi><mrow><mi>M</mi><mi>Y</mi></mrow></msub><mo>,</mo><mn>1</mn><mo>,</mo><mi>−</mi><msub><mi>μ</mi><mrow><mi>X</mi><mi>M</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>⊤</mi></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+g_h=(-\mu_{MY},1,-\mu_{XM})^\top.
+</annotation></semantics></math></p>
+<p>Linearize the constraint near
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math>.
+The closest perturbation
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>e</mi><annotation encoding="application/x-tex">e</annotation></semantics></math>
+in the metric
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi><mo>=</mo><msup><mi>C</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup></mrow><annotation encoding="application/x-tex">J=C^{-1}</annotation></semantics></math>
+must satisfy
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><msubsup><mi>g</mi><mi>h</mi><mi>⊤</mi></msubsup><mi>e</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">h(m)-g_h^\top e=0</annotation></semantics></math>.
+Solve the constrained minimization of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>e</mi><mi>⊤</mi></msup><mi>J</mi><mi>e</mi></mrow><annotation encoding="application/x-tex">e^\top Je</annotation></semantics></math>
+with multiplier
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>λ</mi><annotation encoding="application/x-tex">\lambda</annotation></semantics></math>:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>J</mi><mi>e</mi><mo>−</mo><mn>2</mn><mi>λ</mi><msub><mi>g</mi><mi>h</mi></msub><mo>=</mo><mn>0</mn><mo>,</mo><mspace width="2.0em"></mspace><msubsup><mi>g</mi><mi>h</mi><mi>⊤</mi></msubsup><mi>e</mi><mo>=</mo><mi>h</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+2Je-2\lambda g_h=0,\qquad
+g_h^\top e=h(m).
+</annotation></semantics></math></p>
+<p>It follows that</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi><mo>=</mo><mfrac><mrow><mi>C</mi><msub><mi>g</mi><mi>h</mi></msub><mspace width="0.167em"></mspace><mi>h</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><msubsup><mi>g</mi><mi>h</mi><mi>⊤</mi></msubsup><mi>C</mi><msub><mi>g</mi><mi>h</mi></msub></mrow></mfrac><mo>,</mo><mspace width="2.0em"></mspace><mi>Q</mi><mo>≈</mo><mfrac><mrow><mi>h</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mrow><mrow><msubsup><mi>g</mi><mi>h</mi><mi>⊤</mi></msubsup><mi>C</mi><msub><mi>g</mi><mi>h</mi></msub></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+e=\frac{Cg_h\,h(m)}{g_h^\top Cg_h},\qquad
+Q\approx\frac{h(m)^2}{g_h^\top Cg_h}.
+</annotation></semantics></math></p>
+<p>Under a true restriction, the delta variance of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">h(m)</annotation></semantics></math>
+is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>g</mi><mi>h</mi><mi>⊤</mi></msubsup><msub><mi>C</mi><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">e</mi></mrow></msub><msub><mi>g</mi><mi>h</mi></msub></mrow><annotation encoding="application/x-tex">g_h^\top C_{\mathrm{true}}g_h</annotation></semantics></math>.
+Consequently</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mspace width="0.222em"></mspace><mover><mo>∼</mo><mo accent="true">̇</mo></mover><mspace width="0.222em"></mspace><mi>κ</mi><msubsup><mi>χ</mi><mn>1</mn><mn>2</mn></msubsup><mo>,</mo><mspace width="2.0em"></mspace><mi>κ</mi><mo>=</mo><mfrac><mrow><msubsup><mi>g</mi><mi>h</mi><mi>⊤</mi></msubsup><msub><mi>C</mi><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">e</mi></mrow></msub><msub><mi>g</mi><mi>h</mi></msub></mrow><mrow><msubsup><mi>g</mi><mi>h</mi><mi>⊤</mi></msubsup><mi>C</mi><msub><mi>g</mi><mi>h</mi></msub></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+Q\ \dot\sim\ \kappa\chi^2_1,
+\qquad \kappa=\frac{g_h^\top C_{\mathrm{true}}g_h}{g_h^\top Cg_h}.
+</annotation></semantics></math></p>
+<p>The notation indicates a first-order approximation. When
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>κ</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\kappa=1</annotation></semantics></math>,
+a nominal
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>χ</mi><mn>1</mn><mn>2</mn></msubsup><annotation encoding="application/x-tex">\chi^2_1</annotation></semantics></math>
+reference is appropriate asymptotically under the remaining regularity
+conditions. When
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>κ</mi><mo>&gt;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\kappa&gt;1</annotation></semantics></math>,
+the test can overreject; when
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>κ</mi><mo>&lt;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\kappa&lt;1</annotation></semantics></math>,
+it can be conservative. Dropping positive dependence terms does not have
+a universal directional effect on a contrast variance because the signs
+of the gradient coefficients matter.</p>
+<h3 id="worked-example-15.3-which-way-will-the-model-test-go">Worked
+example 15.3 – Which way will the model test go?</h3>
+<p>In the 48-study heterogeneous true-chain condition introduced below,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>g</mi><mi>h</mi></msub><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>.50</mn><mo>,</mo><mn>1</mn><mo>,</mo><mi>−</mi><mn>.42</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">g_h=(-.50,1,-.42)^\top</annotation></semantics></math>.
+For the fixed-weight methods, we can calculate
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>κ</mi><annotation encoding="application/x-tex">\kappa</annotation></semantics></math>
+using the known covariance of their pooled vectors. The nominal cutoff
+is 3.84146.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Weighting</th>
+<th
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>κ</mi><annotation encoding="application/x-tex">\kappa</annotation></semantics></math></th>
+<th style="text-align: right;">Approximate rejection</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Oracle</td>
+<td style="text-align: right;">1.000</td>
+<td style="text-align: right;">.050</td>
+</tr>
+<tr class="even">
+<td>Diagonal</td>
+<td style="text-align: right;">.400</td>
+<td style="text-align: right;">.002</td>
+</tr>
+<tr class="odd">
+<td>Common</td>
+<td style="text-align: right;">2.713</td>
+<td style="text-align: right;">.234</td>
+</tr>
+<tr class="even">
+<td>N-weighted diagonal</td>
+<td style="text-align: right;">1.417</td>
+<td style="text-align: right;">.100</td>
+</tr>
+</tbody>
+</table>
+<p>The last column is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><msubsup><mi>χ</mi><mn>1</mn><mn>2</mn></msubsup><mo>&gt;</mo><mn>3.84146</mn><mi>/</mi><mi>κ</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">P(\chi^2_1&gt;3.84146/\kappa)</annotation></semantics></math>.
+These are theoretical first-order values; empirical rates from the
+finite simulation are not expected to agree exactly. Even the diagonal
+method, which knows correct marginal variances, uses an inappropriate
+covariance for the joint restriction. Ignoring heterogeneity in the
+common model makes its test too sensitive here. In the feasible method
+the weights are estimated, so a single fixed
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>κ</mi><annotation encoding="application/x-tex">\kappa</annotation></semantics></math>
+is not an unconditional characterization of its null distribution.</p>
+<p>The result also clarifies why better model fit in one weighting
+scheme is not automatic evidence supporting the structural restriction.
+It may indicate a different metric or a different covariance calibration
+rather than smaller substantive residuals.</p>
+<h2 id="planning-the-controlled-experiment">15.6 Planning the controlled
+experiment</h2>
+<h3 id="design-estimands-methods-and-performance">Design, estimands,
+methods, and performance</h3>
+<p>Following the ADEMP framework discussed by Morris et al. (2019), we
+specify the aims, data-generation mechanism, estimands, methods, and
+performance measures before interpreting results. We hold the baseline
+paths at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mn>.42</mn></mrow><annotation encoding="application/x-tex">a=.42</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><mn>.50</mn></mrow><annotation encoding="application/x-tex">b=.50</annotation></semantics></math>,
+vary
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>
+between zero and .14, and generate eight conditions: two study counts
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>=</mo><mn>12</mn></mrow><annotation encoding="application/x-tex">K=12</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>48</mn><annotation encoding="application/x-tex">48</annotation></semantics></math>),
+two heterogeneity structures (zero and correlated), and two true mean
+structures (chain and full). The sample sizes repeat the pattern
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>80</mn><mo>,</mo><mn>150</mn><mo>,</mo><mn>300</mn><mo>,</mo><mn>700</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(80,150,300,700)</annotation></semantics></math>,
+keeping the proportions the same across study counts. The two study
+counts illustrate how precision and heterogeneity estimation change as
+independent information increases, not simply as total participant count
+increases.</p>
+<p>The generating mean is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>c</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>.42</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>.21</mn><mo>+</mo><mi>c</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>.50</mn><mo>+</mo><mn>.42</mn><mi>c</mi></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\mu(c)=\begin{pmatrix}.42\\.21+c\\.50+.42c\end{pmatrix}.
+</annotation></semantics></math></p>
+<p>For the chain model
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>.42</mn><mo>,</mo><mn>.21</mn><mo>,</mo><mn>.50</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">\mu(0)=(.42,.21,.50)^\top</annotation></semantics></math>,
+and for the model with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>=</mo><mn>.14</mn></mrow><annotation encoding="application/x-tex">c=.14</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>.14</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>.42</mn><mo>,</mo><mn>.35</mn><mo>,</mo><mn>.5588</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">\mu(.14)=(.42,.35,.5588)^\top</annotation></semantics></math>.
+Both are admissible, with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ψ</mi><mi>M</mi></msub><mo>=</mo><mn>.8236</mn></mrow><annotation encoding="application/x-tex">\psi_M=.8236</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ψ</mi><mi>Y</mi></msub><mo>=</mo><mn>.75</mn></mrow><annotation encoding="application/x-tex">\psi_Y=.75</annotation></semantics></math>
+or
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>.6716</mn><annotation encoding="application/x-tex">.6716</annotation></semantics></math>,
+respectively.</p>
+<p>Using the Gaussian correlation delta calculation in Chapter 8, take
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mi>i</mi></msub><mo>=</mo><mi>Ω</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>μ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>n</mi><mi>i</mi></msub><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">V_i=\Omega(\mu)/(n_i-1)</annotation></semantics></math>.
+The reference
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Ω</mi><annotation encoding="application/x-tex">\Omega</annotation></semantics></math>
+depends on the three generating population correlations. In general, if
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi><annotation encoding="application/x-tex">R</annotation></semantics></math>
+is the correlation matrix and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>G</mi><mi>j</mi></msub><annotation encoding="application/x-tex">G_j</annotation></semantics></math>
+is the symmetric matrix representing the derivative of the corresponding
+correlation with respect to the covariance, then</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Ω</mi><mrow><mi>j</mi><mi>k</mi></mrow></msub><mo>=</mo><mn>2</mn><mo>tr</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>G</mi><mi>j</mi></msub><mi>R</mi><msub><mi>G</mi><mi>k</mi></msub><mi>R</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\Omega_{jk}=2\operatorname{tr}(G_jRG_kR).
+</annotation></semantics></math></p>
+<p>For pair
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>s</mi><mo>,</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(s,t)</annotation></semantics></math>
+with correlation
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mrow><mi>s</mi><mi>t</mi></mrow></msub><annotation encoding="application/x-tex">r_{st}</annotation></semantics></math>,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>G</mi><mrow><mi>s</mi><mi>t</mi></mrow></msub><mo>=</mo><mfrac displaystyle="false"><mn>1</mn><mn>2</mn></mfrac><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>e</mi><mi>s</mi></msub><msubsup><mi>e</mi><mi>t</mi><mi>⊤</mi></msubsup><mo>+</mo><msub><mi>e</mi><mi>t</mi></msub><msubsup><mi>e</mi><mi>s</mi><mi>⊤</mi></msubsup><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mfrac displaystyle="false"><msub><mi>r</mi><mrow><mi>s</mi><mi>t</mi></mrow></msub><mn>2</mn></mfrac><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>e</mi><mi>s</mi></msub><msubsup><mi>e</mi><mi>s</mi><mi>⊤</mi></msubsup><mo>+</mo><msub><mi>e</mi><mi>t</mi></msub><msubsup><mi>e</mi><mi>t</mi><mi>⊤</mi></msubsup><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+G_{st}=\tfrac12(e_se_t^\top+e_te_s^\top)
+-\tfrac{r_{st}}2(e_se_s^\top+e_te_t^\top).
+</annotation></semantics></math></p>
+<p>This follows from differentiating
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mrow><mi>s</mi><mi>t</mi></mrow></msub><mi>/</mi><msqrt><mrow><msub><mi>S</mi><mrow><mi>s</mi><mi>s</mi></mrow></msub><msub><mi>S</mi><mrow><mi>t</mi><mi>t</mi></mrow></msub></mrow></msqrt></mrow><annotation encoding="application/x-tex">S_{st}/\sqrt{S_{ss}S_{tt}}</annotation></semantics></math>
+at unit variances and applying the Gaussian covariance of sample
+cross-products. We use the reference matrix as a <strong>known and
+frozen</strong> component of the artificial moment-generating mechanism.
+In a real review, the true matrix varies or must be estimated, and the
+distribution of sample correlations is not exactly Gaussian.</p>
+<p>For the heterogeneous condition let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>.075</mn><mo>,</mo><mn>.065</mn><mo>,</mo><mn>.080</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">s=(.075,.065,.080)^\top</annotation></semantics></math>.
+With
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mi>s</mi></msub><mo>=</mo><mo>diag</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>s</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">D_s=\operatorname{diag}(s)</annotation></semantics></math>,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>=</mo><msub><mi>D</mi><mi>s</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>.55</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>.25</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>.55</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>.30</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>.25</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>.30</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><msub><mi>D</mi><mi>s</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+T=D_s\begin{pmatrix}
+1&amp;.55&amp;-.25\\
+.55&amp;1&amp;.30\\
+-.25&amp;.30&amp;1
+\end{pmatrix}D_s.
+</annotation></semantics></math></p>
+<p>The inner correlation matrix and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math>
+are positive definite. For the homogeneous condition
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">T=0</annotation></semantics></math>.
+The choice of correlated heterogeneity intentionally makes the
+off-diagonal terms visible in a three-variable model.</p>
+<p>Each simulated review is drawn independently from</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>i</mi></msub><mo>∼</mo><msub><mi>N</mi><mn>3</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>μ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>c</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><msub><mi>V</mi><mi>i</mi></msub><mo>+</mo><mi>T</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mi>i</mi><mo>=</mo><mn>1</mn><mo>,</mo><mi>…</mi><mo>,</mo><mi>K</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+y_i\sim N_3(\mu(c),V_i+T),\qquad i=1,\ldots,K.
+</annotation></semantics></math></p>
+<p>The Gaussian experiment has unrestricted support; it does not
+generate participant-level observations and cannot guarantee every
+simulated moment vector is an admissible correlation matrix. We do not
+reject or clip such draws, which would change the specified sampling
+model. We audit their frequency and verify the pooled and fitted
+matrices separately. Exactly one of the 9,600 generated reviews contains
+an inadmissible individual moment matrix. It belongs to the 48-study
+heterogeneous direct-path condition. All pooled matrices are admissible.
+In an actual data extraction such a matrix would be flagged and
+investigated, not accepted without question.</p>
+<p>For each condition, we generate 1,200 independent datasets using a
+fixed Python/NumPy seed of 150027. Every method sees the same
+realization in each replication. This paired design reduces Monte Carlo
+noise in comparisons. Across eight conditions there are 9,600 datasets
+and 48,000 method comparisons, each yielding a restricted and
+unrestricted fit. This is not 48,000 independent simulated reviews.
+Numerical checks evaluate the restricted objective, the score, multiple
+starts, coarse profiles, and pooled-matrix admissibility. The 40
+first-replication reference cases also undergo independent scalar
+profiling. The maximum absolute interior score across the fitted
+comparisons is less than
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>10</mn></mrow></msup></mrow><annotation encoding="application/x-tex">6\times10^{-10}</annotation></semantics></math>.
+All passed the stated checks. All full fits are admissible. These
+diagnostics do not prove global convergence for every arbitrary input
+outside this limited design.</p>
+<p>The two fundamental estimands in the design are the full-mean paths
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><mn>.50</mn></mrow><annotation encoding="application/x-tex">b=.50</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>∈</mo><mo stretchy="false" form="prefix">{</mo><mn>0</mn><mo>,</mo><mn>.14</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">c\in\{0,.14\}</annotation></semantics></math>.
+For the restricted fit we deliberately assess
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>b</mi><mo accent="true">̂</mo></mover><annotation encoding="application/x-tex">\widehat b</annotation></semantics></math>
+relative to .50 even when
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>=</mo><mn>.14</mn></mrow><annotation encoding="application/x-tex">c=.14</annotation></semantics></math>,
+while separately calculating its population projection. This makes
+structural misspecification visible. We assess
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>
+in the full model for point estimation; the supplied interval evaluation
+covers restricted
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>
+and full
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>.
+The latter is also available for the direct-path hypothesis via a Wald
+statistic.</p>
+<h3 id="performance-measures-and-monte-carlo-error">Performance measures
+and Monte Carlo error</h3>
+<p>For
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math>
+successful replications, let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mi>j</mi></msub><annotation encoding="application/x-tex">t_j</annotation></semantics></math>
+estimate a target
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>,
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mi>j</mi></msub><annotation encoding="application/x-tex">s_j</annotation></semantics></math>
+be its reported SE. Define</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right"><mover><mrow><mi mathvariant="normal">B</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">s</mi></mrow><mo accent="true">̂</mo></mover></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><msup><mi>B</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><munder><mo>∑</mo><mi>j</mi></munder><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>t</mi><mi>j</mi></msub><mo>−</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"><mover><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">D</mi></mrow><mo accent="true">̂</mo></mover></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><msqrt><mrow><mfrac displaystyle="false"><mn>1</mn><mrow><mi>B</mi><mo>−</mo><mn>1</mn></mrow></mfrac><munder><mo>∑</mo><mi>j</mi></munder><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>t</mi><mi>j</mi></msub><mo>−</mo><mover><mi>t</mi><mo accent="true">‾</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mrow></msqrt><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"><mover><mrow><mi mathvariant="normal">R</mi><mi mathvariant="normal">M</mi><mi mathvariant="normal">S</mi><mi mathvariant="normal">E</mi></mrow><mo accent="true">̂</mo></mover></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><msqrt><mrow><msup><mi>B</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><munder><mo>∑</mo><mi>j</mi></munder><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>t</mi><mi>j</mi></msub><mo>−</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mrow></msqrt><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+\widehat{\mathrm{Bias}}&amp;=B^{-1}\sum_j(t_j-t),\\
+\widehat{\mathrm{SD}}&amp;=\sqrt{\tfrac{1}{B-1}\sum_j(t_j-\bar t)^2},\\
+\widehat{\mathrm{RMSE}}&amp;=\sqrt{B^{-1}\sum_j(t_j-t)^2}.
+\end{aligned}
+</annotation></semantics></math></p>
+<p>RMSE incorporates both bias and variation, since at the population
+level
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">M</mi><mi mathvariant="normal">S</mi><mi mathvariant="normal">E</mi></mrow><mo>=</mo><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><mover><mi>t</mi><mo accent="true">̂</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><msup><mrow><mi mathvariant="normal">B</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">s</mi></mrow><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">\mathrm{MSE}=\operatorname{Var}(\widehat t)+\mathrm{Bias}^2</annotation></semantics></math>.
+A confidence interval can have poor coverage even if its point estimator
+is nearly unbiased. We compare the mean reported SE against the
+empirical SD and estimate coverage by</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>p</mi><mo accent="true">̂</mo></mover><mo>=</mo><msup><mi>B</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><munder><mo>∑</mo><mi>j</mi></munder><mi>I</mi><mo stretchy="false" form="prefix">{</mo><mrow><mo stretchy="true" form="prefix">|</mo><msub><mi>t</mi><mi>j</mi></msub><mo>−</mo><mi>t</mi><mo stretchy="true" form="postfix">|</mo></mrow><mo>≤</mo><mn>1.959964</mn><msub><mi>s</mi><mi>j</mi></msub><mo stretchy="false" form="postfix">}</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\widehat p=B^{-1}\sum_j I\{|t_j-t|\leq 1.959964s_j\}.
+</annotation></semantics></math></p>
+<p>The Monte Carlo standard errors of the estimated bias and a
+proportion are</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">M</mi><mi mathvariant="normal">C</mi><mi mathvariant="normal">S</mi><mi mathvariant="normal">E</mi></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mover><mrow><mi mathvariant="normal">B</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">s</mi></mrow><mo accent="true">̂</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mover><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">D</mi></mrow><mo accent="true">̂</mo></mover><msqrt><mi>B</mi></msqrt></mfrac><mo>,</mo><mspace width="2.0em"></mspace><mrow><mi mathvariant="normal">M</mi><mi mathvariant="normal">C</mi><mi mathvariant="normal">S</mi><mi mathvariant="normal">E</mi></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mover><mi>p</mi><mo accent="true">̂</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msqrt><mfrac><mrow><mover><mi>p</mi><mo accent="true">̂</mo></mover><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mover><mi>p</mi><mo accent="true">̂</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mi>B</mi></mfrac></msqrt><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\mathrm{MCSE}(\widehat{\mathrm{Bias}})=\frac{\widehat{\mathrm{SD}}}{\sqrt B},\qquad
+\mathrm{MCSE}(\widehat p)=\sqrt{\frac{\widehat p(1-\widehat p)}{B}}.
+</annotation></semantics></math></p>
+<p>At
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>.95</mn></mrow><annotation encoding="application/x-tex">p=.95</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>=</mo><mn>1200</mn></mrow><annotation encoding="application/x-tex">B=1200</annotation></semantics></math>
+the latter is about .0063, or .63 percentage points. Close rates need
+careful interpretation. Across methods the paired outcomes share
+underlying datasets, so for a difference in coverage, use the empirical
+SD of the paired indicator difference divided by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msqrt><mi>B</mi></msqrt><annotation encoding="application/x-tex">\sqrt B</annotation></semantics></math>,
+rather than treating the two rates as independent. Likewise, compare
+squared errors by pairing each method with the oracle on exactly the
+same replication.</p>
+<p>For convergence reporting, record the number attempted, the number
+with an admissible solution, the number contributing to each metric, and
+reasons for any exclusions. In this design all 48,000 comparisons
+passed. In other simulations, calculating performance only on successful
+replications may obscure important method failures. A fair report should
+present those counts rather than silently discarding failed analyses. It
+should also distinguish a boundary estimate from numerical failure.</p>
+<h2 id="results-when-the-structural-model-is-correct">15.7 Results when
+the structural model is correct</h2>
+<h3 id="precision-of-the-path-estimate">Precision of the path
+estimate</h3>
+<p>The first comparison uses
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">c=0</annotation></semantics></math>,
+such that the chain mean is true. The table reports RMSE for the
+restricted
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Method</th>
+<th style="text-align: right;">12,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">T=0</annotation></semantics></math></th>
+<th style="text-align: right;">12, corr.
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math></th>
+<th style="text-align: right;">48,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">T=0</annotation></semantics></math></th>
+<th style="text-align: right;">48, corr.
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Oracle</td>
+<td style="text-align: right;">.0128</td>
+<td style="text-align: right;">.0273</td>
+<td style="text-align: right;">.0063</td>
+<td style="text-align: right;">.0139</td>
+</tr>
+<tr class="even">
+<td>Diagonal</td>
+<td style="text-align: right;">.0133</td>
+<td style="text-align: right;">.0279</td>
+<td style="text-align: right;">.0064</td>
+<td style="text-align: right;">.0141</td>
+</tr>
+<tr class="odd">
+<td>Common</td>
+<td style="text-align: right;">.0128</td>
+<td style="text-align: right;">.0311</td>
+<td style="text-align: right;">.0063</td>
+<td style="text-align: right;">.0162</td>
+</tr>
+<tr class="even">
+<td>N-diagonal</td>
+<td style="text-align: right;">.0133</td>
+<td style="text-align: right;">.0312</td>
+<td style="text-align: right;">.0064</td>
+<td style="text-align: right;">.0162</td>
+</tr>
+<tr class="odd">
+<td>Feasible</td>
+<td style="text-align: right;">.0138</td>
+<td style="text-align: right;">.0296</td>
+<td style="text-align: right;">.0065</td>
+<td style="text-align: right;">.0143</td>
+</tr>
+</tbody>
+</table>
+<figure>
+<img src="ch15-rmse.png" style="width:100.0%"
+alt="Figure 15.1. Root mean squared error of the restricted engagement-achievement path when the chain restriction is true. Each bar represents 1,200 paired replications. Smaller values are better for this estimand." />
+<figcaption aria-hidden="true">Figure 15.1. Root mean squared error of
+the restricted engagement-achievement path when the chain restriction is
+true. Each bar represents 1,200 paired replications. Smaller values are
+better for this estimand.</figcaption>
+</figure>
+<p>Oracle GLS and common GLS produce identical estimates when
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">T=0</annotation></semantics></math>,
+since their study covariances are then the same. The same equality holds
+for diagonal GLS and N-weighted diagonal under these homogeneous
+conditions because
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mi>i</mi></msub><mo>=</mo><mi>Ω</mi><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>n</mi><mi>i</mi></msub><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">V_i=\Omega/(n_i-1)</annotation></semantics></math>
+and the diagonal Stage 2 covariances coincide. For the heterogeneous
+conditions, common and N-diagonal still pool to the same
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math>
+in this design; their second-stage covariances differ, hence they can
+give different restricted estimates.</p>
+<p>The oracle is generally more precise than the simplified comparators
+in this controlled setting. The gain from correctly weighting the
+correlated covariance is visible but not dramatic for the path
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>.
+Other contrasts, especially the model restriction, can be affected much
+more strongly. Feasible GLS is close to oracle with 48 studies but less
+precise with 12 studies. The difference reflects uncertainty in
+estimating a full residual covariance from a limited collection of
+reviews.</p>
+<p>When heterogeneity is absent, estimation of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math>
+can add sampling noise rather than correct a bias. In the 12-study
+homogeneous true-chain condition the PSD projection truncated at least
+one negative eigenvalue in 99.6% of the feasible fits. In the
+heterogeneous true-chain condition truncation occurred in 70.1% of
+12-study fits but only 12.1% of 48-study fits. These frequencies are
+properties of the chosen moment estimator and population, not a
+universal threshold for selecting the number of studies.</p>
+<h3 id="worked-example-15.4-a-paired-comparison">Worked example 15.4 – A
+paired comparison</h3>
+<p>In the heterogeneous 48-study true-chain scenario, the oracle
+restricted-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>
+RMSE was approximately .01389 and the common GLS RMSE was .01617. The
+paired mean squared-error difference between common and oracle was about
+.000069, with Monte Carlo SE .000007. A simple Monte Carlo interval for
+the difference is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>.000069</mn><mspace width="0.222em"></mspace><mo>±</mo><mspace width="0.222em"></mspace><mn>1.96</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>.000007</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo></mrow><annotation encoding="application/x-tex">
+.000069\ \pm\ 1.96(.000007),
+</annotation></semantics></math></p>
+<p>which is approximately
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>.000055</mn><mo>,</mo><mn>.000083</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(.000055,.000083)</annotation></semantics></math>.
+This interval describes uncertainty arising from a finite number of
+simulated reviews, not an empirical meta-analysis confidence interval.
+Pairing substantially improves interpretation of the simulation
+comparison. The feasible-minus-oracle MSE difference in the same
+condition is approximately .000011, with MCSE .000003. The differences
+are modest in absolute path units; accuracy, uncertainty calibration and
+practical feasibility should all guide recommendations.</p>
+<h3 id="coverage-and-calibration">Coverage and calibration</h3>
+<p>When
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math>
+is correlated, the restricted
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>
+estimates remain nearly unbiased across all five methods. But their
+interval performance differs:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Method</th>
+<th style="text-align: right;">12: working</th>
+<th style="text-align: right;">12: score</th>
+<th style="text-align: right;">48: working</th>
+<th style="text-align: right;">48: score</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Oracle</td>
+<td style="text-align: right;">95.2%</td>
+<td style="text-align: right;">92.9%</td>
+<td style="text-align: right;">95.3%</td>
+<td style="text-align: right;">94.3%</td>
+</tr>
+<tr class="even">
+<td>Diagonal</td>
+<td style="text-align: right;">92.6%</td>
+<td style="text-align: right;">93.1%</td>
+<td style="text-align: right;">92.3%</td>
+<td style="text-align: right;">93.9%</td>
+</tr>
+<tr class="odd">
+<td>Common</td>
+<td style="text-align: right;">56.8%</td>
+<td style="text-align: right;">89.3%</td>
+<td style="text-align: right;">54.3%</td>
+<td style="text-align: right;">93.1%</td>
+</tr>
+<tr class="even">
+<td>N-diagonal</td>
+<td style="text-align: right;">53.9%</td>
+<td style="text-align: right;">89.4%</td>
+<td style="text-align: right;">52.8%</td>
+<td style="text-align: right;">92.7%</td>
+</tr>
+<tr class="odd">
+<td>Feasible</td>
+<td style="text-align: right;">88.0%</td>
+<td style="text-align: right;">91.2%</td>
+<td style="text-align: right;">92.8%</td>
+<td style="text-align: right;">94.1%</td>
+</tr>
+</tbody>
+</table>
+<figure>
+<img src="ch15-coverage.png" style="width:100.0%"
+alt="Figure 15.2. Coverage of generating b in the correctly specified chain model with correlated heterogeneity. The dashed 95% line is nominal, not a guarantee. The study-score sandwich uses a normal cutoff." />
+<figcaption aria-hidden="true">Figure 15.2. Coverage of generating b in
+the correctly specified chain model with correlated heterogeneity. The
+dashed 95% line is nominal, not a guarantee. The study-score sandwich
+uses a normal cutoff.</figcaption>
+</figure>
+<p>For common GLS in the 48-study condition, empirical SD is .01616, but
+the mean working SE is approximately .0062. The working variance is far
+too small because
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math>
+has been omitted. Increasing
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>
+decreases both the empirical SD and the incorrectly computed SE; the
+relative error need not disappear. The same phenomenon is seen for
+N-weighted diagonal. Reporting a precise-looking interval from these
+methods would be misleading.</p>
+<p>The study-score covariance restores much of the missing sampling
+variability, especially at the larger study count. It is not exactly
+calibrated: even the oracle’s empirical study-score SEs yield some
+undercoverage at small
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>.
+Finite-sample leverage, skewed variance estimates, and normal critical
+values help explain this. A careful application should consider methods
+suited to its cluster structure and number of studies; a generic
+sandwich formula cannot be assumed to solve all dependence problems.</p>
+<h3 id="worked-example-15.5-inspect-estimates-from-one-review">Worked
+example 15.5 – Inspect estimates from one review</h3>
+<p>Use replication 1 of the heterogeneous 12-study true-chain condition.
+The oracle pooled vector is approximately
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>.46153</mn><mo>,</mo><mn>.20628</mn><mo>,</mo><mn>.43936</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>⊤</mi></msup><annotation encoding="application/x-tex">(.46153,.20628,.43936)^\top</annotation></semantics></math>.
+The fitted restricted values are
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mn>.46073</mn></mrow><annotation encoding="application/x-tex">a=.46073</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><mn>.43996</mn></mrow><annotation encoding="application/x-tex">b=.43996</annotation></semantics></math>,
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mo>=</mo><mn>.02960</mn></mrow><annotation encoding="application/x-tex">Q=.02960</annotation></semantics></math>.
+The working covariance of the pooled vector, multiplied by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mn>4</mn></msup><annotation encoding="application/x-tex">10^4</annotation></semantics></math>
+for display, is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>10</mn><mn>4</mn></msup><mi>C</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>7.4301</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>3.7134</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>1.0910</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>3.7134</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>6.9504</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>2.3514</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>1.0910</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>2.3514</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>7.6977</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+10^4 C=
+\begin{pmatrix}
+7.4301&amp;3.7134&amp;-1.0910\\
+3.7134&amp;6.9504&amp;2.3514\\
+-1.0910&amp;2.3514&amp;7.6977
+\end{pmatrix}.
+</annotation></semantics></math></p>
+<p>Compute
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>G</mi><annotation encoding="application/x-tex">G</annotation></semantics></math>
+at the fitted paths, then
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>G</mi><mi>⊤</mi></msup><msup><mi>C</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>G</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup></mrow><annotation encoding="application/x-tex">H=(G^\top C^{-1}G)^{-1}</annotation></semantics></math>,
+and take its
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>
+variance. The working SE is .02752, so the approximate 95% interval
+is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>.43996</mn><mo>±</mo><mn>1.96</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>.02752</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>.3860</mn><mo>,</mo><mn>.4939</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+.43996\pm1.96(.02752)=(.3860,.4939).
+</annotation></semantics></math></p>
+<p>This particular interval misses
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>.50</mn><annotation encoding="application/x-tex">.50</annotation></semantics></math>.
+An oracle estimator is not expected to cover every realization. It has a
+nominal repeated-sampling target.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Method</th>
+<th style="text-align: right;">Restricted
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math></th>
+<th style="text-align: right;">Working SE</th>
+<th style="text-align: right;">Score SE</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Oracle</td>
+<td style="text-align: right;">.43996</td>
+<td style="text-align: right;">.02752</td>
+<td style="text-align: right;">.03199</td>
+</tr>
+<tr class="even">
+<td>Diagonal</td>
+<td style="text-align: right;">.44001</td>
+<td style="text-align: right;">.02539</td>
+<td style="text-align: right;">.03178</td>
+</tr>
+<tr class="odd">
+<td>Common</td>
+<td style="text-align: right;">.43603</td>
+<td style="text-align: right;">.01236</td>
+<td style="text-align: right;">.03254</td>
+</tr>
+<tr class="even">
+<td>N-diagonal</td>
+<td style="text-align: right;">.43613</td>
+<td style="text-align: right;">.01170</td>
+<td style="text-align: right;">.03284</td>
+</tr>
+<tr class="odd">
+<td>Feasible</td>
+<td style="text-align: right;">.44342</td>
+<td style="text-align: right;">.03633</td>
+<td style="text-align: right;">.03392</td>
+</tr>
+</tbody>
+</table>
+<p>The common GLS point estimate is similar but its working interval is
+far narrower. The study-score SE reveals the sensitivity to ignored
+variation. In the interactive laboratory, select the 12-study
+heterogeneous true-chain scenario, vary
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>,
+and compare the profile and residuals. The laboratory’s input dataset
+and fit references are downloadable; it evaluates the conditional
+minimum without re-estimating
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math>
+at each slider position.</p>
+<h2 id="results-when-the-structural-restriction-is-wrong">15.8 Results
+when the structural restriction is wrong</h2>
+<p>Suppose now that
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>=</mo><mn>.14</mn></mrow><annotation encoding="application/x-tex">c=.14</annotation></semantics></math>
+generates the mean vector. The chain model asserts the incompatible
+restriction
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mrow><mi>X</mi><mi>Y</mi></mrow></msub><mo>=</mo><msub><mi>r</mi><mrow><mi>X</mi><mi>M</mi></mrow></msub><msub><mi>r</mi><mrow><mi>M</mi><mi>Y</mi></mrow></msub></mrow><annotation encoding="application/x-tex">r_{XY}=r_{XM}r_{MY}</annotation></semantics></math>.
+At the generating moments,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>μ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>.35</mn><mo>−</mo><mn>.42</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>.5588</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>.115304</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
+h(\mu)=.35-.42(.5588)=.115304.
+</annotation></semantics></math></p>
+<p>The nonzero residual of the population chain model depends on the
+weighting matrix used to project those moments onto the chain
+surface.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Method</th>
+<th style="text-align: right;">Restricted
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>b</mi><mo>*</mo></msup><annotation encoding="application/x-tex">b^*</annotation></semantics></math></th>
+<th style="text-align: right;">Mean restricted
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math></th>
+<th style="text-align: right;">Mean full
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Oracle</td>
+<td style="text-align: right;">.57505</td>
+<td style="text-align: right;">.57461</td>
+<td style="text-align: right;">.49965</td>
+</tr>
+<tr class="even">
+<td>Diagonal</td>
+<td style="text-align: right;">.59638</td>
+<td style="text-align: right;">.59594</td>
+<td style="text-align: right;">.49960</td>
+</tr>
+<tr class="odd">
+<td>Common</td>
+<td style="text-align: right;">.57625</td>
+<td style="text-align: right;">.57577</td>
+<td style="text-align: right;">.49944</td>
+</tr>
+<tr class="even">
+<td>N-diagonal</td>
+<td style="text-align: right;">.58187</td>
+<td style="text-align: right;">.58141</td>
+<td style="text-align: right;">.49944</td>
+</tr>
+<tr class="odd">
+<td>Feasible</td>
+<td style="text-align: right;">.57505</td>
+<td style="text-align: right;">.57438</td>
+<td style="text-align: right;">.49965</td>
+</tr>
+</tbody>
+</table>
+<p>The table pertains to 48 heterogeneous studies.
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>b</mi><mo>*</mo></msup><annotation encoding="application/x-tex">b^*</annotation></semantics></math>
+is the population WLS projection under fixed weights, or the limiting
+known-covariance weights for feasible GLS. Finite-sample feasible
+weights are random and need not project to that same value. The
+full-model estimate is close to .50, but every restricted estimator is
+drawn toward an incompatible model-dependent target. Weighting schemes
+do not just affect precision here; they affect the definition of the
+best fitting constrained approximation.</p>
+<figure>
+<img src="ch15-misspecification.png" style="width:100.0%"
+alt="Figure 15.3. Sampling distributions of b under the false zero-direct-path restriction and the full structural model. The gold reference indicates the generating b. Oracle and feasible curves overlap more closely for the full model." />
+<figcaption aria-hidden="true">Figure 15.3. Sampling distributions of b
+under the false zero-direct-path restriction and the full structural
+model. The gold reference indicates the generating b. Oracle and
+feasible curves overlap more closely for the full model.</figcaption>
+</figure>
+<p>The restricted path estimates can become tightly concentrated near
+.575 (oracle) or .596 (diagonal) as the number of studies grows. More
+studies do not repair the omitted direct path. Under the full model,
+oracle RMSE for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>
+is .0160 at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>=</mo><mn>48</mn></mrow><annotation encoding="application/x-tex">K=48</annotation></semantics></math>
+with correlated
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math>,
+whereas restricted oracle RMSE is .0759 relative to the generating
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>.
+The incorrectly restricted interval may have near-zero coverage of the
+generating path even with otherwise appropriate model-based SEs. This is
+not evidence that the correctly specified uncertainty formula fails; it
+is evidence of a mean-model target mismatch.</p>
+<p>Note that a high bias relative to the generating coefficient does not
+mean that the restricted estimate has no valid interpretation. It
+estimates a particular constrained approximation under stated weights.
+Whether that approximation is useful depends on the scientific purpose.
+Calling it the generating engagement-achievement path without
+qualification would be wrong.</p>
+<h3 id="worked-example-15.6-fitting-the-alternative-model">Worked
+example 15.6 – Fitting the alternative model</h3>
+<p>Replication 1 of the 48-study heterogeneous direct-path condition
+yields these estimates:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Method</th>
+<th style="text-align: right;">Restricted
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math></th>
+<th style="text-align: right;">Full
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math></th>
+<th style="text-align: right;">Full
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math></th>
+<th style="text-align: right;">Chain
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Q</mi><annotation encoding="application/x-tex">Q</annotation></semantics></math></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Oracle</td>
+<td style="text-align: right;">.57233</td>
+<td style="text-align: right;">.50937</td>
+<td style="text-align: right;">.12408</td>
+<td style="text-align: right;">113.09</td>
+</tr>
+<tr class="even">
+<td>Diagonal</td>
+<td style="text-align: right;">.59283</td>
+<td style="text-align: right;">.50867</td>
+<td style="text-align: right;">.12501</td>
+<td style="text-align: right;">42.00</td>
+</tr>
+<tr class="odd">
+<td>Common</td>
+<td style="text-align: right;">.57380</td>
+<td style="text-align: right;">.50706</td>
+<td style="text-align: right;">.12491</td>
+<td style="text-align: right;">283.19</td>
+</tr>
+<tr class="even">
+<td>N-diagonal</td>
+<td style="text-align: right;">.57921</td>
+<td style="text-align: right;">.50706</td>
+<td style="text-align: right;">.12491</td>
+<td style="text-align: right;">145.99</td>
+</tr>
+<tr class="odd">
+<td>Feasible</td>
+<td style="text-align: right;">.55337</td>
+<td style="text-align: right;">.50946</td>
+<td style="text-align: right;">.12388</td>
+<td style="text-align: right;">81.99</td>
+</tr>
+</tbody>
+</table>
+<p>The full model reproduces each admissible pooled matrix exactly. The
+restrictive model places
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">c=0</annotation></semantics></math>
+and distorts
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>
+to compensate. Differences between Q values across methods cannot be
+interpreted as differences in comparable likelihood-fit statistics
+because the metrics are different. Within the oracle method, the chain
+restriction’s large discrepancy accords with the actual generating
+model. For this example the full direct path is .12408 with study-score
+SE .01033, giving a pointwise interval of approximately
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>.1038</mn><mo>,</mo><mn>.1443</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(.1038,.1443)</annotation></semantics></math>.
+The interval supports a nonzero direct association, not a causal
+effect.</p>
+<h3 id="model-rejection-rates">Model rejection rates</h3>
+<p>The following rejection rates use the nominal
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>χ</mi><mn>1</mn><mn>2</mn></msubsup><annotation encoding="application/x-tex">\chi^2_1</annotation></semantics></math>
+cutoff for the chain discrepancy, exactly as it is often tempting to do
+without checking the weights. We intentionally report the results even
+for methods with incorrect working covariance to make the calibration
+error visible.</p>
+<figure>
+<img src="ch15-rejection.png" style="width:100.0%"
+alt="Figure 15.4. Nominal 5% rejection of the chain model under correlated heterogeneity. The dark bars are false-positive rates when c is zero; the teal bars are rejection when c is .14. High rejection under the false restriction is not a substitute for null calibration." />
+<figcaption aria-hidden="true">Figure 15.4. Nominal 5% rejection of the
+chain model under correlated heterogeneity. The dark bars are
+false-positive rates when c is zero; the teal bars are rejection when c
+is .14. High rejection under the false restriction is not a substitute
+for null calibration.</figcaption>
+</figure>
+<table>
+<thead>
+<tr class="header">
+<th>Method</th>
+<th style="text-align: right;">12:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">c=0</annotation></semantics></math></th>
+<th style="text-align: right;">48:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">c=0</annotation></semantics></math></th>
+<th style="text-align: right;">12:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>=</mo><mn>.14</mn></mrow><annotation encoding="application/x-tex">c=.14</annotation></semantics></math></th>
+<th style="text-align: right;">48:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>=</mo><mn>.14</mn></mrow><annotation encoding="application/x-tex">c=.14</annotation></semantics></math></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Oracle</td>
+<td style="text-align: right;">6.3%</td>
+<td style="text-align: right;">6.8%</td>
+<td style="text-align: right;">100.0%</td>
+<td style="text-align: right;">100.0%</td>
+</tr>
+<tr class="even">
+<td>Diagonal</td>
+<td style="text-align: right;">0.3%</td>
+<td style="text-align: right;">0.3%</td>
+<td style="text-align: right;">99.7%</td>
+<td style="text-align: right;">100.0%</td>
+</tr>
+<tr class="odd">
+<td>Common</td>
+<td style="text-align: right;">25.3%</td>
+<td style="text-align: right;">25.5%</td>
+<td style="text-align: right;">100.0%</td>
+<td style="text-align: right;">100.0%</td>
+</tr>
+<tr class="even">
+<td>N-diagonal</td>
+<td style="text-align: right;">11.8%</td>
+<td style="text-align: right;">11.8%</td>
+<td style="text-align: right;">100.0%</td>
+<td style="text-align: right;">100.0%</td>
+</tr>
+<tr class="odd">
+<td>Feasible</td>
+<td style="text-align: right;">9.7%</td>
+<td style="text-align: right;">8.5%</td>
+<td style="text-align: right;">100.0%</td>
+<td style="text-align: right;">100.0%</td>
+</tr>
+</tbody>
+</table>
+<p>Under the true chain model, the common method overrejects and the
+diagonal method is highly conservative. Their performance is broadly
+consistent with the first-order calculations in Worked Example 15.3. The
+oracle’s finite empirical rejection here is slightly higher than .05;
+Monte Carlo SE at .05 is about .0063. Curvature, the realized simulation
+and finite-sample approximations should all be considered. The feasible
+model’s test also overrejects, illustrating that plug-in covariance and
+a naive reference can need additional calibration.</p>
+<p>All methods have high apparent power in the large direct-path
+condition, but methods with inflated false-positive rates should not be
+praised for their high rejection without a properly calibrated null
+check. Different effect sizes, heterogeneity, missingness and study
+sizes can change the findings. We evaluate only two generating path
+configurations, not a universal power surface.</p>
+<h2 id="practical-choices-in-empirical-masem">15.9 Practical choices in
+empirical MASEM</h2>
+<p>The controlled experiment demonstrates several decisions
+investigators should disentangle before selecting a method. It also
+shows how important it is to specify the working covariance for fit and
+for inference separately. There are more complex designs in which no
+simple five-way comparison is appropriate.</p>
+<h3 id="match-the-question-to-a-model">Match the question to a
+model</h3>
+<p>A study population and estimand should be stated before fitting. If
+the substantive target is the structural representation of the overall
+mean correlation matrix, a two-stage analysis may offer a transparent
+separation between the correlation synthesis and structural hypotheses.
+It provides a Stage 1 audit trail, the pooled covariance and the
+possibility of comparing multiple structural restrictions while
+retaining the same weights.</p>
+<p>If the question asks how structural relationships vary by a measured
+study-level moderator, the model developed in Chapter 14 supplies a
+natural conditional mean. One-stage approaches permit the conditional
+mean and heterogeneity to be estimated jointly. They come with
+additional identification and data demands. Common-effect TSSEM,
+random-effects TSSEM, Gaussian summary likelihood, exact normal-theory
+covariance likelihood, and moderated OSMASEM each involve distinct
+assumptions. Cheung and Chan (2005), Cheung (2014), Oort and Jak (2016),
+and Jak and Cheung (2020) develop methods and comparisons in broader
+contexts than our simplified experiment. Their findings should not be
+reduced to a single universal winner.</p>
+<p>When analyzing covariance rather than correlation matrices, the
+measurement scale and variance structure matter. Fisher-transformed
+marginal synthesis is not the same target as raw correlation synthesis.
+Back-transforming an average Fisher
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>
+generally differs from the average raw correlation. A structural mean
+defined on raw correlations must be paired with uncertainty derived on
+the same scale or transformed appropriately.</p>
+<h3 id="design-a-fair-sensitivity-analysis">Design a fair sensitivity
+analysis</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Source of disagreement</th>
+<th>Recommended diagnostic</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Different estimates of the mean vector</td>
+<td>Compare identical studies, outcomes, scales and missingness
+rules.</td>
+</tr>
+<tr class="even">
+<td>Ignored sampling dependence</td>
+<td>Compare full and diagonal covariance weighting; inspect key contrast
+variances.</td>
+</tr>
+<tr class="odd">
+<td>Unknown heterogeneity</td>
+<td>Compare plausible
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math>
+structures; assess boundaries and prediction.</td>
+</tr>
+<tr class="even">
+<td>False structural restriction</td>
+<td>Compare admissible nested specifications using matched covariance
+and inference.</td>
+</tr>
+<tr class="odd">
+<td>Conditional versus marginal target</td>
+<td>Align moderator values and averaging populations.</td>
+</tr>
+<tr class="even">
+<td>Uncertain software fit</td>
+<td>Check objectives, convergence, admissibility, reproducible
+inputs.</td>
+</tr>
+</tbody>
+</table>
+<p>A practical workflow begins by harmonizing constructs and measurement
+directions, ensuring that sample sizes refer to the relevant
+correlations, and recording overlap. Missing correlations are not zero.
+Stage 1 pooling of separate pairs without accounting for shared evidence
+can lead to an inadmissible mean matrix or incorrect Stage 2
+uncertainty. Chapters 6 through 10 establish the data and covariance
+requirements.</p>
+<p>Then fit the scientific structural hypothesis and substantively
+defensible alternatives, not every possible model followed by selecting
+the smallest p-value. Verify scale, path direction, identification,
+disturbance-variance constraints and model interpretation. Examine
+residuals and covariance structures. A large residual can be a result of
+an omitted path, but other explanations include measurement
+incompatibility, dependence, or selective reporting.</p>
+<p>Use the simplest heterogeneity structure that has a defensible
+substantive interpretation and adequate information, and evaluate more
+complex structures as sensitivity analyses. A saturated between-study
+covariance for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>
+moments has
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo>+</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">q(q+1)/2</annotation></semantics></math>
+distinct variance-covariance parameters. With only a dozen studies, even
+six in our three-moment example can be poorly estimated. In larger
+models the parameter burden grows rapidly. Diagonal structures can
+stabilize the fit but may miss genuine residual dependence. Unstructured
+estimates at boundaries require careful interpretation, not automatic
+deletion.</p>
+<p>For zero or near-zero variances, the usual likelihood-ratio reference
+may not hold because the parameter lies on the boundary. A standard
+chi-square mixture is appropriate only in certain regular special cases;
+it should not be applied indiscriminately to all multi-parameter
+covariance structures. Use diagnostics, profile likelihoods and
+appropriately designed resampling or simulation where justified.
+Likewise, a bootstrap must resample independent study units or clusters,
+not independent correlations from the same study.</p>
+<h3 id="compare-numerical-fit-without-confusing-objectives">Compare
+numerical fit without confusing objectives</h3>
+<p>When possible, retain a table with the method, pooled vector or
+conditional predicted vectors, heterogeneity estimate, Stage 2 weight,
+path estimates, valid SE method, objective type, restrictions, degrees
+of freedom, and warnings. For one-stage nested comparisons with fitted
+heterogeneity, include likelihood values and parameter counts under
+comparable likelihoods. For two-stage WLS comparisons, make clear
+whether the Stage 1 covariance and study set were kept unchanged.</p>
+<p>Avoid reporting common-effect p-values for a heterogeneous
+meta-analysis merely because a working model produces smaller SEs. Avoid
+selecting an estimator because its estimates are statistically
+significant or its model fits best under incomparable test calibrations.
+When several approaches yield similar mean paths but dissimilar
+uncertainties, that is an important result. State which assumptions
+support the primary inference and why.</p>
+<p>Our simulation does not incorporate nonnormal participant outcomes,
+actual sample-correlation bias, selection on results, sparse missingness
+patterns, estimated sampling covariance, publication bias, dependent
+studies, many latent-variable indicators, or uncertainty from model
+selection. These are deliberately separated from the covariance and
+mean-specification lessons. For an empirical benchmark, implement the
+actual estimator functions with their documented assumptions, verify the
+input against the original software versions, and reproduce complete
+code and diagnostic outputs. The forthcoming chapters extend the
+workflow to mediation, moderation, measurement models, clustered
+evidence and robustness.</p>
+<h2 id="reproducible-r-workflow">15.10 Reproducible R workflow</h2>
+<p>The supplied base-R script independently reconstructs the 40 example
+fits from downloadable study vectors, sampling matrices and generating
+residual covariance. It compares its results to the full-precision
+Python references, then independently recomputes performance summaries
+from the saved replication records. The example computations require no
+external R packages. The optional R simulation repeats the Gaussian
+design using R’s random-number generator; it does not recreate the
+identical Python draws. Exact regeneration of the supplied replication
+data uses the Python script.</p>
+<h3 id="step-1.-inspect-the-design-and-example-inputs">Step 1. Inspect
+the design and example inputs</h3>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>design <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">&quot;chapter-15-scenarios.csv&quot;</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>studies <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">&quot;chapter-15-example-studies.csv&quot;</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>covs <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">&quot;chapter-15-example-covariances.csv&quot;</span>)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>s <span class="ot">&lt;-</span> <span class="st">&quot;K12-correlated-c00&quot;</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">subset</span>(studies, scenario <span class="sc">==</span> s)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>y <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(d[, <span class="fu">c</span>(<span class="st">&quot;r_XM&quot;</span>,<span class="st">&quot;r_XY&quot;</span>,<span class="st">&quot;r_MY&quot;</span>)])</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>n <span class="ot">&lt;-</span> d<span class="sc">$</span>n</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(y)</span></code></pre></div>
+<p>Each selected CSV row is a study vector, not a participant. The
+covariance file stores all nine entries of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>V</mi><mi>i</mi></msub><annotation encoding="application/x-tex">V_i</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math>
+in long form, with row and column indices 1 to 3. The R script’s
+function <code>inputs()</code> rearranges these entries into arrays. The
+design file reports the generating coefficients and study counts.</p>
+<h3 id="step-2.-reconstruct-covariance-and-pooled-vector">Step 2.
+Reconstruct covariance and pooled vector</h3>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>u <span class="ot">&lt;-</span> <span class="fu">subset</span>(covs, scenario <span class="sc">==</span> s)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>K <span class="ot">&lt;-</span> <span class="fu">nrow</span>(d)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>V <span class="ot">&lt;-</span> <span class="fu">array</span>(<span class="cn">NA_real_</span>, <span class="fu">c</span>(<span class="dv">3</span>,<span class="dv">3</span>,K))</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>T <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="cn">NA_real_</span>, <span class="dv">3</span>, <span class="dv">3</span>)</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (j <span class="cf">in</span> <span class="fu">seq_len</span>(<span class="fu">nrow</span>(u))) {</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  V[u<span class="sc">$</span>row[j],u<span class="sc">$</span>col[j],u<span class="sc">$</span>study_id[j]] <span class="ot">&lt;-</span> u<span class="sc">$</span>V[j]</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>  T[u<span class="sc">$</span>row[j],u<span class="sc">$</span>col[j]] <span class="ot">&lt;-</span> u<span class="sc">$</span>T[j]</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>W <span class="ot">&lt;-</span> <span class="fu">array</span>(<span class="cn">NA_real_</span>, <span class="fu">c</span>(<span class="dv">3</span>,<span class="dv">3</span>,K))</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (i <span class="cf">in</span> <span class="fu">seq_len</span>(K)) W[,,i] <span class="ot">&lt;-</span> <span class="fu">solve</span>(V[,,i]<span class="sc">+</span>T)</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>A <span class="ot">&lt;-</span> <span class="fu">apply</span>(W, <span class="fu">c</span>(<span class="dv">1</span>,<span class="dv">2</span>), sum)</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>C <span class="ot">&lt;-</span> <span class="fu">solve</span>(A)</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>z <span class="ot">&lt;-</span> <span class="fu">numeric</span>(<span class="dv">3</span>)</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (i <span class="cf">in</span> <span class="fu">seq_len</span>(K)) z <span class="ot">&lt;-</span> z <span class="sc">+</span> W[,,i] <span class="sc">%*%</span> y[i,]</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>m <span class="ot">&lt;-</span> <span class="fu">drop</span>(C <span class="sc">%*%</span> z)</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(m, <span class="dv">5</span>)</span></code></pre></div>
+<p>The result is approximately (.46153, .20628, .43936). The reference
+uses known
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math>
+here; to fit the feasible method, first subtract the mean sampling
+covariance from <code>cov(y)</code> and project the resulting symmetric
+matrix to the PSD cone.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>e <span class="ot">&lt;-</span> <span class="fu">eigen</span>(<span class="fu">cov</span>(y) <span class="sc">-</span> <span class="fu">apply</span>(V,<span class="fu">c</span>(<span class="dv">1</span>,<span class="dv">2</span>),mean),</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>           <span class="at">symmetric=</span><span class="cn">TRUE</span>)</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>That <span class="ot">&lt;-</span> e<span class="sc">$</span>vectors <span class="sc">%*%</span> <span class="fu">diag</span>(<span class="fu">pmax</span>(e<span class="sc">$</span>values,<span class="dv">0</span>),<span class="dv">3</span>) <span class="sc">%*%</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>        <span class="fu">t</span>(e<span class="sc">$</span>vectors)</span></code></pre></div>
+<p>In a real random-effects analysis the true
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math>
+is unavailable. This code demonstrates the specific teaching estimator,
+not a recommended general-purpose replacement for likelihood-based
+software.</p>
+<h3 id="step-3.-profile-the-restricted-structural-model">Step 3. Profile
+the restricted structural model</h3>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>J <span class="ot">&lt;-</span> <span class="fu">solve</span>(C)</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>prof <span class="ot">&lt;-</span> <span class="cf">function</span>(a, <span class="at">return_b=</span><span class="cn">FALSE</span>) {</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  v <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">0</span>,a,<span class="dv">1</span>)</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>  d <span class="ot">&lt;-</span> m<span class="sc">-</span><span class="fu">c</span>(a,<span class="dv">0</span>,<span class="dv">0</span>)</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>  b <span class="ot">&lt;-</span> <span class="fu">drop</span>(<span class="fu">crossprod</span>(v,J<span class="sc">%*%</span>d)<span class="sc">/</span><span class="fu">crossprod</span>(v,J<span class="sc">%*%</span>v))</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>  b <span class="ot">&lt;-</span> <span class="fu">max</span>(<span class="sc">-</span>.<span class="dv">98</span>,<span class="fu">min</span>(.<span class="dv">98</span>,b))</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span>(return_b) <span class="fu">return</span>(b)</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">drop</span>(<span class="fu">crossprod</span>(d<span class="sc">-</span>b<span class="sc">*</span>v,J<span class="sc">%*%</span>(d<span class="sc">-</span>b<span class="sc">*</span>v)))</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>o <span class="ot">&lt;-</span> <span class="fu">optimize</span>(prof, <span class="fu">c</span>(<span class="sc">-</span>.<span class="dv">98</span>,.<span class="dv">98</span>), <span class="at">tol=</span><span class="fl">1e-10</span>)</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>a <span class="ot">&lt;-</span> o<span class="sc">$</span>minimum</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>b <span class="ot">&lt;-</span> <span class="fu">prof</span>(a,<span class="cn">TRUE</span>)</span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>G <span class="ot">&lt;-</span> <span class="fu">rbind</span>(<span class="fu">c</span>(<span class="dv">1</span>,<span class="dv">0</span>),<span class="fu">c</span>(b,a),<span class="fu">c</span>(<span class="dv">0</span>,<span class="dv">1</span>))</span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>H <span class="ot">&lt;-</span> <span class="fu">solve</span>(<span class="fu">t</span>(G)<span class="sc">%*%</span>J<span class="sc">%*%</span>G)</span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">a=</span>a,<span class="at">b=</span>b,<span class="at">Q=</span>o<span class="sc">$</span>objective,<span class="at">se=</span><span class="fu">sqrt</span>(H[<span class="dv">2</span>,<span class="dv">2</span>]))</span></code></pre></div>
+<p>The illustrative scalar optimizer works for this example. The full
+script checks all discrete local-minimum regions plus endpoints before
+choosing a solution. A large nonlinear SEM requires more comprehensive
+checks and appropriate optimization constraints.</p>
+<h3 id="step-4.-verify-simulation-metrics-and-replicate">Step 4. Verify
+simulation metrics and replicate</h3>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>reps <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">&quot;chapter-15-replicates.csv&quot;</span>)</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>g <span class="ot">&lt;-</span> <span class="fu">subset</span>(reps, scenario<span class="sc">==</span><span class="st">&quot;K48-correlated-c00&quot;</span> <span class="sc">&amp;</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>                    method<span class="sc">==</span><span class="st">&quot;common&quot;</span>)</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>err <span class="ot">&lt;-</span> g<span class="sc">$</span>b<span class="fl">-.5</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">bias=</span><span class="fu">mean</span>(err),</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">rmse=</span><span class="fu">sqrt</span>(<span class="fu">mean</span>(err<span class="sc">^</span><span class="dv">2</span>)),</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">sd=</span><span class="fu">sd</span>(g<span class="sc">$</span>b),</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">coverage=</span><span class="fu">mean</span>(<span class="fu">abs</span>(err)<span class="sc">&lt;=</span><span class="fu">qnorm</span>(.<span class="dv">975</span>)<span class="sc">*</span>g<span class="sc">$</span>se_b))</span></code></pre></div>
+<p>These calculations are based on the generating path .50. For a false
+chain model, use the same target to study the cost of the wrong
+restriction and calculate the population projection separately. The
+saved <code>chapter-15-projections.csv</code> contains those
+projections. Avoid calling the projection-based and generating-target
+biases interchangeable.</p>
+<p>Run the full demonstration from the extracted source directory:</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="st">&quot;chapter-15.R&quot;</span>)</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Optional independent replication with 100 reviews/condition:</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="fu">Sys.setenv</span>(<span class="at">RUN_NEW_SIM=</span><span class="st">&quot;true&quot;</span>)</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="st">&quot;chapter-15.R&quot;</span>)</span></code></pre></div>
+<p>The optional R simulation uses the same fixed study covariance
+matrices but a different random stream and smaller replicate count. It
+is intended for extension and practice. For exact regenerated numbers,
+use the independent Python production script in the private cumulative
+archive. R execution and rendering of the full Quarto ebook remain
+pending in the production environment. The numerical reference was
+independently computed and validated in Python; it is not represented as
+output from an executed R package.</p>
+<h3 id="step-5.-extend-to-empirical-software-and-the-earlier-pilot">Step
+5. Extend to empirical software and the earlier pilot</h3>
+<p>Chapters 11-14 provide the sequential metaSEM workflows for
+common-effect and random-effects TSSEM and moderated one-stage MASEM. To
+compare those implementations, keep the data and structural model
+matched, record any changes in first-stage variance-covariance
+estimates, and examine whether the same objective and fixed-covariance
+assumptions apply. Run the code from the earlier chapters rather than
+exchanging outputs from distinct studies, covariance scales or software
+settings. The reader can independently verify the exact Chapter 13-14
+fixed-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math>
+pilot comparison shown in Worked Example 15.2 from the existing fit
+CSVs.</p>
+<p>The package documentation and methodological references explain
+different supported options. A defensible reproducibility report records
+the installed package version and session information, rather than
+claiming that an unexecuted software command reproduces a printed
+reference. We will apply these principles in later capstone
+chapters.</p>
+<h2 id="interactive-laboratory">15.11 Interactive laboratory</h2>
+<p>Open the <a href="chapter-15-lab.html">Estimator sensitivity and
+simulation laboratory</a> in the browser. The laboratory is
+self-contained and evaluates the saved simulation summaries without
+network access. It does not generate new datasets when a control is
+changed.</p>
+<ol type="1">
+<li>Select the 48-study heterogeneous true-chain scenario. Compare the
+mean SE with empirical SD for common, diagonal and oracle GLS. Which
+estimator has the smallest nominal SE? Which has better
+calibration?</li>
+<li>Select the full-model direct path as the parameter of interest.
+Compare working and study-score intervals. Observe that the consequences
+of deleting covariance terms depend on the contrast, rather than having
+a single universal direction.</li>
+<li>Toggle the generating direct path to .14. Compare the restricted and
+full model histograms for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>.
+Locate the population projection under the selected weight relative to
+the generating path.</li>
+<li>Select the 12-study scenario. Inspect feasible GLS versus the
+oracle. Consult the summary file for the proportion of truncated
+residual-covariance estimates.</li>
+<li>For the first replication, adjust the trial
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>
+slider. The laboratory computes the conditional optimum
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>
+and reports residuals and Q. Use the fitted-value control to return
+close to the optimum; the slider resolution is finite.</li>
+<li>Compare the profile across methods. The reference cutoff is plotted
+for orientation; it should not be used as a calibrated confidence set
+under incorrect working weights or adaptive covariance estimation
+without further assumptions.</li>
+</ol>
+<p>The example plots and tables are based on the exact stored Python
+summaries. The live quadratic calculations were checked against all 40
+reference fits. A simulated DOM test also checked all 120 combinations
+of scenario, estimator and target and the slider and reset controls.
+This ensures the calculations and control logic work in the test
+harness; actual browser visual and accessibility testing remain part of
+final production.</p>
+<h2 id="summary-and-further-study">15.12 Summary and further study</h2>
+<p>Estimator comparison in MASEM is not a contest between software
+products. It is a comparison of statistical targets, covariance models,
+structural restrictions and uncertainty calculations. Under known study
+covariances, correctly weighted GLS is the most efficient linear
+unbiased estimator of the pooled moment vector. When a one-stage
+Gaussian structural mean uses exactly those fixed weights and the same
+common mean, the structural objective and two-stage WLS agree up to an
+additive constant. Heterogeneity estimation and moderators can break
+that equality.</p>
+<p>The simulation compared five estimators using matched realizations of
+eight Gaussian summary conditions. Under a correct chain restriction,
+common and naive methods could retain approximately unbiased point
+estimates while severely understating uncertainty when between-study
+heterogeneity was ignored. Dropping dependence also altered the
+calibration of the structural discrepancy, sometimes making it
+conservative. Feasible covariance estimation performed closer to the
+oracle with more studies, but exhibited boundary truncation and sampling
+variability with small
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>.
+When the direct-path restriction was false, all restricted fits moved
+toward weight-dependent approximations rather than the generating path.
+More information reduced sampling uncertainty but could not repair the
+wrong target.</p>
+<p>These lessons motivate the next section of the volume. Chapter 16
+develops meta-analytic indirect associations, the
+product-of-coefficients estimator, uncertainty propagation with
+correlated paths, and the distinction between an indirect association
+derived from mean moments and the mean of study-specific indirect
+associations.</p>
+<h2 id="exercises">Exercises</h2>
+<ol type="1">
+<li><strong>Estimation target.</strong> Explain how a conditional
+mean-structure coefficient differs from an average of study-specific
+regression coefficients. Construct an example using two study-specific
+chain paths.</li>
+<li><strong>Mapping back to paths.</strong> Given
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>.40</mn><mo>,</mo><mn>.28</mn><mo>,</mo><mn>.50</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">m=(.40,.28,.50)^\top</annotation></semantics></math>,
+compute the three full-model paths and disturbance variances. Is the
+chain restriction satisfied?</li>
+<li><strong>Matrix weights.</strong> Show
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>L</mi><mi>i</mi></msub><mo>=</mo><mi>I</mi></mrow><annotation encoding="application/x-tex">\sum_iL_i=I</annotation></semantics></math>,
+and derive the fixed-weight covariance formula given the independence
+assumption.</li>
+<li><strong>Efficiency.</strong> Reproduce the positive-semidefinite
+efficiency result for another linear unbiased estimator, and explain why
+it does not guarantee the finite-sample superiority of feasible
+GLS.</li>
+<li><strong>Moment heterogeneity.</strong> Let the eigenvalues of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>T</mi><mo accent="true">̃</mo></mover><annotation encoding="application/x-tex">\widetilde T</annotation></semantics></math>
+be
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>.001</mn><mo>,</mo><mn>.002</mn><mo>,</mo><mn>.006</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(-.001,.002,.006)</annotation></semantics></math>.
+What are the projected eigenvalues? Does projection establish that
+exactly one heterogeneity direction is absent in the population?</li>
+<li><strong>Fixed weights.</strong> Derive the equivalence of the study
+likelihood quadratic and a pooled-vector WLS fit. Why does re-estimating
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math>
+under the restricted mean invalidate the simple additive-constant
+argument?</li>
+<li><strong>Profile calculation.</strong> Derive the conditional optimum
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>b</mi><mo accent="true">̂</mo></mover><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\widehat b(a)</annotation></semantics></math>
+for the chain model. For
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>.40</mn><mo>,</mo><mn>.28</mn><mo>,</mo><mn>.50</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">m=(.40,.28,.50)^\top</annotation></semantics></math>
+and identity weight, calculate
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>b</mi><mo accent="true">̂</mo></mover><mrow><mo stretchy="true" form="prefix">(</mo><mn>.40</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\widehat b(.40)</annotation></semantics></math>.</li>
+<li><strong>Score variance.</strong> Using the first-order Q
+distribution, explain why
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>κ</mi><mo>=</mo><mn>.4</mn></mrow><annotation encoding="application/x-tex">\kappa=.4</annotation></semantics></math>
+leads to a conservative nominal 5% test. Compute
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><msubsup><mi>χ</mi><mn>1</mn><mn>2</mn></msubsup><mo>&gt;</mo><mn>3.84146</mn><mi>/</mi><mn>.4</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">P(\chi^2_1&gt;3.84146/.4)</annotation></semantics></math>.</li>
+<li><strong>Confidence interval calibration.</strong> If empirical SD is
+.016 and the mean model SE is .006, why is a small bias insufficient
+evidence that the nominal 95% interval works? What additional metric
+should be reported?</li>
+<li><strong>Monte Carlo error.</strong> Find the MCSE of an observed .88
+coverage rate based on 1,200 replications. Describe how to compare two
+methods using paired coverage indicators.</li>
+<li><strong>Structural misspecification.</strong> Calculate the chain
+discrepancy contrast
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>μ</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">h(\mu)</annotation></semantics></math>
+for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mn>.42</mn></mrow><annotation encoding="application/x-tex">a=.42</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><mn>.50</mn></mrow><annotation encoding="application/x-tex">b=.50</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>=</mo><mn>.14</mn></mrow><annotation encoding="application/x-tex">c=.14</annotation></semantics></math>.
+Why does increasing the study count fail to eliminate the target
+mismatch?</li>
+<li><strong>Reproducible analysis.</strong> Using the laboratory and the
+replication CSV, compare oracle and feasible GLS for 12 and 48
+heterogeneous studies under
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">c=0</annotation></semantics></math>.
+Explain their RMSE, coverage, and truncation results. State at least
+three limitations of the simulated design.</li>
+</ol>
+<h2 id="applied-mini-project-an-estimator-sensitivity-report">Applied
+mini-project – An estimator sensitivity report</h2>
+<p>Create a short research report on the synthetic moment study. Choose
+one true-restriction and one false-restriction condition. State the
+estimand and generating correlation vector, reproduce the oracle pooled
+covariance in the reference example, and calculate both the restricted
+and full path estimates. Fit at least two alternative weight schemes,
+including feasible GLS. Include a table of the path estimates, working
+and score SEs where available, model discrepancies, numerical checks,
+and covariance projection status.</p>
+<p>Next summarize the 1,200 replications for your selected conditions.
+Display empirical bias, RMSE, coverage and rejection rates with Monte
+Carlo uncertainty. Use a paired comparison of squared errors and explain
+why significance testing alone does not determine the preferred method.
+For the false restriction, report the population projection and
+distinguish uncertainty about the projection from error relative to the
+generating coefficient. Explain whether the comparison justifies a
+particular method in a different empirical context.</p>
+<p>Finally create one extension of the experiment: vary the study-count
+design, reduce the direct-path magnitude, change the covariance of
+heterogeneity, or alter the sample-size balance. Use a newly labeled
+random seed and independently documented output. Do not overwrite the
+reference files. Record the software version, attempted and successful
+fits, all changes to the data-generation process, and limitations. This
+makes your exercise a small reproducible simulation study rather than a
+comparison of isolated examples.</p>
+<h2 id="references">References</h2>
+<p>Cheung, M.-W.-L., &amp; Chan, W. (2005). Meta-analytic structural
+equation modeling: A two-stage approach. <em>Psychological Methods,
+10</em>(1), 40–64. <a
+href="https://doi.org/10.1037/1082-989X.10.1.40">DOI</a>.</p>
+<p>Cheung, M.-W.-L. (2014). Fixed- and random-effects meta-analytic
+structural equation modeling: Examples and analyses in R. <em>Behavior
+Research Methods, 46</em>, 29–40. <a
+href="https://doi.org/10.3758/s13428-013-0361-y">DOI</a>.</p>
+<p>Cheung, M.-W.-L. (2015). metaSEM: An R package for meta-analysis
+using structural equation modeling. <em>Frontiers in Psychology, 5</em>,
+1521. <a href="https://doi.org/10.3389/fpsyg.2014.01521">DOI</a>.</p>
+<p>Jak, S., &amp; Cheung, M.-W.-L. (2020). Meta-analytic structural
+equation modeling with moderating effects on SEM parameters.
+<em>Psychological Methods, 25</em>(4), 430–455. <a
+href="https://doi.org/10.1037/met0000245">DOI</a>.</p>
+<p>Morris, T. P., White, I. R., &amp; Crowther, M. J. (2019). Using
+simulation studies to evaluate statistical methods. <em>Statistics in
+Medicine, 38</em>(11), 2074–2102. <a
+href="https://doi.org/10.1002/sim.8086">DOI</a>.</p>
+<p>Oort, F. J., &amp; Jak, S. (2016). Maximum likelihood estimation in
+meta-analytic structural equation modeling. <em>Research Synthesis
+Methods, 7</em>(2), 156–167. <a
+href="https://doi.org/10.1002/jrsm.1203">DOI</a>.</p>
+<h2 id="downloadable-resources">Downloadable resources</h2>
+<ul>
+<li><a href="chapter-15-scenarios.csv">Simulation design and scenario
+audit</a>.</li>
+<li><a href="chapter-15-example-studies.csv">Example study
+summaries</a>, <a href="chapter-15-example-covariances.csv">sampling and
+residual covariances</a>, and <a
+href="chapter-15-example-fits.csv">reference fits</a>.</li>
+<li><a href="chapter-15-replicates.csv">All replication-level
+estimates</a>, <a href="chapter-15-simulation-summary.csv">simulation
+summaries</a>, and <a href="chapter-15-paired-comparisons.csv">paired
+MSE comparisons</a>.</li>
+<li><a href="chapter-15-projections.csv">Population projection
+targets</a>.</li>
+<li><a href="chapter-15.R">R verification and simulation
+script</a>.</li>
+<li><a href="chapter-15-lab.html">Interactive laboratory</a>.</li>
+<li><a href="chapter-15-DATA-DICTIONARY.md">Data dictionary and
+numerical methods</a>.</li>
+</ul>
+<div class="page-nav"><a href="chapter-14.html">← Previous</a><a href="part-4.html">Next →</a></div><footer>Abraham Ayebo · Meta-Analysis Made Practical, Volume V · Reader review edition</footer></main></body></html>

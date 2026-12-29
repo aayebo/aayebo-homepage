@@ -1,0 +1,278 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Reproducible Meta-Analysis with R | Meta-Analysis Made Practical</title><link rel="stylesheet" href="book.css"></head><body><a class="skip" href="#content">Skip to content</a><aside><a class="brand" href="index.html">Meta-Analysis Made Practical<span>Volume II · Fixed and Random Effects</span></a><nav aria-label="Book contents"><section><h2>Start</h2><a href="index.html">Preface</a></section><section><h2>Preparing evidence</h2><a href="chapter-01.html">1. From Individual Studies to Evidence Synthesis</a><a href="chapter-02.html">2. Systematic Review Questions, Protocols and Eligibility</a><a href="chapter-03.html">3. Searching, Screening and Risk of Bias</a><a href="chapter-04.html">4. Data Extraction and Harmonization</a></section><section><h2>Common-effect synthesis</h2><a href="chapter-05.html">5. Inverse-Variance Pooling and Its Mathematical Derivation</a><a href="chapter-06.html">6. Common-Effect versus Fixed-Effects Estimands</a><a href="chapter-07.html">7. Confidence Intervals and Statistical Inference</a></section><section><h2>Random effects and heterogeneity</h2><a href="chapter-08.html">8. Random-Effects Models and Hierarchical Intuition</a><a href="chapter-09.html">9. Estimating Between-Study Variance</a><a href="chapter-10.html">10. Random-Effects Inference: Wald and Hartung–Knapp Approaches</a><a href="chapter-11.html">11. Prediction Intervals and Generalizability</a><a href="chapter-12.html">12. Cochran&#x27;s Q, I-squared and Heterogeneity Interpretation</a></section><section><h2>Extensions and dependencies</h2><a href="chapter-13.html">13. Rare Events and Sparse Binary Data</a><a href="chapter-14.html">14. Subgroup Analysis and Tests of Interaction</a><a href="chapter-15.html">15. Meta-Regression and Ecological Bias</a><a href="chapter-16.html">16. Multilevel and Multivariate Meta-Analysis</a><a href="chapter-17.html">17. Robust Variance Estimation and Dependent Effects</a></section><section><h2>Reporting and assessment</h2><a href="chapter-18.html">18. Forest Plots and Transparent Reporting</a><a href="chapter-19.html">19. Small-Study Effects and Publication Bias</a><a href="chapter-20.html">20. Sensitivity, Influence and Specification Analysis</a><a href="chapter-21.html">21. Certainty of Evidence and Clinical Interpretation</a></section><section><h2>Software and integrated studies</h2><a href="chapter-22.html" aria-current="page">22. Reproducible Meta-Analysis with R</a><a href="chapter-23.html">23. Meta-Analysis with JASP</a><a href="chapter-24.html">Chapter 24 — Individual Participant Data and Integrated Research Case Studies</a></section><section><h2>Capstones and resources</h2><a href="clinical-capstone.html">Clinical capstone: Exercise and systolic blood pressure</a><a href="education-capstone.html">Education capstone: Active learning and achievement</a><a href="public-health-capstone.html">Public health capstone: Prevention, sparse events and absolute benefit</a><a href="activity-gallery.html">Interactive activity gallery</a><a href="appendix-a.html">Mathematical and Statistical Foundations</a><a href="appendix-b.html">Matrix Algebra for Meta-Analysis</a><a href="appendix-c.html">Probability Distributions and Statistical Tables</a><a href="appendix-d.html">Meta-Analysis Formula Reference</a><a href="appendix-e.html">Statistical Decision Trees and Model Selection</a><a href="appendix-f.html">R and JASP Computational Reference</a><a href="appendix-g.html">Research Protocols, Reporting and Reproducibility Templates</a><a href="appendix-h.html">Companion Datasets and Data Dictionaries</a><a href="research-report.html">Reproducible meta-analysis: teaching report</a><a href="references.html">References</a></section></nav></aside><main id="content"><h1 id="reproducible-meta-analysis-with-r">Reproducible Meta-Analysis
+with R</h1>
+<h2 id="a-research-workflow-not-a-collection-of-commands">22.1 A
+research workflow, not a collection of commands</h2>
+<p>A reproducible analysis allows another investigator to reconstruct
+the results from the same inputs and documented decisions.
+Reproducibility is not a guarantee of validity: a flawed analysis can be
+perfectly reproducible. This chapter uses hypothetical clinical and
+educational data to connect extraction, validation, effect-size
+computation, synthesis, diagnostics and reporting.</p>
+<p>Learning objectives: organize an R project; validate extracted data;
+calculate mean differences and standardized mean differences; fit
+common-effect and random-effects models; evaluate moderators and
+dependent effects; document sensitivity analyses; and create an
+executable report.</p>
+<figure>
+<img src="r-workflow.png" alt="The reproducible research workflow." />
+<figcaption aria-hidden="true">The reproducible research
+workflow.</figcaption>
+</figure>
+<h2 id="project-organization-and-software">22.2 Project organization and
+software</h2>
+<p>Use an RStudio project or another editor with the working directory
+set to the project root. Keep original extraction files immutable. Store
+transformed data, scripts, figures and reports separately. Record
+inclusion decisions, outcome definitions, units, time points, effect
+directions and the analysis plan. Never store identifiable participant
+data in a public repository.</p>
+<p>Install packages once in an interactive R session:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="fu">c</span>(<span class="st">&#39;metafor&#39;</span>, <span class="st">&#39;meta&#39;</span>, <span class="st">&#39;clubSandwich&#39;</span>,</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>                   <span class="st">&#39;robumeta&#39;</span>, <span class="st">&#39;renv&#39;</span>, <span class="st">&#39;knitr&#39;</span>))</span></code></pre></div>
+<p>Use <code>metafor</code> for effect sizes and flexible models,
+<code>meta</code> for standard synthesis workflows,
+<code>clubSandwich</code> for cluster-robust inference, and
+<code>robumeta</code> for robust meta-regression. Package defaults
+differ: align estimands, variance formulas, heterogeneity estimators and
+inference before comparing results. Use <code>renv::init()</code> in a
+dedicated project and <code>renv::snapshot()</code> after testing;
+collaborators use <code>renv::restore()</code>. A lockfile records
+dependencies but does not replace documentation of R, operating system
+and external libraries.</p>
+<h2 id="clinical-case-exercise-and-blood-pressure">22.3 Clinical case:
+exercise and blood pressure</h2>
+<p>The file <code>r-clinical.csv</code> contains four independent
+hypothetical two-arm trials. Each row contains group sample sizes, means
+and standard deviations. Negative mean differences favor exercise. The
+means and standard deviations were constructed to reproduce the earlier
+four-study teaching example.</p>
+<p>For independent groups, define</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>i</mi></msub><mo>=</mo><msub><mover><mi>X</mi><mo accent="true">‾</mo></mover><mrow><mi>T</mi><mi>i</mi></mrow></msub><mo>−</mo><msub><mover><mi>X</mi><mo accent="true">‾</mo></mover><mrow><mi>C</mi><mi>i</mi></mrow></msub><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>v</mi><mi>i</mi></msub><mo>=</mo><mfrac><msubsup><mi>s</mi><mrow><mi>T</mi><mi>i</mi></mrow><mn>2</mn></msubsup><msub><mi>n</mi><mrow><mi>T</mi><mi>i</mi></mrow></msub></mfrac><mo>+</mo><mfrac><msubsup><mi>s</mi><mrow><mi>C</mi><mi>i</mi></mrow><mn>2</mn></msubsup><msub><mi>n</mi><mrow><mi>C</mi><mi>i</mi></mrow></msub></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">y_i=\bar X_{Ti}-\bar X_{Ci},\qquad v_i=\frac{s_{Ti}^2}{n_{Ti}}+\frac{s_{Ci}^2}{n_{Ci}}.</annotation></semantics></math></p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(metafor)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">&#39;r-clinical.csv&#39;</span>)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="sc">!</span><span class="fu">anyDuplicated</span>(d<span class="sc">$</span>study),</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>          <span class="fu">all</span>(d<span class="sc">$</span>nt <span class="sc">&gt;</span> <span class="dv">1</span>), <span class="fu">all</span>(d<span class="sc">$</span>nc <span class="sc">&gt;</span> <span class="dv">1</span>),</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>          <span class="fu">all</span>(d<span class="sc">$</span>sdt <span class="sc">&gt;</span> <span class="dv">0</span>), <span class="fu">all</span>(d<span class="sc">$</span>sdc <span class="sc">&gt;</span> <span class="dv">0</span>))</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>md <span class="ot">&lt;-</span> <span class="fu">escalc</span>(<span class="at">measure=</span><span class="st">&#39;MD&#39;</span>, <span class="at">m1i=</span>mt, <span class="at">m2i=</span>mc,</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>             <span class="at">sd1i=</span>sdt, <span class="at">sd2i=</span>sdc,</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>             <span class="at">n1i=</span>nt, <span class="at">n2i=</span>nc, <span class="at">data=</span>d)</span></code></pre></div>
+<p>Check the extracted units and direction before pooling. A numerical
+validation cannot establish that two outcomes are clinically comparable.
+The calculated effects are -4, -7, -2 and -5, with variances 1, 4, 2.25
+and 4.</p>
+<h2 id="fit-and-compare-models">22.4 Fit and compare models</h2>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>ce <span class="ot">&lt;-</span> <span class="fu">rma</span>(yi, vi, <span class="at">data=</span>md, <span class="at">method=</span><span class="st">&#39;FE&#39;</span>)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>re <span class="ot">&lt;-</span> <span class="fu">rma</span>(yi, vi, <span class="at">data=</span>md, <span class="at">method=</span><span class="st">&#39;REML&#39;</span>)</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>hk <span class="ot">&lt;-</span> <span class="fu">rma</span>(yi, vi, <span class="at">data=</span>md, <span class="at">method=</span><span class="st">&#39;REML&#39;</span>,</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>          <span class="at">test=</span><span class="st">&#39;knha&#39;</span>)</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(ce); <span class="fu">summary</span>(re); <span class="fu">summary</span>(hk)</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="fu">predict</span>(re)</span></code></pre></div>
+<p>The common-effect weighted mean is -4.057 mmHg (SE 0.717). The REML
+mean is -4.123 (SE 0.849), with estimated between-study variance 0.640.
+The normal 95% interval is (-5.787, -2.458). Hartung–Knapp inference
+changes the uncertainty calculation, not the REML point estimate. Do not
+choose the model by comparing significance levels. Prediction intervals
+depend on the software’s selected method; record that method rather than
+assuming every package uses the same degrees of freedom.</p>
+<p>For an independent numerical check, calculate weights
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mi>i</mi></msub><mo>=</mo><mn>1</mn><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>v</mi><mi>i</mi></msub><mo>+</mo><msup><mi>τ</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">w_i=1/(v_i+\tau^2)</annotation></semantics></math>
+and compare
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∑</mo><msub><mi>w</mi><mi>i</mi></msub><msub><mi>y</mi><mi>i</mi></msub><mi>/</mi><mo>∑</mo><msub><mi>w</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">\sum w_i y_i/\sum w_i</annotation></semantics></math>
+with the fitted coefficient. The conditional standard error is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><msqrt><mrow><mo>∑</mo><msub><mi>w</mi><mi>i</mi></msub></mrow></msqrt></mrow><annotation encoding="application/x-tex">1/\sqrt{\sum w_i}</annotation></semantics></math>.
+This check is useful for catching incorrect variance inputs.</p>
+<h2 id="educational-case-active-learning">22.5 Educational case: active
+learning</h2>
+<p>Six hypothetical studies compare achievement in active-learning and
+comparison groups. Positive effects favor active learning. The pooled
+within-study standard deviation is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mi>p</mi></msub><mo>=</mo><msqrt><mfrac><mrow><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>n</mi><mi>T</mi></msub><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><msubsup><mi>s</mi><mi>T</mi><mn>2</mn></msubsup><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>n</mi><mi>C</mi></msub><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><msubsup><mi>s</mi><mi>C</mi><mn>2</mn></msubsup></mrow><mrow><msub><mi>n</mi><mi>T</mi></msub><mo>+</mo><msub><mi>n</mi><mi>C</mi></msub><mo>−</mo><mn>2</mn></mrow></mfrac></msqrt><mi>.</mi></mrow><annotation encoding="application/x-tex">s_p=\sqrt{\frac{(n_T-1)s_T^2+(n_C-1)s_C^2}{n_T+n_C-2}}.</annotation></semantics></math></p>
+<p>With
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mover><mi>X</mi><mo accent="true">‾</mo></mover><mi>T</mi></msub><mo>−</mo><msub><mover><mi>X</mi><mo accent="true">‾</mo></mover><mi>C</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><msub><mi>s</mi><mi>p</mi></msub></mrow><annotation encoding="application/x-tex">d=(\bar X_T-\bar X_C)/s_p</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ν</mi><mo>=</mo><msub><mi>n</mi><mi>T</mi></msub><mo>+</mo><msub><mi>n</mi><mi>C</mi></msub><mo>−</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\nu=n_T+n_C-2</annotation></semantics></math>,
+Hedges’ correction is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>ν</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mrow><mi>Γ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>ν</mi><mi>/</mi><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><msqrt><mrow><mi>ν</mi><mi>/</mi><mn>2</mn></mrow></msqrt><mi>Γ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>ν</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac><mo>,</mo><mspace width="2.0em"></mspace><mi>g</mi><mo>=</mo><mi>J</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>ν</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>d</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">J(\nu)=\frac{\Gamma(\nu/2)}{\sqrt{\nu/2}\Gamma((\nu-1)/2)},\qquad g=J(\nu)d.</annotation></semantics></math></p>
+<p>The large-sample variance convention used here is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mi>g</mi></msub><mo>=</mo><mn>1</mn><mi>/</mi><msub><mi>n</mi><mi>T</mi></msub><mo>+</mo><mn>1</mn><mi>/</mi><msub><mi>n</mi><mi>C</mi></msub><mo>+</mo><msup><mi>g</mi><mn>2</mn></msup><mi>/</mi><mrow><mo stretchy="true" form="prefix">[</mo><mn>2</mn><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>n</mi><mi>T</mi></msub><mo>+</mo><msub><mi>n</mi><mi>C</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">v_g=1/n_T+1/n_C+g^2/[2(n_T+n_C)]</annotation></semantics></math>.
+Other conventions exist; document the selected one.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>e <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">&#39;r-education.csv&#39;</span>)</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>g <span class="ot">&lt;-</span> <span class="fu">escalc</span>(<span class="at">measure=</span><span class="st">&#39;SMD&#39;</span>, <span class="at">vtype=</span><span class="st">&#39;LS&#39;</span>,</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>            <span class="at">m1i=</span>mt, <span class="at">m2i=</span>mc, <span class="at">sd1i=</span>sdt, <span class="at">sd2i=</span>sdc,</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>            <span class="at">n1i=</span>nt, <span class="at">n2i=</span>nc, <span class="at">data=</span>e)</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>f <span class="ot">&lt;-</span> <span class="fu">rma</span>(yi, vi, <span class="at">data=</span>g, <span class="at">method=</span><span class="st">&#39;REML&#39;</span>)</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="fu">forest</span>(f, <span class="at">slab=</span>g<span class="sc">$</span>study, <span class="at">xlab=</span><span class="st">&#39;Hedges g&#39;</span>)</span></code></pre></div>
+<figure>
+<img src="r-education-forest.png"
+alt="Study-level educational effects and normal intervals." />
+<figcaption aria-hidden="true">Study-level educational effects and
+normal intervals.</figcaption>
+</figure>
+<p>A delivery-mode moderator can be fitted using
+<code>mods=~factor(delivery)</code>. The coefficient is a between-study
+association, not a randomized comparison of delivery modes. With six
+studies and two groups, inference is exploratory and potentially
+unstable. Report the contrast and uncertainty, not separate subgroup
+significance tests.</p>
+<h2 id="dependent-effects-and-credibility-checks">22.6 Dependent effects
+and credibility checks</h2>
+<p>For multiple effects from the same study, use a justified sampling
+covariance matrix with <code>rma.mv()</code>. If covariance is
+uncertain, investigate working correlations and cluster-robust
+inference. The following example uses the Chapter 17 dataset and a
+diagonal working covariance, not a claim of independence:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">&#39;robust-data.csv&#39;</span>)</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>f <span class="ot">&lt;-</span> <span class="fu">rma.mv</span>(yi, <span class="at">V=</span><span class="fu">diag</span>(d<span class="sc">$</span>vi), <span class="at">data=</span>d)</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>clubSandwich<span class="sc">::</span><span class="fu">coef_test</span>(f, <span class="at">vcov=</span><span class="st">&#39;CR2&#39;</span>,</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">cluster=</span>d<span class="sc">$</span>study, <span class="at">test=</span><span class="st">&#39;Satterthwaite&#39;</span>)</span></code></pre></div>
+<p>Few independent clusters can make robust inference unreliable.
+Inspect effective degrees of freedom. For independent studies,
+<code>leave1out(re)</code>, <code>influence(re)</code> and
+<code>baujat(re)</code> help investigate influential observations.
+Compare prespecified alternatives such as DL, REML and PM. Do not remove
+studies solely because they change significance. Funnel plots and
+asymmetry tests are not reliable diagnostic tools with very few studies;
+neither teaching case warrants a formal asymmetry test. For larger
+suitable datasets, <code>funnel()</code> and <code>regtest()</code>
+provide exploratory diagnostics, not proof of publication bias.</p>
+<h2 id="automated-reporting-and-verification">22.7 Automated reporting
+and verification</h2>
+<p>Run <code>source('research-workflow.R')</code> from the project root.
+The script validates inputs, computes effect sizes, fits models, exports
+results and figures, records input checksums and saves
+<code>sessionInfo()</code>. The separate
+<code>research-report.qmd</code> is an executable Quarto report. Run
+<code>quarto render research-report.qmd</code> with R and knitr
+available. The main book intentionally disables execution to preserve
+its static teaching examples; the separate report explicitly enables
+it.</p>
+<p>The reference CSV contains independently calculated normal-interval
+results. Compare with R to a reasonable numerical tolerance,
+investigating differences rather than silently changing values. A
+checksum detects changed input bytes but does not certify data quality.
+Keep private instructor solutions outside public deployment
+artifacts.</p>
+<h2 id="practice-exercises">22.8 Practice exercises</h2>
+<ol type="1">
+<li>Explain reproducibility versus validity.</li>
+<li>Identify three items to record in an extraction dictionary.</li>
+<li>Calculate Study A’s mean difference and variance.</li>
+<li>Explain why a negative clinical effect favors exercise.</li>
+<li>Reproduce the common-effect mean using base R.</li>
+<li>Compare the common-effect and REML standard errors.</li>
+<li>Explain why Hartung–Knapp can change the interval without changing
+the mean.</li>
+<li>Calculate the pooled SD for educational Study E.</li>
+<li>Calculate its uncorrected standardized mean difference.</li>
+<li>Explain why Hedges’ correction is needed.</li>
+<li>Fit the delivery moderator and explain its limitations.</li>
+<li>Compare REML and PM in the clinical case.</li>
+<li>Explain why formal funnel asymmetry testing is inappropriate
+here.</li>
+<li>Describe the cluster identifier in the dependent-effects
+example.</li>
+<li>Change one input in a copy and compare checksums and results.</li>
+<li>Render the research report and document software versions,
+assumptions and limitations.</li>
+</ol>
+<h2 id="companion-materials-and-readings">22.9 Companion materials and
+readings</h2>
+<p>Download <a href="r-clinical.csv">clinical data</a>, <a
+href="r-education.csv">education data</a>, <a
+href="r-reference-results.csv">reference results</a>, <a
+href="research-workflow.R">R workflow</a>, <a
+href="research-report.qmd">Quarto report source</a> and <a href="research-report.html">static report preview</a> and the <a
+href="r-workflow-lab.html">interactive workflow laboratory</a>. Consult
+Viechtbauer (2010), <em>Conducting Meta-Analyses in R with the metafor
+Package</em>, Journal of Statistical Software, and the package
+documentation for metafor, meta, clubSandwich, robumeta and renv.
+Software examples require local execution and version-specific
+verification.</p>
+<h2 id="workshop-numerical-contracts-and-reproducible-pipelines">22.10
+Workshop: numerical contracts and reproducible pipelines</h2>
+<p>A numerical contract specifies inputs, assumptions and expected
+outputs before software is run. For the clinical example, the contract
+requires four independent studies, treatment minus control in mmHg, and
+strictly positive sampling variances. Verify unique study identifiers
+and finite numeric fields. A missing variance must stop the pipeline,
+not silently remove a row.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>validate <span class="ot">&lt;-</span> <span class="cf">function</span>(d) {</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a> <span class="fu">stopifnot</span>(<span class="sc">!</span><span class="fu">anyDuplicated</span>(d<span class="sc">$</span>study),</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>           <span class="fu">all</span>(<span class="fu">is.finite</span>(d<span class="sc">$</span>yi)),</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>           <span class="fu">all</span>(<span class="fu">is.finite</span>(d<span class="sc">$</span>vi)), <span class="fu">all</span>(d<span class="sc">$</span>vi <span class="sc">&gt;</span> <span class="dv">0</span>))</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a> <span class="fu">invisible</span>(d)</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>pool <span class="ot">&lt;-</span> <span class="cf">function</span>(d, <span class="at">tau2=</span><span class="dv">0</span>) {</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a> <span class="fu">validate</span>(d)</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a> <span class="fu">stopifnot</span>(<span class="fu">length</span>(tau2)<span class="sc">==</span><span class="dv">1</span>, <span class="fu">is.finite</span>(tau2), tau2<span class="sc">&gt;=</span><span class="dv">0</span>)</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a> w <span class="ot">&lt;-</span> <span class="dv">1</span><span class="sc">/</span>(d<span class="sc">$</span>vi<span class="sc">+</span>tau2)</span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a> <span class="fu">c</span>(<span class="at">mean=</span><span class="fu">sum</span>(w<span class="sc">*</span>d<span class="sc">$</span>yi)<span class="sc">/</span><span class="fu">sum</span>(w), <span class="at">se=</span><span class="dv">1</span><span class="sc">/</span><span class="fu">sqrt</span>(<span class="fu">sum</span>(w)))</span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<p>The function separates model inputs from computation. Its output is
+conditional on the supplied heterogeneity variance; it does not estimate
+that variance. Test permutation invariance by shuffling rows. Test
+translation equivariance by adding 2 to every effect: the mean increases
+by 2, but its SE is unchanged. Test unit conversion by multiplying
+effects by 10 and variances by 100: both mean and SE multiply by 10.
+These are mathematical invariants, not merely comparisons to a second
+software package.</p>
+<p>For a failure test, set one variance to zero in a copy. The function
+must stop. For a provenance test, compare checksums of the original and
+edited files. Store the analysis plan, input checksum, software version,
+output table and decision log together. Never overwrite the original
+extraction file.</p>
+<h3 id="additional-exercises">Additional exercises</h3>
+<ol type="1">
+<li>Prove translation equivariance of the weighted mean. 2. Prove scale
+equivariance of the SE. 3. Explain why agreement between two programs
+does not establish validity. 4. Write a test for a duplicated study
+identifier.</li>
+</ol>
+<h2 id="research-workshop-independent-numerical-verification">Research
+workshop: independent numerical verification</h2>
+<p>A reproducible report should be accompanied by a numerical contract.
+For the four clinical trials in <code>r-clinical.csv</code>,
+independently reconstruct
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>i</mi></msub><mo>=</mo><msub><mover><mi>X</mi><mo accent="true">‾</mo></mover><mrow><mi>T</mi><mi>i</mi></mrow></msub><mo>−</mo><msub><mover><mi>X</mi><mo accent="true">‾</mo></mover><mrow><mi>C</mi><mi>i</mi></mrow></msub></mrow><annotation encoding="application/x-tex">y_i=\bar X_{Ti}-\bar X_{Ci}</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mi>i</mi></msub><mo>=</mo><msubsup><mi>s</mi><mrow><mi>T</mi><mi>i</mi></mrow><mn>2</mn></msubsup><mi>/</mi><msub><mi>n</mi><mrow><mi>T</mi><mi>i</mi></mrow></msub><mo>+</mo><msubsup><mi>s</mi><mrow><mi>C</mi><mi>i</mi></mrow><mn>2</mn></msubsup><mi>/</mi><msub><mi>n</mi><mrow><mi>C</mi><mi>i</mi></mrow></msub></mrow><annotation encoding="application/x-tex">v_i=s_{Ti}^2/n_{Ti}+s_{Ci}^2/n_{Ci}</annotation></semantics></math>.
+This assumes independent parallel groups and unadjusted mean
+differences. Compare the reconstructed effects against
+<code>jasp-clinical.csv</code> by study identifier, not by row position.
+A successful comparison tests transcription and arithmetic, not the
+scientific appropriateness of the estimand.</p>
+<h3 id="a-fail-closed-analysis-pipeline">A fail-closed analysis
+pipeline</h3>
+<ol type="1">
+<li>Preserve the original extraction and record its checksum.</li>
+<li>Validate identifiers, finite values, positive variances and arm
+sizes.</li>
+<li>Reconstruct effects independently and join by study identifier.</li>
+<li>Stop if the numerical discrepancy exceeds a prespecified
+tolerance.</li>
+<li>Fit the prespecified model and export estimates, intervals and
+settings.</li>
+<li>Record package versions and any deviations from the protocol.</li>
+</ol>
+<p>For floating-point comparisons use
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">|</mo><mi>a</mi><mo>−</mo><mi>b</mi><mo stretchy="true" form="postfix">|</mo></mrow><mo>≤</mo><msub><mi>ϵ</mi><mi>a</mi></msub><mo>+</mo><msub><mi>ϵ</mi><mi>r</mi></msub><mrow><mo stretchy="true" form="prefix">|</mo><mi>b</mi><mo stretchy="true" form="postfix">|</mo></mrow></mrow><annotation encoding="application/x-tex">|a-b|\leq \epsilon_a+\epsilon_r|b|</annotation></semantics></math>,
+where absolute tolerance protects comparisons near zero. The tolerances
+must reflect source rounding. For the unrounded synthetic data,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mi>−</mi><mn>8</mn></mrow></msup><annotation encoding="application/x-tex">10^{-8}</annotation></semantics></math>
+is adequate; published rounded values require a different rule. A
+checksum detects byte-level changes but cannot certify data quality.</p>
+<h3 id="r-laboratory">R laboratory</h3>
+<p>Run <a href="depth7-workshop.R">the verification script</a> from the
+project root. It reconstructs the clinical results and fits
+study-specific IPD regressions. Compare the outputs against <a
+href="depth7-audit.csv">the numerical audit</a> and <a
+href="depth7-age-summary.csv">age-specific results</a>. The script uses
+base R so that the arithmetic is transparent. Then compare with
+<code>metafor::rma(yi, vi, method="FE")</code> using the same inputs and
+normal inference. Archive the output of <code>sessionInfo()</code>.</p>
+<h3 id="exercises">Exercises</h3>
+<p>22B.1 Explain why a row-order comparison can fail. 22B.2 Derive the
+sampling variance of the unadjusted independent-group difference. 22B.3
+Explain why checksums do not establish validity. 22B.4 Design a test
+that detects an accidentally reversed effect direction.</p>
+<div class="page-nav"><a href="chapter-21.html">← Previous</a><a href="chapter-23.html">Next →</a></div><footer>Abraham Ayebo · Meta-Analysis Made Practical, Volume II · Reader review edition</footer></main></body></html>

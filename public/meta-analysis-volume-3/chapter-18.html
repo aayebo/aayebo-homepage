@@ -1,0 +1,484 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bayesian Meta-Regression and Dependent Effects | Meta-Analysis Made Practical</title><link rel="stylesheet" href="book.css"></head><body><a class="skip" href="#content">Skip to content</a><aside><a class="brand" href="index.html">Meta-Analysis Made Practical<span>Volume III · Bayesian Meta-Analysis</span></a><nav aria-label="Book contents"><section><h2>Start</h2><a href="index.html">Preface</a></section><section><h2>Foundations of Bayesian Statistics</h2><a href="part-1.html">Part introduction</a><a href="chapter-01.html">1. Introduction to Bayesian Thinking</a><a href="chapter-02.html">2. Probability, Conditional Probability and Bayes&#x27; Theorem</a><a href="chapter-03.html">3. Prior, Likelihood and Posterior Distributions</a><a href="chapter-04.html">4. Conjugate Priors and Analytical Bayesian Inference</a><a href="chapter-05.html">5. Credible Intervals, Prediction and Bayesian Decision-Making</a></section><section><h2>Bayesian Meta-Analysis Models</h2><a href="part-2.html">Part introduction</a><a href="chapter-06.html">6. Bayesian Common-Effect Meta-Analysis</a><a href="chapter-07.html">7. Bayesian Random-Effects Meta-Analysis</a><a href="chapter-08.html">8. Hierarchical Models and Partial Pooling</a><a href="chapter-09.html">9. Prior Distributions for Between-Study Heterogeneity</a><a href="chapter-10.html">10. Bayesian Prediction and Generalizability</a></section><section><h2>Bayesian Computation</h2><a href="part-3.html">Part introduction</a><a href="chapter-11.html">11. Numerical Integration and Monte Carlo Methods</a><a href="chapter-12.html">12. Markov Chain Monte Carlo</a><a href="chapter-13.html">13. Gibbs Sampling, Metropolis–Hastings and Hamiltonian Monte Carlo</a><a href="chapter-14.html">14. Convergence Diagnostics and Effective Sample Size</a></section><section><h2>Model Evaluation and Advanced Methods</h2><a href="part-4.html">Part introduction</a><a href="chapter-15.html">15. Prior and Posterior Predictive Checks</a><a href="chapter-16.html">16. Bayesian Model Comparison and Bayes Factors</a><a href="chapter-17.html">17. Prior Sensitivity and Robust Bayesian Inference</a><a href="chapter-18.html" aria-current="page">18. Bayesian Meta-Regression and Dependent Effects</a></section><section><h2>Software and Research Applications</h2><a href="part-5.html">Part introduction</a><a href="chapter-19.html">19. Bayesian Meta-Analysis Using R and bayesmeta</a><a href="chapter-20.html">20. Bayesian Hierarchical Modeling Using brms and Stan</a><a href="chapter-21.html">21. Bayesian Meta-Analysis Using JASP</a><a href="chapter-22.html">22. Integrated Research Applications and Reproducible Reporting</a></section><section><h2>Resources</h2><a href="appendix-a.html">Probability Distributions for Bayesian Analysis</a><a href="appendix-b.html">Mathematical Foundations and Matrix Algebra</a><a href="appendix-c.html">Numerical Integration and Computational Algorithms</a><a href="appendix-d.html">Practical Guide to Bayesian Prior Selection</a><a href="appendix-e.html">Bayesian Meta-Analysis with R</a><a href="appendix-f.html">Stan Programming for Bayesian Meta-Analysis</a><a href="appendix-g.html">Bayesian Meta-Analysis with JASP</a><a href="appendix-h.html">Companion Datasets and Research Projects</a><a href="laboratories.html">Interactive laboratory gallery</a><a href="glossary.html">Glossary</a><a href="subject-index.html">Subject index</a><a href="chapter-reading.html">Chapter reading guide</a><a href="references.html">References</a></section></nav></aside><main id="content"><h1 id="bayesian-meta-regression-and-dependent-effects">Bayesian
+Meta-Regression and Dependent Effects</h1>
+<h2 id="motivation-and-objectives">18.1 Motivation and objectives</h2>
+<p>An educational intervention may work differently in online and
+classroom settings. A clinical trial may report several outcomes from
+the same participants. Treating every estimate as independent or
+assuming that every study has the same expected effect can obscure the
+research question. This chapter extends Bayesian random-effects
+synthesis to moderators and correlated evidence. Readers will derive
+conditional regression posteriors, interpret contrasts, distinguish
+within-study sampling dependence from between-study heterogeneity, and
+evaluate sensitivity to unknown correlations.</p>
+<h2 id="bayesian-moderator-analysis">18.2 Bayesian moderator
+analysis</h2>
+<p>Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>i</mi></msub><annotation encoding="application/x-tex">x_i</annotation></semantics></math>
+be a study-level predictor. The hierarchical model is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>i</mi></msub><mo>∣</mo><msub><mi>θ</mi><mi>i</mi></msub><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>θ</mi><mi>i</mi></msub><mo>,</mo><msub><mi>v</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>θ</mi><mi>i</mi></msub><mo>∣</mo><mi>β</mi><mo>,</mo><mi>τ</mi><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><msubsup><mi>x</mi><mi>i</mi><mi>T</mi></msubsup><mi>β</mi><mo>,</mo><msup><mi>τ</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">y_i\mid\theta_i\sim N(\theta_i,v_i),\qquad \theta_i\mid\beta,\tau\sim N(x_i^T\beta,\tau^2).</annotation></semantics></math></p>
+<p>Here the vector
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>i</mi></msub><annotation encoding="application/x-tex">x_i</annotation></semantics></math>
+includes an intercept. Integrating the latent effect gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>i</mi></msub><mo>∣</mo><mi>β</mi><mo>,</mo><mi>τ</mi><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><msubsup><mi>x</mi><mi>i</mi><mi>T</mi></msubsup><mi>β</mi><mo>,</mo><msub><mi>v</mi><mi>i</mi></msub><mo>+</mo><msup><mi>τ</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">y_i\mid\beta,\tau\sim N(x_i^T\beta,v_i+\tau^2)</annotation></semantics></math>.
+For a binary moderator coded zero for classroom and one for online,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>β</mi><mn>0</mn></msub><annotation encoding="application/x-tex">\beta_0</annotation></semantics></math>
+is the expected classroom effect,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>β</mi><mn>1</mn></msub><annotation encoding="application/x-tex">\beta_1</annotation></semantics></math>
+is the online-minus-classroom contrast, and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>β</mi><mn>0</mn></msub><mo>+</mo><msub><mi>β</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">\beta_0+\beta_1</annotation></semantics></math>
+is the expected online effect. A continuous moderator can be centered
+and scaled to make the intercept meaningful and the coefficient prior
+interpretable. A coefficient is an association across studies, not
+automatically a causal interaction.</p>
+<p>With
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mi>τ</mi></msub><mo>=</mo><mo>diag</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>v</mi><mi>i</mi></msub><mo>+</mo><msup><mi>τ</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">D_\tau=\operatorname{diag}(v_i+\tau^2)</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>b</mi><mn>0</mn></msub><mo>,</mo><msub><mi>B</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\beta\sim N(b_0,B_0)</annotation></semantics></math>,
+completing the square yields</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mi>τ</mi></msub><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><msubsup><mi>B</mi><mn>0</mn><mrow><mi>−</mi><mn>1</mn></mrow></msubsup><mo>+</mo><msup><mi>X</mi><mi>T</mi></msup><msubsup><mi>D</mi><mi>τ</mi><mrow><mi>−</mi><mn>1</mn></mrow></msubsup><mi>X</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup><mo>,</mo></mrow><annotation encoding="application/x-tex">C_\tau=(B_0^{-1}+X^TD_\tau^{-1}X)^{-1},</annotation></semantics></math>
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>m</mi><mi>τ</mi></msub><mo>=</mo><msub><mi>C</mi><mi>τ</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msubsup><mi>B</mi><mn>0</mn><mrow><mi>−</mi><mn>1</mn></mrow></msubsup><msub><mi>b</mi><mn>0</mn></msub><mo>+</mo><msup><mi>X</mi><mi>T</mi></msup><msubsup><mi>D</mi><mi>τ</mi><mrow><mi>−</mi><mn>1</mn></mrow></msubsup><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">m_\tau=C_\tau(B_0^{-1}b_0+X^TD_\tau^{-1}y).</annotation></semantics></math></p>
+<p>Thus
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi><mo>∣</mo><mi>τ</mi><mo>,</mo><mi>y</mi><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>m</mi><mi>τ</mi></msub><mo>,</mo><msub><mi>C</mi><mi>τ</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\beta\mid\tau,y\sim N(m_\tau,C_\tau)</annotation></semantics></math>.
+The prior precision and study precision add, just as in the
+common-effect model. Correlated regression coefficients must be retained
+when calculating contrasts. For a vector
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>,
+the conditional variance of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>a</mi><mi>T</mi></msup><mi>β</mi></mrow><annotation encoding="application/x-tex">a^T\beta</annotation></semantics></math>
+is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>a</mi><mi>T</mi></msup><msub><mi>C</mi><mi>τ</mi></msub><mi>a</mi></mrow><annotation encoding="application/x-tex">a^TC_\tau a</annotation></semantics></math>.</p>
+<p>Integrate over the posterior of heterogeneity to obtain a mixture of
+normal distributions. The marginal likelihood at fixed heterogeneity is
+equivalently the multivariate normal density of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>
+with mean
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><msub><mi>b</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">Xb_0</annotation></semantics></math>
+and covariance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mi>τ</mi></msub><mo>+</mo><mi>X</mi><msub><mi>B</mi><mn>0</mn></msub><msup><mi>X</mi><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">D_\tau+XB_0X^T</annotation></semantics></math>.
+Multiplying by the heterogeneity prior and normalizing gives the mixing
+density. A future true effect at predictor vector
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mo>*</mo></msub><annotation encoding="application/x-tex">x_*</annotation></semantics></math>
+has conditional variance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>x</mi><mo>*</mo><mi>T</mi></msubsup><msub><mi>C</mi><mi>τ</mi></msub><msub><mi>x</mi><mo>*</mo></msub><mo>+</mo><msup><mi>τ</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">x_*^TC_\tau x_*+\tau^2</annotation></semantics></math>;
+a future observed estimate adds its sampling variance. Predictions
+outside the observed moderator range require caution.</p>
+<h2 id="worked-educational-example">18.3 Worked educational example</h2>
+<p>Consider six synthetic studies with standardized effects 0.20, 0.35,
+0.10, 0.50, 0.65, 0.40 and sampling variances 0.04, 0.05, 0.06 repeated
+in each delivery group. The first three studies are classroom based. Use
+independent
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><msup><mn>0.5</mn><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">N(0,0.5^2)</annotation></semantics></math>
+priors for both coefficients and a half-normal prior with scale 0.3 for
+heterogeneity. These are illustrative, not empirical prior
+recommendations. Integrate on a grid from 0 to 3 with spacing 0.001 and
+trapezoidal endpoint weights.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Estimand</th>
+<th style="text-align: right;">Mean</th>
+<th style="text-align: right;">95% credible interval</th>
+<th style="text-align: right;">P(positive)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Classroom</td>
+<td style="text-align: right;">0.225</td>
+<td style="text-align: right;">(-0.050, 0.499)</td>
+<td style="text-align: right;">0.948</td>
+</tr>
+<tr class="even">
+<td>Online</td>
+<td style="text-align: right;">0.496</td>
+<td style="text-align: right;">(0.202, 0.779)</td>
+<td style="text-align: right;">0.998</td>
+</tr>
+<tr class="odd">
+<td>Online minus classroom</td>
+<td style="text-align: right;">0.271</td>
+<td style="text-align: right;">(-0.112, 0.646)</td>
+<td style="text-align: right;">0.923</td>
+</tr>
+</tbody>
+</table>
+<figure>
+<img src="moderator-forest.png" style="width:95.0%"
+alt="Posterior contrasts and equal-tailed credible intervals." />
+<figcaption aria-hidden="true">Posterior contrasts and equal-tailed
+credible intervals.</figcaption>
+</figure>
+<p>The direct contrast is the appropriate target for comparing delivery
+modes. Comparing whether separate group intervals include zero is not a
+test of their difference. With only three studies per group, the result
+remains sensitive to priors and study composition. Differences in
+student populations, instructor experience or assessment design could
+confound the association. Individual participant data are needed to
+separate within-study interactions from between-study associations when
+the relevant moderator varies within studies.</p>
+<h2 id="dependent-effect-sizes">18.4 Dependent effect sizes</h2>
+<p>Suppose study
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>
+contributes a vector of effects
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>y</mi><mi>j</mi></msub><annotation encoding="application/x-tex">y_j</annotation></semantics></math>.
+A multivariate sampling model is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>j</mi></msub><mo>∣</mo><msub><mi>θ</mi><mi>j</mi></msub><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>θ</mi><mi>j</mi></msub><mo>,</mo><msub><mi>V</mi><mi>j</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo></mrow><annotation encoding="application/x-tex">y_j\mid\theta_j\sim N(\theta_j,V_j),</annotation></semantics></math></p>
+<p>where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>V</mi><mi>j</mi></msub><annotation encoding="application/x-tex">V_j</annotation></semantics></math>
+contains known or estimated sampling variances on its diagonal and
+covariances off the diagonal. For two effects with standard errors
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mn>1</mn></msub><mo>,</mo><msub><mi>s</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">s_1,s_2</annotation></semantics></math>,
+the covariance is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ρ</mi><msub><mi>s</mi><mn>1</mn></msub><msub><mi>s</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">\rho s_1s_2</annotation></semantics></math>.
+A separate random-effects covariance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math>
+describes variation in true effects across studies. In a multivariate
+model,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>θ</mi><mi>j</mi></msub><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>X</mi><mi>j</mi></msub><mi>β</mi><mo>,</mo><mi>T</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\theta_j\sim N(X_j\beta,T)</annotation></semantics></math>,
+so
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>j</mi></msub><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>X</mi><mi>j</mi></msub><mi>β</mi><mo>,</mo><msub><mi>V</mi><mi>j</mi></msub><mo>+</mo><mi>T</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">y_j\sim N(X_j\beta,V_j+T)</annotation></semantics></math>.
+Sampling correlation and true-effect correlation are different
+quantities.</p>
+<p>For multiple exchangeable outcomes within a study, a three-level
+model can instead use
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>θ</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><msubsup><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow><mi>T</mi></msubsup><mi>β</mi><mo>+</mo><msub><mi>u</mi><mi>j</mi></msub><mo>+</mo><msub><mi>e</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></mrow><annotation encoding="application/x-tex">\theta_{ij}=x_{ij}^T\beta+u_j+e_{ij}</annotation></semantics></math>,
+with independent
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>u</mi><mi>j</mi></msub><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><msubsup><mi>τ</mi><mi>b</mi><mn>2</mn></msubsup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">u_j\sim N(0,\tau_b^2)</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>e</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><msubsup><mi>τ</mi><mi>w</mi><mn>2</mn></msubsup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">e_{ij}\sim N(0,\tau_w^2)</annotation></semantics></math>.
+The marginal covariance is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mi>j</mi></msub><mo>+</mo><msubsup><mi>τ</mi><mi>b</mi><mn>2</mn></msubsup><mn>𝟏</mn><msup><mn>𝟏</mn><mi>T</mi></msup><mo>+</mo><msubsup><mi>τ</mi><mi>w</mi><mn>2</mn></msubsup><mi>I</mi></mrow><annotation encoding="application/x-tex">V_j+\tau_b^2\mathbf1\mathbf1^T+\tau_w^2I</annotation></semantics></math>.
+This model does not eliminate the need to represent sampling covariance.
+With few studies, separating these variance components may be difficult.
+For multivariate outcomes, a covariance prior can be constructed using
+positive scale parameters and an LKJ prior for the correlation matrix;
+the resulting matrix must be positive definite.</p>
+<h3 id="a-numerical-dependence-example">A numerical dependence
+example</h3>
+<p>Two estimates from the same participants each have variance 0.04.
+Their equally weighted average has variance</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mn>1</mn></msub><mo>+</mo><msub><mi>y</mi><mn>2</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0.02</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>ρ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\operatorname{Var}((y_1+y_2)/2)=0.02(1+\rho).</annotation></semantics></math></p>
+<p>At correlation zero the standard error is 0.1414; at correlation 0.5
+it is 0.1732; at correlation 0.9 it is 0.1949. Ignoring positive
+correlation overstates precision in this example. This is a sampling
+calculation, not a posterior credible interval.</p>
+<figure>
+<img src="dependent-precision.png" style="width:90.0%"
+alt="Effect of sampling correlation on the precision of an average." />
+<figcaption aria-hidden="true">Effect of sampling correlation on the
+precision of an average.</figcaption>
+</figure>
+<p>If correlations are unavailable, seek information from study authors,
+use design-based covariance formulas where possible, and conduct
+sensitivity analyses over plausible positive-definite covariance
+matrices. Do not assume that one correlation value is universally
+appropriate. Shared controls, repeated measurements and multiple
+outcomes require different covariance calculations.</p>
+<h2 id="software-and-reproducibility">18.5 Software and
+reproducibility</h2>
+<p>The companion R script implements conditional normal regression and
+one-dimensional quadrature using base R. The Python script independently
+supplies the numerical results and figures. For more complex models,
+Stan can represent each study vector with a multivariate normal
+likelihood and a Cholesky factor of its covariance. In JASP, verify that
+the selected meta-analysis module supports the desired Bayesian
+moderator and dependence structure; a standard independent-effects
+analysis is not an equivalent substitute.</p>
+<p><a href="dependent-lab.html">Interactive dependence laboratory</a>
+explores the standard error of an average as the assumed correlation
+changes. Change the correlation from zero to 0.9 and explain why the
+precision changes despite unchanged individual standard errors.</p>
+<h2 id="exercises">18.6 Exercises</h2>
+<ol type="1">
+<li>Interpret the intercept and slope for the binary delivery
+moderator.</li>
+<li>Reverse the coding and state how the coefficients change.</li>
+<li>Derive the conditional posterior precision by expanding the
+quadratic log density.</li>
+<li>Explain why the covariance of the coefficients matters for the
+online mean.</li>
+<li>Distinguish a future true effect from a future observed effect.</li>
+<li>Calculate the standard error of the average at correlation
+0.75.</li>
+<li>Explain why repeated outcomes are not independent studies.</li>
+<li>Distinguish sampling covariance from random-effects covariance.</li>
+<li>Give a plausible confounder of the delivery-mode association.</li>
+<li>Explain why a positive moderator coefficient is not proof of a
+causal interaction.</li>
+<li>Propose a sensitivity analysis for unknown within-study
+correlations.</li>
+<li>Describe how to report the moderator result without relying on a
+binary significance decision.</li>
+</ol>
+<h2 id="summary-and-suggested-reading">18.7 Summary and suggested
+reading</h2>
+<p>Bayesian meta-regression estimates conditional mean effects and
+contrasts while integrating uncertainty in heterogeneity. Dependent
+effects require explicit sampling covariance and an appropriate model
+for true-effect variation. Small samples and confounding limit
+interpretation. Suggested reading: Gelman et al., <em>Bayesian Data
+Analysis</em>; Higgins et al., <em>Cochrane Handbook for Systematic
+Reviews of Interventions</em>, chapters on heterogeneity and complex
+designs; and the Stan User’s Guide on multivariate hierarchical models.
+Bibliographic details require final verification.</p>
+<h2
+id="workshop-correlated-effects-and-information-accounting">Workshop:
+Correlated effects and information accounting</h2>
+<p>Suppose two estimates from the same participants each have sampling
+variance 0.04 and sampling correlation
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ρ</mi><annotation encoding="application/x-tex">\rho</annotation></semantics></math>.
+Their covariance matrix is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mo>=</mo><mn>0.04</mn><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>ρ</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>ρ</mi></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">V=0.04\begin{pmatrix}1&amp;\rho\\\rho&amp;1\end{pmatrix}.</annotation></semantics></math></p>
+<p>For their average, the sampling variance is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>a</mi><mi>T</mi></msup><mi>V</mi><mi>a</mi></mrow><annotation encoding="application/x-tex">a^TVa</annotation></semantics></math>
+with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mi>/</mi><mn>2</mn><mo>,</mo><mn>1</mn><mi>/</mi><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">a=(1/2,1/2)^T</annotation></semantics></math>,
+giving
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.02</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>ρ</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">0.02(1+\rho)</annotation></semantics></math>.
+At correlation 0.8 the standard error is 0.1897, compared with 0.1414
+under independence. The independence assumption understates uncertainty
+by ignoring shared sampling information.</p>
+<figure>
+<img src="evaluation-dependence.png"
+alt="Sampling correlation and precision of the average" />
+<figcaption aria-hidden="true">Sampling correlation and precision of the
+average</figcaption>
+</figure>
+<h3 id="generalized-bayesian-regression">Generalized Bayesian
+regression</h3>
+<p>For a known positive definite marginal covariance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo>=</mo><mi>V</mi><mo>+</mo><mi>Z</mi><mi>T</mi><msup><mi>Z</mi><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">D=V+ZT Z^T</annotation></semantics></math>,
+the normal prior
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>b</mi><mn>0</mn></msub><mo>,</mo><msub><mi>B</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\beta\sim N(b_0,B_0)</annotation></semantics></math>
+yields posterior covariance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mrow><mo stretchy="true" form="prefix">(</mo><msubsup><mi>B</mi><mn>0</mn><mrow><mi>−</mi><mn>1</mn></mrow></msubsup><mo>+</mo><msup><mi>X</mi><mi>T</mi></msup><msup><mi>D</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>X</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup><annotation encoding="application/x-tex">(B_0^{-1}+X^TD^{-1}X)^{-1}</annotation></semantics></math>
+and mean equal to that covariance times
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><msubsup><mi>B</mi><mn>0</mn><mrow><mi>−</mi><mn>1</mn></mrow></msubsup><msub><mi>b</mi><mn>0</mn></msub><mo>+</mo><msup><mi>X</mi><mi>T</mi></msup><msup><mi>D</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(B_0^{-1}b_0+X^TD^{-1}y)</annotation></semantics></math>.
+Here
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Z</mi><annotation encoding="application/x-tex">Z</annotation></semantics></math>
+maps random effects to observations and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math>
+is their covariance. When covariance parameters are uncertain, integrate
+over their posterior rather than fixing them without qualification.</p>
+<h3 id="scientific-interpretation">Scientific interpretation</h3>
+<p>A moderator measured at study level may reflect differences in
+participant selection, intervention intensity or study design. Even a
+precisely estimated coefficient does not identify an individual-level
+causal effect. Center continuous moderators at a meaningful reference
+value, avoid extrapolating beyond the observed range, and use
+sensitivity analysis for unknown sampling correlations. A valid
+covariance matrix must be positive semidefinite; arbitrary pairwise
+correlations may violate this requirement.</p>
+<h3 id="workshop-exercises">Workshop exercises</h3>
+<ol type="1">
+<li>Compute the standard error of the average at correlation 0.5.</li>
+<li>Compute the variance of the difference between the two estimates at
+correlation 0.8.</li>
+<li>Explain why a study-level moderator cannot establish an
+individual-level interaction.</li>
+</ol>
+<h2
+id="second-research-workshop-separating-average-and-contrast-information">Second
+research workshop: separating average and contrast information</h2>
+<p>Two correlated estimates from a study can supply different amounts of
+information about a shared mean and a within-study contrast. Suppose
+their sampling covariance matrix is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mo>=</mo><mn>0.04</mn><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>ρ</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>ρ</mi></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">V=0.04\begin{pmatrix}1&amp;\rho\\\rho&amp;1\end{pmatrix}</annotation></semantics></math>.
+Define
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mn>1</mn></msub><mo>+</mo><msub><mi>y</mi><mn>2</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">A=(y_1+y_2)/2</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo>=</mo><msub><mi>y</mi><mn>1</mn></msub><mo>−</mo><msub><mi>y</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">D=y_1-y_2</annotation></semantics></math>.
+By linear transformation,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>A</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0.02</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>ρ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>D</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0.08</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>ρ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\operatorname{Var}(A)=0.02(1+\rho),\qquad \operatorname{Var}(D)=0.08(1-\rho).</annotation></semantics></math></p>
+<p>Their covariance is zero because the marginal variances are equal.
+Under joint normality, they are independent conditional on the true
+effects. Positive sampling correlation increases uncertainty in the
+average but decreases uncertainty in the contrast.</p>
+<figure>
+<img src="evaluation-second-covariance.png"
+alt="Sampling correlation affects averages and contrasts differently" />
+<figcaption aria-hidden="true">Sampling correlation affects averages and
+contrasts differently</figcaption>
+</figure>
+<h3 id="worked-educational-example-1">Worked educational example</h3>
+<p>Suppose the same participants provide two standardized outcome
+estimates, 0.5 and 0.2. The average is 0.35 and the difference is 0.30.
+With correlation 0.8 the sampling standard errors are 0.1897 and 0.1265
+respectively. Under independence they would be 0.1414 and 0.2828. These
+are sampling uncertainties, not posterior standard deviations.</p>
+<p>For a prior
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>0.25</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">D\sim N(0,0.25)</annotation></semantics></math>
+and observed contrast 0.30 with sampling variance 0.016, normal
+conjugacy gives posterior variance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>4</mn><mo>+</mo><mn>62.5</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup><mo>=</mo><mn>0.01504</mn></mrow><annotation encoding="application/x-tex">(4+62.5)^{-1}=0.01504</annotation></semantics></math>
+and posterior mean
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.30</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>62.5</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>66.5</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0.28195</mn></mrow><annotation encoding="application/x-tex">0.30(62.5)/(66.5)=0.28195</annotation></semantics></math>.
+The posterior SD is 0.12263. This calculation assumes known sampling
+correlation and a single study; synthesis across studies requires an
+additional heterogeneity model.</p>
+<h3 id="research-implications">Research implications</h3>
+<p>The covariance matrix has eigenvalues
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.04</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>ρ</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">0.04(1+\rho)</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.04</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>ρ</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">0.04(1-\rho)</annotation></semantics></math>.
+Both must be positive for an invertible matrix. Near perfect
+correlation, numerical instability may arise. For larger outcome sets,
+verify positive definiteness of the entire covariance matrix rather than
+checking pairwise correlations alone. Use a scientifically defensible
+range of correlations when they are unreported.</p>
+<h3 id="exercises-1">Exercises</h3>
+<ol type="1">
+<li>Compute both sampling standard errors when correlation is 0.5.</li>
+<li>Derive the covariance of the average and difference when marginal
+variances are unequal.</li>
+<li>Recompute the contrast posterior assuming sampling independence and
+compare the posterior SD.</li>
+</ol>
+<h2
+id="extended-lesson-paired-moderator-contrasts-and-ecological-interpretation">Extended
+lesson: paired moderator contrasts and ecological interpretation</h2>
+<p>A within-study moderator contrast can differ scientifically from a
+between-study moderator coefficient. Suppose two intervention effects
+are estimated from the same participants, each with sampling variance
+0.04 and correlation
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ρ</mi><annotation encoding="application/x-tex">\rho</annotation></semantics></math>.
+Their difference has variance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.08</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>ρ</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">0.08(1-\rho)</annotation></semantics></math>.
+At correlation 0.8 the standard error is 0.1265; assuming independence
+gives 0.2828. This is a substantial change in the information available
+for a paired contrast.</p>
+<figure>
+<img src="extended-moderator.png"
+alt="Sampling correlation and precision of a paired contrast" />
+<figcaption aria-hidden="true">Sampling correlation and precision of a
+paired contrast</figcaption>
+</figure>
+<p>Suppose the observed difference is 0.30 and the prior on the true
+difference is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>0.25</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">N(0,0.25)</annotation></semantics></math>.
+With sampling variance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><mn>0.08</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>ρ</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">u=0.08(1-\rho)</annotation></semantics></math>,
+conjugacy gives posterior variance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>4</mn><mo>+</mo><mn>1</mn><mi>/</mi><mi>u</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup></mrow><annotation encoding="application/x-tex">V=(4+1/u)^{-1}</annotation></semantics></math>
+and posterior mean
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>=</mo><mn>0.30</mn><mi>V</mi><mi>/</mi><mi>u</mi></mrow><annotation encoding="application/x-tex">m=0.30V/u</annotation></semantics></math>.
+At correlation 0.8,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mo>=</mo><mn>0.01504</mn></mrow><annotation encoding="application/x-tex">V=0.01504</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>=</mo><mn>0.28195</mn></mrow><annotation encoding="application/x-tex">m=0.28195</annotation></semantics></math>.
+At correlation zero,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mo>=</mo><mn>0.06061</mn></mrow><annotation encoding="application/x-tex">V=0.06061</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>=</mo><mn>0.22727</mn></mrow><annotation encoding="application/x-tex">m=0.22727</annotation></semantics></math>.
+These calculations concern one paired contrast with known sampling
+covariance, not a fitted multilevel meta-regression.</p>
+<h3 id="within-study-and-between-study-information">Within-study and
+between-study information</h3>
+<p>For participant-level data, a covariate can be decomposed into a
+study mean and a deviation from that mean. Separate coefficients for the
+two components distinguish between-study associations from within-study
+associations. Aggregate study-level meta-regression generally cannot
+identify the within-study coefficient without additional information. A
+study-level association between delivery mode and effect size may
+reflect differences in population, design or implementation rather than
+a causal effect of delivery mode. Where sampling correlations are
+unknown, perform a prespecified sensitivity analysis across plausible
+positive-definite covariance matrices. Avoid treating multiple outcomes
+as independent merely because they appear in separate rows.</p>
+<h3 id="research-checkpoints">Research checkpoints</h3>
+<ol type="1">
+<li>Calculate the paired contrast standard error at correlation
+0.5.</li>
+<li>Calculate the posterior mean at correlation zero using the specified
+prior.</li>
+<li>Explain why a study-level moderator association is not automatically
+a participant-level causal effect.</li>
+</ol>
+<h2
+id="teaching-module-multivariate-synthesis-with-missing-outcomes">Teaching
+module: multivariate synthesis with missing outcomes</h2>
+<p>Studies often report different subsets of outcomes. A multivariate
+model can retain partially observed studies without inventing
+measurements. Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝛍</mi><annotation encoding="application/x-tex">\boldsymbol\mu</annotation></semantics></math>
+denote two population effects and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>S</mi><mi>i</mi></msub><annotation encoding="application/x-tex">S_i</annotation></semantics></math>
+a selection matrix that retains the outcomes reported by study
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>.
+With known sampling covariance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>V</mi><mi>i</mi></msub><annotation encoding="application/x-tex">V_i</annotation></semantics></math>
+and known true-effect covariance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math>,
+the marginal model is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>i</mi></msub><mo>∣</mo><mi>𝛍</mi><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>S</mi><mi>i</mi></msub><mi>𝛍</mi><mo>,</mo><msub><mi>V</mi><mi>i</mi></msub><mo>+</mo><msub><mi>S</mi><mi>i</mi></msub><mi>T</mi><msubsup><mi>S</mi><mi>i</mi><mi>T</mi></msubsup><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">y_i\mid\boldsymbol\mu\sim N(S_i\boldsymbol\mu,V_i+S_iTS_i^T).</annotation></semantics></math></p>
+<p>Write
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mi>i</mi></msub><mo>=</mo><msub><mi>V</mi><mi>i</mi></msub><mo>+</mo><msub><mi>S</mi><mi>i</mi></msub><mi>T</mi><msubsup><mi>S</mi><mi>i</mi><mi>T</mi></msubsup></mrow><annotation encoding="application/x-tex">D_i=V_i+S_iTS_i^T</annotation></semantics></math>.
+Under a normal prior with mean
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>b</mi><mn>0</mn></msub><annotation encoding="application/x-tex">b_0</annotation></semantics></math>
+and covariance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>B</mi><mn>0</mn></msub><annotation encoding="application/x-tex">B_0</annotation></semantics></math>,
+completing the multivariate square gives posterior precision and
+mean</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>C</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mo>=</mo><msubsup><mi>B</mi><mn>0</mn><mrow><mi>−</mi><mn>1</mn></mrow></msubsup><mo>+</mo><munder><mo>∑</mo><mi>i</mi></munder><msubsup><mi>S</mi><mi>i</mi><mi>T</mi></msubsup><msubsup><mi>D</mi><mi>i</mi><mrow><mi>−</mi><mn>1</mn></mrow></msubsup><msub><mi>S</mi><mi>i</mi></msub><mo>,</mo></mrow><annotation encoding="application/x-tex">C^{-1}=B_0^{-1}+\sum_i S_i^TD_i^{-1}S_i,</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>=</mo><mi>C</mi><mrow><mo stretchy="true" form="prefix">(</mo><msubsup><mi>B</mi><mn>0</mn><mrow><mi>−</mi><mn>1</mn></mrow></msubsup><msub><mi>b</mi><mn>0</mn></msub><mo>+</mo><munder><mo>∑</mo><mi>i</mi></munder><msubsup><mi>S</mi><mi>i</mi><mi>T</mi></msubsup><msubsup><mi>D</mi><mi>i</mi><mrow><mi>−</mi><mn>1</mn></mrow></msubsup><msub><mi>y</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">m=C\left(B_0^{-1}b_0+\sum_i S_i^TD_i^{-1}y_i\right).</annotation></semantics></math></p>
+<h3 id="worked-educational-example-2">Worked educational example</h3>
+<p>Study A reports two standardized outcomes (0.5, 0.2), with sampling
+covariance diagonal 0.04 and off-diagonal 0.02. Study B reports only
+outcome 1 (0.4), with sampling variance 0.05. Study C reports only
+outcome 2 (0.1), with sampling variance 0.06. Use independent normal
+priors with variance 0.25 and a fixed true-effect covariance with
+diagonal 0.01 and off-diagonal 0.005. These covariance values are
+illustrative, not estimated from the three studies.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Quantity</th>
+<th style="text-align: right;">Posterior mean</th>
+<th style="text-align: right;">Posterior SD</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Outcome 1</td>
+<td style="text-align: right;">0.4002</td>
+<td style="text-align: right;">0.1518</td>
+</tr>
+<tr class="even">
+<td>Outcome 2</td>
+<td style="text-align: right;">0.1208</td>
+<td style="text-align: right;">0.1558</td>
+</tr>
+<tr class="odd">
+<td>Difference</td>
+<td style="text-align: right;">0.2794</td>
+<td style="text-align: right;">0.1834</td>
+</tr>
+</tbody>
+</table>
+<figure>
+<img src="teaching-eval-18.png"
+alt="Joint posterior uncertainty for the two population effects" />
+<figcaption aria-hidden="true">Joint posterior uncertainty for the two
+population effects</figcaption>
+</figure>
+<p>The posterior covariance determines uncertainty in a contrast. For
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mi>−</mi><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">a=(1,-1)^T</annotation></semantics></math>,
+the contrast has mean
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>a</mi><mi>T</mi></msup><mi>m</mi></mrow><annotation encoding="application/x-tex">a^Tm</annotation></semantics></math>
+and variance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>a</mi><mi>T</mi></msup><mi>C</mi><mi>a</mi></mrow><annotation encoding="application/x-tex">a^TCa</annotation></semantics></math>.
+This analysis assumes the reporting pattern is ignorable conditional on
+the model; selective outcome reporting may violate that assumption. In a
+full Bayesian analysis, assign scientifically defensible priors to
+covariance parameters and integrate their uncertainty. With few studies,
+correlation parameters may be weakly identified. Never interpret a
+missing outcome as an observed zero.</p>
+<h3 id="guided-exercises">Guided exercises</h3>
+<ol type="1">
+<li>Write the selection matrices for studies B and C.</li>
+<li>Calculate the contrast variance from the posterior covariance matrix
+in the results file.</li>
+<li>Explain why selective outcome reporting can invalidate an
+ignorable-missingness analysis.</li>
+</ol>
+<div class="page-nav"><a href="chapter-17.html">← Previous</a><a href="part-5.html">Next →</a></div><footer>Abraham Ayebo · Meta-Analysis Made Practical, Volume III · Reader review edition</footer></main></body></html>

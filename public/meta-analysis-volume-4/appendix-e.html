@@ -1,0 +1,324 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Worked Numerical Reference Tables | Meta-Analysis Made Practical</title><link rel="stylesheet" href="book.css"></head><body><a class="skip" href="#content">Skip to content</a><aside><a class="brand" href="index.html">Meta-Analysis Made Practical<span>Volume IV · Network Meta-Analysis</span></a><nav aria-label="Book contents"><section><h2>Start</h2><a href="index.html">Preface</a><a href="contents.html">Table of contents</a><a href="copyright.html">Publication information</a></section><section><h2>Foundations and Assumptions</h2><a href="part-1.html">Part introduction</a><a href="chapter-01.html">1. Introduction to Network Meta-Analysis</a><a href="chapter-02.html">2. From Pairwise Meta-Analysis to Networks of Evidence</a><a href="chapter-03.html">3. Network Geometry and Graphical Representation</a><a href="chapter-04.html">4. Direct, Indirect and Mixed Treatment Comparisons</a><a href="chapter-05.html">5. Transitivity, Consistency and Exchangeability</a></section><section><h2>Statistical Models</h2><a href="part-2.html">Part introduction</a><a href="chapter-06.html">6. Mathematical Foundations of Network Models</a><a href="chapter-07.html">7. Common-Effect Network Meta-Analysis</a><a href="chapter-08.html">8. Random-Effects Network Meta-Analysis</a><a href="chapter-09.html">9. Between-Study Heterogeneity and Prediction</a><a href="chapter-10.html">10. Multi-Arm Trials, Correlated Contrasts and Complex Designs</a><a href="chapter-11.html">11. Binary, Continuous and Survival Outcomes</a></section><section><h2>Model Evaluation and Interpretation</h2><a href="part-3.html">Part introduction</a><a href="chapter-12.html">12. Global Assessment of Inconsistency</a><a href="chapter-13.html">13. Local Inconsistency and Node-Splitting</a><a href="chapter-14.html">14. Treatment Ranking and Its Uncertainty</a><a href="chapter-15.html">15. Network Meta-Regression and Effect Modification</a><a href="chapter-16.html">16. Small-Study Effects, Reporting Bias and Sensitivity Analysis</a><a href="chapter-17.html">17. Certainty of Evidence, Clinical Relevance and Decision-Making</a></section><section><h2>Computational Workflows</h2><a href="part-4.html">Part introduction</a><a href="chapter-18.html">18. Frequentist Network Meta-Analysis in R</a><a href="chapter-19.html">19. Bayesian Network Meta-Analysis</a><a href="chapter-20.html">20. Bayesian Computation, Diagnostics and Reproducible Workflows</a></section><section><h2>Applied Research and Reporting</h2><a href="part-5.html">Part introduction</a><a href="chapter-21.html">21. Planning, Reporting and Presenting a Network Meta-Analysis</a><a href="chapter-22.html">22. Integrated Clinical, Educational and Public Health Capstones</a></section><section><h2>Appendices</h2><a href="appendix-a.html">A. Graph Theory and Matrix Algebra</a><a href="appendix-b.html">B. Effect Sizes, Transformations and Covariance</a><a href="appendix-c.html">C. Software Setup and Reproducible Analysis</a><a href="appendix-d.html">D. Data Dictionaries and Extraction Templates</a><a href="appendix-e.html" aria-current="page">E. Worked Numerical Reference Tables</a><a href="appendix-f.html">F. Reporting, Appraisal and Reproducibility Checklist</a><a href="appendix-g.html">G. Interactive Laboratory Guide</a><a href="appendix-h.html">H. Supplementary Exercises and Applied Projects</a></section><section><h2>Resources</h2><a href="laboratories.html">Interactive laboratory directory</a><a href="references.html">Consolidated references</a><a href="glossary.html">Glossary</a><a href="subject-index.html">Subject index</a><a href="about-author.html">About the author</a></section></nav></aside><main id="content"><h1 id="worked-numerical-reference-tables">Appendix E: Worked Numerical Reference
+Tables</h1>
+<p>This appendix provides a small, fully traceable example independent
+of a specialized NMA package. Chapters 6–10 explain the models in more
+depth. Every number here comes from invented arms A, B and C, without
+clinical meaning. The goal is to enable a reader to reproduce the matrix
+calculation, check interval construction and identify errors in
+orientation or covariance.</p>
+<h2 id="e.1-the-four-study-network">E.1 The four-study network</h2>
+<p>Nine independent arm rows constitute four studies, five contrast
+dimensions and six displayed study-pairs. All three treatment pairs have
+direct evidence in two studies each. The complete <a
+href="appendix-reference-arms.csv">arm dataset</a> uses 100 participants
+per arm. The arm means and corresponding variances of the arm mean
+are:</p>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Study</th>
+<th style="text-align: left;">Arm A</th>
+<th style="text-align: left;">Arm B</th>
+<th style="text-align: left;">Arm C</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">t1</td>
+<td style="text-align: left;">10 (1)</td>
+<td style="text-align: left;">8 (1)</td>
+<td style="text-align: left;">—</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">t2</td>
+<td style="text-align: left;">10 (1)</td>
+<td style="text-align: left;">—</td>
+<td style="text-align: left;">6 (1)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">t3</td>
+<td style="text-align: left;">—</td>
+<td style="text-align: left;">8 (1)</td>
+<td style="text-align: left;">7 (1)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">t4</td>
+<td style="text-align: left;">10 (1)</td>
+<td style="text-align: left;">7 (2)</td>
+<td style="text-align: left;">5 (3)</td>
+</tr>
+</tbody>
+</table>
+<p>Parentheses contain sampling variances of means, not outcome SDs. For
+example, the B arm in t4 has
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><msqrt><mn>200</mn></msqrt></mrow><annotation encoding="application/x-tex">s=\sqrt{200}</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">n=100</annotation></semantics></math>,
+so
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>s</mi><mn>2</mn></msup><mi>/</mi><mi>n</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">s^2/n=2</annotation></semantics></math>.
+Set A as the global reference, with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>d</mi><mrow><mi>B</mi><mi>A</mi></mrow></msub><mo>,</mo><msub><mi>d</mi><mrow><mi>C</mi><mi>A</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">\beta=(d_{BA},d_{CA})^T</annotation></semantics></math>.
+Orient every within-study difference second minus first in the listed
+arm ordering. The response and design are</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>2</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>4</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>1</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>3</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>5</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mi>X</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+y=\begin{pmatrix}-2\\-4\\-1\\-3\\-5\end{pmatrix},\qquad
+X=\begin{pmatrix}
+1&amp;0\\0&amp;1\\-1&amp;1\\1&amp;0\\0&amp;1
+\end{pmatrix}.
+</annotation></semantics></math></p>
+<p>The t1–t3 sampling variances are each 2. For the final two rows the
+covariance block is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mn>4</mn></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>3</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>4</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">S_4=\left(\begin{smallmatrix}3&amp;1\\1&amp;4\end{smallmatrix}\right)</annotation></semantics></math>.
+Thus</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>2</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>2</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>2</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>3</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>4</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+S=\begin{pmatrix}
+2&amp;0&amp;0&amp;0&amp;0\\
+0&amp;2&amp;0&amp;0&amp;0\\
+0&amp;0&amp;2&amp;0&amp;0\\
+0&amp;0&amp;0&amp;3&amp;1\\
+0&amp;0&amp;0&amp;1&amp;4
+\end{pmatrix}.
+</annotation></semantics></math></p>
+<h2 id="e.2-common-effect-information-matrix-by-hand">E.2 Common-effect
+information matrix by hand</h2>
+<p>For t1,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>X</mi><mn>1</mn></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">X_1=(1,0)</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>S</mi><mn>1</mn><mrow><mi>−</mi><mn>1</mn></mrow></msubsup><mo>=</mo><mn>1</mn><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">S_1^{-1}=1/2</annotation></semantics></math>,
+so its information contribution is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn><mi>/</mi><mn>2</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\left(\begin{smallmatrix}1/2&amp;0\\0&amp;0\end{smallmatrix}\right)</annotation></semantics></math>
+and its score contribution is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>1</mn><mo>,</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>T</mi></msup><annotation encoding="application/x-tex">(-1,0)^T</annotation></semantics></math>.
+For t2 these are
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn><mi>/</mi><mn>2</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\left(\begin{smallmatrix}0&amp;0\\0&amp;1/2\end{smallmatrix}\right)</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mi>−</mi><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>T</mi></msup><annotation encoding="application/x-tex">(0,-2)^T</annotation></semantics></math>.
+The t3 contribution to information is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mn>1</mn><mn>2</mn></mfrac><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>1</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo></mrow><annotation encoding="application/x-tex">
+\frac12\begin{pmatrix}1&amp;-1\\-1&amp;1\end{pmatrix},
+</annotation></semantics></math></p>
+<p>and to score
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mi>/</mi><mn>2</mn><mo>,</mo><mi>−</mi><mn>1</mn><mi>/</mi><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>T</mi></msup><annotation encoding="application/x-tex">(1/2,-1/2)^T</annotation></semantics></math>.
+For t4,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>X</mi><mn>4</mn></msub><mo>=</mo><mi>I</mi></mrow><annotation encoding="application/x-tex">X_4=I</annotation></semantics></math>,
+and</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>S</mi><mn>4</mn><mrow><mi>−</mi><mn>1</mn></mrow></msubsup><mo>=</mo><mfrac><mn>1</mn><mn>11</mn></mfrac><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>4</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>1</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>3</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><msubsup><mi>S</mi><mn>4</mn><mrow><mi>−</mi><mn>1</mn></mrow></msubsup><msub><mi>y</mi><mn>4</mn></msub><mo>=</mo><mfrac><mn>1</mn><mn>11</mn></mfrac><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>7</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>12</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+S_4^{-1}=\frac1{11}\begin{pmatrix}4&amp;-1\\-1&amp;3\end{pmatrix},\qquad
+S_4^{-1}y_4=\frac1{11}\begin{pmatrix}-7\\-12\end{pmatrix}.
+</annotation></semantics></math></p>
+<p>Adding the independent study contributions,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo>=</mo><mfrac><mn>1</mn><mn>22</mn></mfrac><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>30</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>13</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>13</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>28</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="1.0em"></mspace><mi>u</mi><mo>=</mo><mfrac><mn>1</mn><mn>22</mn></mfrac><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>25</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>79</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+H=\frac1{22}\begin{pmatrix}30&amp;-13\\-13&amp;28\end{pmatrix},
+\quad
+u=\frac1{22}\begin{pmatrix}-25\\-79\end{pmatrix}.
+</annotation></semantics></math></p>
+<p>Since
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>30</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>28</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><msup><mn>13</mn><mn>2</mn></msup><mo>=</mo><mn>671</mn><mo>=</mo><mn>11</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>61</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">30(28)-13^2=671=11(61)</annotation></semantics></math>,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>H</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mo>=</mo><mfrac><mn>1</mn><mn>61</mn></mfrac><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>56</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>26</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>26</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>60</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mover><mi>β</mi><mo accent="true">̂</mo></mover><mo>=</mo><mfrac><mn>1</mn><mn>61</mn></mfrac><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>157</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>245</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+H^{-1}=\frac1{61}\begin{pmatrix}56&amp;26\\26&amp;60\end{pmatrix},
+\qquad
+\widehat\beta=\frac1{61}\begin{pmatrix}-157\\-245\end{pmatrix}.
+</annotation></semantics></math></p>
+<p>The C-minus-B effect is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>245</mn><mo>+</mo><mn>157</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>61</mn><mo>=</mo><mi>−</mi><mn>88</mn><mi>/</mi><mn>61</mn><mo>=</mo><mi>−</mi><mn>1.4426</mn></mrow><annotation encoding="application/x-tex">(-245+157)/61=-88/61=-1.4426</annotation></semantics></math>.
+Its variance is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>56</mn><mo>+</mo><mn>60</mn><mo>−</mo><mn>2</mn><mo>⋅</mo><mn>26</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>61</mn><mo>=</mo><mn>64</mn><mi>/</mi><mn>61</mn></mrow><annotation encoding="application/x-tex">(56+60-2\cdot26)/61=64/61</annotation></semantics></math>.
+The SE is approximately 1.0243. This demonstrates the importance of the
+positive fitted covariance, which is distinct from the shared-arm
+sampling covariance in t4.</p>
+<h2 id="e.3-the-comparison-table-and-orientation">E.3 The comparison
+table and orientation</h2>
+<p>The following are mean effects with conditional normal confidence
+intervals. The hypothetical lower outcome direction is favorable. The
+result is conditional on the coherent, common-effect model. These
+summaries do not support actual treatment decisions.</p>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Contrast</th>
+<th style="text-align: right;">Estimate</th>
+<th style="text-align: right;">SE</th>
+<th style="text-align: left;">95% CI</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">B minus A</td>
+<td style="text-align: right;">-2.574</td>
+<td style="text-align: right;">.958</td>
+<td style="text-align: left;">[-4.452,-.696]</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">C minus A</td>
+<td style="text-align: right;">-4.016</td>
+<td style="text-align: right;">.992</td>
+<td style="text-align: left;">[-5.960,-2.073]</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">C minus B</td>
+<td style="text-align: right;">-1.443</td>
+<td style="text-align: right;">1.024</td>
+<td style="text-align: left;">[-3.450,.565]</td>
+</tr>
+</tbody>
+</table>
+<p>A league table is an orientation-dependent way to display the same
+coherent estimates. Use row minus column throughout:</p>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Row minus column</th>
+<th style="text-align: right;">A</th>
+<th style="text-align: right;">B</th>
+<th style="text-align: right;">C</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">A</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">2.574</td>
+<td style="text-align: right;">4.016</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">B</td>
+<td style="text-align: right;">-2.574</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1.443</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">C</td>
+<td style="text-align: right;">-4.016</td>
+<td style="text-align: right;">-1.443</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table>
+<p>The table is antisymmetric. Inverting a difference reverses signs and
+swaps interval endpoints; inverting a ratio takes the reciprocal and
+reverses interval endpoints. Do not read a league table without checking
+its stated direction.</p>
+<p>The residual statistic for the common-effect fit is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mo>=</mo><mn>0.5164</mn></mrow><annotation encoding="application/x-tex">Q=0.5164</annotation></semantics></math>
+on three nominal degrees of freedom (five dimensions minus two fitted
+basic effects). It is small here, but low residual discrepancy in a
+four-study teaching example does not prove model assumptions.</p>
+<h2 id="e.4-fixed-heterogeneity-sensitivity">E.4 Fixed heterogeneity
+sensitivity</h2>
+<p>Now model
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mi>i</mi></msub><mo>=</mo><msub><mi>S</mi><mi>i</mi></msub><mo>+</mo><msup><mi>τ</mi><mn>2</mn></msup><msub><mi>C</mi><mi>i</mi></msub><msubsup><mi>C</mi><mi>i</mi><mi>T</mi></msubsup><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">V_i=S_i+\tau^2C_iC_i^T/2</annotation></semantics></math>.
+For each two-arm trial, add
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>τ</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\tau^2</annotation></semantics></math>
+to its contrast variance. For t4 at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\tau=1</annotation></semantics></math>,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mn>4</mn></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>4</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1.5</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>1.5</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>5</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+V_4=\begin{pmatrix}4&amp;1.5\\1.5&amp;5\end{pmatrix}.
+</annotation></semantics></math></p>
+<p>Fit separately at SD values 0, 1 and 2, treating the value as given
+rather than estimated. For the B-minus-A contrast, conditional
+uncertainty of the mean is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>a</mi><mi>T</mi></msup><msup><mi>H</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>a</mi></mrow><annotation encoding="application/x-tex">a^TH^{-1}a</annotation></semantics></math>
+and a plug-in predictive variance for a future true study contrast is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>a</mi><mi>T</mi></msup><msup><mi>H</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>a</mi><mo>+</mo><msup><mi>τ</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">a^TH^{-1}a+\tau^2</annotation></semantics></math>.
+This assumes exchangeable future effects and ignores uncertainty in an
+estimated SD; the prediction is not of an observed group mean or an
+individual’s outcome.</p>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">SD</th>
+<th style="text-align: right;">Mean</th>
+<th style="text-align: left;">Mean-effect CI</th>
+<th style="text-align: left;">Future-effect PI</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">-2.574</td>
+<td style="text-align: left;">[-4.45,-.70]</td>
+<td style="text-align: left;">[-4.45,-.70]</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">-2.585</td>
+<td style="text-align: left;">[-4.84,-.33]</td>
+<td style="text-align: left;">[-5.58,.41]</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">-2.595</td>
+<td style="text-align: left;">[-5.72,.53]</td>
+<td style="text-align: left;">[-7.61,2.42]</td>
+</tr>
+</tbody>
+</table>
+<figure>
+<img src="appendix-reference-intervals.png"
+alt="Sensitivity of the B-minus-A contrast at three fixed heterogeneity SDs. Thick teal intervals are confidence intervals; thin gray intervals are prediction intervals." />
+<figcaption aria-hidden="true">Sensitivity of the B-minus-A contrast at
+three fixed heterogeneity SDs. Thick teal intervals are confidence
+intervals; thin gray intervals are prediction intervals.</figcaption>
+</figure>
+<p>The mean changes little while uncertainty changes considerably. Under
+the fixed SD of 1, the confidence interval excludes the null but the
+prediction interval includes it. At SD 2 both intervals include zero.
+This is a substantive reason to distinguish inference about an average
+from prediction for a new study.</p>
+<p>The <a href="appendix-reference-effects.csv">effects CSV</a> records
+all nine summaries, while the <a
+href="appendix-reference-matrices.csv">matrix CSV</a> lists information
+and covariance entries for each fixed SD. Machine-readable output
+retains floating-point precision.</p>
+<h2 id="e.5-direct-and-indirect-comparison-keep-trial-sets-separate">E.5
+Direct and indirect comparison: keep trial sets separate</h2>
+<p>Consider B minus A in the common-effect model. The direct studies are
+t1 and t4. The direct contrasts are -2 and -3 with variances 2 and 3.
+The inverse-variance pooled value is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mi>D</mi></msub><mo>=</mo><mfrac><mrow><mi>−</mi><mn>2</mn><mi>/</mi><mn>2</mn><mo>−</mo><mn>3</mn><mi>/</mi><mn>3</mn></mrow><mrow><mn>1</mn><mi>/</mi><mn>2</mn><mo>+</mo><mn>1</mn><mi>/</mi><mn>3</mn></mrow></mfrac><mo>=</mo><mi>−</mi><mn>2.4</mn><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>v</mi><mi>D</mi></msub><mo>=</mo><mfrac><mn>1</mn><mrow><mn>1</mn><mi>/</mi><mn>2</mn><mo>+</mo><mn>1</mn><mi>/</mi><mn>3</mn></mrow></mfrac><mo>=</mo><mn>1.2</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
+d_D=\frac{-2/2-3/3}{1/2+1/3}=-2.4,\qquad
+v_D=\frac{1}{1/2+1/3}=1.2.
+</annotation></semantics></math></p>
+<p>For an illustrative indirect fit, omit both whole direct studies,
+including all t4 arms. This leaves t2 (C minus A = -4) and t3 (C minus B
+= -1). These are independent studies, so the indirect B-minus-A estimate
+is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>4</mn><mo>−</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>−</mi><mn>3</mn></mrow><annotation encoding="application/x-tex">-4-(-1)=-3</annotation></semantics></math>,
+variance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>+</mo><mn>2</mn><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">2+2=4</annotation></semantics></math>.
+At fixed covariance, the direct-minus-indirect discrepancy is .6 with SE
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mrow><mn>1.2</mn><mo>+</mo><mn>4</mn></mrow></msqrt><mo>=</mo><mn>2.280</mn></mrow><annotation encoding="application/x-tex">\sqrt{1.2+4}=2.280</annotation></semantics></math>,
+and approximate 95% interval [-3.87,5.07]. It is highly uncertain. This
+hand calculation is a transparent whole-study split, not a claim that
+every software package implements a split in exactly this way.</p>
+<p>If t4 were retained in the indirect network after deleting only its
+A–B difference, other contrasts would still use its shared arms. The two
+estimated parts could be dependent. Removing complete studies protects
+the simple independent-split variance calculation, but can disconnect a
+more complicated graph.</p>
+<h2 id="e.6-reference-practice-workflow">E.6 Reference-practice
+workflow</h2>
+<p>Work through the following before using the complete networks in
+Chapter 22:</p>
+<ol type="1">
+<li>Recreate all four study covariance blocks and the stacked design in
+E.1.</li>
+<li>Solve the normal equations; derive all three pairwise standard
+errors from the full covariance.</li>
+<li>Reverse the t4 contrast basis and use C as the global reference.
+Report the re-expressed B-minus-A effect and its variance.</li>
+<li>Repeat at fixed SD 1 and 2; explicitly distinguish the mean-effect
+interval and future effect interval.</li>
+<li>Use the <a href="compute-appendices.py">Python script</a> or <a
+href="appendix-reference.R">base R companion</a> to verify your
+hand-derived table. The Python reference has been executed; the R
+companion awaits an R environment.</li>
+<li>Deliberately replace the t4 off-diagonal covariance with zero and
+inspect the changed estimate and variance. Explain why this is a
+misspecified covariance, not an improved fit.</li>
+</ol>
+<p>Reproducibility starts with a small numerical test whose correct
+result is independently traceable. Only then should more elaborate
+models and software outputs be trusted; scientific assumptions still
+require separate validation.</p>
+<div class="page-nav"><a href="appendix-d.html">← Previous</a><a href="appendix-f.html">Next →</a></div><footer>Abraham Ayebo · Meta-Analysis Made Practical, Volume IV · Reader review edition</footer></main></body></html>

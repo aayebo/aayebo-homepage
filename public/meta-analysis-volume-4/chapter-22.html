@@ -1,0 +1,1727 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Chapter 22. Integrated Clinical, Educational and Public Health Capstones | Meta-Analysis Made Practical</title><link rel="stylesheet" href="book.css"></head><body><a class="skip" href="#content">Skip to content</a><aside><a class="brand" href="index.html">Meta-Analysis Made Practical<span>Volume IV · Network Meta-Analysis</span></a><nav aria-label="Book contents"><section><h2>Start</h2><a href="index.html">Preface</a><a href="contents.html">Table of contents</a><a href="copyright.html">Publication information</a></section><section><h2>Foundations and Assumptions</h2><a href="part-1.html">Part introduction</a><a href="chapter-01.html">1. Introduction to Network Meta-Analysis</a><a href="chapter-02.html">2. From Pairwise Meta-Analysis to Networks of Evidence</a><a href="chapter-03.html">3. Network Geometry and Graphical Representation</a><a href="chapter-04.html">4. Direct, Indirect and Mixed Treatment Comparisons</a><a href="chapter-05.html">5. Transitivity, Consistency and Exchangeability</a></section><section><h2>Statistical Models</h2><a href="part-2.html">Part introduction</a><a href="chapter-06.html">6. Mathematical Foundations of Network Models</a><a href="chapter-07.html">7. Common-Effect Network Meta-Analysis</a><a href="chapter-08.html">8. Random-Effects Network Meta-Analysis</a><a href="chapter-09.html">9. Between-Study Heterogeneity and Prediction</a><a href="chapter-10.html">10. Multi-Arm Trials, Correlated Contrasts and Complex Designs</a><a href="chapter-11.html">11. Binary, Continuous and Survival Outcomes</a></section><section><h2>Model Evaluation and Interpretation</h2><a href="part-3.html">Part introduction</a><a href="chapter-12.html">12. Global Assessment of Inconsistency</a><a href="chapter-13.html">13. Local Inconsistency and Node-Splitting</a><a href="chapter-14.html">14. Treatment Ranking and Its Uncertainty</a><a href="chapter-15.html">15. Network Meta-Regression and Effect Modification</a><a href="chapter-16.html">16. Small-Study Effects, Reporting Bias and Sensitivity Analysis</a><a href="chapter-17.html">17. Certainty of Evidence, Clinical Relevance and Decision-Making</a></section><section><h2>Computational Workflows</h2><a href="part-4.html">Part introduction</a><a href="chapter-18.html">18. Frequentist Network Meta-Analysis in R</a><a href="chapter-19.html">19. Bayesian Network Meta-Analysis</a><a href="chapter-20.html">20. Bayesian Computation, Diagnostics and Reproducible Workflows</a></section><section><h2>Applied Research and Reporting</h2><a href="part-5.html">Part introduction</a><a href="chapter-21.html">21. Planning, Reporting and Presenting a Network Meta-Analysis</a><a href="chapter-22.html" aria-current="page">22. Integrated Clinical, Educational and Public Health Capstones</a></section><section><h2>Appendices</h2><a href="appendix-a.html">A. Graph Theory and Matrix Algebra</a><a href="appendix-b.html">B. Effect Sizes, Transformations and Covariance</a><a href="appendix-c.html">C. Software Setup and Reproducible Analysis</a><a href="appendix-d.html">D. Data Dictionaries and Extraction Templates</a><a href="appendix-e.html">E. Worked Numerical Reference Tables</a><a href="appendix-f.html">F. Reporting, Appraisal and Reproducibility Checklist</a><a href="appendix-g.html">G. Interactive Laboratory Guide</a><a href="appendix-h.html">H. Supplementary Exercises and Applied Projects</a></section><section><h2>Resources</h2><a href="laboratories.html">Interactive laboratory directory</a><a href="references.html">Consolidated references</a><a href="glossary.html">Glossary</a><a href="subject-index.html">Subject index</a><a href="about-author.html">About the author</a></section></nav></aside><main id="content"><h1
+id="chapter-22.-integrated-clinical-educational-and-public-health-capstones">22. Chapter
+22. Integrated Clinical, Educational and Public Health Capstones</h1>
+<h2 id="a-motivating-question">A motivating question</h2>
+<p>An investigator can learn the equations of network meta-analysis
+(NMA), execute a package workflow, and still struggle to decide which
+analysis is defensible for a real research question. Consider three
+research teams: one compares blood-pressure intervention strategies
+using a continuous outcome; another compares instructional strategies
+using an achievement measure; a third investigates smoking-cessation
+strategies using a binary success outcome. All three have networks of
+six interventions. Should they use identical effect measures, identical
+uncertainty statements, identical model diagnostics, or identical
+recommendations?</p>
+<p>The common principles explored throughout this volume apply to each
+problem, but the outcome, eligible population, intervention definitions,
+unit of randomization, scientific assumptions and intended decision
+differ. This final chapter integrates three complete teaching projects.
+Instead of learning another isolated technique, the reader will
+construct an analysis argument: establish the question, audit the
+evidence, specify the estimand, investigate the model, interpret
+uncertainty, examine the robustness of conclusions, and communicate what
+is and is not supported.</p>
+<p>All examples are synthetic. The clinical capstone uses both separate
+generating scenarios in Chapter 18’s 33-trial network; the education and
+public-health capstones use the original 11-trial teaching datasets
+introduced earlier in the volume. The fictional study identifiers and
+participant counts do not represent real trials or people. Clinical and
+cessation intervention labels are illustrative only; the estimates are
+not actual evidence of efficacy, safety, comparative effectiveness or
+clinical recommendations. No literature review was performed. Throughout
+these projects, statistical results are reproducible benchmarks for
+instruction.</p>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>After completing the capstones, readers should be able to:</p>
+<ol type="1">
+<li>Develop an outcome-specific NMA protocol from a research question
+and justify the treatment-node definitions.</li>
+<li>Validate arm data, identify independent study units, count contrasts
+and inspect network geometry.</li>
+<li>Calculate mean differences, log risk ratios and log odds ratios with
+appropriate sampling covariance in multi-arm studies.</li>
+<li>Apply common-effect and random-effects coherent models and interpret
+heterogeneity and predictive uncertainty.</li>
+<li>Evaluate global between-design discrepancy, direct–indirect
+disagreement and whole-study influence while recognizing the limitations
+of statistical diagnostics.</li>
+<li>Examine study-level effect modifier support, distinguish aggregate
+from individual-level interactions and conduct a hypothetical clustering
+sensitivity analysis.</li>
+<li>Compare approximate binary contrast models with a
+binomial-likelihood Bayesian benchmark.</li>
+<li>Translate ratio effects into conditional absolute probabilities,
+recognizing invalid transport and unpropagated uncertainty.</li>
+<li>Formulate defensible conclusions without overinterpreting results,
+rank summaries or nonsignificant tests.</li>
+<li>Assemble a reproducible capstone report, including an analysis
+script, data dictionary, displays, sensitivity results and
+limitations.</li>
+</ol>
+<h2 id="one-framework-three-different-questions">22.1 One framework,
+three different questions</h2>
+<p>The first task in each project is to specify what the randomized
+evidence is able to compare. Table 1 summarizes the teaching questions.
+The timing and population definitions are prospective hypothetical
+specifications, not facts extracted from publications; the datasets
+contain synthetic arm summaries, not the complete clinical or
+educational context needed to validate the questions in practice.</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Project</th>
+<th style="text-align: left;">Primary endpoint</th>
+<th style="text-align: left;">Analysis scale</th>
+<th style="text-align: left;">Direction</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Clinical</td>
+<td style="text-align: left;">Mean change in systolic blood
+pressure</td>
+<td style="text-align: left;">MD (mmHg)</td>
+<td style="text-align: left;">Smaller favors first</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Education</td>
+<td style="text-align: left;">Mean achievement on common scale</td>
+<td style="text-align: left;">MD (achievement units)</td>
+<td style="text-align: left;">Larger favors first</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Public health</td>
+<td style="text-align: left;">Cessation success at common follow-up</td>
+<td style="text-align: left;">log OR; log RR sensitivity</td>
+<td style="text-align: left;">Larger favors first</td>
+</tr>
+</tbody>
+</table>
+<p>In each project define a representative set of competing strategies
+and choose a named reference. The reference is a coordinate convention,
+not necessarily the most appropriate intervention for every participant.
+A common comparator must have comparable implications across trials. For
+example, placebo plus usual care and placebo alone may be different
+interventions; lecture with supplemental tutoring and lecture without
+support may not be equivalent; usual care in a cessation study may have
+differing counseling and medication access.</p>
+<p>A protocol should identify the intended population, the intervention
+and comparator definitions, the outcome and preferred measurement rule,
+follow-up, eligible designs, planned effect measure and primary model.
+If an actual trial reports results at multiple time points, select a
+prespecified target rather than the most favorable estimate. Outcomes
+that differ substantially in construct or timing may require separate
+syntheses. When the sources do not support the intended comparison,
+revise the question transparently or refrain from quantitative
+synthesis.</p>
+<h3 id="a-shared-statistical-structure">A shared statistical
+structure</h3>
+<p>Consider trial
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>
+with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>m</mi><mi>i</mi></msub><annotation encoding="application/x-tex">m_i</annotation></semantics></math>
+independent randomized arms. Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mover><mi>a</mi><mo accent="true">̂</mo></mover><mi>i</mi></msub><annotation encoding="application/x-tex">\widehat a_i</annotation></semantics></math>
+be the estimates of the arm-level quantities on the chosen analysis
+scale, and let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>W</mi><mi>i</mi></msub><annotation encoding="application/x-tex">W_i</annotation></semantics></math>
+denote their estimated sampling covariance. In the simple individually
+randomized independent-arm setting,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>W</mi><mi>i</mi></msub><annotation encoding="application/x-tex">W_i</annotation></semantics></math>
+is diagonal. A contrast basis
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>C</mi><mi>i</mi></msub><annotation encoding="application/x-tex">C_i</annotation></semantics></math>
+has
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>m</mi><mi>i</mi></msub><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">m_i-1</annotation></semantics></math>
+rows, each defining a difference between one arm and a local reference.
+The contrast outcomes are</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>i</mi></msub><mo>=</mo><msub><mi>C</mi><mi>i</mi></msub><msub><mover><mi>a</mi><mo accent="true">̂</mo></mover><mi>i</mi></msub><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>S</mi><mi>i</mi></msub><mo>=</mo><msub><mi>C</mi><mi>i</mi></msub><msub><mi>W</mi><mi>i</mi></msub><msubsup><mi>C</mi><mi>i</mi><mi>T</mi></msubsup><mi>.</mi></mrow><annotation encoding="application/x-tex">y_i=C_i\widehat a_i,\qquad S_i=C_i W_i C_i^T.</annotation></semantics></math></p>
+<p>The local-reference treatment incidence matrix
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>Z</mi><mi>i</mi></msub><annotation encoding="application/x-tex">Z_i</annotation></semantics></math>
+indicates which global non-reference treatment belongs to each arm. Then
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>X</mi><mi>i</mi></msub><mo>=</mo><msub><mi>C</mi><mi>i</mi></msub><msub><mi>Z</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">X_i=C_iZ_i</annotation></semantics></math>.
+If
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>
+is the vector of basic effects relative to the global reference, a
+coherent random-effects contrast model is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>i</mi></msub><mo>∣</mo><mi>d</mi><mo>,</mo><mi>τ</mi><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>X</mi><mi>i</mi></msub><mi>d</mi><mo>,</mo><msub><mi>V</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>V</mi><mi>i</mi></msub><mo>=</mo><msub><mi>S</mi><mi>i</mi></msub><mo>+</mo><msup><mi>τ</mi><mn>2</mn></msup><msub><mi>A</mi><mi>i</mi></msub><mo>,</mo><mspace width="1.0em"></mspace><msub><mi>A</mi><mi>i</mi></msub><mo>=</mo><mfrac displaystyle="false"><mn>1</mn><mn>2</mn></mfrac><msub><mi>C</mi><mi>i</mi></msub><msubsup><mi>C</mi><mi>i</mi><mi>T</mi></msubsup><mi>.</mi></mrow><annotation encoding="application/x-tex">y_i\mid d,\tau\sim N(X_i d,V_i),\qquad V_i=S_i+\tau^2 A_i,\quad A_i=\tfrac12 C_i C_i^T.</annotation></semantics></math></p>
+<p>The heterogeneity structure gives each pairwise true contrast a
+variance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>τ</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\tau^2</annotation></semantics></math>.
+The off-diagonal covariance between contrasts sharing a baseline is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>τ</mi><mn>2</mn></msup><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">\tau^2/2</annotation></semantics></math>
+in the usual local baseline basis. This is a modeling assumption, not a
+consequence of randomization; alternatives may be appropriate. Sampling
+and heterogeneity covariance represent different levels of
+uncertainty.</p>
+<p>For fixed
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>,
+define</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><msubsup><mi>X</mi><mi>i</mi><mi>T</mi></msubsup><msubsup><mi>V</mi><mi>i</mi><mrow><mi>−</mi><mn>1</mn></mrow></msubsup><msub><mi>X</mi><mi>i</mi></msub><mo>,</mo><mspace width="2.0em"></mspace><mi>h</mi><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><msubsup><mi>X</mi><mi>i</mi><mi>T</mi></msubsup><msubsup><mi>V</mi><mi>i</mi><mrow><mi>−</mi><mn>1</mn></mrow></msubsup><msub><mi>y</mi><mi>i</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">H=\sum_i X_i^T V_i^{-1}X_i,\qquad
+h=\sum_i X_i^T V_i^{-1}y_i.</annotation></semantics></math></p>
+<p>If the network is connected and the basic effects are
+identifiable,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>d</mi><mo accent="true">̂</mo></mover><mo>=</mo><msup><mi>H</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>h</mi><mo>,</mo><mspace width="2.0em"></mspace><mover><mo>Cov</mo><mo accent="true">̂</mo></mover><mrow><mo stretchy="true" form="prefix">(</mo><mover><mi>d</mi><mo accent="true">̂</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mi>H</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">\widehat d=H^{-1}h,\qquad
+\widehat{\operatorname{Cov}}(\widehat d)=H^{-1}.</annotation></semantics></math></p>
+<p>For a contrast
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>c</mi><mi>T</mi></msup><mi>d</mi></mrow><annotation encoding="application/x-tex">c^Td</annotation></semantics></math>,
+compute
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>δ</mi><mo accent="true">̂</mo></mover><mo>=</mo><msup><mi>c</mi><mi>T</mi></msup><mover><mi>d</mi><mo accent="true">̂</mo></mover></mrow><annotation encoding="application/x-tex">\widehat\delta=c^T\widehat d</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>s</mi><mn>2</mn></msup><mo>=</mo><msup><mi>c</mi><mi>T</mi></msup><msup><mi>H</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>c</mi></mrow><annotation encoding="application/x-tex">s^2=c^TH^{-1}c</annotation></semantics></math>.
+Normal plug-in mean-effect and future latent study-effect intervals
+are</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>δ</mi><mo accent="true">̂</mo></mover><mo>±</mo><mn>1.96</mn><mi>s</mi><mo>,</mo><mspace width="2.0em"></mspace><mover><mi>δ</mi><mo accent="true">̂</mo></mover><mo>±</mo><mn>1.96</mn><msqrt><mrow><msup><mi>s</mi><mn>2</mn></msup><mo>+</mo><msup><mi>τ</mi><mn>2</mn></msup></mrow></msqrt><mi>.</mi></mrow><annotation encoding="application/x-tex">\widehat\delta\pm 1.96s,\qquad
+\widehat\delta\pm 1.96\sqrt{s^2+\tau^2}.</annotation></semantics></math></p>
+<p>The second interval does not describe an individual outcome or a
+future observed estimate (which would also include sampling error). With
+few studies, heterogeneity uncertainty may be substantial; the plug-in
+intervals do not fully propagate uncertainty in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>.
+More refined frequentist procedures or posterior predictive integration
+may be useful depending on the question and available evidence. In this
+chapter, the same plug-in conventions are used deliberately to allow
+transparent comparison with preceding chapters.</p>
+<p>For common-effect
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\tau=0</annotation></semantics></math>),
+the heterogeneity term disappears by assumption. An estimated REML SD of
+zero does not demonstrate the absence of heterogeneity. Here, fixed-SD
+sensitivity is used to assess plausible alternatives, not to select a
+model based on significance. In real work, justify the scale and range
+of any assumed SD.</p>
+<h3 id="a-common-audit">A common audit</h3>
+<p>Before building the models, verify uniqueness of the study-arm key,
+allowable treatment labels, valid denominators, nonnegative event
+counts, finite means and strictly positive SDs where needed. Count each
+arm and participant once. Count each independent study once, including
+multi-arm studies. Create a study-to-report crosswalk in actual research
+using the principles from Chapter 21. Inspect designs and effect
+modifier support before interpreting indirect pathways.</p>
+<p>The following inventory is computed from the supplied teaching files.
+The clinically incoherent scenario is an alternative dataset with the
+same geometry and participant counts, not an additional 33 studies.</p>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Dataset</th>
+<th style="text-align: right;">Studies</th>
+<th style="text-align: right;">Participants</th>
+<th style="text-align: right;">Arms</th>
+<th style="text-align: right;">Basis contrasts</th>
+<th style="text-align: right;">Pairs</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Clinical (each scenario)</td>
+<td style="text-align: right;">33</td>
+<td style="text-align: right;">7,908</td>
+<td style="text-align: right;">72</td>
+<td style="text-align: right;">39</td>
+<td style="text-align: right;">45</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Education</td>
+<td style="text-align: right;">11</td>
+<td style="text-align: right;">2,578</td>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">13</td>
+<td style="text-align: right;">15</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Public health</td>
+<td style="text-align: right;">11</td>
+<td style="text-align: right;">2,553</td>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">13</td>
+<td style="text-align: right;">15</td>
+</tr>
+</tbody>
+</table>
+<p>“Pairs” refers to the total number of study-specific unordered
+treatment pairs. Every dataset has 10 distinct observed treatment-pair
+types and 11 distinct designs. In a six-treatment connected network, the
+five basic effects need not be supported by direct randomized
+comparisons for every possible pair. The full <a
+href="capstone-22-inventory.csv">inventory</a>, <a
+href="capstone-22-nodes.csv">node counts</a> and <a
+href="capstone-22-edges.csv">edge mapping</a> enable the geometry to be
+verified independently.</p>
+<p>The mathematics of identifiable comparisons is necessary but not
+sufficient for valid inference. The scientific question of joint
+randomizability comes first. If treatments compete in incompatible
+populations, a connected graph can still support an invalid indirect
+comparison.</p>
+<h2 id="capstone-i-comparing-clinical-intervention-strategies">22.2
+Capstone I: comparing clinical intervention strategies</h2>
+<h3 id="research-brief">Research brief</h3>
+<p>A fictional clinical team wishes to compare six competing strategies
+on a common continuous endpoint: change in systolic blood pressure over
+a prespecified follow-up. For teaching convenience, all mean changes are
+in mmHg and the arm SDs are supplied. Placebo is the global reference.
+The alternative labels are ACE inhibitor, angiotensin receptor blocker
+(ARB), calcium channel blocker (CCB), thiazide, and combination.
+Negative mean differences indicate larger reduction in the first
+arm.</p>
+<p>Actual clinical node definitions would need to distinguish agents,
+doses, combinations, background therapies, relevant contraindications,
+and co-interventions. The hypothetical target population must plausibly
+be eligible for competing interventions. The existing synthetic trial
+summaries cannot establish these conditions. No clinical safety,
+adherence, adverse-event or cost evidence is available. Consequently
+this capstone teaches evidence synthesis, not selection of a medication
+or treatment.</p>
+<p><strong>Project files.</strong> Use <a
+href="workflow-18-continuous.csv">the Chapter 18 arm-level dataset</a>.
+Select the coherent scenario only for the primary analysis; keep the
+inconsistent generating scenario separate for a stress test. The 33
+trials per scenario comprise nine two-arm designs and two three-arm
+designs, each repeated three times, so that 27 two-arm and six three-arm
+studies are represented.</p>
+<figure>
+<img src="capstone-22-clinical-network.png" style="width:85.0%"
+alt="Clinical teaching network. Node area is proportional to synthetic participants in the treatment arms, labels show totals, and edge width increases with direct-study count." />
+<figcaption aria-hidden="true">Clinical teaching network. Node area is
+proportional to synthetic participants in the treatment arms, labels
+show totals, and edge width increases with direct-study
+count.</figcaption>
+</figure>
+<p>The geometry includes direct evidence for ACE inhibitor versus
+placebo and ARB versus placebo, but there is no direct comparison of
+combination versus ACE inhibitor. Their estimate is obtained indirectly
+under the coherent model. That distinction should be visible in a
+report, rather than leaving readers to assume that every estimated cell
+comes from trials randomizing both treatments.</p>
+<h3 id="stage-a-construct-an-independent-contrast-basis">Stage A:
+construct an independent contrast basis</h3>
+<p>For a continuous outcome with arm mean
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mover><mi>y</mi><mo accent="true">‾</mo></mover><mi>t</mi></msub><annotation encoding="application/x-tex">\bar y_t</annotation></semantics></math>,
+SD
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mi>t</mi></msub><annotation encoding="application/x-tex">s_t</annotation></semantics></math>
+and denominator
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mi>t</mi></msub><annotation encoding="application/x-tex">n_t</annotation></semantics></math>,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>a</mi><mo accent="true">̂</mo></mover><mi>t</mi></msub><mo>=</mo><msub><mover><mi>y</mi><mo accent="true">‾</mo></mover><mi>t</mi></msub><mo>,</mo><mspace width="2.0em"></mspace><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mover><mi>y</mi><mo accent="true">‾</mo></mover><mi>t</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>≈</mo><msubsup><mi>s</mi><mi>t</mi><mn>2</mn></msubsup><mi>/</mi><msub><mi>n</mi><mi>t</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">\widehat a_t=\bar y_t,\qquad
+\operatorname{Var}(\bar y_t)\approx s_t^2/n_t.</annotation></semantics></math></p>
+<p>For a three-arm trial with local reference
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>
+and arms
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>,</mo><mi>C</mi></mrow><annotation encoding="application/x-tex">B,C</annotation></semantics></math>,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mi>i</mi></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">C_i=\begin{pmatrix}-1&amp;1&amp;0\\-1&amp;0&amp;1\end{pmatrix}.</annotation></semantics></math></p>
+<p>Consequently,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mi>i</mi></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>v</mi><mi>A</mi></msub><mo>+</mo><msub><mi>v</mi><mi>B</mi></msub></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>v</mi><mi>A</mi></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>v</mi><mi>A</mi></msub></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>v</mi><mi>A</mi></msub><mo>+</mo><msub><mi>v</mi><mi>C</mi></msub></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="1.0em"></mspace><msub><mi>v</mi><mi>t</mi></msub><mo>=</mo><msubsup><mi>s</mi><mi>t</mi><mn>2</mn></msubsup><mi>/</mi><msub><mi>n</mi><mi>t</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">S_i=\begin{pmatrix}v_A+v_B&amp;v_A\\v_A&amp;v_A+v_C\end{pmatrix},
+\quad v_t=s_t^2/n_t.</annotation></semantics></math></p>
+<p>If all three arms have
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">n=100</annotation></semantics></math>
+and SD 10, each sampling variance is 1, each contrast variance is 2 and
+their covariance is 1. Treating these two effects as independent erases
+that covariance. It also makes variance of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>y</mi><mo accent="true">‾</mo></mover><mi>C</mi></msub><mo>−</mo><msub><mover><mi>y</mi><mo accent="true">‾</mo></mover><mi>B</mi></msub></mrow><annotation encoding="application/x-tex">\bar y_C-\bar y_B</annotation></semantics></math>
+appear to be
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>+</mo><mn>2</mn><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">2+2=4</annotation></semantics></math>
+rather than
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>+</mo><mn>2</mn><mo>−</mo><mn>2</mn><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">2+2-2=2</annotation></semantics></math>.
+Correlation can change precision in different directions for different
+functions of the contrasts. For this reason, it is not correct to say
+that ignoring covariance always makes every estimated contrast
+artificially precise; the direction depends on the contrast and
+estimation structure.</p>
+<p>With random effects, the matrix in this example becomes</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mi>i</mi></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>2</mn><mo>+</mo><msup><mi>τ</mi><mn>2</mn></msup></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn><mo>+</mo><msup><mi>τ</mi><mn>2</mn></msup><mi>/</mi><mn>2</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn><mo>+</mo><msup><mi>τ</mi><mn>2</mn></msup><mi>/</mi><mn>2</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>2</mn><mo>+</mo><msup><mi>τ</mi><mn>2</mn></msup></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">V_i=\begin{pmatrix}2+\tau^2&amp;1+\tau^2/2\\1+\tau^2/2&amp;2+\tau^2\end{pmatrix}.</annotation></semantics></math></p>
+<p>When
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\tau=2</annotation></semantics></math>,
+the diagonal entries are 6, off-diagonal entries 3, and the variance of
+the difference between those local contrasts is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6</mn><mo>+</mo><mn>6</mn><mo>−</mo><mn>6</mn><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">6+6-6=6</annotation></semantics></math>.
+This matches a direct
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>−</mo><mi>C</mi></mrow><annotation encoding="application/x-tex">B-C</annotation></semantics></math>
+difference with sampling variance 2 plus heterogeneity variance 4. A
+useful check is to rebuild the contrasts with a different local baseline
+and obtain the same global relative-effect estimates and
+uncertainty.</p>
+<h3 id="stage-b-model-specification-and-results">Stage B: model
+specification and results</h3>
+<p>The primary benchmark is REML estimation of a common heterogeneity SD
+with Gaussian contrast likelihood. Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mo>=</mo><mo>blockdiag</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>V</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">V=\operatorname{blockdiag}(V_i)</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math>
+be the stacked design,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>
+the stacked contrasts, and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>τ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>y</mi><mo>−</mo><mi>X</mi><mover><mi>d</mi><mo accent="true">̂</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mi>T</mi></msup><msup><mi>V</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>y</mi><mo>−</mo><mi>X</mi><mover><mi>d</mi><mo accent="true">̂</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">Q(\tau)=(y-X\widehat d)^TV^{-1}(y-X\widehat d)</annotation></semantics></math>.
+Up to terms independent of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>,
+minimize</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mo>ℓ</mo><mi>R</mi><mo>−</mo></msubsup><mrow><mo stretchy="true" form="prefix">(</mo><mi>τ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac displaystyle="false"><mn>1</mn><mn>2</mn></mfrac><mrow><mo stretchy="true" form="prefix">{</mo><mo>log</mo><mrow><mo stretchy="true" form="prefix">|</mo><mi>V</mi><mo stretchy="true" form="postfix">|</mo></mrow><mo>+</mo><mo>log</mo><mrow><mo stretchy="true" form="prefix">|</mo><msup><mi>X</mi><mi>T</mi></msup><msup><mi>V</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>X</mi><mo stretchy="true" form="postfix">|</mo></mrow><mo>+</mo><mi>Q</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>τ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">}</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\ell_R^-(\tau)=\tfrac12\left\{\log|V|+\log|X^TV^{-1}X|+Q(\tau)\right\}.</annotation></semantics></math></p>
+<p>The boundary
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\tau=0</annotation></semantics></math>
+must be considered. The Python implementation uses a grid to locate the
+candidate minimum and then bounded one-dimensional refinement including
+the boundary. On the coherent teaching data, REML gives approximately
+2.621 mmHg, agreeing with Chapter 18’s benchmark to rounding precision.
+The fixed-SD sensitivity uses 1.5 mmHg, and a separate common-effect
+model constrains
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\tau=0</annotation></semantics></math>.</p>
+<p>For the selected indirect comparison combination minus ACE inhibitor,
+the coherent model gives:</p>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Model</th>
+<th style="text-align: right;">MD</th>
+<th style="text-align: right;">SE</th>
+<th style="text-align: left;">95% CI</th>
+<th style="text-align: left;">95% PI</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Common</td>
+<td style="text-align: right;">-5.57</td>
+<td style="text-align: right;">.62</td>
+<td style="text-align: left;">[-6.79,-4.35]</td>
+<td style="text-align: left;">[-6.79,-4.35]</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Fixed SD 1.5</td>
+<td style="text-align: right;">-5.59</td>
+<td style="text-align: right;">.91</td>
+<td style="text-align: left;">[-7.38,-3.81]</td>
+<td style="text-align: left;">[-9.03,-2.15]</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">REML</td>
+<td style="text-align: right;">-5.61</td>
+<td style="text-align: right;">1.32</td>
+<td style="text-align: left;">[-8.19,-3.02]</td>
+<td style="text-align: left;">[-11.35,.14]</td>
+</tr>
+</tbody>
+</table>
+<p>These values illustrate why close mean estimates need not imply close
+implications for future studies. Suppose the teaching interpretation
+uses a meaningful reduction margin of 2 mmHg, chosen only to demonstrate
+the method. The REML mean-effect CI lies beyond -2; the prediction
+interval crosses -2 and zero. Thus the modeled mean comparison indicates
+a reduction of that magnitude, but the model allows smaller or
+oppositely signed true effects in a future exchangeable study. Neither
+the interval nor the arbitrary threshold implies a clinical
+recommendation.</p>
+<p>For another perspective, the prior analysis in Chapter 19 used the
+coherent scenario with a half-normal heterogeneity SD prior of scale 3
+and an effect-contrast prior scale 15. Its posterior mean for
+combination minus ACE inhibitor is -5.535 mmHg with 95% credible
+interval [-8.177,-2.883] and predicted latent contrast interval
+[-11.497,.439]. Under that particular model and prior the posterior
+probability of mean MD below -2 is approximately .995; the probability
+of a negative future contrast is .966. These are probability statements
+conditional on the Bayesian model, prior and synthetic data. They do not
+follow from a frequentist CI. See <a
+href="capstone-22-bayes-clinical.csv">the preserved Bayesian comparison
+table</a> and Chapter 19 for the derivation and numerical method.</p>
+<p>Real model comparisons must align the estimand, heterogeneity
+structure, outcome direction and data. The Bayesian random-effects model
+integrates across uncertain
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>,
+whereas the plug-in REML interval uses one fitted SD. Mean effects from
+different frameworks can be similar while uncertainty statements differ.
+The older Bayesian outputs are imported from the verified Chapter 19
+checkpoint; no new Stan sampling was executed for this capstone.</p>
+<h3 id="stage-c-stress-test-coherence">Stage C: stress test
+coherence</h3>
+<p>The second clinical generating scenario deliberately introduces
+design-level disagreement while preserving study geometry and sample
+sizes. It is a separate simulated dataset, not newly collected evidence.
+Analyze each dataset independently, then compare results. The coherent
+mean-effect estimate for combination versus ACE inhibitor was -5.61
+mmHg. In the inconsistent scenario, using the same coherent REML model,
+it is -2.98 mmHg (95% CI -5.78 to -.19; 95% plug-in PI -9.31 to 3.35).
+The fitted SD increases from 2.62 to 2.90.</p>
+<figure>
+<img src="capstone-22-clinical-forest.png"
+alt="Clinical contrast summaries versus placebo for separate generating scenarios. Thick lines are mean-effect CIs, thin lines are future-effect PIs; the shaded band marks the arbitrary -2 to +2 mmHg region." />
+<figcaption aria-hidden="true">Clinical contrast summaries versus
+placebo for separate generating scenarios. Thick lines are mean-effect
+CIs, thin lines are future-effect PIs; the shaded band marks the
+arbitrary -2 to +2 mmHg region.</figcaption>
+</figure>
+<p>The difference between these results illustrates an important
+scientific concern: a coherent model can average conflicting direct and
+indirect information. A change in that average may reflect a
+disagreement among pathways rather than a well-supported change in
+effect for the target population. Do not treat an estimated SD as a
+solution to structural incoherence.</p>
+<p>The global design-based comparison uses a saturated mean by design
+with the same fixed covariance as the coherent model. Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>Q</mi><mi>C</mi></msub><annotation encoding="application/x-tex">Q_C</annotation></semantics></math>
+be coherent residual weighted sum of squares and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>Q</mi><mi>D</mi></msub><annotation encoding="application/x-tex">Q_D</annotation></semantics></math>
+be the residual for design-specific means. Then</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Q</mi><mi>B</mi></msub><mo>=</mo><msub><mi>Q</mi><mi>C</mi></msub><mo>−</mo><msub><mi>Q</mi><mi>D</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">Q_B=Q_C-Q_D.</annotation></semantics></math></p>
+<p>The coherent design has 5 basic parameters; the design-specific model
+here has 13 mean coordinates. With 39 basis contrasts, residual
+dimensions are 34 for the coherent model and 26 for design-specific
+means; the nominal between-design discrepancy has 8 degrees of freedom.
+Conditional on known covariance and the coherent Gaussian model, a
+chi-square reference is justified for the nested residual comparison.
+Here heterogeneity is fitted, making the reported p-values approximate.
+Under the generating scenarios:</p>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Scenario</th>
+<th style="text-align: right;">REML SD</th>
+<th
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>Q</mi><mi>B</mi></msub><annotation encoding="application/x-tex">Q_B</annotation></semantics></math></th>
+<th style="text-align: right;">df</th>
+<th style="text-align: right;">Approx. p</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Coherent</td>
+<td style="text-align: right;">2.621</td>
+<td style="text-align: right;">9.47</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">.304</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Inconsistent</td>
+<td style="text-align: right;">2.897</td>
+<td style="text-align: right;">13.10</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">.109</td>
+</tr>
+</tbody>
+</table>
+<p>The inconsistent teaching scenario intentionally has a design
+departure, yet the approximate p-value exceeds .05 after fitting
+heterogeneity under the coherent model. This example proves neither
+generally low diagnostic power nor a universal effect of estimation; it
+demonstrates how a particular analysis can fail to flag a known
+departure. A nonsignificant test is not evidence that all pathways agree
+or that transitivity holds.</p>
+<h3 id="stage-d-local-checks-and-influence">Stage D: local checks and
+influence</h3>
+<p>A local direct–indirect check selects a comparison for which direct
+trials exist. For
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>
+versus
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>,
+calculate the direct inverse-variance summary from all studies
+containing both. Fit an indirect model after omitting those entire
+studies, not just their
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>−</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">a-b</annotation></semantics></math>
+contrast. This helps avoid reusing correlated multi-arm contrasts in
+both sets. With
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>
+held fixed, disjoint study sets support the approximate independent
+variance calculation</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>Δ</mi><mo accent="true">̂</mo></mover><mo>=</mo><msub><mover><mi>d</mi><mo accent="true">̂</mo></mover><mtext mathvariant="normal">direct</mtext></msub><mo>−</mo><msub><mover><mi>d</mi><mo accent="true">̂</mo></mover><mtext mathvariant="normal">indirect</mtext></msub><mo>,</mo><mspace width="2.0em"></mspace><mi>S</mi><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><mover><mi>Δ</mi><mo accent="true">̂</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msqrt><mrow><msubsup><mi>s</mi><mi>D</mi><mn>2</mn></msubsup><mo>+</mo><msubsup><mi>s</mi><mi>I</mi><mn>2</mn></msubsup></mrow></msqrt><mi>.</mi></mrow><annotation encoding="application/x-tex">\widehat\Delta=\widehat d_{\text{direct}}-\widehat d_{\text{indirect}},
+\qquad SE(\widehat\Delta)=\sqrt{s_D^2+s_I^2}.</annotation></semantics></math></p>
+<p>The shared estimated SD induces additional uncertainty not captured
+by that conditional calculation. The procedure also discards useful
+other within-study information from a multi-arm trial, so it is a simple
+whole-study split rather than the only possible node-splitting
+implementation.</p>
+<p>For CCB versus placebo in the coherent scenario, direct MD is -8.56
+and indirect MD -6.43. The discrepancy is -2.13 mmHg with approximate CI
+[-6.74,2.49]. Even though zero is included, the interval also permits
+appreciable disagreement. In the inconsistent scenario, direct MD stays
+-8.56 and indirect MD shifts to -5.87. The discrepancy is -2.69 with CI
+[-7.69,2.32]. Report the values and intervals; avoid declaring the
+evidence coherent on the basis of a large p-value.</p>
+<p>If the remaining full network is disconnected, our simple
+implementation marks the indirect fit unavailable. A component-specific
+contrast may be estimable within one connected component, but that
+requires a separate component analysis. It must not be filled in with a
+zero estimate. For combination versus ACE inhibitor, there is no direct
+evidence to split. Consult the <a href="capstone-22-splits.csv">full
+split table</a> to distinguish lack of direct studies from loss of
+full-network identifiability.</p>
+<p>Next remove one whole study at a time and refit the coherent model at
+the full-network REML SD. For combination versus ACE inhibitor the
+maximum absolute shift across 33 removals is approximately .54 mmHg in
+the coherent scenario and .85 in the inconsistent scenario. These are
+conditional influence checks, not full re-estimation of heterogeneity or
+a license to exclude an inconvenient trial. If the change is
+substantively important, inspect study characteristics, original
+extraction and direct evidence, and determine whether the study fits the
+prespecified eligibility criteria.</p>
+<h3 id="clinical-submission-task">Clinical submission task</h3>
+<p>Prepare a four-page report with evidence counts, network diagram,
+selected mean-effect and prediction intervals, both generating
+scenarios, at least one split and one influence result. Describe the
+model, covariance and estimation method. Include the prior Chapter 19
+Bayesian comparison as a model-specific benchmark. Write a paragraph
+explaining why observed disagreement, absent safety outcomes and
+unvalidated clinical transitivity prevent any real treatment
+recommendation. An actual review would need study reports, risk-of-bias
+assessments and comparison-specific judgments of certainty. The
+synthetic report must label these as unavailable, not invent them.</p>
+<h2 id="capstone-ii-instructional-strategies-and-achievement">22.3
+Capstone II: instructional strategies and achievement</h2>
+<h3 id="research-brief-1">Research brief</h3>
+<p>A fictional education research team asks how five alternatives to
+lecture compare for mean achievement at a common time after instruction.
+The six nodes are lecture, active learning, flipped instruction,
+collaborative learning, technology-enhanced instruction and blended
+instruction. The original <a href="education.csv">education data</a>
+contain 11 synthetic trials and 24 arms. All arm SDs equal 1 by
+construction, and means are expressed in common synthetic achievement
+units.</p>
+<p>Use mean difference on this common scale. Although numbers resemble
+standardized effects, this is not a Hedges’
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math>
+calculation: no estimated pooled SD conversion or small-sample
+correction was performed. If a real review used different but
+conceptually comparable measures, standardized mean differences could be
+considered with an appropriate sampling covariance. If outcomes measure
+different constructs, forcing a common standardized effect does not
+resolve that difference. Similarly, a course pass rate and a continuous
+examination score are distinct outcome definitions.</p>
+<p>Learning environments, instructional dose, discipline, baseline
+achievement, class size, grading policies and assessment instruments may
+affect comparability. A study-level covariate labelled modifier is an
+invented proportion. For this exercise interpret it as the proportion of
+students meeting a hypothetical preparation criterion. The actual
+variable was generated for instruction, not measured in real classrooms.
+We use it to study design-level support, not to claim that preparation
+moderates treatment response in actual students.</p>
+<figure>
+<img src="capstone-22-education-network.png" style="width:85.0%"
+alt="Education teaching network. Node area represents the synthetic arm participant total; edges represent direct evidence. LEC = lecture, ACT = active learning, FLP = flipped, COL = collaborative, TEC = technology-enhanced, BLD = blended." />
+<figcaption aria-hidden="true">Education teaching network. Node area
+represents the synthetic arm participant total; edges represent direct
+evidence. LEC = lecture, ACT = active learning, FLP = flipped, COL =
+collaborative, TEC = technology-enhanced, BLD = blended.</figcaption>
+</figure>
+<h3 id="stage-a-choose-the-effect-and-fit-the-model">Stage A: choose the
+effect and fit the model</h3>
+<p>If the two arms in the first teaching trial have means .114 and .014,
+sizes 120 and 100, and SD 1 in both arms, the direct mean difference
+active learning minus lecture is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mn>1</mn></msub><mo>=</mo><mn>.114</mn><mo>−</mo><mn>.014</mn><mo>=</mo><mn>.10</mn><mo>,</mo><mspace width="2.0em"></mspace><mi>S</mi><mi>E</mi><mo>=</mo><msqrt><mrow><mn>1</mn><mi>/</mi><mn>120</mn><mo>+</mo><mn>1</mn><mi>/</mi><mn>100</mn></mrow></msqrt><mo>≈</mo><mn>.1354</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">y_1=.114-.014=.10,\qquad
+SE=\sqrt{1/120+1/100}\approx.1354.</annotation></semantics></math></p>
+<p>The approximate 95% CI is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>.10</mn><mo>±</mo><mn>1.96</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>.1354</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">.10\pm1.96(.1354)</annotation></semantics></math>,
+or [-.165,.365]. This is one pairwise contrast, not the pooled NMA
+effect. The multi-arm trials ed10 and ed11 contribute correlated basis
+contrasts. The same block GLS procedure as in the clinical project
+applies, with covariance based on the arm mean variances.</p>
+<p>The coherent model’s REML objective attains its minimum at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\tau=0</annotation></semantics></math>
+for the original education dataset. Under the plug-in approximation, the
+resulting common-effect and REML estimates coincide. The total residual
+weighted discrepancy is 6.62 on 8 degrees of freedom. There is only one
+trial for each of the 11 distinct designs. The design-specific model is
+saturated for the 13 basis contrasts and has zero within-design residual
+degrees of freedom. Thus there is little empirical ability to separate
+within-design heterogeneity from design-specific departures. This
+limitation exists even though the graph has multiple loops.</p>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Strategy vs lecture</th>
+<th style="text-align: right;">Direct studies</th>
+<th style="text-align: right;">MD</th>
+<th style="text-align: left;">95% CI</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Active learning</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">.245</td>
+<td style="text-align: left;">[.087,.403]</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Flipped</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">.202</td>
+<td style="text-align: left;">[.043,.361]</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Collaborative</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">.359</td>
+<td style="text-align: left;">[.166,.553]</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Technology</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">.142</td>
+<td style="text-align: left;">[-.051,.334]</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Blended</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">.428</td>
+<td style="text-align: left;">[.210,.645]</td>
+</tr>
+</tbody>
+</table>
+<p>The largest point estimate against lecture is that for blended
+instruction, but that comparison is indirect only and requires
+transitivity. Never equate this table’s numerical order with a policy
+recommendation. The hypothetical target, outcome scale and assumptions
+must be defensible; implementation burden, accessibility, equity,
+student workload and instructor resources are not represented. No
+certainty categories are assigned because there are no real trial
+reports to evaluate.</p>
+<h3 id="stage-b-meaningful-learning-and-heterogeneity-sensitivity">Stage
+B: meaningful learning and heterogeneity sensitivity</h3>
+<p>Suppose the fictional protocol uses an importance margin .20
+achievement units solely for interpretation. The active learning versus
+lecture estimate .245 exceeds .20, while the CI [.087,.403] includes
+smaller improvements. This is not the same as evidence that the mean is
+at least .20. The blended versus lecture CI [.210,.645] is wholly above
+.20 under this particular plug-in computation. But the fitted SD is at a
+boundary and the contrast is indirect. Check the assumption of no
+heterogeneity.</p>
+<p>Using a fixed heterogeneity SD of .20, the blended minus lecture
+estimate changes from .428 to .423, but its CI becomes [.042,.803]; its
+future latent-effect prediction interval becomes [-.124,.969]. The mean
+may be fairly stable while the precision and generalizability statements
+are sensitive to the assumption. The fixed SD is not an empirically
+established value for real educational effects. It illustrates a
+scientifically relevant question about how uncertainty changes if
+between-trial variation is not zero.</p>
+<h3 id="stage-c-explore-effect-modifier-support">Stage C: explore effect
+modifier support</h3>
+<p>Before fitting a network meta-regression, inspect the modifier by
+direct comparison. Suppose the active learning-lecture comparisons occur
+in a region of low-to-high proportions while other designs occur only at
+particular points. In the actual synthetic file, lecture-active learning
+appears in ed01 and ed10, with modifier values .11 and .78.
+Lecture-collaborative only appears in ed03 with .44. Blended-technology
+appears in ed09 and ed11, with .96 and .20. Many direct comparisons have
+very sparse and unequal support.</p>
+<figure>
+<img src="capstone-22-education-support.png"
+alt="Modifier distribution for observed pairs. Multi-arm studies contribute context to several pair types, but the displayed points are not independent patient-level observations." />
+<figcaption aria-hidden="true">Modifier distribution for observed pairs.
+Multi-arm studies contribute context to several pair types, but the
+displayed points are not independent patient-level
+observations.</figcaption>
+</figure>
+<p>The <a href="capstone-22-education-support.csv">support table</a>
+preserves the observed study-level values. Overlap is a design concern,
+not just a question of overall correlation. A single covariate measured
+at study level cannot guarantee transitivity; other effect modifiers may
+not be recorded. An apparent linear relationship with the aggregate
+proportion may reflect study-level differences rather than a causal
+interaction for individual learners.</p>
+<p>For an exploratory model, define
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>i</mi></msub><annotation encoding="application/x-tex">x_i</annotation></semantics></math>
+as the synthetic proportion and center at .5. Set the basic effect for
+treatment
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
+against lecture to</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mi>t</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mi>α</mi><mi>t</mi></msub><mo>+</mo><mi>β</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mn>.5</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="1.0em"></mspace><mi>t</mi><mo>≠</mo><mtext mathvariant="normal">lecture</mtext><mo>,</mo></mrow><annotation encoding="application/x-tex">d_t(x_i)=\alpha_t+\beta(x_i-.5),\quad t\ne\text{lecture},</annotation></semantics></math></p>
+<p>with the lecture basic effect fixed to 0. All non-lecture treatments
+share a slope
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math>,
+so differences between two non-lecture interventions do not depend on
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
+under this constraint. In the contrast basis,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>X</mi><mi>i</mi><mo>*</mo></msubsup><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><msub><mi>X</mi><mi>i</mi></msub><mspace width="0.222em"></mspace><mspace width="0.222em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>X</mi><mi>i</mi></msub><mn>𝟏</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mn>.5</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">X_i^*=\left[X_i\ \ (X_i\mathbf 1)(x_i-.5)\right].</annotation></semantics></math></p>
+<p>The augmented model has six regression parameters: five basic effects
+at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>.5</mn></mrow><annotation encoding="application/x-tex">x=.5</annotation></semantics></math>
+and one shared interaction. The common-slope structure is a strongly
+constraining teaching choice. It is not the same as treatment-specific
+slopes, and only contrasts involving lecture contribute directly to
+estimating the slope. More general slopes may be poorly identified or
+require extrapolation; do not automatically fit a model with ten
+parameters in a network with only 13 contrast coordinates.</p>
+<p>Hold
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>
+at the full-network REML value, here 0. The estimated slope is .486
+achievement units per one-unit increase in the study-level proportion,
+with SE .276. The approximate 95% CI is [-.055,1.027]. For a change in
+proportion of .10, the fitted contrast changes by .0486, not .486. This
+distinction is important when the modifier is a proportion rather than a
+percentage.</p>
+<p>For active learning versus lecture, the fitted effect at .5 is .261
+(95% CI [.102,.420]). At .0 it is about .018, and at 1.0 about .504. The
+large uncertainty at the extremes reflects extrapolation and limited
+information; it is not evidence that a particular student with a given
+preparation status has that individual-level treatment effect. The
+conditional regression used 7 residual dimensions.</p>
+<figure>
+<img src="capstone-22-education-regression.png"
+alt="Exploratory shared modifier slope for active learning and blended relative to lecture. Shaded bands are plug-in 95% mean-effect confidence intervals; the endpoints of the proportion grid can extrapolate beyond observed support." />
+<figcaption aria-hidden="true">Exploratory shared modifier slope for
+active learning and blended relative to lecture. Shaded bands are
+plug-in 95% mean-effect confidence intervals; the endpoints of the
+proportion grid can extrapolate beyond observed support.</figcaption>
+</figure>
+<p>The <a href="capstone-22-education-regression.csv">regression
+grid</a> contains conditional means and intervals for all five
+alternatives from 0 to 1. It is not a prediction for new observed
+individual students. To compare two non-lecture interventions, account
+for the covariance of parameter estimates, rather than subtracting
+endpoints of their marginal intervals. A shared slope cancels
+algebraically in that comparison, but the covariance still matters.</p>
+<h3 id="stage-d-hypothetical-class-level-clustering">Stage D:
+hypothetical class-level clustering</h3>
+<p>In a real instructional trial, courses or classrooms may be
+randomized rather than individual students. Treating correlated students
+as independent can give misleading variance estimates. Suppose, purely
+as a sensitivity exercise, that every arm’s data had been collected in
+equal-sized clusters with mean size
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>=</mo><mn>15</mn></mrow><annotation encoding="application/x-tex">m=15</annotation></semantics></math>
+and exchangeable within-cluster intraclass correlation
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ρ</mi><annotation encoding="application/x-tex">\rho</annotation></semantics></math>,
+with distinct independent clusters in each arm.</p>
+<p>For a simple mean under equal cluster sizes, the variance inflation
+(design effect) is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mi>E</mi><mo>=</mo><mn>1</mn><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>m</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>ρ</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">DE=1+(m-1)\rho.</annotation></semantics></math></p>
+<p>At
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ρ</mi><mo>=</mo><mn>.05</mn></mrow><annotation encoding="application/x-tex">\rho=.05</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mi>E</mi><mo>=</mo><mn>1</mn><mo>+</mo><mn>14</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>.05</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>1.70</mn></mrow><annotation encoding="application/x-tex">DE=1+14(.05)=1.70</annotation></semantics></math>.
+At
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ρ</mi><mo>=</mo><mn>.10</mn></mrow><annotation encoding="application/x-tex">\rho=.10</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mi>E</mi><mo>=</mo><mn>2.40</mn></mrow><annotation encoding="application/x-tex">DE=2.40</annotation></semantics></math>.
+Multiply each independent arm’s sampling variance by this hypothetical
+DE before forming
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>S</mi><mi>i</mi></msub><annotation encoding="application/x-tex">S_i</annotation></semantics></math>.
+This is an illustration of a simple design-effect approximation. Real
+clustered trial analysis may use cluster-level results, mixed models or
+design-adjusted estimates with appropriate degrees of freedom and
+variance structures. Unequal cluster sizes, few clusters, cluster-level
+allocation and additional dependence require care. Do not apply an
+inflation factor to already correctly cluster-adjusted estimates.</p>
+<p>In the synthetic individually randomized data the clustering is not
+observed; this sensitivity changes only the precision assumptions.
+Holding
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\tau=0</annotation></semantics></math>
+and applying the same DE to every arm makes all sampling blocks
+proportional to their earlier values. Derive why the means remain
+unchanged. If
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>S</mi><mi>i</mi><mo>*</mo></msubsup><mo>=</mo><mi>k</mi><msub><mi>S</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">S_i^*=kS_i</annotation></semantics></math>,
+then
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>H</mi><mo>*</mo></msup><mo>=</mo><mi>H</mi><mi>/</mi><mi>k</mi></mrow><annotation encoding="application/x-tex">H^*=H/k</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>h</mi><mo>*</mo></msup><mo>=</mo><mi>h</mi><mi>/</mi><mi>k</mi></mrow><annotation encoding="application/x-tex">h^*=h/k</annotation></semantics></math>,
+so
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>H</mi><mo>*</mo></msup><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup><msup><mi>h</mi><mo>*</mo></msup><mo>=</mo><mover><mi>d</mi><mo accent="true">̂</mo></mover></mrow><annotation encoding="application/x-tex">(H^*)^{-1}h^*=\widehat d</annotation></semantics></math>
+while
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>H</mi><mo>*</mo></msup><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup><mo>=</mo><mi>k</mi><msup><mi>H</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup></mrow><annotation encoding="application/x-tex">(H^*)^{-1}=kH^{-1}</annotation></semantics></math>.
+Standard errors multiply by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msqrt><mi>k</mi></msqrt><annotation encoding="application/x-tex">\sqrt{k}</annotation></semantics></math>.</p>
+<p>With the hypothetical ICC .10, active learning minus lecture remains
+.245 but SE increases from .0807 to .1250. The CI is approximately
+[-.000075,.490]; at three decimal places the lower bound looks like
+zero, so retain enough precision to communicate that it slightly crosses
+zero. This is a precision scenario, not proof that clustering is present
+or that significance is the main outcome. The original <a
+href="capstone-22-education-cluster.csv">cluster sensitivity table</a>
+preserves the more precise values.</p>
+<figure>
+<img src="capstone-22-education-cluster.png"
+alt="Design-effect sensitivity for two selected comparisons versus lecture. Means are unchanged because every sampling variance is multiplied by the same factor and fitted heterogeneity SD is held at zero." />
+<figcaption aria-hidden="true">Design-effect sensitivity for two
+selected comparisons versus lecture. Means are unchanged because every
+sampling variance is multiplied by the same factor and fitted
+heterogeneity SD is held at zero.</figcaption>
+</figure>
+<p>The hypothetical clustering and effect-modifier models are separate
+sensitivity analyses; do not mix them as if they were mutually
+independent evidence. A real analysis would obtain design-specific
+cluster information and covariate measurements and assess them jointly
+when appropriate. The model here is only meant to help the reader reason
+about uncertainties.</p>
+<h3
+id="stage-e-influence-and-the-interpretation-of-limited-evidence">Stage
+E: influence and the interpretation of limited evidence</h3>
+<p>For blended versus lecture the largest whole-study removal shift at
+fixed full-data heterogeneity SD is approximately .080 units; for
+collaborative versus active learning it is .072. Because the blended
+versus lecture contrast is supported indirectly, omitting a study may
+alter entire pathways. Rank or point estimate stability is not the same
+as evidence quality. The comparison-specific limitations include only 11
+studies, very few replicated direct comparisons, limited covariate
+support and no observed trial-level risk-of-bias assessments.</p>
+<p>If an actual instructor can choose among instructional designs, the
+decision may depend on academic setting, feasibility, inclusion and
+student support. These cannot be inferred from a synthetic mean
+achievement table. A future investigation might include prespecified
+subgroup outcomes, measures of engagement and accessibility, and
+cluster-adjusted estimates. An individual-participant-data analysis
+could investigate effect modification more directly when available, but
+it would still need consideration of design, missingness and appropriate
+causal assumptions.</p>
+<h3 id="educational-submission-task">Educational submission task</h3>
+<p>Write a research brief that defines the achievement measure and
+intervention nodes, describes the unit of randomization and computes the
+first two-arm example. Include the primary model, a .20 fixed-SD
+sensitivity, the support plot, exploratory common-slope regression and
+hypothetical ICC sensitivity. Provide at least one example of a
+conclusion that changes when uncertainty is evaluated differently.
+Explain why an aggregate preparation proportion does not estimate
+individual-level effect modification. Include a table of the context
+data needed before making claims about actual education settings.</p>
+<h2 id="capstone-iii-public-health-cessation-outcomes">22.4 Capstone
+III: public-health cessation outcomes</h2>
+<h3 id="research-brief-2">Research brief</h3>
+<p>The final team analyzes a hypothetical cessation-success endpoint for
+six alternatives: usual care, counseling, nicotine replacement therapy
+(NRT), varenicline, bupropion and combined intervention. This is a
+binary outcome. The <a href="cessation.csv">cessation teaching file</a>
+preserves 11 independent synthetic trials, 24 arms and 2,553 simulated
+participants. The teaching network assumes a common outcome definition
+and target follow-up; in actual research this would require explicit
+verification of abstinence measurement, timing, eligibility, baseline
+risk, co-interventions and adherence.</p>
+<p>Positive log ratios indicate greater cessation success on the
+synthetic outcome. Recall that the direction differs from the clinical
+reduction outcome, where negative MD indicated a larger decrease. Avoid
+a generic ranking routine that assumes a single sign convention applies
+to every project. The intervention labels are not clinical endorsements;
+no information about safety, harms, contraindications, costs or real
+effectiveness is inferred from these data.</p>
+<figure>
+<img src="capstone-22-public-health-network.png" style="width:85.0%"
+alt="Public-health teaching network. Node area represents synthetic arm participant totals. UC = usual care, COU = counseling, NRT = nicotine replacement therapy, VAR = varenicline, BUP = bupropion, COM = combined." />
+<figcaption aria-hidden="true">Public-health teaching network. Node area
+represents synthetic arm participant totals. UC = usual care, COU =
+counseling, NRT = nicotine replacement therapy, VAR = varenicline, BUP =
+bupropion, COM = combined.</figcaption>
+</figure>
+<h3 id="stage-a-from-arm-counts-to-effect-scales">Stage A: from arm
+counts to effect scales</h3>
+<p>Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>e</mi><mi>t</mi></msub><annotation encoding="application/x-tex">e_t</annotation></semantics></math>
+denote event count and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mi>t</mi></msub><annotation encoding="application/x-tex">n_t</annotation></semantics></math>
+denominator. For independent binomial arms without zero event or
+non-event cells, the log empirical risk has approximate variance</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>log</mo><msub><mover><mi>p</mi><mo accent="true">̂</mo></mover><mi>t</mi></msub><mo>=</mo><mo>log</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>e</mi><mi>t</mi></msub><mi>/</mi><msub><mi>n</mi><mi>t</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><mo>log</mo><msub><mover><mi>p</mi><mo accent="true">̂</mo></mover><mi>t</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>≈</mo><mfrac><mn>1</mn><msub><mi>e</mi><mi>t</mi></msub></mfrac><mo>−</mo><mfrac><mn>1</mn><msub><mi>n</mi><mi>t</mi></msub></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">\log\widehat p_t=\log(e_t/n_t),\qquad
+\operatorname{Var}(\log\widehat p_t)\approx \frac1{e_t}-\frac1{n_t}.</annotation></semantics></math></p>
+<p>The empirical log odds and approximate variance are</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>logit</mo><msub><mover><mi>p</mi><mo accent="true">̂</mo></mover><mi>t</mi></msub><mo>=</mo><mo>log</mo><mfrac><msub><mi>e</mi><mi>t</mi></msub><mrow><msub><mi>n</mi><mi>t</mi></msub><mo>−</mo><msub><mi>e</mi><mi>t</mi></msub></mrow></mfrac><mo>,</mo><mspace width="2.0em"></mspace><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><mo>logit</mo><msub><mover><mi>p</mi><mo accent="true">̂</mo></mover><mi>t</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>≈</mo><mfrac><mn>1</mn><msub><mi>e</mi><mi>t</mi></msub></mfrac><mo>+</mo><mfrac><mn>1</mn><mrow><msub><mi>n</mi><mi>t</mi></msub><mo>−</mo><msub><mi>e</mi><mi>t</mi></msub></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">\operatorname{logit}\widehat p_t=\log\frac{e_t}{n_t-e_t},
+\qquad
+\operatorname{Var}(\operatorname{logit}\widehat p_t)\approx \frac1{e_t}+\frac1{n_t-e_t}.</annotation></semantics></math></p>
+<p>For first minus second, the contrast estimates log RR or log OR
+respectively. Exponentiate the estimated log contrast and the two
+interval endpoints to obtain ratio estimates and intervals. In the
+multi-arm trials, construct covariance by the same local-reference
+matrix method as for continuous outcomes, substituting the variance of
+each transformed arm log risk or log odds. Use the correct variance on
+the chosen scale; log risk and log odds are not the same estimand, even
+when estimates are close for rare events.</p>
+<p>In ce01, usual care has 16 successes among 120 participants, and
+counseling has 16 successes among 99. The empirical success
+probabilities are .1333 and .1616. Counseling versus usual care has</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mi>R</mi><mo>=</mo><mfrac><mrow><mn>16</mn><mi>/</mi><mn>99</mn></mrow><mrow><mn>16</mn><mi>/</mi><mn>120</mn></mrow></mfrac><mo>=</mo><mfrac><mn>120</mn><mn>99</mn></mfrac><mo>≈</mo><mn>1.2121</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">RR=\frac{16/99}{16/120}=\frac{120}{99}\approx1.2121.</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mi>R</mi><mo>=</mo><mfrac><mrow><mn>16</mn><mi>/</mi><mn>83</mn></mrow><mrow><mn>16</mn><mi>/</mi><mn>104</mn></mrow></mfrac><mo>=</mo><mfrac><mn>104</mn><mn>83</mn></mfrac><mo>≈</mo><mn>1.2530</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">OR=\frac{16/83}{16/104}=\frac{104}{83}\approx1.2530.</annotation></semantics></math></p>
+<p>The direct log RR is about .1924, and log OR about .2256. The
+approximate log RR variance is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>16</mn><mo>−</mo><mn>1</mn><mi>/</mi><mn>99</mn><mo>+</mo><mn>1</mn><mi>/</mi><mn>16</mn><mo>−</mo><mn>1</mn><mi>/</mi><mn>120</mn><mo>≈</mo><mn>.10657</mn><mo>,</mo></mrow><annotation encoding="application/x-tex">1/16-1/99+1/16-1/120\approx .10657,</annotation></semantics></math></p>
+<p>so SE is .3265. Log OR variance is approximately .14666 and SE .3830.
+The direct estimates from this single study are not identical to the
+corresponding indirect or mixed NMA estimates. Do not substitute one for
+the other.</p>
+<h3 id="stage-b-relative-effects-and-heterogeneity">Stage B: relative
+effects and heterogeneity</h3>
+<p>The primary teaching model uses log OR and REML heterogeneity SD,
+with a common-effect log OR model and a log RR model for comparison. All
+observed event and non-event counts in the original teaching file are
+positive. Hence no continuity correction is needed for the original
+approximate contrast analysis. There are two three-arm studies;
+multi-arm covariance is retained.</p>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Strategy vs usual care</th>
+<th style="text-align: right;">Direct studies</th>
+<th style="text-align: right;">Log OR (REML)</th>
+<th style="text-align: left;">95% CI</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Counseling</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">.329</td>
+<td style="text-align: left;">[-.233,.892]</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">NRT</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">.604</td>
+<td style="text-align: left;">[.084,1.124]</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Varenicline</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">.942</td>
+<td style="text-align: left;">[.322,1.562]</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Bupropion</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">.540</td>
+<td style="text-align: left;">[-.133,1.214]</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Combined</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1.498</td>
+<td style="text-align: left;">[.793,2.204]</td>
+</tr>
+</tbody>
+</table>
+<p>The REML heterogeneity SD is .263 on the log OR scale and .192 on the
+log RR scale. Do not compare these values numerically without
+considering their different scales and meanings. For NRT versus usual
+care, the plug-in log OR prediction interval is [-.128,1.336].
+Exponentiation yields a ratio interval of roughly [.88,3.81], spanning
+the ratio null of 1 even though its mean-effect confidence interval is
+above zero on the log scale. The correct statement concerns the
+difference between the mean and one future true study contrast, not an
+individual patient’s probability of cessation.</p>
+<p>The combined intervention versus usual care is supported indirectly;
+under the primary log OR model its estimate is 1.498, giving OR
+approximately 4.47 and mean-effect CI approximately [2.21,9.06]. In a
+synthetic setting, this is just an estimated odds ratio. Odds are not
+probabilities. The estimate is not a risk ratio of 4.47, does not mean
+the probability of success is 4.47 times greater, and cannot establish a
+favorable treatment choice.</p>
+<p>The common log OR model gives a combined-versus-usual-care OR of
+4.376 (mean log OR 1.476). The common log RR model gives RR 3.057 (mean
+log RR 1.117). Those outputs use the same studies but different
+assumptions about stable relative effect scales. The slight difference
+between common and random-effects log OR estimates does not establish
+equivalence of models.</p>
+<h3 id="stage-c-consider-an-exact-binomial-likelihood">Stage C: consider
+an exact binomial likelihood</h3>
+<p>The approximate normal models above transform observed proportions
+and require estimated sampling variances. Another approach works
+directly with binomial counts and a logit link. For study
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>,
+arm
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>e</mi><mrow><mi>i</mi><mi>t</mi></mrow></msub><mo>∼</mo><mo>Binomial</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>n</mi><mrow><mi>i</mi><mi>t</mi></mrow></msub><mo>,</mo><msub><mi>p</mi><mrow><mi>i</mi><mi>t</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mo>logit</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>p</mi><mrow><mi>i</mi><mi>t</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mi>μ</mi><mi>i</mi></msub><mo>+</mo><msub><mi>d</mi><mi>t</mi></msub><mo>−</mo><msub><mi>d</mi><msub><mi>b</mi><mi>i</mi></msub></msub><mo>,</mo></mrow><annotation encoding="application/x-tex">e_{it}\sim\operatorname{Binomial}(n_{it},p_{it}),\qquad
+\operatorname{logit}(p_{it})=\mu_i+d_t-d_{b_i},</annotation></semantics></math></p>
+<p>where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>b</mi><mi>i</mi></msub><annotation encoding="application/x-tex">b_i</annotation></semantics></math>
+is the local reference and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>μ</mi><mi>i</mi></msub><annotation encoding="application/x-tex">\mu_i</annotation></semantics></math>
+its log odds. A random-effects extension adds correlated relative study
+effects as discussed in Chapter 19. The Bayesian common-effect benchmark
+in that chapter used proper priors, a study-specific baseline per trial,
+and importance sampling with independent repeated runs to check the
+numerical estimates.</p>
+<p>The preserved <a href="capstone-22-bayes-public.csv">Chapter 19
+Bayesian binary table</a> gives for combined versus usual care a median
+OR of 4.225 with 95% credible interval [2.436,7.315]. The Bayesian
+conditional probability that the mean OR is greater than one is
+approximately .999999 under that specified model and synthetic data. The
+result comes from the earlier executed importance-sampling benchmark,
+not a new analysis on the stress-test dataset. It is appropriate to
+compare the common-effect Bayesian binomial model with the common-effect
+approximate log OR model when discussing differences in likelihood and
+priors, and not use this comparison as a test of whether random effects
+are necessary.</p>
+<p>The distinction matters especially when data are sparse. The binomial
+likelihood permits observations with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">e=0</annotation></semantics></math>
+or
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi><mo>=</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">e=n</annotation></semantics></math>
+without taking logarithms of empirical zero risks or odds. But this does
+not mean sparse evidence is automatically informative or that the data
+alone identify all parameters. Proper priors, model checking,
+computational convergence and sensitivity analyses remain important. In
+frequentist likelihood models separation or other boundary problems may
+require careful handling. There is no universally automatic correction
+that solves sparse-data inference.</p>
+<h3 id="stage-d-absolute-scale-translation">Stage D: absolute scale
+translation</h3>
+<p>A relative measure is often insufficient for a public-health
+question. To translate an odds ratio
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>O</mi><annotation encoding="application/x-tex">O</annotation></semantics></math>
+into a conditional risk for an externally specified comparator
+probability
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mn>0</mn></msub><annotation encoding="application/x-tex">p_0</annotation></semantics></math>,
+assume the relative odds effect is applicable in that target setting.
+Then</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mn>1</mn></msub><mo>=</mo><mfrac><mrow><mi>O</mi><msub><mi>p</mi><mn>0</mn></msub></mrow><mrow><mn>1</mn><mo>−</mo><msub><mi>p</mi><mn>0</mn></msub><mo>+</mo><mi>O</mi><msub><mi>p</mi><mn>0</mn></msub></mrow></mfrac><mo>,</mo><mspace width="2.0em"></mspace><mi>R</mi><mi>D</mi><mo>=</mo><msub><mi>p</mi><mn>1</mn></msub><mo>−</mo><msub><mi>p</mi><mn>0</mn></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">p_1=\frac{Op_0}{1-p_0+Op_0},\qquad
+RD=p_1-p_0.</annotation></semantics></math></p>
+<p>For a risk ratio
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi><annotation encoding="application/x-tex">R</annotation></semantics></math>,
+the corresponding transformation is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mn>1</mn></msub><mo>=</mo><mi>R</mi><msub><mi>p</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">p_1=Rp_0</annotation></semantics></math>.
+The RR scenario is compatible with a probability only if
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><msub><mi>p</mi><mn>0</mn></msub><mo>≤</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">Rp_0\le1</annotation></semantics></math>.
+Do not force an incompatible value to 1; that would silently change the
+assumed relative effect. A transformed upper confidence endpoint may
+also be incompatible even if the point estimate is valid. Such cases
+should be flagged, not presented as a valid probability confidence
+interval.</p>
+<p>Using the common-effect approximation for combined versus usual care
+and a hypothetical externally specified comparator risk .10:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mrow><mn>1</mn><mo>,</mo><mi>O</mi><mi>R</mi></mrow></msub><mo>=</mo><mfrac><mrow><mn>4.376</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>.10</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mn>.90</mn><mo>+</mo><mn>4.376</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>.10</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac><mo>≈</mo><mn>.3272</mn><mo>,</mo></mrow><annotation encoding="application/x-tex">p_{1,OR}=\frac{4.376(.10)}{.90+4.376(.10)}\approx.3272,</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mrow><mn>1</mn><mo>,</mo><mi>R</mi><mi>R</mi></mrow></msub><mo>=</mo><mn>3.057</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>.10</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>≈</mo><mn>.3057</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">p_{1,RR}=3.057(.10)\approx.3057.</annotation></semantics></math></p>
+<p>These correspond to approximately 227 and 206 additional successes
+per 1,000 for the respective conditional scenarios. At
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mn>0</mn></msub><mo>=</mo><mn>.30</mn></mrow><annotation encoding="application/x-tex">p_0=.30</annotation></semantics></math>,
+the OR-based risk is .6523 and the RR-based risk .9170. At
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mn>0</mn></msub><mo>=</mo><mn>.40</mn></mrow><annotation encoding="application/x-tex">p_0=.40</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3.057</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>.40</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>1.223</mn></mrow><annotation encoding="application/x-tex">3.057(.40)=1.223</annotation></semantics></math>
+is impossible. This does not demonstrate which model is true; it shows
+that a constant RR cannot be transported unchanged to that baseline
+risk. Carefully align the relative effect with the target population,
+outcome definition and assumed baseline.</p>
+<figure>
+<img src="capstone-22-public-absolute.png"
+alt="Absolute translation curves under two common-effect relative scales. RR curves end when the point implied risk exceeds 1. The baselines are hypothetical externally fixed values." />
+<figcaption aria-hidden="true">Absolute translation curves under two
+common-effect relative scales. RR curves end when the point implied risk
+exceeds 1. The baselines are hypothetical externally fixed
+values.</figcaption>
+</figure>
+<p>The <a href="capstone-22-absolute.csv">absolute translation grid</a>
+includes five strategies, two scales, ten baseline risks, translated
+point and endpoint risks, additional successes per 1000 and flags for
+probability compatibility. For
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mn>0</mn></msub><mo>=</mo><mn>.10</mn></mrow><annotation encoding="application/x-tex">p_0=.10</annotation></semantics></math>
+and the combined intervention, the OR-based conditional interval is
+approximately [.215,.463]. A real analysis would propagate uncertainty
+in the relative effect and baseline risk, and account for setting
+variability and correlation where relevant. No real absolute success
+rate or public-health impact is claimed here.</p>
+<h3 id="stage-e-zero-event-stress-test">Stage E: zero-event stress
+test</h3>
+<p>As a separate perturbation, replace the 16 usual-care events in ce01
+with zero while keeping the denominator 120 and the remaining synthetic
+data unchanged. This is deliberately invented to demonstrate the
+behavior of log transformations. Do not pool this scenario with the
+original data. The approximate log OR for the affected usual-care arm is
+now undefined.</p>
+<p>One classroom sensitivity convention adds a constant
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>
+to each event and non-event cell of every arm in the affected trial:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>e</mi><mi>t</mi><mo>*</mo></msubsup><mo>=</mo><msub><mi>e</mi><mi>t</mi></msub><mo>+</mo><mi>c</mi><mo>,</mo><mspace width="2.0em"></mspace><msubsup><mi>n</mi><mi>t</mi><mo>*</mo></msubsup><mo>=</mo><msub><mi>n</mi><mi>t</mi></msub><mo>+</mo><mn>2</mn><mi>c</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">e_t^*=e_t+c,\qquad n_t^*=n_t+2c.</annotation></semantics></math></p>
+<p>The log odds used in that trial becomes</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>log</mo><mfrac><mrow><msub><mi>e</mi><mi>t</mi></msub><mo>+</mo><mi>c</mi></mrow><mrow><msub><mi>n</mi><mi>t</mi></msub><mo>−</mo><msub><mi>e</mi><mi>t</mi></msub><mo>+</mo><mi>c</mi></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">\log\frac{e_t+c}{n_t-e_t+c}.</annotation></semantics></math></p>
+<p>If
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>=</mo><mn>.5</mn></mrow><annotation encoding="application/x-tex">c=.5</annotation></semantics></math>
+in the perturbed usual-care arm, the odds are
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>.5</mn><mi>/</mi><mn>120.5</mn></mrow><annotation encoding="application/x-tex">.5/120.5</annotation></semantics></math>.
+For counseling they are
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>16.5</mn><mi>/</mi><mn>83.5</mn></mrow><annotation encoding="application/x-tex">16.5/83.5</annotation></semantics></math>.
+The implied direct corrected OR becomes roughly 47.62, illustrating how
+one extreme cell can produce a large relative contrast. The corrected
+variance also changes, affecting its weight in NMA. The number .5 is not
+a medical quantity or a scientifically mandated value. Continuity
+corrections are approximate methods whose behavior can depend on
+sample-size balance, sparsity and correction conventions.</p>
+<p>We fit the perturbed data using three such corrections, .25, .5 and
+1, in a common log OR model. For the indirect combined intervention
+versus usual care comparison, the estimates are:</p>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Correction</th>
+<th style="text-align: right;">OR</th>
+<th style="text-align: left;">95% CI</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">.25</td>
+<td style="text-align: right;">4.742</td>
+<td style="text-align: left;">[2.594,8.667]</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">.50</td>
+<td style="text-align: right;">4.886</td>
+<td style="text-align: left;">[2.678,8.916]</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">1.00</td>
+<td style="text-align: right;">5.084</td>
+<td style="text-align: left;">[2.795,9.249]</td>
+</tr>
+</tbody>
+</table>
+<p>The indirect effect changes, even though ce01 does not directly
+compare the combined intervention. A changed trial can alter the network
+through pathways involving shared comparators. The estimate is
+influenced by both the corrected effect and its transformed variance.
+The change need not be monotone for all networks or comparisons. The <a
+href="capstone-22-zero-cell.csv">zero-cell sensitivity table</a>
+provides all five usual-care contrasts.</p>
+<figure>
+<img src="capstone-22-public-zero.png"
+alt="Common-effect ORs after the fictional zero-cell perturbation under three correction constants. The x-axis is logarithmic; the null odds ratio is 1." />
+<figcaption aria-hidden="true">Common-effect ORs after the fictional
+zero-cell perturbation under three correction constants. The x-axis is
+logarithmic; the null odds ratio is 1.</figcaption>
+</figure>
+<p>Do not claim that a continuity-corrected likelihood is exact or that
+a conclusion consistent across these three constants is necessarily
+credible. In actual research, use a method appropriate to the event
+counts and inferential goal, examine the effects of zero-event trials,
+and justify the model and sensitivity choices. A separate
+binomial-likelihood fit to this particular perturbed dataset has not
+been performed; the earlier Chapter 19 Bayesian benchmark pertains to
+the original data only.</p>
+<h3 id="stage-f-evaluate-sensitivity-and-uncertainty">Stage F: evaluate
+sensitivity and uncertainty</h3>
+<p>Because there is just one study per design, separating heterogeneity
+and inconsistency empirically is difficult in this public-health
+network, as in education. The approximate between-design discrepancy is
+7.95 on 8 nominal df under the log OR REML model and 8.31 on 8 df under
+log RR REML. In both cases the design-specific mean model saturates the
+13 basis contrast dimensions. The p-values are not guarantees of
+comparability or lack of conflict.</p>
+<p>The fixed-heterogeneity study deletion checks for combined versus
+usual care show a largest shift of approximately .198 on log OR and .155
+on log RR. Varenicline versus NRT exhibits shifts around .193 on log OR
+and .117 on log RR. These represent an effect-scale sensitivity to
+whole-study removals. A relative-scale change of .2 on log OR
+corresponds to a multiplicative ratio factor
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>e</mi><mn>.2</mn></msup><mo>≈</mo><mn>1.22</mn></mrow><annotation encoding="application/x-tex">e^{.2}\approx1.22</annotation></semantics></math>,
+rather than 20 percentage points of absolute success. The impact on
+absolute effects would depend on a baseline risk and the mean
+contrast.</p>
+<p>Public-health conclusions should acknowledge implementation, access,
+uptake, safety, adherence and costs where relevant; they should not
+automatically equate the largest odds ratio with the optimal population
+policy. The example lacks these outcomes entirely. A larger hypothetical
+effect may not be transportable to a target setting with different
+barriers or baseline risk, and a fixed baseline translation is not a
+population impact forecast.</p>
+<h3 id="public-health-submission-task">Public-health submission
+task</h3>
+<p>Provide an analysis report that reconstructs a direct log RR and log
+OR, fits common and random-effects contrast models, checks the multi-arm
+covariance, compares with the original binomial-likelihood Bayesian
+benchmark, and translates selected common-model ratios over a plausible
+hypothetical baseline grid. Include noncompatible RR cases, the
+zero-cell perturbation with all three corrections, and one local or
+deletion diagnostic from the supplied tables. State clearly that these
+are synthetic counts and not actual comparative efficacy or safety
+results.</p>
+<h2 id="compare-the-three-research-projects">22.5 Compare the three
+research projects</h2>
+<p>The same covariance mathematics structures all three capstones, but
+the interpretation changes. A continuous mean difference is a difference
+in the original unit; a log ratio becomes a multiplicative effect when
+exponentiated. Meaningful thresholds depend on the research question and
+scale. Direction depends on whether an outcome is desirable or
+undesirable. The size of the heterogeneity SD is not comparable across
+different outcome scales without substantive interpretation.</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Feature</th>
+<th style="text-align: left;">Clinical</th>
+<th style="text-align: left;">Education</th>
+<th style="text-align: left;">Public health</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Primary scale</td>
+<td style="text-align: left;">mmHg MD</td>
+<td style="text-align: left;">Achievement MD</td>
+<td style="text-align: left;">Log OR</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Primary SD estimate</td>
+<td style="text-align: left;">2.621</td>
+<td style="text-align: left;">0 (boundary)</td>
+<td style="text-align: left;">.263</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Key sensitivity</td>
+<td style="text-align: left;">Inconsistent scenario</td>
+<td style="text-align: left;">Fixed SD, modifier and ICC</td>
+<td style="text-align: left;">RR scale, baseline, zero cell</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Primary caution</td>
+<td style="text-align: left;">Indirect effect and incoherence</td>
+<td style="text-align: left;">Sparse designs, aggregate covariates</td>
+<td style="text-align: left;">Ratio interpretation, sparse counts</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Decision gaps</td>
+<td style="text-align: left;">Safety and eligibility</td>
+<td style="text-align: left;">Equity and feasibility</td>
+<td style="text-align: left;">Safety, access and uptake</td>
+</tr>
+</tbody>
+</table>
+<p>A useful comparative question is whether increasing the complexity of
+a model solves the underlying problem. In the clinical case, a coherent
+random-effects model may absorb some design disagreement into
+heterogeneity but does not guarantee indirect validity. In the
+educational case, a richer modifier model may appear to describe effect
+modification, yet sparse support limits what can be learned and the
+aggregate covariate does not identify individual effects. In public
+health, a binomial likelihood can handle zero events directly, yet
+sparse data still limit precision and may make priors influential.
+Better computation is necessary, but scientific validity is not merely a
+computational property.</p>
+<h3 id="distinguish-four-kinds-of-sensitivity">Distinguish four kinds of
+sensitivity</h3>
+<ol type="1">
+<li><strong>Model sensitivity.</strong> Fit common-effect and
+random-effects assumptions to the same outcome. Ask whether point
+estimates, uncertainty and interpretation depend on the heterogeneity
+specification.</li>
+<li><strong>Design or input sensitivity.</strong> Investigate credible
+alternative assumptions about sampling variance, node definitions,
+outcome selection and missing information. The education clustering
+scenario is illustrative because it changes the sampling covariance
+rather than effect definitions.</li>
+<li><strong>Generating-scenario sensitivity.</strong> Compare distinct
+synthetic worlds to study methodological behavior. The two clinical
+scenarios and the public-health zero-event perturbation are not
+additional independent evidence for a larger network.</li>
+<li><strong>Target sensitivity.</strong> Move from mean relative effects
+to prediction, absolute effects or a different target context. The
+public-health baseline grid changes the absolute translation, not the
+relative-effect estimate.</li>
+</ol>
+<p>Every sensitivity analysis should have an interpretable question. If
+a researcher changes the model solely because a result becomes
+significant or better supports a preferred intervention, the reporting
+is selective. If a change alters the actual estimand, present it as a
+different scientific question rather than a robustness check of the same
+quantity.</p>
+<h3 id="certainty-of-evidence-versus-statistical-uncertainty">Certainty
+of evidence versus statistical uncertainty</h3>
+<p>Neither a CI nor a credible interval measures all dimensions of
+certainty. A narrow interval from a biased or indirect comparison is not
+necessarily reliable. In actual research, consider study-level and
+result-level bias, missing evidence, indirectness, imprecision,
+heterogeneity and incoherence using an appropriate structured approach,
+for example CINeMA for network estimates as introduced in Chapter 17.
+Document the evidence and rationale for each important contrast. When a
+teaching dataset lacks actual reports, mark risk of bias and certainty
+as not assessed; do not assign fictitious rating categories as if they
+were findings.</p>
+<p>The project summaries should separate uncertainty in the fitted
+statistical model from nonstatistical limitations. The synthetic data
+have known labels and construction, but not real intervention
+eligibility or contextual evidence. The results cannot be used to answer
+substantive clinical, education or public-health effectiveness
+questions.</p>
+<h2 id="reproducible-computational-workflow">22.6 Reproducible
+computational workflow</h2>
+<p>The accompanying <a href="compute-22.py">Python script</a>
+reconstructs each Gaussian contrast fit from arm data, using full
+covariance blocks and a one-dimensional REML search. It generates nine
+figures, fourteen CSVs and an offline interactive laboratory. The <a
+href="chapter-22.R">base R script</a> implements the same core reporting
+calculations at the verified heterogeneity SDs and compares them to the
+reference CSV. Python computations and independent numerical checks were
+executed during production; the R script requires an R installation and
+has not been executed here. This chapter is not output from a particular
+external NMA package.</p>
+<h3 id="data-preparation">Data preparation</h3>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>clinical <span class="ot">&lt;-</span> <span class="fu">subset</span>(<span class="fu">read.csv</span>(<span class="st">&quot;workflow-18-continuous.csv&quot;</span>),</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>                   scenario <span class="sc">==</span> <span class="st">&quot;coherent&quot;</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>education <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">&quot;education.csv&quot;</span>)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>cessation <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">&quot;cessation.csv&quot;</span>)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">length</span>(<span class="fu">unique</span>(clinical<span class="sc">$</span>study)) <span class="sc">==</span> <span class="dv">33</span>,</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>          <span class="fu">length</span>(<span class="fu">unique</span>(education<span class="sc">$</span>study)) <span class="sc">==</span> <span class="dv">11</span>,</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>          <span class="fu">length</span>(<span class="fu">unique</span>(cessation<span class="sc">$</span>study)) <span class="sc">==</span> <span class="dv">11</span>)</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">sum</span>(clinical<span class="sc">$</span>n) <span class="sc">==</span> <span class="dv">7908</span>,</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>          <span class="fu">sum</span>(education<span class="sc">$</span>n) <span class="sc">==</span> <span class="dv">2578</span>,</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>          <span class="fu">sum</span>(cessation<span class="sc">$</span>n) <span class="sc">==</span> <span class="dv">2553</span>)</span></code></pre></div>
+<p>Validate uniqueness of each study-arm combination and data domains.
+Do not recode event counts in the original binary file. In a real
+project, track the provenance of transformations. Define whether a study
+with a missing report or missing outcome remains eligible and record
+which synthesis it contributes to. No participant-level randomization
+information is available in these teaching files.</p>
+<h3 id="build-a-shared-model-routine">Build a shared model routine</h3>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># g contains the arms from a single study in a defined order.</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>m <span class="ot">&lt;-</span> <span class="fu">nrow</span>(g)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>C <span class="ot">&lt;-</span> <span class="fu">cbind</span>(<span class="sc">-</span><span class="fu">rep</span>(<span class="dv">1</span>, m<span class="dv">-1</span>), <span class="fu">diag</span>(m<span class="dv">-1</span>))</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>Z <span class="ot">&lt;-</span> <span class="fu">outer</span>(g<span class="sc">$</span>treatment, nonreference, <span class="st">&quot;==&quot;</span>) <span class="sc">*</span> <span class="dv">1</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (scale <span class="sc">==</span> <span class="st">&quot;MD&quot;</span>) {</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  a <span class="ot">&lt;-</span> g<span class="sc">$</span>mean</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>  v <span class="ot">&lt;-</span> g<span class="sc">$</span>sd<span class="sc">^</span><span class="dv">2</span> <span class="sc">/</span> g<span class="sc">$</span>n</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>} <span class="cf">else</span> <span class="cf">if</span> (scale <span class="sc">==</span> <span class="st">&quot;RR&quot;</span>) {</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>  a <span class="ot">&lt;-</span> <span class="fu">log</span>(g<span class="sc">$</span>events <span class="sc">/</span> g<span class="sc">$</span>n)</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>  v <span class="ot">&lt;-</span> <span class="dv">1</span><span class="sc">/</span>g<span class="sc">$</span>events <span class="sc">-</span> <span class="dv">1</span><span class="sc">/</span>g<span class="sc">$</span>n</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>} <span class="cf">else</span> {</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>  a <span class="ot">&lt;-</span> <span class="fu">log</span>(g<span class="sc">$</span>events <span class="sc">/</span> (g<span class="sc">$</span>n<span class="sc">-</span>g<span class="sc">$</span>events))</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>  v <span class="ot">&lt;-</span> <span class="dv">1</span><span class="sc">/</span>g<span class="sc">$</span>events <span class="sc">+</span> <span class="dv">1</span><span class="sc">/</span>(g<span class="sc">$</span>n<span class="sc">-</span>g<span class="sc">$</span>events)</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>X <span class="ot">&lt;-</span> C <span class="sc">%*%</span> Z</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>y <span class="ot">&lt;-</span> C <span class="sc">%*%</span> a</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>S <span class="ot">&lt;-</span> C <span class="sc">%*%</span> <span class="fu">diag</span>(v, <span class="at">nrow=</span>m) <span class="sc">%*%</span> <span class="fu">t</span>(C)</span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>V <span class="ot">&lt;-</span> S <span class="sc">+</span> tau<span class="sc">^</span><span class="dv">2</span> <span class="sc">*</span> <span class="fu">tcrossprod</span>(C)<span class="sc">/</span><span class="dv">2</span></span></code></pre></div>
+<p>To combine trials, use a stable linear solution rather than manually
+inverting every within-trial covariance. One route is Cholesky
+whitening: if
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mi>i</mi></msub><mo>=</mo><msub><mi>L</mi><mi>i</mi></msub><msubsup><mi>L</mi><mi>i</mi><mi>T</mi></msubsup></mrow><annotation encoding="application/x-tex">V_i=L_iL_i^T</annotation></semantics></math>,
+solve triangular systems for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>L</mi><mi>i</mi><mrow><mi>−</mi><mn>1</mn></mrow></msubsup><msub><mi>X</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">L_i^{-1}X_i</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>L</mi><mi>i</mi><mrow><mi>−</mi><mn>1</mn></mrow></msubsup><msub><mi>y</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">L_i^{-1}y_i</annotation></semantics></math>
+and stack the results. Least squares on the whitened design yields the
+GLS estimate. Verify that the design has full column rank. If not,
+analyze identifiable connected components or explicitly mark contrasts
+as unavailable.</p>
+<p>Once the basic estimates and covariance are available, compute all
+pairwise contrast vectors. For a six-treatment network, there are 15
+unordered pair types. If a pair is not directly observed, its coherent
+estimate may still be available via paths. Do not populate a league
+table for disconnected components with arbitrary extrapolations.</p>
+<h3 id="independent-checks">Independent checks</h3>
+<p>A strong numerical test is invariance to the local reference and the
+chosen global reference. Changing either should preserve pairwise
+estimates and variances under the same model. The independent
+verification included in this checkpoint rebuilds the contrasts with
+reversed arm order, direct info-matrix accumulation and the same fixed
+fitted SDs, and checks all reported means, SEs, CIs and prediction
+endpoints. The covariance structure matters: a comparison should not
+become different merely because a different arm is encoded as the local
+baseline.</p>
+<p>For the public-health calculations validate probability domains and
+show where the transformed interval is incompatible. For the education
+model verify that inflation by a common constant at zero heterogeneity
+leaves means unchanged while multiplying SE by the square root of the
+design effect. For the clinical examples check model-specific scenario
+labels and the earlier Chapter 18 benchmark. The data files use
+reproducible identifying fields for each analysis.</p>
+<h3 id="reproducibility-deliverables">Reproducibility deliverables</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">File or resource</th>
+<th style="text-align: left;">Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><a
+href="capstone-22-effects.csv">Effects</a></td>
+<td style="text-align: left;">All model-specific pair estimates and
+intervals</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a
+href="capstone-22-diagnostics.csv">Diagnostics</a></td>
+<td style="text-align: left;">Heterogeneity and nested design
+discrepancy</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="capstone-22-deletion.csv">Study
+deletion</a></td>
+<td style="text-align: left;">Conditional whole-study influence</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="capstone-22-splits.csv">Local
+splits</a></td>
+<td style="text-align: left;">Nonoverlapping direct/indirect
+comparisons</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a
+href="capstone-22-education-regression.csv">Education
+regression</a></td>
+<td style="text-align: left;">Conditional mean effects and
+uncertainty</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a
+href="capstone-22-education-cluster.csv">Cluster sensitivity</a></td>
+<td style="text-align: left;">Effect of hypothetical design
+inflation</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a
+href="capstone-22-absolute.csv">Absolute effects</a></td>
+<td style="text-align: left;">Relative-to-absolute probability
+translation</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a
+href="capstone-22-zero-cell.csv">Zero-cell perturbation</a></td>
+<td style="text-align: left;">Deliberately changed data and correction
+sensitivity</td>
+</tr>
+</tbody>
+</table>
+<p>The summary tables label each domain, scenario, outcome scale, model,
+heterogeneity SD and contrast. On the binary scale the effect and
+intervals in the main effects CSV are logarithms, so readers must
+exponentiate for ratios. On the MD scale no exponentiation is performed.
+Missing split or deletion estimates are blank rather than zero. Changes
+in study deletion are measured against the full-data fit at a fixed
+fitted SD, not a full REML refit.</p>
+<h2 id="interactive-integrative-laboratory">22.7 Interactive integrative
+laboratory</h2>
+<p>Open the <a href="capstone-22-lab.html">integrated capstone
+laboratory</a> from the reader package. This self-contained HTML file
+operates without external libraries and displays computed synthetic
+reference results. It allows switching between projects, scenarios,
+outcome scales, models, contrasts, modifier values, hypothetical ICC,
+baseline risks and correction constants. It is an educational explorer
+rather than a tool for fitting arbitrary real data.</p>
+<p>Work through the laboratory in four phases.</p>
+<p><strong>Phase 1: clinical model and scenario.</strong> Select
+clinical, coherent, REML, combination versus ACE inhibitor. Locate the
+absence of direct studies. Compare the mean-effect interval with the
+prediction interval. Change to common effect and explain the changed
+width. Switch to the inconsistent scenario and observe both the new
+estimate and discrepancy. Why is the approximate p-value not a
+sufficient criterion for dismissing the generating departure?</p>
+<p><strong>Phase 2: education.</strong> Select blended versus lecture.
+Compare REML (which estimates zero heterogeneity) with fixed SD .20. In
+the modifier grid compare conditional MDs at .2, .5 and .8. Identify
+model assumptions and support limitations. Then select the ICC .10
+sensitivity. Verify that this hypothetical common inflation changes
+precision but does not refit heterogeneity or change the mean
+estimate.</p>
+<p><strong>Phase 3: public health.</strong> Select combined versus usual
+care. Compare log OR and log RR on their own scales and exponentiate
+when interpreting ratio estimates. Move the fixed baseline from .10 to
+.40 in the absolute-scale section. Find the incompatible RR scenario. Do
+not clip it; state why the point or interval cannot be transported as a
+probability. Explore the zero-cell correction selector and explain why
+it is a separate perturbed dataset.</p>
+<p><strong>Phase 4: robustness and reporting.</strong> Return to the
+clinical study deletion and direct–indirect sections. Inspect the
+selected contrasts and explanation of fixed-SD deletion. For a pair with
+no directly randomized trials, identify why a direct–indirect split
+cannot be given. For pairs other than the two designated deletion
+contrasts, the laboratory explicitly reports that deletion output is not
+supplied. Write a concise report describing one estimate, uncertainty
+statement and limitation for each project.</p>
+<h2 id="capstone-report-and-evaluation-criteria">22.8 Capstone report
+and evaluation criteria</h2>
+<p>The final assignment is to choose one of the domains for a full
+capstone and use the other two as comparison exercises. Submit a
+structured report with an explicit synthetic-data statement and no
+implication that a real systematic review or trial analysis was
+undertaken. A peer review group should be able to reproduce your main
+quantitative claims. The accompanying private instructor solutions
+provide guidance, but students should perform their own analyses before
+consulting the results.</p>
+<p>A possible report structure is:</p>
+<ol type="1">
+<li>Research question and target population: clearly distinguish the
+hypothetical question from the available teaching data.</li>
+<li>Outcome, comparison direction and model estimand: state whether the
+quantity is a mean difference, relative ratio or conditional absolute
+effect.</li>
+<li>Evidence inventory: report study, arm, participant and pair counts
+and indicate which datasets are separate generating scenarios.</li>
+<li>Assumption assessment: discuss intervention comparability, relevance
+of potential modifiers, multi-arm covariance and the absence of actual
+risk-of-bias evidence.</li>
+<li>Primary analysis and uncertainty: include network geometry, selected
+relative estimates, CI/PI and fitted heterogeneity.</li>
+<li>Robustness: justify at least two sensitivity analyses and a relevant
+influence or direct–indirect diagnostic.</li>
+<li>Interpretability: explain meaningful thresholds, whether the results
+are based on direct or indirect evidence, and limits on
+generalizability.</li>
+<li>Computational appendix: include executable scripts, data
+identifiers, run order, versions and verified numerical checks.</li>
+</ol>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Assessment dimension</th>
+<th style="text-align: right;">Points</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Research question, eligibility and
+estimand</td>
+<td style="text-align: right;">15</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Evidence counts, geometry and
+provenance</td>
+<td style="text-align: right;">15</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Correct analysis scale and covariance</td>
+<td style="text-align: right;">20</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Uncertainty and diagnostic
+interpretation</td>
+<td style="text-align: right;">20</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Sensitivity, contextual limitations and
+certainty</td>
+<td style="text-align: right;">20</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Reproducibility and communication</td>
+<td style="text-align: right;">10</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Total</td>
+<td style="text-align: right;">100</td>
+</tr>
+</tbody>
+</table>
+<p>This is an original teaching rubric, not a formal rating instrument
+for systematic review quality. A correct numerical table without a
+coherent rationale will not receive full credit. Likewise, an excellent
+discussion without a reproducible analytical trail is incomplete. The
+capstones ask students to connect methodological rigor with substantive
+reasoning.</p>
+<h3 id="peer-review-prompts">Peer-review prompts</h3>
+<ul>
+<li>Are all treatment directions, effect scales and outcome definitions
+unambiguous?</li>
+<li>Were multiple reports, multi-arm studies and distinct synthetic
+scenarios distinguished?</li>
+<li>Are mean-effect and future-effect intervals interpreted
+correctly?</li>
+<li>Is a nonsignificant test described as inconclusive rather than proof
+of transitivity?</li>
+<li>Are hypothetical context changes, baseline probabilities and
+clustering assumptions identified as such?</li>
+<li>Are direct and indirect comparisons clearly labelled?</li>
+<li>Does the report avoid making actual clinical, educational or
+public-health recommendations based on invented evidence?</li>
+<li>Can the reader reproduce the claims from the chapter’s datasets and
+code?</li>
+</ul>
+<h2 id="exercises">Exercises</h2>
+<ol type="1">
+<li><strong>Inventory audit.</strong> Reconstruct the 33-study clinical
+arm/contrast/pair totals and both original 11-study network totals.
+Explain why the two generating scenarios should not be pooled.</li>
+<li><strong>Multi-arm covariance.</strong> For a three-arm study with
+arm mean variances 1, 2 and 3 and common heterogeneity SD 1, derive
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>V</mi><annotation encoding="application/x-tex">V</annotation></semantics></math>
+and the modeled variance of the third-minus-second contrast using the
+first arm as reference.</li>
+<li><strong>Clinical interpretation.</strong> For combination versus ACE
+inhibitor in the coherent REML scenario, interpret the CI and PI at
+margin 2 mmHg. Contrast with the inconsistent scenario. Explain why
+neither justifies an actual clinical recommendation.</li>
+<li><strong>Global diagnostic.</strong> Explain the nominal 8 degrees of
+freedom for between-design discrepancy in the 33-trial clinical network.
+Why is the p=.109 in the scenario with an introduced departure not proof
+of coherence?</li>
+<li><strong>Direct–indirect split.</strong> Calculate the CCB minus
+placebo discrepancy and approximate SE from the coherent clinical case
+using direct and indirect values and SEs in the split CSV. Explain why
+whole-study deletion is necessary for multi-arm studies.</li>
+<li><strong>Education scale.</strong> Derive the direct active learning
+versus lecture MD and SE in ed01. Explain why this is a raw mean
+difference on a common scale, not Hedges’
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math>.</li>
+<li><strong>Modifier interpretation.</strong> Calculate the difference
+in fitted active learning versus lecture MD between proportions .2 and
+.8 using the estimated shared slope. Is this an individual-level
+interaction? Discuss support.</li>
+<li><strong>Clustering sensitivity.</strong> For hypothetical mean
+cluster size 15 and ICC .05, calculate DE, the multiplier on SE and the
+inflated SE for active learning minus lecture. Explain conditions for
+invariance of the mean.</li>
+<li><strong>Binary effects.</strong> From ce01 derive RR, OR and both
+log-scale SEs. Explain why OR and RR differ. Identify the event
+direction in this teaching example.</li>
+<li><strong>Absolute effects.</strong> Translate OR 4.376 at comparator
+risks .10 and .30. Compare with RR 3.057 at the same risks; test
+compatibility at .40. State the conditional assumptions.</li>
+<li><strong>Sparse data.</strong> For the perturbed ce01 with zero
+usual-care successes, calculate corrected odds in both arms at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>=</mo><mn>.5</mn></mrow><annotation encoding="application/x-tex">c=.5</annotation></semantics></math>
+and the resulting direct OR. Explain why a binomial likelihood may be
+preferable and why correction sensitivity is not proof of validity.</li>
+<li><strong>Capstone communication.</strong> Draft a structured
+five-sentence summary of any project including the synthetic-data
+statement, evidence count, selected estimate and uncertainty, a
+meaningful sensitivity result and a limitation. Include an evidence
+trace to the relevant CSVs.</li>
+<li><strong>Model comparison.</strong> Compare the original
+common-effect approximate log OR model and Chapter 19 common-effect
+Bayesian binomial result for combined vs usual care. Identify
+differences in likelihood, prior and interval interpretation.</li>
+<li><strong>Reproducible report.</strong> Rerun the Python benchmark or
+R companion where available. Perform a reference-invariance check and
+examine the edge counts. Specify which computational, scientific and
+editorial checks would be needed before releasing an analysis for a real
+evidence-synthesis project.</li>
+</ol>
+<h2 id="chapter-summary">Chapter summary</h2>
+<p>The clinical, education and public-health projects demonstrate how
+one mathematical framework can support several research domains while
+maintaining outcome-specific assumptions. The clinical example
+emphasizes coherent modeling, prediction and diagnostic limitations; the
+educational example illustrates sparse design support, aggregate
+modifier interpretation and covariance sensitivity; the public-health
+example emphasizes binary effect scales, absolute probability
+translation and zero-cell sensitivity. Across all three, validation of
+the model cannot replace validation of the scientific question.</p>
+<p>This concludes the chapter sequence of Volume IV. From pairwise
+synthesis and network geometry through multivariate covariance,
+heterogeneity, coherence, meta-regression, certainty, Bayesian
+computation and reproducible reporting, the volume has developed a
+unified approach to network meta-analysis. The essential lesson is to
+preserve the connection between estimand, data, assumptions,
+computation, uncertainty and interpretation. Good evidence synthesis is
+not a competition for the strongest numerical result; it is an effort to
+make a transparent and defensible inference about the question the
+available evidence can answer.</p>
+<h2 id="references-and-further-reading">References and further
+reading</h2>
+<ul>
+<li>Cochrane. <em>Handbook for Systematic Reviews of Interventions</em>,
+Chapter 11: Undertaking network meta-analyses. <a
+href="https://www.cochrane.org/authors/handbooks-and-manuals/handbook/current/chapter-11">Chapter
+11</a>.</li>
+<li>Dias, S., Sutton, A. J., Ades, A. E., &amp; Welton, N. J. (2013).
+Evidence synthesis for decision making 2: a generalized linear modeling
+framework for pairwise and network meta-analysis of randomized
+controlled trials. <em>Medical Decision Making, 33</em>(5), 607–617. <a
+href="https://doi.org/10.1177/0272989X12458724">doi:10.1177/0272989X12458724</a>.</li>
+<li>Hutton, B., Salanti, G., Caldwell, D. M., et al. (2015). The PRISMA
+extension statement for reporting of systematic reviews incorporating
+network meta-analyses of health care interventions: checklist and
+explanations. <em>Annals of Internal Medicine, 162</em>(11), 777–784. <a
+href="https://doi.org/10.7326/M14-2385">doi:10.7326/M14-2385</a>.</li>
+<li>Page, M. J., McKenzie, J. E., Bossuyt, P. M., et al. (2021). The
+PRISMA 2020 statement: an updated guideline for reporting systematic
+reviews. <em>BMJ, 372</em>, n71. <a
+href="https://doi.org/10.1136/bmj.n71">doi:10.1136/bmj.n71</a>.</li>
+<li>Nikolakopoulou, A., Higgins, J. P. T., Papakonstantinou, T., et
+al. (2020). CINeMA: An approach for assessing confidence in the results
+of a network meta-analysis. <em>PLoS Medicine, 17</em>(4), e1003082. <a
+href="https://doi.org/10.1371/journal.pmed.1003082">doi:10.1371/journal.pmed.1003082</a>.</li>
+<li>Cross-reference Chapters 10, 12–15 and 17–21 of this volume for
+detailed derivations, computational benchmarks and reporting
+workflows.</li>
+</ul>
+<div class="page-nav"><a href="chapter-21.html">← Previous</a><a href="appendix-a.html">Next →</a></div><footer>Abraham Ayebo · Meta-Analysis Made Practical, Volume IV · Reader review edition</footer></main></body></html>

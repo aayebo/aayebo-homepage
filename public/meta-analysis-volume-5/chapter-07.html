@@ -1,0 +1,1727 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Chapter 7. Correlation Effect Sizes and Sampling Distributions | Meta-Analysis Made Practical</title><link rel="stylesheet" href="book.css"></head><body><a class="skip" href="#content">Skip to content</a><aside><a class="brand" href="index.html">Meta-Analysis Made Practical<span>Volume V · Meta-Analytic Structural Equation Modeling</span></a><nav aria-label="Book contents"><section><h2>Start</h2><a href="index.html">Preface</a><a href="contents.html">Table of contents</a><a href="copyright.html">Publication information</a><a href="notation.html">Notation and abbreviations</a><a href="acknowledgments.html">Acknowledgments</a><a href="series.html">About the series</a></section><section><h2>Foundations of Structural Equation Modeling</h2><a href="part-1.html">Part introduction</a><a href="chapter-01.html">1. From Meta-Analysis to Structural Equation Modeling</a><a href="chapter-02.html">2. Correlation, Covariance and Matrix Algebra</a><a href="chapter-03.html">3. Path Analysis and Recursive Structural Models</a><a href="chapter-04.html">4. Latent Variables and Confirmatory Factor Analysis</a><a href="chapter-05.html">5. Identification, Estimation and Model Fit</a></section><section><h2>Synthesizing Correlation and Covariance Matrices</h2><a href="part-2.html">Part introduction</a><a href="chapter-06.html">6. Systematic Review and Data Extraction for MASEM</a><a href="chapter-07.html" aria-current="page">7. Correlation Effect Sizes and Sampling Distributions</a><a href="chapter-08.html">8. Dependence Among Correlations</a><a href="chapter-09.html">9. Common-Effect Multivariate Meta-Analysis</a><a href="chapter-10.html">10. Random-Effects Multivariate Meta-Analysis and Missing Matrices</a></section><section><h2>Two-Stage and One-Stage MASEM</h2><a href="part-3.html">Part introduction</a><a href="chapter-11.html">11. Two-Stage MASEM: Stage 1, Common-Effect Synthesis</a><a href="chapter-12.html">12. Two-Stage MASEM: Stage 1, Random-Effects Synthesis</a><a href="chapter-13.html">13. Two-Stage MASEM: Stage 2, Structural Model Fitting</a><a href="chapter-14.html">14. One-Stage Meta-Analytic Structural Equation Modeling</a><a href="chapter-15.html">15. Comparing MASEM Estimators and Model Specifications</a></section><section><h2>Advanced Models and Robustness</h2><a href="part-4.html">Part introduction</a><a href="chapter-16.html">16. Meta-Analytic Mediation and Indirect Effects</a><a href="chapter-17.html">17. Moderation and Subgroup MASEM</a><a href="chapter-18.html">18. Meta-Analytic Factor Analysis and Measurement Invariance</a><a href="chapter-19.html">19. Multilevel Evidence, Overlapping Samples and Complex Dependence</a><a href="chapter-20.html">20. Model Diagnostics, Bias and Sensitivity Analysis</a></section><section><h2>Research Workflows and Reproducible Capstones</h2><a href="part-5.html">Part introduction</a><a href="chapter-21.html">21. Bayesian MASEM and Prior Sensitivity</a><a href="chapter-22.html">22. Educational Research Capstone: Motivation and Achievement</a><a href="chapter-23.html">23. Health and Behavioral Sciences Capstone: Psychosocial Pathways</a><a href="chapter-24.html">24. Reporting, Reproducibility and Independent Research Projects</a></section><section><h2>Appendices</h2><a href="appendix-a.html">A. Matrix Algebra and Probability Reference</a><a href="appendix-b.html">B. SEM Notation, Identification and Fit</a><a href="appendix-c.html">C. Correlation Extraction and Harmonization Templates</a><a href="appendix-d.html">D. R, lavaan, OpenMx and metaSEM Setup</a><a href="appendix-e.html">E. Sampling Covariance and Simulation Reference</a><a href="appendix-f.html">F. TSSEM and One-Stage Modeling Workflow Recipes</a><a href="appendix-g.html">Appendix G: Bayesian and Sensitivity-Analysis Reference</a><a href="appendix-h.html">H. Reproducibility, Glossary and Reporting Checklist</a></section><section><h2>Resources</h2><a href="laboratories.html">Laboratory and resource directory</a><a href="glossary.html">Glossary</a><a href="references.html">Consolidated references</a><a href="subject-index.html">Subject index</a><a href="about-author.html">About the author</a></section></nav></aside><main id="content"><h1
+id="chapter-7.-correlation-effect-sizes-and-sampling-distributions">Chapter
+7. Correlation Effect Sizes and Sampling Distributions</h1>
+<p>The correlation coefficient is one of the central measurements in
+meta-analytic structural equation modeling (MASEM). It summarizes the
+standardized linear association between two variables, but it is not an
+exact measurement of the population relationship. If the same study were
+repeated with new participants, the resulting correlation would change.
+A review that combines correlations must account for this sampling
+uncertainty before it can distinguish genuine differences among study
+populations from random fluctuations among samples.</p>
+<p>Consider two hypothetical studies investigating academic
+self-efficacy (X) and student engagement (M). Both report a Pearson
+correlation of 0.50. The first study contains 30 independent students
+and the second contains 300. Their observed associations are numerically
+identical, but the studies provide different amounts of information
+about the population association. Now imagine that both studies also
+report correlations involving academic achievement (Y). The three
+observed correlations within either study were computed from the same
+students, so their estimation errors may be related. A single weight
+assigned to each reported correlation is useful for illustration, but it
+cannot capture this joint uncertainty.</p>
+<p>Volume I introduced correlations as effect sizes. In this chapter we
+develop the sampling theory needed to use correlations in matrix-based
+synthesis. We begin with one correlation, derive the
+variance-stabilizing transformation and construct confidence intervals.
+Then we compare raw-scale and transformed-scale summaries of the
+existing synthetic education pilot data. We conclude with a preview of
+the covariance among correlation estimates, which will become the
+principal subject of Chapter 8. No empirical claims about student
+learning can be drawn from these synthetic examples.</p>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>After completing the chapter, readers should be able to:</p>
+<ol type="1">
+<li>Distinguish the sample correlation, the corresponding population
+parameter and the sampling distribution of a correlation.</li>
+<li>Derive the large-sample variance of Pearson’s r under a bivariate
+normal model by differentiating the covariance-to-correlation
+transformation.</li>
+<li>Derive Fisher’s variance-stabilizing transformation and explain the
+distinction between first-order variance and the conventional
+finite-sample approximation.</li>
+<li>Construct and interpret a confidence interval on the Fisher scale
+and back-transform both endpoints.</li>
+<li>Compare equal-effects inverse-variance synthesis on the Fisher scale
+with arithmetic averaging and raw-scale weighting.</li>
+<li>Explain how identical participants induce covariance among
+correlations involving the same or different constructs.</li>
+<li>Recognize situations in which ordinary normal-theory formulas may be
+unreliable.</li>
+<li>Reproduce one-correlation benchmarks using base R and, optionally,
+metafor; evaluate normal-theory approximations by simulation.</li>
+<li>Preserve the correlation scale, sample provenance and uncertainty
+information needed for multivariate synthesis.</li>
+</ol>
+<h2 id="from-one-sample-to-a-population-correlation">7.1 From one sample
+to a population correlation</h2>
+<h3 id="the-effect-size-as-an-estimator">The effect size as an
+estimator</h3>
+<p>Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>X</mi><mn>1</mn></msub><mo>,</mo><msub><mi>Y</mi><mn>1</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mi>…</mi><mo>,</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>X</mi><mi>n</mi></msub><mo>,</mo><msub><mi>Y</mi><mi>n</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">(X_1,Y_1),\ldots,(X_n,Y_n)</annotation></semantics></math>
+be independent observations of a pair of quantitative variables with
+finite variances. Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>μ</mi><mi>X</mi></msub><annotation encoding="application/x-tex">\mu_X</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>μ</mi><mi>Y</mi></msub><annotation encoding="application/x-tex">\mu_Y</annotation></semantics></math>
+denote their means and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>σ</mi><mi>X</mi><mn>2</mn></msubsup><annotation encoding="application/x-tex">\sigma_X^2</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>σ</mi><mi>Y</mi><mn>2</mn></msubsup><annotation encoding="application/x-tex">\sigma_Y^2</annotation></semantics></math>
+their positive variances. The population Pearson correlation is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ρ</mi><mo>=</mo><mfrac><mrow><mo>Cov</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>X</mi><mo>,</mo><mi>Y</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><msub><mi>σ</mi><mi>X</mi></msub><msub><mi>σ</mi><mi>Y</mi></msub></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\rho=\frac{\operatorname{Cov}(X,Y)}{\sigma_X\sigma_Y}.
+</annotation></semantics></math></p>
+<p>It is a parameter, not an observation. With centered observations
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mi>i</mi></msub><mo>=</mo><msub><mi>X</mi><mi>i</mi></msub><mo>−</mo><mover><mi>X</mi><mo accent="true">‾</mo></mover></mrow><annotation encoding="application/x-tex">x_i=X_i-\bar X</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>i</mi></msub><mo>=</mo><msub><mi>Y</mi><mi>i</mi></msub><mo>−</mo><mover><mi>Y</mi><mo accent="true">‾</mo></mover></mrow><annotation encoding="application/x-tex">y_i=Y_i-\bar Y</annotation></semantics></math>,
+the sample correlation is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mfrac><mrow><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>x</mi><mi>i</mi></msub><msub><mi>y</mi><mi>i</mi></msub></mrow><msqrt><mrow><munder><mo>∑</mo><mi>i</mi></munder><msubsup><mi>x</mi><mi>i</mi><mn>2</mn></msubsup><munder><mo>∑</mo><mi>i</mi></munder><msubsup><mi>y</mi><mi>i</mi><mn>2</mn></msubsup></mrow></msqrt></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+r=\frac{\sum_i x_i y_i}
+{\sqrt{\sum_i x_i^2\sum_i y_i^2}}.
+</annotation></semantics></math></p>
+<p>Equivalently, using the unbiased sample covariance matrix
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>
+with divisor
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n-1</annotation></semantics></math>,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mfrac><msub><mi>s</mi><mrow><mi>X</mi><mi>Y</mi></mrow></msub><msqrt><mrow><msub><mi>s</mi><mrow><mi>X</mi><mi>X</mi></mrow></msub><msub><mi>s</mi><mrow><mi>Y</mi><mi>Y</mi></mrow></msub></mrow></msqrt></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+r=\frac{s_{XY}}{\sqrt{s_{XX}s_{YY}}}.
+</annotation></semantics></math></p>
+<p>Using
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
+instead of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n-1</annotation></semantics></math>
+for <em>all three</em> quantities in the last expression produces
+exactly the same
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>.
+The cancellation is a useful reminder that the formula is a scale-free
+ratio, rather than a covariance measured in the original units.</p>
+<p>By the Cauchy–Schwarz inequality, the squared dot product of the
+centered data vectors is no larger than the product of their squared
+lengths. Therefore
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">|</mo><mi>r</mi><mo stretchy="true" form="postfix">|</mo></mrow><mo>≤</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">|r|\leq 1</annotation></semantics></math>.
+Equality holds for a perfectly linear relationship in the centered data.
+The denominator must be positive; constant measurements make the
+correlation undefined, not zero. Multiplying either variable by a
+positive scale constant leaves the coefficient unchanged. Multiplying
+just one variable by a negative constant reverses its sign. Thus the
+direction harmonization procedure developed in Chapter 6 is also valid
+for the effect size in this chapter.</p>
+<p>A coefficient of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.50</mn><annotation encoding="application/x-tex">0.50</annotation></semantics></math>
+does not imply that 50% of the variance in one variable is explained by
+the other. In ordinary simple linear regression with an intercept, the
+coefficient of determination is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>r</mi><mn>2</mn></msup><mo>=</mo><mn>0.25</mn></mrow><annotation encoding="application/x-tex">r^2=0.25</annotation></semantics></math>.
+That interpretation is specific to the simple regression fit; it does
+not establish causation or transfer unchanged to a model with several
+predictors, measurement error or nonlinear relationships. Even a large
+coefficient may reflect shared confounding, the restriction of the
+sampling frame or common measurement methods. The statistical precision
+of the coefficient does not resolve these substantive questions.</p>
+<h3 id="four-quantities-that-must-remain-distinct">Four quantities that
+must remain distinct</h3>
+<p>The following distinctions apply throughout Parts II and III.</p>
+<p></p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Quantity</th>
+<th style="text-align: left;">Interpretation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ρ</mi><mi>i</mi></msub><annotation encoding="application/x-tex">\rho_i</annotation></semantics></math></td>
+<td style="text-align: left;">Population correlation in the target
+population of study
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>.</td>
+</tr>
+<tr class="even">
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mi>i</mi></msub><annotation encoding="application/x-tex">r_i</annotation></semantics></math></td>
+<td style="text-align: left;">Observed correlation from the extracted
+sample.</td>
+</tr>
+<tr class="odd">
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>r</mi><mi>i</mi></msub><mo>∣</mo><msub><mi>ρ</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\operatorname{Var}(r_i\mid\rho_i)</annotation></semantics></math></td>
+<td style="text-align: left;">Within-study variability over hypothetical
+repetitions of the same study under a specified sampling model.</td>
+</tr>
+<tr class="even">
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>ρ</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\operatorname{Var}(\rho_i)</annotation></semantics></math></td>
+<td style="text-align: left;">Between-study variability if target
+population correlations themselves differ according to a random-effects
+model.</td>
+</tr>
+</tbody>
+</table>
+<p>When the literature is heterogeneous, the studies may have distinct
+underlying parameters
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ρ</mi><mi>i</mi></msub><annotation encoding="application/x-tex">\rho_i</annotation></semantics></math>.
+A small within-study standard error tells us that a study is informative
+about its own population under the assumptions; it does not tell us
+whether that population is representative of all the others. Nor is the
+variance of the observed
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mi>i</mi></msub><annotation encoding="application/x-tex">r_i</annotation></semantics></math>
+values a direct estimate of within-study sampling variance. It contains
+both sampling variation and potentially real between-study
+variation.</p>
+<p>Another issue is that the natural parameter space of a bivariate
+correlation is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><mi>−</mi><mn>1</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[-1,1]</annotation></semantics></math>.
+The sampling distribution is bounded, and its shape and dispersion
+depend on where the underlying correlation lies. A normal approximation
+directly on the raw correlation scale may work well for large samples
+away from the boundary, but the adequacy of the approximation is an
+empirical and mathematical question.</p>
+<h3 id="the-exact-null-test-as-a-useful-special-case">The exact null
+test as a useful special case</h3>
+<p>Under independent bivariate normal sampling with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ρ</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\rho=0</annotation></semantics></math>,
+the statistic</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>=</mo><mi>r</mi><msqrt><mfrac><mrow><mi>n</mi><mo>−</mo><mn>2</mn></mrow><mrow><mn>1</mn><mo>−</mo><msup><mi>r</mi><mn>2</mn></msup></mrow></mfrac></msqrt></mrow><annotation encoding="application/x-tex">
+T=r\sqrt{\frac{n-2}{1-r^2}}
+</annotation></semantics></math></p>
+<p>has a Student
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
+distribution with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">n-2</annotation></semantics></math>
+degrees of freedom. To see the connection with regression, regress
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Y</mi><annotation encoding="application/x-tex">Y</annotation></semantics></math>
+on an intercept and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math>.
+When the normal-model regression assumptions hold, the slope estimate is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>s</mi><mi>Y</mi></msub><mi>/</mi><msub><mi>s</mi><mi>X</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">r(s_Y/s_X)</annotation></semantics></math>
+and the residual sum of squares is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><msubsup><mi>s</mi><mi>Y</mi><mn>2</mn></msubsup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msup><mi>r</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">(n-1)s_Y^2(1-r^2)</annotation></semantics></math>.
+The slope standard error is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>SE</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mover><mi>β</mi><mo accent="true">̂</mo></mover><mn>1</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><msub><mi>s</mi><mi>Y</mi></msub><msub><mi>s</mi><mi>X</mi></msub></mfrac><msqrt><mfrac><mrow><mn>1</mn><mo>−</mo><msup><mi>r</mi><mn>2</mn></msup></mrow><mrow><mi>n</mi><mo>−</mo><mn>2</mn></mrow></mfrac></msqrt><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\operatorname{SE}(\hat\beta_1)=
+\frac{s_Y}{s_X}
+\sqrt{\frac{1-r^2}{n-2}}.
+</annotation></semantics></math></p>
+<p>Dividing the slope estimate by its standard error yields
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math>.
+Its null distribution follows from the Gaussian regression model with
+two estimated coefficients. This gives an exact test of zero slope (and
+hence zero correlation) under the stated model. It does not provide a
+symmetric confidence interval for arbitrary nonzero
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ρ</mi><annotation encoding="application/x-tex">\rho</annotation></semantics></math>
+by simply using a critical
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
+value around
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>.
+Nor should a reviewer convert every reported
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>
+value to a correlation: the test must actually refer to the unadjusted
+Pearson association of the same pair, with known degrees of freedom and
+direction. A test of a partial regression coefficient or a
+cluster-robust test has a different meaning.</p>
+<p>A nonsignificant test also does not imply
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">r=0</annotation></semantics></math>.
+An extracted point estimate, sample size and valid variance are more
+informative than a significance decision for quantitative synthesis.</p>
+<h2 id="deriving-the-first-order-sampling-variance-of-r">7.2 Deriving
+the first-order sampling variance of r</h2>
+<h3 id="the-sampling-covariance-of-sample-moments">The sampling
+covariance of sample moments</h3>
+<p>We now impose a working model: the observations are independent,
+identically distributed bivariate normal vectors with nonsingular
+population covariance matrix
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Σ</mi><annotation encoding="application/x-tex">\Sigma</annotation></semantics></math>.
+Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ν</mi><mo>=</mo><mi>n</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\nu=n-1</annotation></semantics></math>.
+The centered scatter matrix
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ν</mi><mi>S</mi></mrow><annotation encoding="application/x-tex">\nu S</annotation></semantics></math>
+has a Wishart distribution with degrees of freedom
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ν</mi><annotation encoding="application/x-tex">\nu</annotation></semantics></math>
+and scale matrix
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Σ</mi><annotation encoding="application/x-tex">\Sigma</annotation></semantics></math>.
+For sample covariance entries,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Cov</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>s</mi><mrow><mi>j</mi><mi>k</mi></mrow></msub><mo>,</mo><msub><mi>s</mi><mrow><mi>l</mi><mi>m</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mrow><msub><mi>σ</mi><mrow><mi>j</mi><mi>l</mi></mrow></msub><msub><mi>σ</mi><mrow><mi>k</mi><mi>m</mi></mrow></msub><mo>+</mo><msub><mi>σ</mi><mrow><mi>j</mi><mi>m</mi></mrow></msub><msub><mi>σ</mi><mrow><mi>k</mi><mi>l</mi></mrow></msub></mrow><mi>ν</mi></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\operatorname{Cov}(s_{jk},s_{lm})=
+\frac{\sigma_{jl}\sigma_{km}+
+\sigma_{jm}\sigma_{kl}}{\nu}.
+</annotation></semantics></math></p>
+<p>One way to understand this identity is to consider the fourth moments
+of centered Gaussian variables. Their fourth-order cross moment is the
+sum of the three products of pairwise covariances:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>X</mi><mi>j</mi></msub><msub><mi>X</mi><mi>k</mi></msub><msub><mi>X</mi><mi>l</mi></msub><msub><mi>X</mi><mi>m</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mi>σ</mi><mrow><mi>j</mi><mi>k</mi></mrow></msub><msub><mi>σ</mi><mrow><mi>l</mi><mi>m</mi></mrow></msub><mo>+</mo><msub><mi>σ</mi><mrow><mi>j</mi><mi>l</mi></mrow></msub><msub><mi>σ</mi><mrow><mi>k</mi><mi>m</mi></mrow></msub><mo>+</mo><msub><mi>σ</mi><mrow><mi>j</mi><mi>m</mi></mrow></msub><msub><mi>σ</mi><mrow><mi>k</mi><mi>l</mi></mrow></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+E(X_jX_kX_lX_m)=
+\sigma_{jk}\sigma_{lm}
++\sigma_{jl}\sigma_{km}
++\sigma_{jm}\sigma_{kl}.
+</annotation></semantics></math></p>
+<p>Subtracting
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>X</mi><mi>j</mi></msub><msub><mi>X</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>X</mi><mi>l</mi></msub><msub><mi>X</mi><mi>m</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">E(X_jX_k)E(X_lX_m)</annotation></semantics></math>
+removes the first term. For a Gaussian sample with an estimated mean,
+orthogonal projection onto the residual subspace of dimension
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n-1</annotation></semantics></math>
+gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ν</mi><annotation encoding="application/x-tex">\nu</annotation></semantics></math>
+independent Gaussian residual contrasts; their cross-products yield the
+covariance formula above. This argument explains both the Gaussian
+fourth-moment assumption and the degrees of freedom. Without
+Gaussianity, the fourth moments need not have this particular form.</p>
+<p>Because correlations are invariant to positive rescaling, we may
+perform the derivation for standardized variables with population
+variances equal to one and population covariance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ρ</mi><annotation encoding="application/x-tex">\rho</annotation></semantics></math>.
+Let</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐬</mi><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>s</mi><mrow><mi>X</mi><mi>X</mi></mrow></msub><mo>,</mo><msub><mi>s</mi><mrow><mi>X</mi><mi>Y</mi></mrow></msub><mo>,</mo><msub><mi>s</mi><mrow><mi>Y</mi><mi>Y</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>⊤</mi></msup><mo>,</mo><mspace width="2.0em"></mspace><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo>,</mo><mi>c</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>b</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mi>c</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>1</mn><mi>/</mi><mn>2</mn></mrow></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\mathbf s=(s_{XX},s_{XY},s_{YY})^\top,
+\qquad g(a,b,c)=b(ac)^{-1/2}.
+</annotation></semantics></math></p>
+<p>The population moment vector is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝛉</mi><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mi>ρ</mi><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">\boldsymbol\theta=(1,\rho,1)^\top</annotation></semantics></math>.
+By the Wishart identity,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ν</mi><mo>Cov</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐬</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>2</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>2</mn><mi>ρ</mi></mtd><mtd columnalign="center" style="text-align: center"><mn>2</mn><msup><mi>ρ</mi><mn>2</mn></msup></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>2</mn><mi>ρ</mi></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn><mo>+</mo><msup><mi>ρ</mi><mn>2</mn></msup></mtd><mtd columnalign="center" style="text-align: center"><mn>2</mn><mi>ρ</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>2</mn><msup><mi>ρ</mi><mn>2</mn></msup></mtd><mtd columnalign="center" style="text-align: center"><mn>2</mn><mi>ρ</mi></mtd><mtd columnalign="center" style="text-align: center"><mn>2</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\nu\operatorname{Cov}(\mathbf s)=
+\begin{pmatrix}
+2&amp;2\rho&amp;2\rho^2\\
+2\rho&amp;1+\rho^2&amp;2\rho\\
+2\rho^2&amp;2\rho&amp;2
+\end{pmatrix}.
+</annotation></semantics></math></p>
+<p>Check one entry directly:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>s</mi><mrow><mi>X</mi><mi>Y</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>σ</mi><mrow><mi>X</mi><mi>X</mi></mrow></msub><msub><mi>σ</mi><mrow><mi>Y</mi><mi>Y</mi></mrow></msub><mo>+</mo><msubsup><mi>σ</mi><mrow><mi>X</mi><mi>Y</mi></mrow><mn>2</mn></msubsup><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mi>ν</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><msup><mi>ρ</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mi>ν</mi></mrow><annotation encoding="application/x-tex">\operatorname{Var}(s_{XY})=(\sigma_{XX}\sigma_{YY}+\sigma_{XY}^2)/\nu=(1+\rho^2)/\nu</annotation></semantics></math>.
+Although the point estimate
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mrow><mi>X</mi><mi>Y</mi></mrow></msub><annotation encoding="application/x-tex">s_{XY}</annotation></semantics></math>
+is close to the correlation when the variances are close to one, its
+sampling variance is not the sampling variance of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>.
+We must account for the uncertainty of the two estimated variances in
+the denominator.</p>
+<h3 id="the-delta-method">The delta method</h3>
+<p>A first-order Taylor expansion of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math>
+around
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝛉</mi><annotation encoding="application/x-tex">\boldsymbol\theta</annotation></semantics></math>
+gives</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐬</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>≈</mo><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝛉</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mi>∇</mi><mi>g</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝛉</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>⊤</mi></msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐬</mi><mo>−</mo><mi>𝛉</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+g(\mathbf s)\approx g(\boldsymbol\theta)
++\nabla g(\boldsymbol\theta)^\top
+(\mathbf s-\boldsymbol\theta).
+</annotation></semantics></math></p>
+<p>The gradient is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>∇</mi><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo>,</mo><mi>c</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mfrac><mi>b</mi><mrow><mn>2</mn><msup><mi>a</mi><mrow><mn>3</mn><mi>/</mi><mn>2</mn></mrow></msup><msup><mi>c</mi><mrow><mn>1</mn><mi>/</mi><mn>2</mn></mrow></msup></mrow></mfrac></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mi>c</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>1</mn><mi>/</mi><mn>2</mn></mrow></msup></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mfrac><mi>b</mi><mrow><mn>2</mn><msup><mi>a</mi><mrow><mn>1</mn><mi>/</mi><mn>2</mn></mrow></msup><msup><mi>c</mi><mrow><mn>3</mn><mi>/</mi><mn>2</mn></mrow></msup></mrow></mfrac></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mi>∇</mi><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝛉</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mi>ρ</mi><mi>/</mi><mn>2</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mi>ρ</mi><mi>/</mi><mn>2</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\nabla g(a,b,c)=
+\begin{pmatrix}
+-\frac{b}{2a^{3/2}c^{1/2}}\\
+(ac)^{-1/2}\\
+-\frac{b}{2a^{1/2}c^{3/2}}
+\end{pmatrix},
+\qquad
+\nabla g(\boldsymbol\theta)=
+\begin{pmatrix}-\rho/2\\1\\-\rho/2\end{pmatrix}.
+</annotation></semantics></math></p>
+<p>For any constant vector
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐝</mi><annotation encoding="application/x-tex">\mathbf d</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>𝐝</mi><mi>⊤</mi></msup><mi>𝐬</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mi>𝐝</mi><mi>⊤</mi></msup><mo>Cov</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐬</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>𝐝</mi></mrow><annotation encoding="application/x-tex">\operatorname{Var}(\mathbf d^\top \mathbf s)=\mathbf d^\top\operatorname{Cov}(\mathbf s)\mathbf d</annotation></semantics></math>.
+Substituting the gradient gives</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right"><mi>ν</mi><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow></mtd><mtd columnalign="left" style="text-align: left"><mo>≈</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mi>ρ</mi><mi>/</mi><mn>2</mn><mo>,</mo><mn>1</mn><mo>,</mo><mi>−</mi><mi>ρ</mi><mi>/</mi><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>2</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>2</mn><mi>ρ</mi></mtd><mtd columnalign="center" style="text-align: center"><mn>2</mn><msup><mi>ρ</mi><mn>2</mn></msup></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>2</mn><mi>ρ</mi></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn><mo>+</mo><msup><mi>ρ</mi><mn>2</mn></msup></mtd><mtd columnalign="center" style="text-align: center"><mn>2</mn><mi>ρ</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>2</mn><msup><mi>ρ</mi><mn>2</mn></msup></mtd><mtd columnalign="center" style="text-align: center"><mn>2</mn><mi>ρ</mi></mtd><mtd columnalign="center" style="text-align: center"><mn>2</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mi>ρ</mi><mi>/</mi><mn>2</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mi>ρ</mi><mi>/</mi><mn>2</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><msup><mi>ρ</mi><mn>2</mn></msup><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><msup><mi>ρ</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mn>4</mn><msup><mi>ρ</mi><mn>2</mn></msup><mo>+</mo><msup><mi>ρ</mi><mn>4</mn></msup></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msup><mi>ρ</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+\nu\operatorname{Var}(r)
+&amp;\approx (-\rho/2,1,-\rho/2)
+\begin{pmatrix}
+2&amp;2\rho&amp;2\rho^2\\
+2\rho&amp;1+\rho^2&amp;2\rho\\
+2\rho^2&amp;2\rho&amp;2
+\end{pmatrix}
+\begin{pmatrix}-\rho/2\\1\\-\rho/2\end{pmatrix}\\
+&amp;=\rho^2+(1+\rho^2)-4\rho^2+\rho^4\\
+&amp;=(1-\rho^2)^2.
+\end{aligned}
+</annotation></semantics></math></p>
+<p>Consequently, a first-order, normal-theory approximation is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>≈</mo><mfrac><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msup><mi>ρ</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></mfrac><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{\operatorname{Var}(r)\approx
+\frac{(1-\rho^2)^2}{n-1}.}
+</annotation></semantics></math></p>
+<p>Substituting the observed
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>
+for the unknown
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ρ</mi><annotation encoding="application/x-tex">\rho</annotation></semantics></math>
+produces the familiar plug-in estimate. The resulting standard error
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mo>SE</mo><mo accent="true">̂</mo></mover><mi>r</mi></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msup><mi>r</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><msqrt><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></msqrt></mrow><annotation encoding="application/x-tex">\widehat{\operatorname{SE}}_r=(1-r^2)/\sqrt{n-1}</annotation></semantics></math>
+decreases with sample size and also decreases as the magnitude of the
+observed correlation approaches one.</p>
+<p>This expression is an approximation, not an exact nonzero-correlation
+variance. The use of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n-1</annotation></semantics></math>
+follows from the exact covariance of the sample covariance entries,
+followed by a first-order transformation. Using
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
+in an asymptotic expression is equivalent to first order; different
+finite-sample refinements require their own justification. The variance
+of a nonlinear estimator is not generally identical to the variance of
+its linear Taylor approximation.</p>
+<h3 id="what-the-approximation-can-and-cannot-tell-us">What the
+approximation can and cannot tell us</h3>
+<p>For moderate correlations and large samples, an interval of the form
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>±</mo><mn>1.96</mn><msub><mover><mo>SE</mo><mo accent="true">̂</mo></mover><mi>r</mi></msub></mrow><annotation encoding="application/x-tex">r\pm 1.96\widehat{\operatorname{SE}}_r</annotation></semantics></math>
+may offer a rough summary. Near one of the boundaries this interval can
+extend outside
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><mi>−</mi><mn>1</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[-1,1]</annotation></semantics></math>;
+mechanically clipping the endpoints does not repair the coverage
+probability. Small samples also introduce bias and skewness. A different
+scale can improve the normal approximation.</p>
+<p>The raw-scale standard error also raises a weighting concern. If two
+equally sized samples give different correlation estimates, the larger
+absolute observed correlation receives a greater weight when we use the
+raw plug-in inverse variance. Because the weight is a nonlinear function
+of the random estimate, the resulting weighted average can be influenced
+by unusually large observed correlations. Which weighting scheme is
+appropriate depends on the estimand and the sampling model, not simply
+on a rule that every effect size must be analyzed in the scale in which
+it was reported.</p>
+<h2 id="fishers-z-transformation">7.3 Fisher’s z transformation</h2>
+<h3 id="finding-a-variance-stabilizing-transformation">Finding a
+variance-stabilizing transformation</h3>
+<p>Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">h(r)</annotation></semantics></math>
+be a differentiable transformation. A second application of the delta
+method gives</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Var</mo><mo stretchy="false" form="prefix">{</mo><mi>h</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="false" form="postfix">}</mo><mo>≈</mo><msup><mrow><mo stretchy="true" form="prefix">[</mo><mi>h</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>ρ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow><mn>2</mn></msup><mfrac><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msup><mi>ρ</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\operatorname{Var}\{h(r)\}\approx
+[h&#39;(\rho)]^2\frac{(1-\rho^2)^2}{n-1}.
+</annotation></semantics></math></p>
+<p>We seek a monotone transformation for which the first-order variance
+does not depend on
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ρ</mi><annotation encoding="application/x-tex">\rho</annotation></semantics></math>.
+To obtain the constant
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">1/(n-1)</annotation></semantics></math>,
+choose</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>ρ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mn>1</mn><mrow><mn>1</mn><mo>−</mo><msup><mi>ρ</mi><mn>2</mn></msup></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+h&#39;(\rho)=\frac{1}{1-\rho^2}.
+</annotation></semantics></math></p>
+<p>Integrating from zero to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>
+yields</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right"><mi>h</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><msubsup><mo>∫</mo><mn>0</mn><mi>r</mi></msubsup><mfrac><mn>1</mn><mrow><mn>1</mn><mo>−</mo><msup><mi>u</mi><mn>2</mn></msup></mrow></mfrac><mspace width="0.167em"></mspace><mi>d</mi><mi>u</mi></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msubsup><mo>∫</mo><mn>0</mn><mi>r</mi></msubsup><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mn>1</mn><mrow><mn>1</mn><mo>+</mo><mi>u</mi></mrow></mfrac><mo>+</mo><mfrac><mn>1</mn><mrow><mn>1</mn><mo>−</mo><mi>u</mi></mrow></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mspace width="0.167em"></mspace><mi>d</mi><mi>u</mi></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo>log</mo><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mrow><mn>1</mn><mo>+</mo><mi>r</mi></mrow><mrow><mn>1</mn><mo>−</mo><mi>r</mi></mrow></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+h(r)&amp;=\int_0^r\frac{1}{1-u^2}\,du\\
+&amp;=\frac12\int_0^r
+\left(\frac1{1+u}+\frac1{1-u}\right)\,du\\
+&amp;=\frac12\log\left(\frac{1+r}{1-r}\right).
+\end{aligned}
+</annotation></semantics></math></p>
+<p>This is Fisher’s transformation, often written as
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>z</mi><mi>r</mi></msub><mo>=</mo><mo>atanh</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">z_r=\operatorname{atanh}(r)</annotation></semantics></math>.
+The population target on the transformed scale is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ζ</mi><mo>=</mo><mo>atanh</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>ρ</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\zeta=\operatorname{atanh}(\rho)</annotation></semantics></math>.
+Fisher (1921) developed the transformation to improve correlation
+inference in small samples. Notice that this transformed variable is
+<em>not</em> a standardized normal test statistic. Its center is
+approximately
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ζ</mi><annotation encoding="application/x-tex">\zeta</annotation></semantics></math>
+and its variance depends on sample size.</p>
+<p>The inverse follows by solving the equation for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>e</mi><mrow><mn>2</mn><msub><mi>z</mi><mi>r</mi></msub></mrow></msup><mo>=</mo><mfrac><mrow><mn>1</mn><mo>+</mo><mi>r</mi></mrow><mrow><mn>1</mn><mo>−</mo><mi>r</mi></mrow></mfrac><mo>,</mo><mspace width="2.0em"></mspace><mi>r</mi><mo>=</mo><mfrac><mrow><msup><mi>e</mi><mrow><mn>2</mn><msub><mi>z</mi><mi>r</mi></msub></mrow></msup><mo>−</mo><mn>1</mn></mrow><mrow><msup><mi>e</mi><mrow><mn>2</mn><msub><mi>z</mi><mi>r</mi></msub></mrow></msup><mo>+</mo><mn>1</mn></mrow></mfrac><mo>=</mo><mo>tanh</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>z</mi><mi>r</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+e^{2z_r}=\frac{1+r}{1-r},
+\qquad
+r=\frac{e^{2z_r}-1}{e^{2z_r}+1}=\tanh(z_r).
+</annotation></semantics></math></p>
+<p>The hyperbolic tangent maps any finite real value into the open
+interval
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>1</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(-1,1)</annotation></semantics></math>.
+Its derivative is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><msup><mo>tanh</mo><mn>2</mn></msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>z</mi><mi>r</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">1-\tanh^2(z_r)</annotation></semantics></math>.
+The forward transform is defined only for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>1</mn><mo>&lt;</mo><mi>r</mi><mo>&lt;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">-1&lt;r&lt;1</annotation></semantics></math>.
+A printed correlation of exactly
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1.00</mn><annotation encoding="application/x-tex">1.00</annotation></semantics></math>
+may reflect rounding, duplicate measures, a coding issue or an actual
+deterministic relationship. A reviewer should retrieve additional
+precision or address the design, not silently replace the boundary value
+with an arbitrarily selected number.</p>
+<h3 id="the-conventional-variance-used-for-a-single-correlation">The
+conventional variance used for a single correlation</h3>
+<p>The delta-method derivation gives the leading variance term
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">1/(n-1)</annotation></semantics></math>.
+The commonly used normal-theory approximation for Fisher’s transformed
+correlation is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>z</mi><mi>r</mi></msub><mspace width="0.222em"></mspace><mover><mo>∼</mo><mo accent="true">̇</mo></mover><mspace width="0.222em"></mspace><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>ζ</mi><mo>,</mo><mfrac><mn>1</mn><mrow><mi>n</mi><mo>−</mo><mn>3</mn></mrow></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mi>n</mi><mo>&gt;</mo><mn>3</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
+z_r\ \dot{\sim}\ N\left(\zeta,\frac1{n-3}\right),
+\qquad n&gt;3.
+</annotation></semantics></math></p>
+<p>The
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">n-3</annotation></semantics></math>
+denominator is a finite-sample refinement to the leading variance, not
+the result of substituting the number of estimated means or a regression
+degree-of-freedom count in our Taylor calculation. The transformed
+estimate also has a small finite-sample bias; under the ordinary
+bivariate normal model the leading bias is approximately
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ρ</mi><mi>/</mi><mrow><mo stretchy="true" form="prefix">[</mo><mn>2</mn><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">\rho/[2(n-1)]</annotation></semantics></math>.
+For the purposes of this chapter we use the standard uncorrected Fisher
+estimator and document its approximate nature. We do not promise exact
+unbiasedness or exact normality.</p>
+<p>The principal benefit of the transformation is that correlations with
+a common sample size now have the same conventional estimated sampling
+variance, regardless of their observed magnitude. The benefit concerns
+marginal precision under the working normal model. It does not mean
+transformed correlations from the same participants are independent.</p>
+<figure>
+<img src="ch07-fisher-transform.png" style="width:100.0%"
+alt="Figure 7.1. Fisher’s transformation and marginal precision. Left: the monotone transform extends the bounded correlation scale to the real line. Right: first-order standard errors on the raw scale are curved, while the conventional transformed-scale standard errors are constant for a given sample size." />
+<figcaption aria-hidden="true">Figure 7.1. Fisher’s transformation and
+marginal precision. Left: the monotone transform extends the bounded
+correlation scale to the real line. Right: first-order standard errors
+on the raw scale are curved, while the conventional transformed-scale
+standard errors are constant for a given sample size.</figcaption>
+</figure>
+<h3
+id="worked-example-7.1-from-a-single-correlation-to-a-confidence-interval">Worked
+Example 7.1 — from a single correlation to a confidence interval</h3>
+<p>A fictional study reports an association of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>0.60</mn></mrow><annotation encoding="application/x-tex">r=0.60</annotation></semantics></math>
+between X and M based on
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>50</mn></mrow><annotation encoding="application/x-tex">n=50</annotation></semantics></math>
+complete independent observations. The raw-scale plug-in standard error
+is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mo>SE</mo><mo accent="true">̂</mo></mover><mi>r</mi></msub><mo>=</mo><mfrac><mrow><mn>1</mn><mo>−</mo><msup><mn>0.60</mn><mn>2</mn></msup></mrow><msqrt><mn>49</mn></msqrt></mfrac><mo>=</mo><mn>0.09143</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\widehat{\operatorname{SE}}_r
+=\frac{1-0.60^2}{\sqrt{49}}=0.09143.
+</annotation></semantics></math></p>
+<p>The symmetric normal interval on the raw scale would be approximately
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.421</mn><mo>,</mo><mn>0.779</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0.421,0.779)</annotation></semantics></math>.
+Under the normal model a Fisher-scale calculation is preferable:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>z</mi><mi>r</mi></msub><mo>=</mo><mfrac displaystyle="false"><mn>1</mn><mn>2</mn></mfrac><mo>log</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1.60</mn><mi>/</mi><mn>0.40</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0.693147</mn><mo>,</mo><mspace width="2.0em"></mspace><msub><mo>SE</mo><mi>z</mi></msub><mo>=</mo><mn>1</mn><mi>/</mi><msqrt><mn>47</mn></msqrt><mo>=</mo><mn>0.145865</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
+z_r=\tfrac12\log(1.60/0.40)=0.693147,
+\qquad
+\operatorname{SE}_z=1/\sqrt{47}=0.145865.
+</annotation></semantics></math></p>
+<p>An approximate 95% confidence interval on the transformed scale
+is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.693147</mn><mo>±</mo><mn>1.959964</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.145865</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.407257</mn><mo>,</mo><mn>0.979037</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+0.693147\pm 1.959964(0.145865)
+=(0.407257,0.979037).
+</annotation></semantics></math></p>
+<p>Transform <em>both</em> endpoints, not the standard error itself:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mo>tanh</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.407257</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mo>tanh</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.979037</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.3861</mn><mo>,</mo><mn>0.7526</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+(\tanh(0.407257),\tanh(0.979037))
+=(0.3861,0.7526).
+</annotation></semantics></math></p>
+<p>The interval is asymmetric around 0.60 because the inverse
+transformation is nonlinear. A 95% interval describes the long-run
+coverage of the procedure under its assumptions; it is not a 95%
+probability assignment to the fixed unknown population parameter. The
+point estimate remains the original sample correlation.</p>
+<p>The exact normal-theory null statistic for testing
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ρ</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\rho=0</annotation></semantics></math>
+is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>=</mo><mn>5.1962</mn></mrow><annotation encoding="application/x-tex">T=5.1962</annotation></semantics></math>
+with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>48</mn><annotation encoding="application/x-tex">48</annotation></semantics></math>
+degrees of freedom. On the Fisher scale one may use the approximate
+statistic
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>z</mi><mi>r</mi></msub><mi>/</mi><msub><mo>SE</mo><mi>z</mi></msub></mrow><annotation encoding="application/x-tex">z_r/\operatorname{SE}_z</annotation></semantics></math>.
+These statistics arise from different distributional approximations and
+need not produce identical numerical
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>
+values.</p>
+<p>If the same observed correlation had been reported for 200 complete
+independent observations, the transformed standard error would decrease
+to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><msqrt><mn>197</mn></msqrt><mo>=</mo><mn>0.07125</mn></mrow><annotation encoding="application/x-tex">1/\sqrt{197}=0.07125</annotation></semantics></math>.
+The point estimate would remain 0.60 but the interval would be narrower.
+This illustrates how sample size influences precision without changing
+the observed magnitude of association.</p>
+<h3
+id="back-transformation-and-its-practical-consequences">Back-transformation
+and its practical consequences</h3>
+<p>A common mistake is to compute
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>tanh</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mover><mo>SE</mo><mo accent="true">̂</mo></mover><mi>z</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\tanh(\widehat{\operatorname{SE}}_z)</annotation></semantics></math>
+and label the result a standard error of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>.
+Standard errors do not transform like point estimates. For a local
+linear approximation,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><mo>tanh</mo><mrow><mo stretchy="true" form="prefix">(</mo><mover><mi>ζ</mi><mo accent="true">̂</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow><mo>≈</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msup><mo>tanh</mo><mn>2</mn></msup><mrow><mo stretchy="true" form="prefix">(</mo><mover><mi>ζ</mi><mo accent="true">̂</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><mover><mi>ζ</mi><mo accent="true">̂</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\operatorname{Var}(\tanh(\hat\zeta))\approx
+(1-\tanh^2(\hat\zeta))^2
+\operatorname{Var}(\hat\zeta).
+</annotation></semantics></math></p>
+<p>This formula is useful for a delta-method standard error. For
+reporting a confidence interval, constructing it on the transformed
+scale and transforming the endpoints generally better preserves the
+parameter space and the asymmetry of the interval. Do not use the
+inverse transform on the variance itself.</p>
+<p>Transforming a correlation also changes the interpretation of an
+additive difference. A difference of 0.10 on the Fisher scale does not
+always correspond to the same difference on the raw scale. Around zero
+the two scales have nearly the same slope; near a strong association the
+inverse transform compresses differences. Always identify the scale of a
+coefficient, standard error, variance, moderator effect and
+interval.</p>
+<h2 id="evaluating-the-approximation-by-simulation">7.4 Evaluating the
+approximation by simulation</h2>
+<p>A derivation establishes what should happen in a specified
+mathematical limit. A simulation reveals the behavior of an actual
+estimator under the selected finite-sample conditions. It also provides
+a means to check our implementation without requiring any confidential
+study-level data. The supplied <a
+href="chapter-07-sampling-simulation.csv">simulation summary</a> is
+based on independent multivariate Gaussian samples generated from three
+valid population correlation matrices. The synthetic experiments use
+15,000 replications for each combination of population matrix and sample
+size. The supplied Python generation script samples the exact
+normal-theory Wishart distribution for the centered covariance matrix;
+it does not simulate directly from the approximate normal distribution
+of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>
+or
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>.
+This distinction is essential for an honest assessment of an
+approximation.</p>
+<p>We focus first on X and M. Two of the scenarios use population
+correlations of 0.20 and 0.80, respectively, and sample sizes of 20, 100
+and 400. For replication
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>
+let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mi>b</mi></msub><annotation encoding="application/x-tex">r_b</annotation></semantics></math>
+be the sample correlation and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>z</mi><mi>b</mi></msub><mo>=</mo><mo>atanh</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>r</mi><mi>b</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">z_b=\operatorname{atanh}(r_b)</annotation></semantics></math>.
+With
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math>
+independent repetitions, estimate the empirical means and standard
+deviations by</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>r</mi><mo accent="true">‾</mo></mover><mo>=</mo><msup><mi>B</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><munderover><mo>∑</mo><mrow><mi>b</mi><mo>=</mo><mn>1</mn></mrow><mi>B</mi></munderover><msub><mi>r</mi><mi>b</mi></msub><mo>,</mo><mspace width="2.0em"></mspace><mover><mo>SD</mo><mo accent="true">̂</mo></mover><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msqrt><mfrac><mrow><munder><mo>∑</mo><mi>b</mi></munder><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>r</mi><mi>b</mi></msub><mo>−</mo><mover><mi>r</mi><mo accent="true">‾</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mrow><mrow><mi>B</mi><mo>−</mo><mn>1</mn></mrow></mfrac></msqrt><mo>,</mo></mrow><annotation encoding="application/x-tex">
+\bar r=B^{-1}\sum_{b=1}^B r_b,
+\qquad
+\widehat{\operatorname{SD}}(r)=
+\sqrt{\frac{\sum_b(r_b-\bar r)^2}{B-1}},
+</annotation></semantics></math></p>
+<p>with analogous formulas for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>.
+These standard deviations summarize the sampling distributions for the
+simulated data-generating model. The coverage estimate is the fraction
+of repetitions whose intervals contain the population parameter. Since
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>tanh</mo><annotation encoding="application/x-tex">\tanh</annotation></semantics></math>
+is monotone, the interval covers
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ρ</mi><annotation encoding="application/x-tex">\rho</annotation></semantics></math>
+exactly when the corresponding transformed interval covers
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ζ</mi><annotation encoding="application/x-tex">\zeta</annotation></semantics></math>.
+Computing coverage on either scale gives the same indicator.</p>
+<p></p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ρ</mi><annotation encoding="application/x-tex">\rho</annotation></semantics></math></th>
+<th
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math></th>
+<th style="text-align: right;">Emp. SD of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math></th>
+<th style="text-align: right;">Approx. SD of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math></th>
+<th style="text-align: right;">Emp. SD of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math></th>
+<th style="text-align: right;">Conv. SE of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math></th>
+<th style="text-align: right;">Coverage</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">.20</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">.2207</td>
+<td style="text-align: right;">.2202</td>
+<td style="text-align: right;">.2412</td>
+<td style="text-align: right;">.2425</td>
+<td style="text-align: right;">.9495</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">.20</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">.0951</td>
+<td style="text-align: right;">.0965</td>
+<td style="text-align: right;">.1000</td>
+<td style="text-align: right;">.1015</td>
+<td style="text-align: right;">.9537</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">.20</td>
+<td style="text-align: right;">400</td>
+<td style="text-align: right;">.0477</td>
+<td style="text-align: right;">.0481</td>
+<td style="text-align: right;">.0498</td>
+<td style="text-align: right;">.0502</td>
+<td style="text-align: right;">.9523</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">.80</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">.0894</td>
+<td style="text-align: right;">.0826</td>
+<td style="text-align: right;">.2386</td>
+<td style="text-align: right;">.2425</td>
+<td style="text-align: right;">.9515</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">.80</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">.0366</td>
+<td style="text-align: right;">.0362</td>
+<td style="text-align: right;">.1009</td>
+<td style="text-align: right;">.1015</td>
+<td style="text-align: right;">.9516</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">.80</td>
+<td style="text-align: right;">400</td>
+<td style="text-align: right;">.0180</td>
+<td style="text-align: right;">.0180</td>
+<td style="text-align: right;">.0500</td>
+<td style="text-align: right;">.0502</td>
+<td style="text-align: right;">.9517</td>
+</tr>
+</tbody>
+</table>
+<p>The table has several important features. At
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>20</mn></mrow><annotation encoding="application/x-tex">n=20</annotation></semantics></math>,
+the empirical standard deviation is considerably larger than the
+first-order raw-scale approximation for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ρ</mi><mo>=</mo><mn>.80</mn></mrow><annotation encoding="application/x-tex">\rho=.80</annotation></semantics></math>.
+The conventional Fisher-scale standard errors do not depend on the
+population correlation. Their empirical counterparts are quite similar
+across the two correlation magnitudes at each sample size, though not
+identical. As the samples grow, the approximate and empirical standard
+deviations become closer.</p>
+<p>At
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>20</mn></mrow><annotation encoding="application/x-tex">n=20</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ρ</mi><mo>=</mo><mn>.80</mn></mrow><annotation encoding="application/x-tex">\rho=.80</annotation></semantics></math>,
+the mean simulated
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>
+is .7929 and the mean simulated
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>
+is 1.1234, compared with the population targets .80 and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>atanh</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>.80</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>1.0986</mn></mrow><annotation encoding="application/x-tex">\operatorname{atanh}(.80)=1.0986</annotation></semantics></math>.
+Transformation can reduce asymmetry and stabilize variance without
+making the transformed estimate exactly unbiased.</p>
+<figure>
+<img src="ch07-sampling-distributions.png" style="width:100.0%"
+alt="Figure 7.2. Sampling experiment for 15,000 samples of size 20 from a Gaussian population with correlation 0.80. The histograms are empirical estimates of the sampling densities; the lines are normal approximations centered at the population targets, not fitted curves. The raw distribution is bounded and noticeably skewed." />
+<figcaption aria-hidden="true">Figure 7.2. Sampling experiment for
+15,000 samples of size 20 from a Gaussian population with correlation
+0.80. The histograms are empirical estimates of the sampling densities;
+the lines are normal approximations centered at the population targets,
+not fitted curves. The raw distribution is bounded and noticeably
+skewed.</figcaption>
+</figure>
+<p>The coverages in this table are close to the intended .95. They are
+specific to these Gaussian experiments. Monte Carlo coverage is itself
+estimated with error: at true coverage .95 and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>=</mo><mn>15</mn><mo>,</mo><mn>000</mn></mrow><annotation encoding="application/x-tex">B=15{,}000</annotation></semantics></math>,
+the standard error of a simulated coverage fraction is approximately
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mrow><mn>.95</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>.05</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>15000</mn></mrow></msqrt><mo>=</mo><mn>.00178</mn></mrow><annotation encoding="application/x-tex">\sqrt{.95(.05)/15000}=.00178</annotation></semantics></math>.
+It is unwise to interpret small differences in the third or fourth
+decimal place as definitive evidence about finite-sample performance.
+Systematic differences could be investigated with more replications and
+a wider range of data-generating models.</p>
+<p><strong>A thought experiment.</strong> Imagine replacing the Gaussian
+distribution with a mixture containing a few extreme observations.
+Pearson’s correlation is still a possible target if the population
+variances exist, but the distribution of sample correlations depends on
+the frequency and magnitude of those extreme observations. The
+normal-theory fourth-moment formula no longer holds exactly. The fact
+that Fisher’s method worked in the Gaussian experiment is not evidence
+that it also works for the mixture. A meaningful robustness
+investigation modifies the data-generating assumptions and reports the
+conditions under which performance deteriorates.</p>
+<h2 id="combining-independent-correlations-on-a-stated-scale">7.5
+Combining independent correlations on a stated scale</h2>
+<h3 id="equal-effects-synthesis-as-a-benchmark">Equal-effects synthesis
+as a benchmark</h3>
+<p>Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>z</mi><mi>i</mi></msub><mo>=</mo><mo>atanh</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>r</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">z_i=\operatorname{atanh}(r_i)</annotation></semantics></math>
+denote one observed Fisher-transformed correlation from each of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>
+independent studies. Assume, for this benchmark, that every study has
+the same underlying transformed correlation
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ζ</mi><annotation encoding="application/x-tex">\zeta</annotation></semantics></math>.
+Set
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mi>i</mi></msub><mo>=</mo><mn>1</mn><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>n</mi><mi>i</mi></msub><mo>−</mo><mn>3</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">v_i=1/(n_i-3)</annotation></semantics></math>.
+Under the working normal model,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>z</mi><mi>i</mi></msub><mo>=</mo><mi>ζ</mi><mo>+</mo><msub><mi>e</mi><mi>i</mi></msub><mo>,</mo><mspace width="2.0em"></mspace><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>e</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0</mn><mo>,</mo><mspace width="2.0em"></mspace><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>e</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mi>v</mi><mi>i</mi></msub><mo>,</mo></mrow><annotation encoding="application/x-tex">
+z_i=\zeta+e_i,\qquad E(e_i)=0,\qquad
+\operatorname{Var}(e_i)=v_i,
+</annotation></semantics></math></p>
+<p>and the errors of distinct studies are independent. We minimize the
+weighted squared residuals</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>ζ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>k</mi></munderover><msub><mi>w</mi><mi>i</mi></msub><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>z</mi><mi>i</mi></msub><mo>−</mo><mi>ζ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>w</mi><mi>i</mi></msub><mo>=</mo><mn>1</mn><mi>/</mi><msub><mi>v</mi><mi>i</mi></msub><mo>=</mo><msub><mi>n</mi><mi>i</mi></msub><mo>−</mo><mn>3</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
+Q(\zeta)=\sum_{i=1}^{k}w_i(z_i-\zeta)^2,
+\qquad w_i=1/v_i=n_i-3.
+</annotation></semantics></math></p>
+<p>The derivative is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>2</mn><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>w</mi><mi>i</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>z</mi><mi>i</mi></msub><mo>−</mo><mi>ζ</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">-2\sum_i w_i(z_i-\zeta)</annotation></semantics></math>.
+Setting it equal to zero and noting the positive second derivative
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>w</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">2\sum_i w_i</annotation></semantics></math>
+gives</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mover><mi>ζ</mi><mo accent="true">̂</mo></mover><mo>=</mo><mfrac><mrow><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>w</mi><mi>i</mi></msub><msub><mi>z</mi><mi>i</mi></msub></mrow><mrow><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>w</mi><mi>i</mi></msub></mrow></mfrac><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{\hat\zeta=\frac{\sum_iw_iz_i}{\sum_iw_i}.}
+</annotation></semantics></math></p>
+<p>For fixed known weights and independent errors, write
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>α</mi><mi>i</mi></msub><mo>=</mo><msub><mi>w</mi><mi>i</mi></msub><mi>/</mi><msub><mo>∑</mo><mi>j</mi></msub><msub><mi>w</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">\alpha_i=w_i/\sum_j w_j</annotation></semantics></math>.
+Then</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><mover><mi>ζ</mi><mo accent="true">̂</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><msubsup><mi>α</mi><mi>i</mi><mn>2</mn></msubsup><msub><mi>v</mi><mi>i</mi></msub><mo>=</mo><mfrac><mrow><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>w</mi><mi>i</mi></msub></mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>w</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mfrac><mo>=</mo><mfrac><mn>1</mn><mrow><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>w</mi><mi>i</mi></msub></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\operatorname{Var}(\hat\zeta)=
+\sum_i\alpha_i^2v_i
+=\frac{\sum_iw_i}{(\sum_iw_i)^2}
+=\frac1{\sum_iw_i}.
+</annotation></semantics></math></p>
+<p>The approximate back-transformed common-effect benchmark and
+confidence limits are</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>ρ</mi><mo accent="true">̂</mo></mover><mo>=</mo><mo>tanh</mo><mrow><mo stretchy="true" form="prefix">(</mo><mover><mi>ζ</mi><mo accent="true">̂</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mo>tanh</mo><mrow><mo stretchy="true" form="prefix">(</mo><mover><mi>ζ</mi><mo accent="true">̂</mo></mover><mo>±</mo><mfrac><mn>1.959964</mn><msqrt><mrow><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>w</mi><mi>i</mi></msub></mrow></msqrt></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\hat\rho=\tanh(\hat\zeta),
+\qquad
+\tanh\left(\hat\zeta\pm
+\frac{1.959964}{\sqrt{\sum_iw_i}}\right).
+</annotation></semantics></math></p>
+<p>Under the approximate equal-effects model and known sampling
+variances,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mrow><mo stretchy="true" form="prefix">(</mo><mover><mi>ζ</mi><mo accent="true">̂</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">Q(\hat\zeta)</annotation></semantics></math>
+is compared with a chi-square distribution with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">k-1</annotation></semantics></math>
+degrees of freedom. A large
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Q</mi><annotation encoding="application/x-tex">Q</annotation></semantics></math>
+can indicate incompatibility with the equal-effects model or problems
+with the sampling assumptions. The test has limited power when studies
+are few or imprecise. Failure to reject does not prove homogeneity.
+Later chapters develop multivariate and random-effects models that
+handle heterogeneous correlations more explicitly.</p>
+<h3
+id="worked-example-7.2-why-the-larger-study-carries-more-information">Worked
+Example 7.2 — why the larger study carries more information</h3>
+<p>Consider three independent fictional samples, all assumed to target
+the same correlation. Each has one association between X and M.</p>
+<p></p>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Study</th>
+<th
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mi>i</mi></msub><annotation encoding="application/x-tex">n_i</annotation></semantics></math></th>
+<th
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mi>i</mi></msub><annotation encoding="application/x-tex">r_i</annotation></semantics></math></th>
+<th
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mi>i</mi></msub><annotation encoding="application/x-tex">z_i</annotation></semantics></math></th>
+<th
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mi>i</mi></msub><mo>=</mo><msub><mi>n</mi><mi>i</mi></msub><mo>−</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">w_i=n_i-3</annotation></semantics></math></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">A</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">.70</td>
+<td style="text-align: right;">.867301</td>
+<td style="text-align: right;">27</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">B</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">.40</td>
+<td style="text-align: right;">.423649</td>
+<td style="text-align: right;">97</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">C</td>
+<td style="text-align: right;">300</td>
+<td style="text-align: right;">.30</td>
+<td style="text-align: right;">.309520</td>
+<td style="text-align: right;">297</td>
+</tr>
+</tbody>
+</table>
+<p>The arithmetic mean of the raw correlations is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>.70</mn><mo>+</mo><mn>.40</mn><mo>+</mo><mn>.30</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>3</mn><mo>=</mo><mn>.4667</mn></mrow><annotation encoding="application/x-tex">(.70+.40+.30)/3=.4667</annotation></semantics></math>.
+This gives each study the same influence. The transformed
+inverse-variance calculation is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>ζ</mi><mo accent="true">̂</mo></mover><mo>=</mo><mfrac><mrow><mn>27</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>.867301</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mn>97</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>.423649</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mn>297</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>.309520</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mn>27</mn><mo>+</mo><mn>97</mn><mo>+</mo><mn>297</mn></mrow></mfrac><mo>=</mo><mn>0.3716</mn><mspace width="0.222em"></mspace><mtext mathvariant="normal">(approximately)</mtext><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\hat\zeta=
+\frac{27(.867301)+97(.423649)+297(.309520)}
+{27+97+297}=0.3716\ \text{(approximately)}.
+</annotation></semantics></math></p>
+<p>The sum of weights is 421. The normalized weights are approximately
+.0641, .2304 and .7055, respectively. Applying the inverse
+transformation yields a raw-scale estimate near .355. This is much
+closer to the estimate from Study C than to the estimate from Study A.
+It is not a vote-counting procedure, and it is not a pooled correlation
+from concatenated individual records. The computation treats the three
+independent correlation estimates as observations of the common target
+with different sampling variances.</p>
+<p>There is a scientific qualification: the estimate .70 in Study A may
+represent real effect modification. Giving it less weight because of its
+smaller size does not answer that question. The equal-effects model was
+chosen as an analytical benchmark and should be challenged using the
+study characteristics, individual intervals, heterogeneity and
+data-quality information.</p>
+<p>If we use the same
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mi>i</mi></msub><mo>−</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">n_i-3</annotation></semantics></math>
+weights directly on the raw correlations, the arithmetic weighted mean
+is approximately .349 rather than .355. In general,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>tanh</mo><mrow><mo stretchy="true" form="prefix">(</mo><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>α</mi><mi>i</mi></msub><mo>atanh</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>r</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow><mo>≠</mo><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>α</mi><mi>i</mi></msub><msub><mi>r</mi><mi>i</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\tanh\left(\sum_i\alpha_i\operatorname{atanh}(r_i)\right)
+\ne \sum_i\alpha_i r_i.
+</annotation></semantics></math></p>
+<p>This inequality does not arise from rounding error; it arises from
+the nonlinearity of the inverse transformation. There is no global
+direction to the discrepancy for mixtures of positive and negative
+correlations. For all-positive transformed effects,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>tanh</mo><annotation encoding="application/x-tex">\tanh</annotation></semantics></math>
+is concave, so Jensen’s inequality gives the back-transformed average at
+least as large as the corresponding weighted arithmetic mean. For
+all-negative effects the function is convex and the inequality
+reverses.</p>
+<h3 id="worked-example-7.3-the-education-pilot">Worked Example 7.3 — the
+education pilot</h3>
+<p>The original complete synthetic education dataset contains twelve
+independent sample labels E01 through E12, with three reported
+correlations per sample. We reuse exactly the same values as in the
+earlier chapters. No new participant observations are attached to the
+twelve studies. In E01,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>171</mn></mrow><annotation encoding="application/x-tex">n=171</annotation></semantics></math>
+and the three correlations are</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>r</mi><mrow><mi>X</mi><mi>M</mi></mrow></msub><mo>,</mo><msub><mi>r</mi><mrow><mi>X</mi><mi>Y</mi></mrow></msub><mo>,</mo><msub><mi>r</mi><mrow><mi>M</mi><mi>Y</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>.493960</mn><mo>,</mo><mn>.396954</mn><mo>,</mo><mn>.490368</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+(r_{XM},r_{XY},r_{MY})
+=(.493960,.396954,.490368).
+</annotation></semantics></math></p>
+<p>Applying the transformation to each component yields</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>z</mi><mrow><mi>X</mi><mi>M</mi></mrow></msub><mo>,</mo><msub><mi>z</mi><mrow><mi>X</mi><mi>Y</mi></mrow></msub><mo>,</mo><msub><mi>z</mi><mrow><mi>M</mi><mi>Y</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>.541285</mn><mo>,</mo><mn>.420029</mn><mo>,</mo><mn>.536544</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+(z_{XM},z_{XY},z_{MY})
+=(.541285,.420029,.536544).
+</annotation></semantics></math></p>
+<p>The conventional standard error for each individual
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>
+is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><msqrt><mn>168</mn></msqrt><mo>=</mo><mn>.077152</mn></mrow><annotation encoding="application/x-tex">1/\sqrt{168}=.077152</annotation></semantics></math>.
+Transforming the confidence limits separately gives the following
+results.</p>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Pair</th>
+<th style="text-align: right;">Original
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math></th>
+<th style="text-align: right;">Fisher
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math></th>
+<th style="text-align: right;">Lower 95%</th>
+<th style="text-align: right;">Upper 95%</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">XM</td>
+<td style="text-align: right;">.493960</td>
+<td style="text-align: right;">.541285</td>
+<td style="text-align: right;">.371421</td>
+<td style="text-align: right;">.599585</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">XY</td>
+<td style="text-align: right;">.396954</td>
+<td style="text-align: right;">.420029</td>
+<td style="text-align: right;">.262521</td>
+<td style="text-align: right;">.516272</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">MY</td>
+<td style="text-align: right;">.490368</td>
+<td style="text-align: right;">.536544</td>
+<td style="text-align: right;">.367327</td>
+<td style="text-align: right;">.596540</td>
+</tr>
+</tbody>
+</table>
+<p>A common standard error on the Fisher scale produces different
+interval widths on the raw scale. The intervals are marginal, not
+simultaneous. If all three intervals are interpreted jointly, their
+coverage probability is not generally 95%.</p>
+<p>Now repeat the single-pair synthesis over all twelve studies, keeping
+X-M separate from X-Y and M-Y. The <a
+href="chapter-07-pilot-effects.csv">pilot effect table</a> contains the
+individual transformations, standard errors and confidence limits.
+Across each pair the sum of weights is 2551, because these twelve
+synthetic study matrices are complete and the common sample size within
+each study applies to every pair. We obtain the following <a
+href="chapter-07-pairwise-benchmarks.csv">univariate benchmarks</a>.</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Pair</th>
+<th style="text-align: right;">Pooled
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math></th>
+<th style="text-align: right;">Back-transformed
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math></th>
+<th style="text-align: right;">Lower 95%</th>
+<th style="text-align: right;">Upper 95%</th>
+<th style="text-align: right;">Weighted raw mean</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">XM</td>
+<td style="text-align: right;">.447105</td>
+<td style="text-align: right;">.419516</td>
+<td style="text-align: right;">.387028</td>
+<td style="text-align: right;">.450965</td>
+<td style="text-align: right;">.416219</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">XY</td>
+<td style="text-align: right;">.388171</td>
+<td style="text-align: right;">.369783</td>
+<td style="text-align: right;">.335813</td>
+<td style="text-align: right;">.402792</td>
+<td style="text-align: right;">.366888</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">MY</td>
+<td style="text-align: right;">.475996</td>
+<td style="text-align: right;">.443031</td>
+<td style="text-align: right;">.411313</td>
+<td style="text-align: right;">.473677</td>
+<td style="text-align: right;">.439407</td>
+</tr>
+</tbody>
+</table>
+<p>These are useful numerical benchmarks, not yet a MASEM fit. Fitting
+three separate equal-effects models does not incorporate the joint
+sampling covariance or a between-study covariance of true correlations.
+The narrow limits in the table reflect the particular equal-effects
+calculations and should not be presented as a definitive assessment of
+heterogeneous evidence. The dataset was designed for teaching, including
+differences among the study correlations.</p>
+<h3 id="what-is-the-target-when-correlations-differ">What is the target
+when correlations differ?</h3>
+<p>Under a random-effects model on the Fisher scale one might specify
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ζ</mi><mi>i</mi></msub><mo>=</mo><msub><mi>μ</mi><mi>z</mi></msub><mo>+</mo><msub><mi>u</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">\zeta_i=\mu_z+u_i</annotation></semantics></math>
+where the mean of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>u</mi><mi>i</mi></msub><annotation encoding="application/x-tex">u_i</annotation></semantics></math>
+is zero and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>u</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msubsup><mi>τ</mi><mi>z</mi><mn>2</mn></msubsup></mrow><annotation encoding="application/x-tex">\operatorname{Var}(u_i)=\tau_z^2</annotation></semantics></math>.
+The value
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>tanh</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>μ</mi><mi>z</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\tanh(\mu_z)</annotation></semantics></math>
+is the transformation of the mean on the Fisher scale. It is not
+generally the arithmetic population mean
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>ρ</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>E</mi><mo stretchy="false" form="prefix">{</mo><mo>tanh</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>ζ</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">E(\rho_i)=E\{\tanh(\zeta_i)\}</annotation></semantics></math>.
+If
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>u</mi><mi>i</mi></msub><annotation encoding="application/x-tex">u_i</annotation></semantics></math>
+is symmetrically distributed about zero, the monotone transformation
+makes
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>tanh</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>μ</mi><mi>z</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\tanh(\mu_z)</annotation></semantics></math>
+a median of the raw correlation distribution (under the usual
+unique-median condition). This observation helps interpret the
+transformed target, but it is not a reason to assume that every
+application should model Fisher-transformed effects.</p>
+<p>A raw-scale multivariate meta-analysis may instead target a vector of
+mean correlations directly. Under suitable assumptions about common
+variable definitions and a joint distribution of valid population
+correlation matrices, that arithmetic mean matrix is positive
+semidefinite. However, approximating the raw correlations by
+unconstrained multivariate normal random effects introduces a model
+limitation: some draws can lie outside the space of valid matrices.
+Chapter 10 revisits that problem. No transformation of the individual
+entries alone can make every possible vector a valid correlation
+matrix.</p>
+<figure>
+<img src="ch07-pilot-forest.png" style="width:84.0%"
+alt="Figure 7.3. Single-pair forest plot for X and M in the synthetic twelve-study education pilot. Each study has its own approximate Fisher interval, transformed back to the correlation scale. The diamond marks the equal-effects benchmark, not a jointly estimated or random-effects MASEM result." />
+<figcaption aria-hidden="true">Figure 7.3. Single-pair forest plot for X
+and M in the synthetic twelve-study education pilot. Each study has its
+own approximate Fisher interval, transformed back to the correlation
+scale. The diamond marks the equal-effects benchmark, not a jointly
+estimated or random-effects MASEM result.</figcaption>
+</figure>
+<h2 id="multiple-correlations-from-the-same-participants-a-preview">7.6
+Multiple correlations from the same participants: a preview</h2>
+<p>The results above provide marginal sampling variances. For MASEM we
+also need to understand how the off-diagonal elements of a correlation
+matrix vary <em>together</em>. When the same students contribute to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mrow><mi>X</mi><mi>M</mi></mrow></msub><annotation encoding="application/x-tex">r_{XM}</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mrow><mi>X</mi><mi>Y</mi></mrow></msub><annotation encoding="application/x-tex">r_{XY}</annotation></semantics></math>,
+the estimates share X and may also be related through the association
+between M and Y. Even correlations that share no variable can be
+dependent when they are estimated from the same participants with
+nonzero cross-correlations. The sampling covariance is distinct from the
+substantive correlations themselves:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ρ</mi><mrow><mi>M</mi><mi>Y</mi></mrow></msub><annotation encoding="application/x-tex">\rho_{MY}</annotation></semantics></math>
+is a population relationship between two variables, whereas
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Cov</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>r</mi><mrow><mi>X</mi><mi>M</mi></mrow></msub><mo>,</mo><msub><mi>r</mi><mrow><mi>X</mi><mi>Y</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\operatorname{Cov}(r_{XM},r_{XY})</annotation></semantics></math>
+describes the joint variability of two estimators over repetitions of a
+study.</p>
+<p>Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐫</mi><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>r</mi><mrow><mi>X</mi><mi>M</mi></mrow></msub><mo>,</mo><msub><mi>r</mi><mrow><mi>X</mi><mi>Y</mi></mrow></msub><mo>,</mo><msub><mi>r</mi><mrow><mi>M</mi><mi>Y</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">\mathbf r=(r_{XM},r_{XY},r_{MY})^\top</annotation></semantics></math>.
+Its within-study covariance is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mi>r</mi></msub><mo>=</mo><mo>Cov</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐫</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>v</mi><mn>11</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>v</mi><mn>12</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>v</mi><mn>13</mn></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>v</mi><mn>12</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>v</mi><mn>22</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>v</mi><mn>23</mn></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>v</mi><mn>13</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>v</mi><mn>23</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>v</mi><mn>33</mn></msub></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+V_r=\operatorname{Cov}(\mathbf r)=
+\begin{pmatrix}
+v_{11}&amp;v_{12}&amp;v_{13}\\
+v_{12}&amp;v_{22}&amp;v_{23}\\
+v_{13}&amp;v_{23}&amp;v_{33}
+\end{pmatrix}.
+</annotation></semantics></math></p>
+<p>The diagonal entries are the marginal variances from Section 7.2. The
+off-diagonal entries generally are neither zero nor equal to the
+corresponding population correlations. In particular, the diagonal of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>V</mi><mi>r</mi></msub><annotation encoding="application/x-tex">V_r</annotation></semantics></math>
+is not one. It is a covariance matrix of effect estimates, whereas the
+population correlation matrix
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi><annotation encoding="application/x-tex">R</annotation></semantics></math>
+has unit diagonal.</p>
+<h3 id="a-bridge-to-the-multivariate-delta-method">A bridge to the
+multivariate delta method</h3>
+<p>For a joint Gaussian population with correlation matrix
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi><annotation encoding="application/x-tex">R</annotation></semantics></math>,
+the same differentiation strategy used earlier works for multiple
+entries of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>.
+Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>G</mi><annotation encoding="application/x-tex">G</annotation></semantics></math>
+be the Jacobian of the correlation vector with respect to the distinct
+sample covariance entries, and let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math>
+be the sampling covariance of those entries. Then</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mi>r</mi></msub><mo>≈</mo><mi>G</mi><mi>C</mi><msup><mi>G</mi><mi>⊤</mi></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+V_r\approx GCG^\top.
+</annotation></semantics></math></p>
+<p>Each row of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>G</mi><annotation encoding="application/x-tex">G</annotation></semantics></math>
+corresponds to one correlation; it includes a derivative equal to one
+for its covariance entry (when evaluated at standardized population
+variances) and two derivatives equal to minus half the corresponding
+population correlation for its two variance entries. The Wishart formula
+supplies each entry of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math>.
+The product includes cross-covariances because the rows of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>G</mi><annotation encoding="application/x-tex">G</annotation></semantics></math>
+share sample moments and because other sample moments may themselves
+covary. Chapter 8 will give the general elementwise derivation,
+alternate sampling patterns, and covariance reconstruction in
+detail.</p>
+<p>Transforming each coordinate to the Fisher scale uses a diagonal
+Jacobian,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo>=</mo><mo>diag</mo><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mn>1</mn><mrow><mn>1</mn><mo>−</mo><msubsup><mi>ρ</mi><mrow><mi>X</mi><mi>M</mi></mrow><mn>2</mn></msubsup></mrow></mfrac><mo>,</mo><mfrac><mn>1</mn><mrow><mn>1</mn><mo>−</mo><msubsup><mi>ρ</mi><mrow><mi>X</mi><mi>Y</mi></mrow><mn>2</mn></msubsup></mrow></mfrac><mo>,</mo><mfrac><mn>1</mn><mrow><mn>1</mn><mo>−</mo><msubsup><mi>ρ</mi><mrow><mi>M</mi><mi>Y</mi></mrow><mn>2</mn></msubsup></mrow></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+D=\operatorname{diag}\left(
+\frac1{1-\rho_{XM}^2},
+\frac1{1-\rho_{XY}^2},
+\frac1{1-\rho_{MY}^2}\right).
+</annotation></semantics></math></p>
+<p>The first-order transformed covariance is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mi>z</mi></msub><mo>≈</mo><mi>D</mi><msub><mi>V</mi><mi>r</mi></msub><msup><mi>D</mi><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">V_z\approx DV_rD^\top</annotation></semantics></math>.
+Because
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math>
+has positive diagonal entries, the transform preserves the
+<em>first-order sampling correlation</em> matrix between the
+coordinates. It does not remove dependence. In the normal-theory
+approximation with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ν</mi><mo>=</mo><mi>n</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\nu=n-1</annotation></semantics></math>,
+the diagonal entries of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>V</mi><mi>z</mi></msub><annotation encoding="application/x-tex">V_z</annotation></semantics></math>
+are
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mi>ν</mi></mrow><annotation encoding="application/x-tex">1/\nu</annotation></semantics></math>.
+The conventional univariate refinement
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo>−</mo><mn>3</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">1/(n-3)</annotation></semantics></math>
+is a different finite-sample convention. If using both diagonal and
+off-diagonal approximations, keep their derivation and scaling
+consistent; do not replace one set of numbers without considering the
+properties of the whole covariance matrix.</p>
+<h3
+id="worked-example-7.4-two-correlated-estimates-are-not-two-independent-estimates">Worked
+Example 7.4 — two correlated estimates are not two independent
+estimates</h3>
+<p>Suppose one complete independent Gaussian sample of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">n=100</annotation></semantics></math>
+participants comes from a population with correlation matrix</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>.60</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>.35</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>.60</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>.50</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>.35</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>.50</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+R=\begin{pmatrix}
+1&amp;.60&amp;.35\\
+.60&amp;1&amp;.50\\
+.35&amp;.50&amp;1
+\end{pmatrix}.
+</annotation></semantics></math></p>
+<p>This is an illustrative population model, not the population behind a
+real study. The matrix is positive definite, with determinant .4775. The
+plug-in version of this example treats the displayed values as
+hypothetical observed correlations. With the population entries as
+working parameters, the first-order sampling covariance on the raw
+scale, using
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ν</mi><mo>=</mo><mn>99</mn></mrow><annotation encoding="application/x-tex">\nu=99</annotation></semantics></math>,
+is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mi>r</mi></msub><mo>≈</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>.00413737</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>.00232992</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>.00097348</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>.00232992</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>.00777784</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>.00356660</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>.00097348</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>.00356660</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>.00568182</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+V_r\approx
+\begin{pmatrix}
+.00413737&amp;.00232992&amp;.00097348\\
+.00232992&amp;.00777784&amp;.00356660\\
+.00097348&amp;.00356660&amp;.00568182
+\end{pmatrix}.
+</annotation></semantics></math></p>
+<p>The units of the matrix are products of correlation-estimator
+deviations. To express its entries as sampling correlations, divide by
+the products of the associated marginal standard deviations. For
+example,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mn>.00232992</mn><msqrt><mrow><mn>.00413737</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>.00777784</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow></msqrt></mfrac><mo>=</mo><mn>.41072</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\frac{.00232992}{\sqrt{.00413737(.00777784)}}
+=.41072.
+</annotation></semantics></math></p>
+<p>The sampling correlation between
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mrow><mi>X</mi><mi>M</mi></mrow></msub><annotation encoding="application/x-tex">r_{XM}</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mrow><mi>X</mi><mi>Y</mi></mrow></msub><annotation encoding="application/x-tex">r_{XY}</annotation></semantics></math>
+is approximately .411 under this example, not the population M-Y
+correlation .50. The first-order Fisher-scale covariance calculated by
+the matrix transformation is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mi>z</mi></msub><mo>≈</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>.01010101</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>.00414873</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>.00202809</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>.00414873</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>.01010101</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>.00541934</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>.00202809</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>.00541934</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>.01010101</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+V_z\approx
+\begin{pmatrix}
+.01010101&amp;.00414873&amp;.00202809\\
+.00414873&amp;.01010101&amp;.00541934\\
+.00202809&amp;.00541934&amp;.01010101
+\end{pmatrix}.
+</annotation></semantics></math></p>
+<p>Suppose we are interested in the difference
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>δ</mi><mo>=</mo><msub><mi>ρ</mi><mrow><mi>X</mi><mi>M</mi></mrow></msub><mo>−</mo><msub><mi>ρ</mi><mrow><mi>X</mi><mi>Y</mi></mrow></msub></mrow><annotation encoding="application/x-tex">\delta=\rho_{XM}-\rho_{XY}</annotation></semantics></math>,
+estimated using
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>δ</mi><mo accent="true">̂</mo></mover><mo>=</mo><msub><mi>r</mi><mrow><mi>X</mi><mi>M</mi></mrow></msub><mo>−</mo><msub><mi>r</mi><mrow><mi>X</mi><mi>Y</mi></mrow></msub></mrow><annotation encoding="application/x-tex">\hat\delta=r_{XM}-r_{XY}</annotation></semantics></math>.
+The contrast vector is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐜</mi><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mi>−</mi><mn>1</mn><mo>,</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">\mathbf c=(1,-1,0)^\top</annotation></semantics></math>.
+Its variance is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><mover><mi>δ</mi><mo accent="true">̂</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mi>𝐜</mi><mi>⊤</mi></msup><msub><mi>V</mi><mi>r</mi></msub><mi>𝐜</mi><mo>=</mo><msub><mi>v</mi><mn>11</mn></msub><mo>+</mo><msub><mi>v</mi><mn>22</mn></msub><mo>−</mo><mn>2</mn><msub><mi>v</mi><mn>12</mn></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\operatorname{Var}(\hat\delta)
+=\mathbf c^\top V_r\mathbf c
+=v_{11}+v_{22}-2v_{12}.
+</annotation></semantics></math></p>
+<p>If the observed correlations equal the illustrative values,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>δ</mi><mo accent="true">̂</mo></mover><mo>=</mo><mn>.25</mn></mrow><annotation encoding="application/x-tex">\hat\delta=.25</annotation></semantics></math>.
+Including the covariance gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mo>SE</mo><mo accent="true">̂</mo></mover><mi>δ</mi></msub><mo>=</mo><mn>.08518</mn></mrow><annotation encoding="application/x-tex">\widehat{\operatorname{SE}}_\delta=.08518</annotation></semantics></math>
+and an approximate raw-scale interval
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>.0831</mn><mo>,</mo><mn>.4169</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(.0831,.4169)</annotation></semantics></math>.
+Assuming independence incorrectly gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mo>SE</mo><mo accent="true">̂</mo></mover><mi>δ</mi></msub><mo>=</mo><mn>.10916</mn></mrow><annotation encoding="application/x-tex">\widehat{\operatorname{SE}}_\delta=.10916</annotation></semantics></math>
+and interval
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>.0361</mn><mo>,</mo><mn>.4639</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(.0361,.4639)</annotation></semantics></math>.
+In this example ignoring dependence overstates uncertainty in the
+difference, because the covariance is positive. If the covariance is
+negative, ignoring it can understate uncertainty. Neither behavior can
+safely be generalized across applications. This is a first-order
+contrast illustration, not a recommendation to use a simple Wald test
+for small samples.</p>
+<figure>
+<img src="ch07-dependent-correlations.png" style="width:100.0%"
+alt="Figure 7.4. Joint sampling experiment for the illustrative population matrix and sample size 100. Left: a subset of 2,500 of the 15,000 simulated estimates for two correlations. Right: the histogram summarizes their difference; the curves compare normal approximations with and without sampling covariance." />
+<figcaption aria-hidden="true">Figure 7.4. Joint sampling experiment for
+the illustrative population matrix and sample size 100. Left: a subset
+of 2,500 of the 15,000 simulated estimates for two correlations. Right:
+the histogram summarizes their difference; the curves compare normal
+approximations with and without sampling covariance.</figcaption>
+</figure>
+<p>The <a href="chapter-07-sampling-covariance-simulation.csv">sampling
+covariance simulation file</a> gives empirical and first-order
+theoretical entries for both scales. For larger sample sizes they are
+close across these Gaussian conditions. The <a
+href="chapter-07-pilot-contrasts.csv">pilot contrast file</a> applies
+the same calculation to the twelve study matrices using observed
+correlations as working parameters. For E01, the observed raw difference
+is .097006. Its first-order standard error is .067061 with dependence
+included and .086814 when incorrectly treating the two effects as
+independent. The two standard errors are not interchangeable. The
+correct method for a given study depends on the sample membership and
+the estimation procedure documented in Chapter 6.</p>
+<h3 id="worked-example-7.5-admissibility-is-a-joint-property">Worked
+Example 7.5 — admissibility is a joint property</h3>
+<p>Consider three partial studies of identical sample size, reporting
+respectively an observed X-M correlation of .90, an X-Y correlation of
+.90, and an M-Y correlation of .10. Each coefficient by itself lies
+between -1 and 1. Combining these pair-specific pieces of evidence
+mechanically into a matrix would give</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>R</mi><mo accent="true">̃</mo></mover><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>.9</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>.9</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>.9</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>.1</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>.9</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>.1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\widetilde R=
+\begin{pmatrix}
+1&amp;.9&amp;.9\\
+.9&amp;1&amp;.1\\
+.9&amp;.1&amp;1
+\end{pmatrix}.
+</annotation></semantics></math></p>
+<p>But the determinant is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>+</mo><mn>2</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>.9</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>.9</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>.1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><msup><mn>.9</mn><mn>2</mn></msup><mo>−</mo><msup><mn>.9</mn><mn>2</mn></msup><mo>−</mo><msup><mn>.1</mn><mn>2</mn></msup><mo>=</mo><mi>−</mi><mn>.468</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
+1+2(.9)(.9)(.1)-.9^2-.9^2-.1^2=-.468.
+</annotation></semantics></math></p>
+<p>It is not positive semidefinite and hence cannot be the population
+correlation matrix of the three variables. The studies could each be
+valid bivariate samples from different populations, so the problem is
+not necessarily error in their individual correlations. The resulting
+matrix fails because the assembled effects do not meet the algebraic
+joint constraint. As Chapter 6 emphasized, we must not invent missing
+correlations merely to make a matrix valid.</p>
+<p>For independent single-pair evidence, the correlation estimate and
+its sampling variance may be perfectly usable for a single-pair
+meta-analysis. A joint structural synthesis, however, demands a
+statistically meaningful model linking the study parameters and
+accounting for the reported moments. Under a joint common-effect
+assumption the inconsistency itself is relevant evidence. With
+heterogeneous populations, the pairs may represent distinct target
+populations rather than a common mean matrix.</p>
+<h2 id="when-not-to-use-the-textbook-variance-formula">7.7 When not to
+use the textbook variance formula</h2>
+<p>The normal-theory formulas require independent observations,
+defensible sample membership, positive variance for the measures, and a
+bivariate or joint Gaussian working model. The estimates must be Pearson
+zero-order correlations, calculated consistently on the relevant
+participant samples. The following situations require special
+consideration. They are not grounds for automatic exclusion from every
+review, but they are reasons to audit the sampling model.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Situation</th>
+<th style="text-align: left;">Why the default can fail</th>
+<th style="text-align: left;">Defensible response</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Very small sample or boundary
+correlation</td>
+<td style="text-align: left;">Skewness, bias or undefined transform</td>
+<td style="text-align: left;">Seek full precision and justified
+inference procedure; document exclusions</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Heavy tails or nonlinear association</td>
+<td style="text-align: left;">Gaussian moments or target interpretation
+may fail</td>
+<td style="text-align: left;">Inspect assumptions; use a justified
+robust estimator or raw-data resampling when possible</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Repeated observations or clustered
+participants</td>
+<td style="text-align: left;">Nominal row count overstates independent
+information</td>
+<td style="text-align: left;">Obtain design-aware uncertainty; resample
+at an appropriate independent unit</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Pairwise deletion</td>
+<td style="text-align: left;">Pairs may have different participant
+sets</td>
+<td style="text-align: left;">Preserve pair counts and sample overlap;
+do not use a complete-case covariance formula mechanically</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Weighted survey or complex sample</td>
+<td style="text-align: left;">Variance depends on weights and sample
+design</td>
+<td style="text-align: left;">Obtain design-based estimates and joint
+covariance where available</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Partial, rank, tetrachoric or polychoric
+correlations</td>
+<td style="text-align: left;">Different estimands and sampling
+distributions</td>
+<td style="text-align: left;">Record the effect type, use appropriate
+variance models, and harmonize only when justified</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Reliability-corrected correlation</td>
+<td style="text-align: left;">Additional measurement-error
+uncertainty</td>
+<td style="text-align: left;">Specify measurement model and propagate
+reliability uncertainty; check feasible ranges</td>
+</tr>
+</tbody>
+</table>
+<p>If individual-level data are available and sampling is independent
+across persons, one can bootstrap rows and calculate all correlations
+jointly in every replicated sample. The replicate vectors preserve the
+joint estimation mechanism, in contrast to bootstrapping individual
+correlation coefficients independently. In clustered data, the
+appropriate resampling unit is determined by the design, often a
+cluster, not an arbitrary row. Bootstrap uncertainty is itself estimated
+with Monte Carlo error and can be unreliable with very few independent
+sampling units. If only reported correlations are available, these
+procedures may be impossible; a reviewer must state assumptions, request
+additional information, and conduct relevant sensitivity analyses.</p>
+<h3 id="a-practical-extraction-rule">A practical extraction rule</h3>
+<p>Report the sample count associated with the actual correlation rather
+than the largest number mentioned in a publication. Do not infer that
+correlations share complete participants merely because their sample
+sizes match. When the sample relationship is unclear, record it as
+unknown and retain the original evidence. The conventional
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">n-3</annotation></semantics></math>
+variance is for an ordinary Fisher-transformed correlation based on
+independent complete observations of that pair. It should not be
+calculated from the total number of rows in a program evaluation when
+multiple rows belong to each participant. A correct numeric
+transformation applied to the wrong sample definition still produces an
+incorrect measure of precision.</p>
+<h2 id="reproducible-implementation-in-r">7.8 Reproducible
+implementation in R</h2>
+<p>The companion <a href="chapter-07.R">R script</a> implements the
+computations without requiring a package for the core calculations. Run
+it from the source directory after extracting the book resources. The
+original pilot file remains unchanged, and the separate CSV benchmarks
+provide expected results for comparison. Optional metafor verification
+is included for the univariate calculations. The script was prepared for
+R but has not been executed in the production environment; the reported
+numerical values were independently calculated and tested using
+Python.</p>
+<h3 id="step-1.-construct-the-effect-size-data">Step 1. Construct the
+effect-size data</h3>
+<p>Load the wide table and convert it to long form. Each row is a single
+correlation estimation, not a distinct study. Sample counts and labels
+are carried along unchanged.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>pilot <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">&quot;education-pilot-wide.csv&quot;</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>pairs <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;XM&quot;</span>, <span class="st">&quot;XY&quot;</span>, <span class="st">&quot;MY&quot;</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>long <span class="ot">&lt;-</span> <span class="fu">do.call</span>(rbind, <span class="fu">lapply</span>(pairs, <span class="cf">function</span>(p) {</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">data.frame</span>(<span class="at">study_id =</span> pilot<span class="sc">$</span>study_id,</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>             <span class="at">n =</span> pilot<span class="sc">$</span>n, <span class="at">pair =</span> p,</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>             <span class="at">r =</span> pilot[[<span class="fu">paste0</span>(<span class="st">&quot;r_&quot;</span>, p)]])</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>}))</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">all</span>(long<span class="sc">$</span>n <span class="sc">&gt;</span> <span class="dv">3</span>),</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>          <span class="fu">all</span>(<span class="fu">abs</span>(long<span class="sc">$</span>r) <span class="sc">&lt;</span> <span class="dv">1</span>))</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>long<span class="sc">$</span>z <span class="ot">&lt;-</span> <span class="fu">atanh</span>(long<span class="sc">$</span>r)</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>long<span class="sc">$</span>vz <span class="ot">&lt;-</span> <span class="dv">1</span> <span class="sc">/</span> (long<span class="sc">$</span>n <span class="sc">-</span> <span class="dv">3</span>)</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>long<span class="sc">$</span>se <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(long<span class="sc">$</span>vz)</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>long<span class="sc">$</span>lower <span class="ot">&lt;-</span> <span class="fu">tanh</span>(long<span class="sc">$</span>z <span class="sc">-</span> <span class="fu">qnorm</span>(.<span class="dv">975</span>)<span class="sc">*</span>long<span class="sc">$</span>se)</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>long<span class="sc">$</span>upper <span class="ot">&lt;-</span> <span class="fu">tanh</span>(long<span class="sc">$</span>z <span class="sc">+</span> <span class="fu">qnorm</span>(.<span class="dv">975</span>)<span class="sc">*</span>long<span class="sc">$</span>se)</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(long)</span></code></pre></div>
+<p>The conditions checked above hold for the complete teaching pilot. In
+a real review, do not silently drop rows failing those checks: inspect
+the cause and log the adjudication. Missing, boundary and design-complex
+observations may require different approaches. The long table has 36
+rows, but only twelve distinct independent samples. Within each pair
+there is one correlation estimate per sample. Combining all 36 rows in a
+single univariate model would conflate the three different relationships
+and their within-study dependencies.</p>
+<h3 id="step-2.-synthesize-one-correlation-at-a-time">Step 2. Synthesize
+one correlation at a time</h3>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>pool <span class="ot">&lt;-</span> <span class="cf">function</span>(dat) {</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stopifnot</span>(<span class="sc">!</span><span class="fu">anyDuplicated</span>(dat<span class="sc">$</span>study_id),</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>            <span class="fu">length</span>(<span class="fu">unique</span>(dat<span class="sc">$</span>pair)) <span class="sc">==</span> <span class="dv">1</span>)</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  w <span class="ot">&lt;-</span> <span class="dv">1</span><span class="sc">/</span>dat<span class="sc">$</span>vz</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  m <span class="ot">&lt;-</span> <span class="fu">weighted.mean</span>(dat<span class="sc">$</span>z, w)</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  se <span class="ot">&lt;-</span> <span class="dv">1</span><span class="sc">/</span><span class="fu">sqrt</span>(<span class="fu">sum</span>(w))</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="at">k =</span> <span class="fu">nrow</span>(dat), <span class="at">z =</span> m, <span class="at">se =</span> se,</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">r =</span> <span class="fu">tanh</span>(m),</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">lower =</span> <span class="fu">tanh</span>(m<span class="sc">-</span><span class="fu">qnorm</span>(.<span class="dv">975</span>)<span class="sc">*</span>se),</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">upper =</span> <span class="fu">tanh</span>(m<span class="sc">+</span><span class="fu">qnorm</span>(.<span class="dv">975</span>)<span class="sc">*</span>se),</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">weighted_raw =</span> <span class="fu">weighted.mean</span>(dat<span class="sc">$</span>r,w),</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">Q =</span> <span class="fu">sum</span>(w<span class="sc">*</span>(dat<span class="sc">$</span>z<span class="sc">-</span>m)<span class="sc">^</span><span class="dv">2</span>))</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>by_pair <span class="ot">&lt;-</span> <span class="fu">lapply</span>(pairs, <span class="cf">function</span>(p) {</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pool</span>(<span class="fu">subset</span>(long, pair <span class="sc">==</span> p))</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(by_pair) <span class="ot">&lt;-</span> pairs</span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a><span class="fu">do.call</span>(rbind, by_pair)</span></code></pre></div>
+<p>The X-M transformed benchmark is approximately .447105, with
+back-transformed estimate .419516. The function returns the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Q</mi><annotation encoding="application/x-tex">Q</annotation></semantics></math>
+statistic as a diagnostic, but it is not used as a gatekeeper to
+automatically select the final synthesis model. In an applied analysis,
+observe the study estimates and substantive variability before
+interpreting a homogeneity test.</p>
+<h3 id="step-3.-verify-with-metafor-optional">Step 3. Verify with
+metafor (optional)</h3>
+<p>The metafor package implements correlation effect-size
+transformations and univariate meta-analysis (Viechtbauer, 2010). We use
+its equal-effects option, denoted EE, to match our common parameter
+assumption. The current reference documentation also provides a
+fixed-effects option; under standard inverse-variance weighting the
+numerical point estimates agree, but the interpretation of the model can
+differ.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">requireNamespace</span>(<span class="st">&quot;metafor&quot;</span>, <span class="at">quietly=</span><span class="cn">TRUE</span>)) {</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  xm <span class="ot">&lt;-</span> <span class="fu">subset</span>(long, pair <span class="sc">==</span> <span class="st">&quot;XM&quot;</span>)</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  es <span class="ot">&lt;-</span> metafor<span class="sc">::</span><span class="fu">escalc</span>(<span class="at">measure=</span><span class="st">&quot;ZCOR&quot;</span>,</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>                       <span class="at">ri=</span>r, <span class="at">ni=</span>n, <span class="at">data=</span>xm)</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stopifnot</span>(<span class="fu">max</span>(<span class="fu">abs</span>(es<span class="sc">$</span>yi<span class="sc">-</span>xm<span class="sc">$</span>z)) <span class="sc">&lt;</span> <span class="fl">1e-10</span>,</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>            <span class="fu">max</span>(<span class="fu">abs</span>(es<span class="sc">$</span>vi<span class="sc">-</span>xm<span class="sc">$</span>vz)) <span class="sc">&lt;</span> <span class="fl">1e-10</span>)</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>  fit <span class="ot">&lt;-</span> metafor<span class="sc">::</span><span class="fu">rma.uni</span>(yi, vi, <span class="at">data=</span>es,</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>                          <span class="at">method=</span><span class="st">&quot;EE&quot;</span>)</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">print</span>(fit)</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">print</span>(<span class="fu">predict</span>(fit, <span class="at">transf=</span>tanh))</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<p>If metafor is not installed, install it separately with
+<code>install.packages("metafor")</code> in R and run the optional
+block. The core base-R workflow does not require it. The model does not
+yet implement multivariate MASEM; the package comparison is simply an
+independent prospective benchmark for this chapter’s univariate
+calculation.</p>
+<h3 id="step-4.-simulate-individual-data">Step 4. Simulate individual
+data</h3>
+<p>To investigate the sampling distribution in a general Gaussian
+scenario, we can generate independent normal vectors and apply a
+Cholesky factor of a population correlation matrix. If
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>U</mi><annotation encoding="application/x-tex">U</annotation></semantics></math>
+is a matrix of independent standard normal observations and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>L</mi><mi>⊤</mi></msup><mi>L</mi><mo>=</mo><mi>R</mi></mrow><annotation encoding="application/x-tex">L^\top L=R</annotation></semantics></math>
+(R’s upper-triangular Cholesky convention), then the rows of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>U</mi><mi>L</mi></mrow><annotation encoding="application/x-tex">UL</annotation></semantics></math>
+have covariance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi><annotation encoding="application/x-tex">R</annotation></semantics></math>.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">72207</span>)</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>Rpop <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">c</span>(<span class="dv">1</span>,.<span class="dv">60</span>,.<span class="dv">35</span>,.<span class="dv">60</span>,<span class="dv">1</span>,.<span class="dv">50</span>,</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>                 .<span class="dv">35</span>,.<span class="dv">50</span>,<span class="dv">1</span>),<span class="dv">3</span>,<span class="dv">3</span>,<span class="at">byrow=</span><span class="cn">TRUE</span>)</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="dv">100</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>B <span class="ot">&lt;-</span> <span class="dv">5000</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>pairs_ind <span class="ot">&lt;-</span> <span class="fu">rbind</span>(<span class="fu">c</span>(<span class="dv">1</span>,<span class="dv">2</span>),<span class="fu">c</span>(<span class="dv">1</span>,<span class="dv">3</span>),<span class="fu">c</span>(<span class="dv">2</span>,<span class="dv">3</span>))</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>draw <span class="ot">&lt;-</span> <span class="cf">function</span>() {</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>  U <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">rnorm</span>(n<span class="sc">*</span><span class="dv">3</span>),n,<span class="dv">3</span>)</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>  A <span class="ot">&lt;-</span> <span class="fu">cor</span>(U <span class="sc">%*%</span> <span class="fu">chol</span>(Rpop))</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>  A[pairs_ind]</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>rs <span class="ot">&lt;-</span> <span class="fu">t</span>(<span class="fu">replicate</span>(B,<span class="fu">draw</span>()))</span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>zs <span class="ot">&lt;-</span> <span class="fu">atanh</span>(rs)</span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a><span class="fu">colMeans</span>(rs)</span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a><span class="fu">apply</span>(rs,<span class="dv">2</span>,sd)</span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a><span class="fu">cov</span>(rs)</span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a><span class="fu">cov</span>(zs)</span></code></pre></div>
+<p>The sample count per replicate is 100;
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math>
+is the number of independent replications, not the sample size of one
+simulated study. As a simulation exercise, approximate the coverage of
+the conventional transformed interval for X-M using</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>target <span class="ot">&lt;-</span> <span class="fu">atanh</span>(Rpop[<span class="dv">1</span>,<span class="dv">2</span>])</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(<span class="fu">abs</span>(zs[,<span class="dv">1</span>]<span class="sc">-</span>target) <span class="sc">&lt;=</span> <span class="fu">qnorm</span>(.<span class="dv">975</span>)<span class="sc">/</span><span class="fu">sqrt</span>(n<span class="dv">-3</span>))</span></code></pre></div>
+<p>The provided script implements the first-order joint covariance by
+differentiating the sample moment vector, and compares it with the
+simulations. Its simulation uses independently generated Gaussian rows
+rather than drawing Wishart matrices directly. Both represent the
+ordinary Gaussian sampling model; different random-number generators and
+replication counts yield different numerical Monte Carlo estimates. Do
+not expect simulation CSV values to match across platforms digit for
+digit. Instead, check the covariance identities and agreement within
+reasonable Monte Carlo error.</p>
+<h2 id="interactive-laboratory-fisher-transformation-and-weighting">7.9
+Interactive laboratory: Fisher transformation and weighting</h2>
+<p>Open the <a href="chapter-07-lab.html">Chapter 7 laboratory</a>. It
+is a self-contained HTML file with controls for the observed
+correlation, sample size, pair selection and study-size sensitivity
+analysis. Its final panel previews the shared-sample covariance model.
+The interface does not fetch any data; the numerical examples and pilot
+are embedded. All study labels, associations and simulation parameters
+are synthetic.</p>
+<p>Investigation A. Set the correlation to .60 and sample size to 50.
+Record the Fisher transformation, transformed standard error, and two
+back-transformed endpoints. Compare them with the raw-scale symmetric
+interval. Increase the sample size to 200 while fixing the observed
+effect. Explain what changes and what does not.</p>
+<p>Investigation B. Hold the sample size at 20 and move the observed
+correlation from .20 to .80. Inspect the raw-scale and transformed
+standard errors. Compare the provided Monte Carlo results for the
+matching population correlations. Explain why the simulation parameter
+is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ρ</mi><annotation encoding="application/x-tex">\rho</annotation></semantics></math>,
+whereas the slider controls an observed
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>.</p>
+<p>Investigation C. Select X-M in the education pilot and retain all
+twelve samples. Reproduce the benchmark and the raw weighted mean.
+Increase the minimum included sample size to 200. Observe which studies
+are retained, the total weight, and the changes in the point estimate
+and interval. This is a teaching sensitivity exercise, not a
+recommendation to exclude smaller studies based solely on size. Discuss
+how an unsupported size threshold could change the target population of
+the synthesis.</p>
+<p>Investigation D. Switch from X-M to X-Y and M-Y. Compare the study
+confidence intervals. Why are the transformed standard errors identical
+across pairs within a given complete study here? Why would this not hold
+for studies with different pairwise sample counts?</p>
+<p>Investigation E. In the joint-covariance preview, start with X-M =
+.60, X-Y = .35, M-Y = .50, and sample size 100. Compare the two contrast
+standard errors. Change M-Y while leaving the other two associations
+fixed. Find a valid configuration in which the sampling covariance of
+the two correlations is negative. Use matrix validity as a constraint,
+and explain why the apparent precision of a difference is not determined
+by just two marginal standard errors.</p>
+<p>Investigation F. Try .90, .90 and .10. The lab warns that the three
+coefficients cannot form a positive definite matrix and withholds the
+joint covariance calculation. Explain why this is preferable to
+returning an invented covariance or displaying a valid-looking
+confidence interval for an impossible complete-sample model.</p>
+<h2 id="chapter-summary">Chapter summary</h2>
+<p>The observed correlation is a bounded nonlinear estimate of a
+population association. Under joint Gaussian sampling, differentiating
+the sample covariance-to-correlation transformation yields a first-order
+raw-scale variance of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msup><mi>ρ</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">(1-\rho^2)^2/(n-1)</annotation></semantics></math>.
+The Fisher transformation follows from a differential equation whose
+solution stabilizes the leading variance. For a single ordinary
+correlation, the conventional approximation uses
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo>−</mo><mn>3</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">1/(n-3)</annotation></semantics></math>
+for the sampling variance on the Fisher scale. Confidence intervals can
+be constructed there and back-transformed endpoint by endpoint. These
+approximations have assumptions, and simulations help characterize their
+finite-sample performance.</p>
+<p>An equal-effects inverse-variance synthesis on the Fisher scale is a
+useful single-pair benchmark. It estimates a common transformed
+parameter under its assumptions, rather than recreating
+participant-level data or estimating an arbitrary arithmetic average of
+heterogeneous correlations. In a multivariate problem, correlations
+obtained from the same sample generally have associated sampling errors.
+The covariance matrix depends on the complete sampling configuration and
+on the population correlation matrix. Transforming correlations does not
+make their sampling errors independent. The next chapter generalizes
+this calculation and develops joint uncertainty matrices suitable for
+multivariate meta-analysis.</p>
+<h2 id="exercises">Exercises</h2>
+<ol type="1">
+<li><strong>Scale invariance.</strong> Prove that positive rescaling of
+X and Y leaves the Pearson correlation unchanged. What happens if X is
+multiplied by a negative constant? Why does adding a constant make no
+difference?</li>
+<li><strong>Sampling concepts.</strong> Distinguish
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ρ</mi><mi>i</mi></msub><annotation encoding="application/x-tex">\rho_i</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mi>i</mi></msub><annotation encoding="application/x-tex">r_i</annotation></semantics></math>,
+within-study variance, and between-study variance in a review of studies
+linking exercise self-efficacy and activity adherence. Give an example
+in which a very precise study may be scientifically unrepresentative of
+the review population.</li>
+<li><strong>Delta method.</strong> Use the covariance matrix and
+gradient in Section 7.2 to expand the quadratic form explicitly and
+reproduce
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msup><mi>ρ</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">(1-\rho^2)^2/(n-1)</annotation></semantics></math>.</li>
+<li><strong>Variance stabilization.</strong> Solve the differential
+equation
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>ρ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msup><mi>ρ</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup></mrow><annotation encoding="application/x-tex">h&#39;(\rho)=(1-\rho^2)^{-1}</annotation></semantics></math>
+subject to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">h(0)=0</annotation></semantics></math>.
+Show that the inverse derivative is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><msup><mo>tanh</mo><mn>2</mn></msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>z</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">1-\tanh^2(z)</annotation></semantics></math>.</li>
+<li><strong>A single estimate.</strong> A fictional sample of 80
+independent observations yields
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mi>−</mi><mn>.45</mn></mrow><annotation encoding="application/x-tex">r=-.45</annotation></semantics></math>.
+Calculate
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>,
+the conventional transformed variance, and the back-transformed
+approximate 95% interval. Repeat for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>320</mn></mrow><annotation encoding="application/x-tex">n=320</annotation></semantics></math>.
+Interpret the difference in precision.</li>
+<li><strong>Boundary reporting.</strong> A paper reports that two
+measurements have correlation 1.00 for 23 observations. What would you
+do before computing Fisher’s transformation? Contrast the response with
+the case of a genuinely observed correlation of zero.</li>
+<li><strong>Independent studies.</strong> Reproduce Example 7.2 with a
+calculator or R. Compute the pooled
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>,
+its standard error, the transformed-back interval, arithmetic mean of
+the three raw effects, and the weighted raw mean. Explain the
+discrepancies.</li>
+<li><strong>Pilot sensitivity.</strong> Recalculate the X-M benchmark
+using only the synthetic studies with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>≥</mo><mn>200</mn></mrow><annotation encoding="application/x-tex">n\geq200</annotation></semantics></math>.
+Compare it with the full benchmark and explain why sensitivity to study
+size does not itself justify the restriction.</li>
+<li><strong>Joint precision.</strong> In Example 7.4 compute the
+first-order variance of the <em>sum</em>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mrow><mi>X</mi><mi>M</mi></mrow></msub><mo>+</mo><msub><mi>r</mi><mrow><mi>X</mi><mi>Y</mi></mrow></msub></mrow><annotation encoding="application/x-tex">r_{XM}+r_{XY}</annotation></semantics></math>.
+Compare its standard error with the independence approximation. Why does
+the impact of positive covariance differ for a sum and a
+difference?</li>
+<li><strong>Valid matrix.</strong> Using the determinant formula,
+determine whether the combination
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>.80</mn><mo>,</mo><mn>.80</mn><mo>,</mo><mi>−</mi><mn>.20</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(.80,.80,-.20)</annotation></semantics></math>
+is admissible. If not, derive the feasible closed interval for the third
+correlation when the first two are fixed at .80.</li>
+<li><strong>Simulation.</strong> Using the supplied R script, compare
+empirical standard deviations and coverage at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>20</mn><mo>,</mo><mn>100</mn><mo>,</mo><mn>400</mn></mrow><annotation encoding="application/x-tex">n=20,100,400</annotation></semantics></math>
+for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ρ</mi><mo>=</mo><mn>.80</mn></mrow><annotation encoding="application/x-tex">\rho=.80</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ρ</mi><mo>=</mo><mn>.20</mn></mrow><annotation encoding="application/x-tex">\rho=.20</annotation></semantics></math>.
+Explain why results vary across runs and distinguish sampling error from
+Monte Carlo error.</li>
+<li><strong>Method selection.</strong> A review obtains Spearman
+correlations, zero-order Pearson correlations based on complete cases,
+and weighted survey correlations. Propose a defensible data-extraction
+and analysis plan. Explain which inputs cannot automatically receive the
+standard Fisher variance and why a common numerical range does not
+establish a common estimand.</li>
+</ol>
+<h2 id="applied-mini-project">Applied mini-project</h2>
+<p>Prepare a reproducible correlation-synthesis report for the synthetic
+self-efficacy, engagement and achievement pilot. Begin by defining the
+three relationships of interest, their direction and the meaning of a
+common-effect benchmark. Create a long-format table of the thirty-six
+effect estimates with all twelve study labels, pair-specific sample
+sizes, observed correlations, transformed estimates, conventional
+sampling variances, and back-transformed marginal confidence intervals.
+Validate the results against the reference tables, without changing the
+source dataset.</p>
+<p>For each pair, construct a forest plot and calculate the separate
+Fisher-scale equal-effects estimate and raw weighted arithmetic mean.
+Interpret the differences between transformations and diagnose the
+limitations of treating a common parameter as shared across these
+synthetic study populations. Describe what information beyond the
+marginal variances is required for a structural synthesis. Use the
+three-variable illustrative Gaussian model in Example 7.4 to simulate
+joint correlation estimates and compare the covariance of their raw and
+Fisher-transformed coordinates. Include the replication count, sample
+sizes, random seed, uncertainty due to Monte Carlo estimation, and one
+sensitivity experiment. Close with a short discussion of how you would
+adapt the workflow if studies reported partially overlapping samples or
+non-Pearson associations. Your report should include executable code, a
+clear account of assumptions, and a traceable audit trail rather than a
+single table of pooled coefficients.</p>
+<p></p>
+<h2 id="references">References</h2>
+<p>Cheung, M. W.-L. (2015). metaSEM: An R package for meta-analysis
+using structural equation modeling. <em>Frontiers in Psychology, 5</em>,
+1521 (volume year 2014; published January 2015). <a
+href="https://doi.org/10.3389/fpsyg.2014.01521">doi:10.3389/fpsyg.2014.01521</a>.</p>
+<p>Fisher, R. A. (1921). On the probable error of a coefficient of
+correlation deduced from a small sample. <em>Metron, 1</em>, 3–32. <a
+href="https://hdl.handle.net/2440/15169">University of Adelaide
+archive</a>.</p>
+<p>Hedges, L. V., &amp; Olkin, I. (1985). <em>Statistical methods for
+meta-analysis</em>. Academic Press. ISBN 9780123363800.</p>
+<p>Steiger, J. H. (1980). Tests for comparing elements of a correlation
+matrix. <em>Psychological Bulletin, 87</em>(2), 245–251. <a
+href="https://doi.org/10.1037/0033-2909.87.2.245">doi:10.1037/0033-2909.87.2.245</a>.</p>
+<p>Viechtbauer, W. (2010). Conducting meta-analyses in R with the
+metafor package. <em>Journal of Statistical Software, 36</em>(3), 1–48.
+<a
+href="https://doi.org/10.18637/jss.v036.i03">doi:10.18637/jss.v036.i03</a>.</p>
+<p>metafor reference documentation. <a
+href="https://wviechtb.github.io/metafor/reference/escalc.html">Effect-size
+calculation</a> and <a
+href="https://wviechtb.github.io/metafor/reference/rma.uni.html">univariate
+meta-analysis</a>.</p>
+<div class="page-nav"><a href="chapter-06.html">← Previous</a><a href="chapter-08.html">Next →</a></div><footer>Abraham Ayebo · Meta-Analysis Made Practical, Volume V · Reader review edition</footer></main></body></html>

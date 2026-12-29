@@ -1,0 +1,39 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Network meta-regression explorer · Volume IV</title><style>
+:root{font-family:system-ui,sans-serif;color:#142d44;background:#f7f9fa}body{max-width:980px;margin:auto;padding:22px;line-height:1.5}h1,h2{line-height:1.2}section{background:#fff;border:1px solid #d5e0e4;border-radius:12px;padding:20px;margin:18px 0}label{display:block;margin:.7rem 0}input[type=range]{width:min(100%,470px);accent-color:#167d83}select{font:inherit;padding:7px;max-width:100%}output{font-weight:bold;color:#167d83}table{border-collapse:collapse;width:100%;font-size:.93rem}td,th{border-bottom:1px solid #dbe4e8;padding:8px;text-align:left}th{background:#e8f4f4}.note{background:#e8f4f4;padding:12px;border-left:4px solid #167d83}.warning{background:#fff1d5;padding:12px;border-left:4px solid #a87825}.scroll{overflow-x:auto}.meter{background:#e5ebee;height:12px;border-radius:4px;overflow:hidden}.fill{height:100%;background:#167d83}.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}.small{font-size:.88rem}a{color:#11666d}svg{width:100%;height:auto;display:block}@media(max-width:590px){.cols{grid-template-columns:1fr}body{padding:12px}section{padding:13px}}
+</style></head><body><h1>Network Meta-Regression and Effect Modification</h1><p>Meta-Analysis Made Practical · Volume IV · Abraham Ayebo</p><p class="note">A synthetic study-level analysis with fixed residual heterogeneity SD of 2 mmHg. These are hypothetical estimates of trial-population mean effects, not clinical recommendations or individual treatment predictions.</p>
+<section><h2>1. Change the model and target population</h2><div class="cols"><label>Age support <select id="scenario"><option value="overlap">Overlapping designs</option><option value="limited_overlap">Limited overlap</option></select></label><label>Model <select id="model"><option value="specific">Treatment-specific slope</option><option value="shared_active">Shared active-vs-placebo slope</option><option value="none">No age interaction</option></select></label></div><label>Target mean age: <output id="agev"></output> years<br><input id="age" type="range" min="40" max="80" step="1" value="60"></label><p id="warning" class="warning" hidden></p><div class="scroll"><table><thead><tr><th>Treatment</th><th>Mean vs placebo</th><th>95% mean interval</th><th>P-score</th><th>Pr(best)</th></tr></thead><tbody id="rows"></tbody></table></div><p class="small">Negative mean difference favors the active treatment on this outcome. Pr(best) uses 40,000 joint normal parameter draws; conditional plug-in uncertainty, not a frequentist probability of fixed truth. P-scores are analytic.</p></section>
+<section><h2>2. Compare two treatments</h2><div class="cols"><label>Reference <select id="ref"></select></label><label>Comparison <select id="comp"></select></label></div><p id="pair"></p><svg id="graph" viewBox="0 0 700 300" role="img" aria-label="Mean contrast and uncertainty interval by trial mean age"></svg><p class="small">Shaded band: pointwise 95% interval for mean effect. Dashed vertical line: chosen age. The prediction interval listed above adds between-trial contrast variance; it is not an individual outcome interval.</p></section>
+<section><h2>3. Inspect age support by design</h2><div class="scroll"><table><thead><tr><th>Design</th><th>Studies</th><th>Min age</th><th>Max age</th><th>Target inside range?</th></tr></thead><tbody id="support"></tbody></table></div><p class="small">Inside a design's observed age range does not guarantee exchangeability or adequate density. A model can yield precise-looking extrapolations even where important comparisons have little direct support.</p><p>Try age 45, 60 and 75 with the treatment-specific model. Change to the no-interaction model, then limited-overlap data. Explain how the numerical ordering and uncertainty change.</p></section>
+<script>
+const DATA=__DATA__;
+const $=id=>document.getElementById(id),names=[...new Set(DATA.grid.map(r=>r.treatment))],f=x=>x.toFixed(2),pct=x=>(100*x).toFixed(1)+'%';
+for(const id of ['ref','comp'])$(id).innerHTML=names.map(n=>'<option>'+n+'</option>').join('');
+$('ref').value='ACE inhibitor';$('comp').value='Combination';
+function orient(r,reverse){return reverse?{...r,estimate:-r.estimate,lo:-r.hi,hi:-r.lo,pred_lo:-r.pred_hi,pred_hi:-r.pred_lo}:r}
+function update(){
+const s=$('scenario').value,m=$('model').value,a=Number($('age').value);
+$('agev').textContent=a;
+const g=DATA.grid.filter(r=>r.scenario===s&&r.model===m&&r.age===a);
+$('rows').innerHTML=g.map(r=>'<tr><td>'+r.treatment+'</td><td>'+f(r.mean)+'</td><td>'+f(r.lo)+' to '+f(r.hi)+'</td><td>'+r.p_score.toFixed(3)+'</td><td>'+pct(r.p_best)+'</td></tr>').join('');
+const support=DATA.support.filter(r=>r.scenario===s),covered=support.filter(r=>a>=r.min&&a<=r.max).length;
+$('warning').hidden=covered===support.length;$('warning').textContent='Target mean age is outside the observed range for '+(support.length-covered)+' of '+support.length+' designs. Interpret extrapolation cautiously.';
+$('support').innerHTML=support.map(r=>'<tr><td>'+r.design+'</td><td>'+r.count+'</td><td>'+r.min+'</td><td>'+r.max+'</td><td>'+(a>=r.min&&a<=r.max?'Yes':'No')+'</td></tr>').join('');
+const ref=$('ref').value,comp=$('comp').value;
+if(ref===comp){$('pair').textContent='Choose two different treatments to compare.';$('graph').innerHTML='';return;}
+const reverse=names.indexOf(ref)>names.indexOf(comp);
+const series=DATA.contrasts.filter(r=>r.scenario===s&&r.model===m&&r.reference===(reverse?comp:ref)&&r.comparison===(reverse?ref:comp)).map(r=>orient(r,reverse));
+const r=series.find(r=>r.age===a);
+$('pair').textContent=comp+' minus '+ref+': '+f(r.estimate)+' mmHg; 95% mean interval '+f(r.lo)+' to '+f(r.hi)+'; 95% prediction interval '+f(r.pred_lo)+' to '+f(r.pred_hi)+'.';
+const min=Math.min(0,...series.map(r=>r.lo)),max=Math.max(0,...series.map(r=>r.hi)), pad=Math.max(1,(max-min)*.1),lo=min-pad,hi=max+pad;
+const x=v=>60+(v-40)*15, y=v=>260-225*(v-lo)/(hi-lo);
+const line=(pts)=>pts.map((p,i)=>(i?'L':'M')+x(p.age).toFixed(2)+','+y(p.v).toFixed(2)).join(' ');
+const top=series.map(r=>({age:r.age,v:r.hi})),bottom=[...series].reverse().map(r=>({age:r.age,v:r.lo}));
+const band=line(top)+' '+line(bottom).replace(/^M/,'L')+' Z';
+let out='<path d="'+band+'" fill="#d6e9e9"/><line x1="60" x2="660" y1="'+y(0)+'" y2="'+y(0)+'" stroke="#73818d" stroke-dasharray="5 5"/><path d="'+line(series.map(r=>({age:r.age,v:r.estimate})))+'" fill="none" stroke="#126b78" stroke-width="3"/><line x1="'+x(a)+'" x2="'+x(a)+'" y1="35" y2="260" stroke="#a87825" stroke-dasharray="5 4"/><circle cx="'+x(a)+'" cy="'+y(r.estimate)+'" r="5" fill="#126b78"/>';
+for(const a0 of [40,50,60,70,80])out+='<text x="'+x(a0)+'" y="280" font-size="14" text-anchor="middle">'+a0+'</text>';
+for(let i=0;i<=4;i++){const v=lo+(hi-lo)*i/4;out+='<text x="52" y="'+(y(v)+4)+'" font-size="12" text-anchor="end">'+v.toFixed(1)+'</text>';}
+out+='<text x="350" y="299" font-size="14" text-anchor="middle">Trial mean age (years)</text><text x="60" y="20" font-size="14">Mean contrast (mmHg)</text>';
+$('graph').innerHTML=out;
+}
+for(const id of ['scenario','model','age','ref','comp'])$(id).addEventListener('input',update);update();
+</script></body></html>

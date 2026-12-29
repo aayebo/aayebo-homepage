@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 8 — Heterogeneity explorer</title>
+<style>
+:root{font-family:system-ui,sans-serif;color:#142d43;background:#f5f7f7;line-height:1.55}*{box-sizing:border-box}body{max-width:1000px;margin:0 auto;padding:clamp(16px,4vw,36px)}h1{font-size:clamp(25px,4vw,34px);line-height:1.15}h2{font-size:19px}a{color:#145b63}header{border-bottom:3px solid #167f80;margin-bottom:24px}section{background:white;border:1px solid #d6e0df;border-radius:12px;padding:20px;margin-bottom:16px}label{display:block;font-weight:650;margin-bottom:6px}select,input,button{font:inherit}select{width:100%;padding:9px;border:1px solid #839c9e;border-radius:6px;background:white;color:#142d43}input[type=range]{width:100%;accent-color:#167f80}button{border:1px solid #167f80;background:white;color:#125d64;border-radius:6px;padding:9px 15px;cursor:pointer}button:hover{background:#e0efee}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #ba791e;outline-offset:2px}.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px}.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}.metric{border-left:3px solid #167f80;padding:8px;background:#f4f8f8}.metric b{font-size:1.3rem;display:block;font-variant-numeric:tabular-nums}.muted{color:#4c646f;font-size:.91rem}.notes{border-left:4px solid #ba791e;padding-left:13px}canvas{width:100%;height:220px;display:block}footer{font-size:.88rem;color:#4c646f}table{width:100%;border-collapse:collapse;text-align:left}th,td{padding:8px;border-bottom:1px solid #cdd8d8}th:nth-child(2),td:nth-child(2){text-align:right}.screen{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}@media(max-width:500px){section{padding:14px}}
+</style></head><body>
+<header><p class="muted">Meta-Analysis Made Practical · Volume IV · Chapter 8</p><h1>Random-effects heterogeneity explorer</h1><p>Explore how an assumed between-study standard deviation changes a network estimate and its uncertainty.</p></header>
+<section><h2>Choose a comparison</h2><div class="fields"><div><label for="dataset">Teaching dataset</label><select id="dataset"><option value="Original">Original clinical</option><option value="Heterogeneous" selected>Heterogeneous scenario</option></select></div><div><label for="treatment">Treatment</label><select id="treatment"></select></div><div><label for="comparator">Comparator</label><select id="comparator"></select></div></div><p><button id="reverse" type="button">Reverse comparison</button></p><label for="tau">Assumed heterogeneity SD: <output id="tau-label">0.00</output> mmHg</label><input type="range" id="tau" min="0" max="8" step="0.25" value="0"><p class="muted">The data and model remain fixed; only tau changes. <span id="reml-label"></span></p><button id="nearest" type="button">Nearest grid value to REML</button> <button id="reset" type="button">Reset tau to 0</button></section>
+<section><h2>Results for <span id="comparison"></span></h2><div class="metrics" aria-live="polite"><div class="metric">Mean difference<b id="estimate"></b><span class="muted">mmHg</span></div><div class="metric">Standard error<b id="se"></b><span class="muted">mmHg</span></div><div class="metric">Residual Q<b id="q"></b><span class="muted">8 residual df</span></div></div><h2>Confidence and prediction intervals</h2><canvas id="chart" role="img" aria-label="Interval plot showing fitted mean and confidence and prediction intervals"></canvas><table><thead><tr><th scope="col">Quantity</th><th scope="col">95% interval (mmHg)</th></tr></thead><tbody><tr><td>Mean effect: normal confidence interval</td><td id="ci"></td></tr><tr><td>New study's true effect: approximate prediction interval</td><td id="pi"></td></tr></tbody></table><p class="notes">Negative estimates favor the row treatment for this teaching outcome. The prediction interval treats tau as known and uses a normal approximation. It does not include uncertainty in estimating tau or predict a future observed estimate.</p></section>
+<section><h2>Investigate</h2><ol><li>Compare Combination with Thiazide at tau = 0, 2 and 4. What happens to precision?</li><li>Reverse the comparison. Which quantities change?</li><li>Compare the original and heterogeneous scenarios. Does a larger fitted tau prove why the studies disagree?</li><li>Look at the prediction interval at the closest grid value to REML. Does it include zero?</li></ol><p>All data are synthetic. This activity is educational, not clinical guidance. Computations are precomputed GLS fits for 33 exact tau values, using the full multi-arm covariance. No internet access is needed.</p></section><footer><a href="chapter-08.html">Return to Chapter 8 (in the rendered book)</a></footer>
+<script id="labdata" type="application/json">__LAB_DATA__</script>
+<script>
+"use strict";
+const DB=JSON.parse(document.getElementById("labdata").textContent), $=id=>document.getElementById(id);
+const critical=1.959963984540054;
+function calculate(dataset,tau,treatment,comparator){
+ const a=DB[dataset],k=Math.round(tau*4),i=a.names.indexOf(treatment),j=a.names.indexOf(comparator);
+ if(i<0||j<0||i===j||k<0||k>=a.tau.length) return null;
+ const t=a.tau[k],m=a.fit[k][i][j],se=a.se[k][i][j],ci=critical*se,pi=critical*Math.hypot(se,t);
+ return {tau:t,m,se,q:a.Q[k],ci:[m-ci,m+ci],pi:[m-pi,m+pi]};
+}
+function setOptions(){
+ const names=DB[$("dataset").value].names, a=$("treatment").value||"Combination", b=$("comparator").value||"Thiazide";
+ for(const id of ["treatment","comparator"]){const el=$(id);el.replaceChildren();for(const t of names){const opt=document.createElement("option");opt.value=t;opt.textContent=t;el.append(opt);}}
+ $("treatment").value=names.includes(a)?a:"Combination";$("comparator").value=names.includes(b)?b:"Thiazide";
+}
+const f=x=>Number(x).toFixed(2),ival=x=>"("+f(x[0])+", "+f(x[1])+")";
+function plot(r){
+ const canvas=$("chart"),dpr=window.devicePixelRatio||1,w=Math.max(280,canvas.clientWidth),h=220;canvas.width=w*dpr;canvas.height=h*dpr;
+ const ctx=canvas.getContext("2d");ctx.scale(dpr,dpr);const pad=32,min=Math.floor(Math.min(0,r.pi[0])-1),max=Math.ceil(Math.max(0,r.pi[1])+1),x=v=>pad+(v-min)/(max-min)*(w-2*pad);
+ ctx.clearRect(0,0,w,h);ctx.fillStyle="#4c646f";ctx.font="12px system-ui";ctx.textAlign="center";ctx.strokeStyle="#9baeb0";ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(x(0),28);ctx.lineTo(x(0),h-34);ctx.stroke();ctx.setLineDash([]);
+ const draw=(v,y,c,label)=>{ctx.strokeStyle=c;ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(x(v[0]),y);ctx.lineTo(x(v[1]),y);ctx.stroke();ctx.fillStyle=c;ctx.beginPath();ctx.arc(x(r.m),y,6,0,Math.PI*2);ctx.fill();ctx.fillStyle="#142d43";ctx.fillText(label,w/2,y-15);};
+ draw(r.pi,65,"#779bb1","Approx. prediction interval");draw(r.ci,135,"#167f80","Confidence interval");
+ ctx.lineWidth=1;ctx.strokeStyle="#4c646f";ctx.beginPath();ctx.moveTo(pad,h-35);ctx.lineTo(w-pad,h-35);ctx.stroke();const step=Math.max(1,Math.ceil((max-min)/6));
+ for(let v=Math.ceil(min/step)*step;v<=max;v+=step){ctx.fillStyle="#4c646f";ctx.fillText(String(v),x(v),h-16);}
+}
+function update(){
+ const t=$("treatment").value,c=$("comparator").value;let co=c;
+ if(t===c){co=DB[$("dataset").value].names.find(n=>n!==t);$("comparator").value=co;}
+ const r=calculate($("dataset").value,Number($("tau").value),t,co);
+ $("tau-label").textContent=f(r.tau);$("reml-label").textContent="Estimated REML tau: "+f(DB[$("dataset").value].reml_tau)+" mmHg.";
+ $("comparison").textContent=t+" minus "+co;$("estimate").textContent=f(r.m);$("se").textContent=f(r.se);$("q").textContent=f(r.q);$("ci").textContent=ival(r.ci);$("pi").textContent=ival(r.pi);plot(r);
+}
+$("dataset").addEventListener("change",()=>{setOptions();update();});
+for(const id of ["treatment","comparator","tau"])$(id).addEventListener("input",update);
+$("reverse").addEventListener("click",()=>{const t=$("treatment").value;$("treatment").value=$("comparator").value;$("comparator").value=t;update();});
+$("reset").addEventListener("click",()=>{$("tau").value=0;update();});
+$("nearest").addEventListener("click",()=>{$("tau").value=Math.min(8,Math.round(DB[$("dataset").value].reml_tau*4)/4);update();});
+window.addEventListener("resize",update);setOptions();update();
+</script></body></html>

@@ -1,0 +1,1457 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Chapter 20. Bayesian Computation, Diagnostics and Reproducible Workflows | Meta-Analysis Made Practical</title><link rel="stylesheet" href="book.css"></head><body><a class="skip" href="#content">Skip to content</a><aside><a class="brand" href="index.html">Meta-Analysis Made Practical<span>Volume IV · Network Meta-Analysis</span></a><nav aria-label="Book contents"><section><h2>Start</h2><a href="index.html">Preface</a><a href="contents.html">Table of contents</a><a href="copyright.html">Publication information</a></section><section><h2>Foundations and Assumptions</h2><a href="part-1.html">Part introduction</a><a href="chapter-01.html">1. Introduction to Network Meta-Analysis</a><a href="chapter-02.html">2. From Pairwise Meta-Analysis to Networks of Evidence</a><a href="chapter-03.html">3. Network Geometry and Graphical Representation</a><a href="chapter-04.html">4. Direct, Indirect and Mixed Treatment Comparisons</a><a href="chapter-05.html">5. Transitivity, Consistency and Exchangeability</a></section><section><h2>Statistical Models</h2><a href="part-2.html">Part introduction</a><a href="chapter-06.html">6. Mathematical Foundations of Network Models</a><a href="chapter-07.html">7. Common-Effect Network Meta-Analysis</a><a href="chapter-08.html">8. Random-Effects Network Meta-Analysis</a><a href="chapter-09.html">9. Between-Study Heterogeneity and Prediction</a><a href="chapter-10.html">10. Multi-Arm Trials, Correlated Contrasts and Complex Designs</a><a href="chapter-11.html">11. Binary, Continuous and Survival Outcomes</a></section><section><h2>Model Evaluation and Interpretation</h2><a href="part-3.html">Part introduction</a><a href="chapter-12.html">12. Global Assessment of Inconsistency</a><a href="chapter-13.html">13. Local Inconsistency and Node-Splitting</a><a href="chapter-14.html">14. Treatment Ranking and Its Uncertainty</a><a href="chapter-15.html">15. Network Meta-Regression and Effect Modification</a><a href="chapter-16.html">16. Small-Study Effects, Reporting Bias and Sensitivity Analysis</a><a href="chapter-17.html">17. Certainty of Evidence, Clinical Relevance and Decision-Making</a></section><section><h2>Computational Workflows</h2><a href="part-4.html">Part introduction</a><a href="chapter-18.html">18. Frequentist Network Meta-Analysis in R</a><a href="chapter-19.html">19. Bayesian Network Meta-Analysis</a><a href="chapter-20.html" aria-current="page">20. Bayesian Computation, Diagnostics and Reproducible Workflows</a></section><section><h2>Applied Research and Reporting</h2><a href="part-5.html">Part introduction</a><a href="chapter-21.html">21. Planning, Reporting and Presenting a Network Meta-Analysis</a><a href="chapter-22.html">22. Integrated Clinical, Educational and Public Health Capstones</a></section><section><h2>Appendices</h2><a href="appendix-a.html">A. Graph Theory and Matrix Algebra</a><a href="appendix-b.html">B. Effect Sizes, Transformations and Covariance</a><a href="appendix-c.html">C. Software Setup and Reproducible Analysis</a><a href="appendix-d.html">D. Data Dictionaries and Extraction Templates</a><a href="appendix-e.html">E. Worked Numerical Reference Tables</a><a href="appendix-f.html">F. Reporting, Appraisal and Reproducibility Checklist</a><a href="appendix-g.html">G. Interactive Laboratory Guide</a><a href="appendix-h.html">H. Supplementary Exercises and Applied Projects</a></section><section><h2>Resources</h2><a href="laboratories.html">Interactive laboratory directory</a><a href="references.html">Consolidated references</a><a href="glossary.html">Glossary</a><a href="subject-index.html">Subject index</a><a href="about-author.html">About the author</a></section></nav></aside><main id="content"><h1
+id="chapter-20.-bayesian-computation-diagnostics-and-reproducible-workflows">20. Chapter
+20. Bayesian Computation, Diagnostics and Reproducible Workflows</h1>
+<h2 id="a-motivating-question">A motivating question</h2>
+<p>A Bayesian network meta-analysis (NMA) can return a table of
+posterior means, credible intervals and treatment ranks even when its
+computational algorithm has not explored the intended posterior
+distribution. Imagine two analyses using the same extracted outcomes,
+network geometry, likelihood and prior. Their treatment-effect means are
+nearly identical, but one analysis fails to explore between-study
+heterogeneity. Its apparent numerical precision is misleading, and its
+predictive intervals and tail probabilities may be unreliable.</p>
+<p>How can we tell which calculation deserves confidence? This chapter
+connects the statistical model from Chapter 19 to algorithms for
+posterior computation, quantitative and graphical diagnostics,
+simulation-based validation, and an auditable analysis workflow. We use
+an actual elementary Markov chain Monte Carlo (MCMC) implementation on
+the synthetic 33-trial continuous network and compare it with the
+deterministic integration benchmark already established in Chapter 19.
+We then examine a hierarchical geometry example, posterior predictive
+discrepancies, whole-study cross-validation, and simulation-based
+calibration. The R and Stan scripts support a full research workflow.
+Their execution is pending in this production environment; all reported
+numerical examples here come from separately executed Python
+computations.</p>
+<p>All trial data and illustrative treatment effects are synthetic. The
+analyses teach statistical methods and are not actual evidence of
+treatment efficacy, safety or clinical recommendations.</p>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>By the end of this chapter, the reader should be able to:</p>
+<ol type="1">
+<li>Explain the numerical distinction between independent posterior
+sampling, MCMC, quadrature and importance sampling.</li>
+<li>Derive a Metropolis-Hastings update for a transformed heterogeneity
+parameter, including its Jacobian.</li>
+<li>Diagnose poor mixing using trace plots, rank plots, rank-normalized
+split and folded R-hat, effective sample size and Monte Carlo standard
+error.</li>
+<li>Explain the principles of Hamiltonian Monte Carlo, the role of
+geometric parameterization and the significance of sampler
+warnings.</li>
+<li>Validate posterior estimates against an independent deterministic
+solution before extending a model.</li>
+<li>Use posterior predictive checks to evaluate discrepancies without
+equating model fit with scientific validity.</li>
+<li>Calculate whole-study leave-one-out predictive densities and avoid
+treating correlated multi-arm contrasts as independent
+observations.</li>
+<li>Interpret simulation-based calibration rank histograms and
+finite-sample uncertainty.</li>
+<li>Construct and audit an R/CmdStanR workflow with chain diagnostics,
+predictive summaries, and reproducible outputs.</li>
+<li>Document modeling decisions, limitations and unresolved checks for
+research and teaching.</li>
+</ol>
+<h2 id="what-must-a-numerical-algorithm-accomplish">20.1 What must a
+numerical algorithm accomplish?</h2>
+<p>In Chapter 19 we wrote the posterior density</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo>∣</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mrow><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>y</mi><mo>∣</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mo>∫</mo><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>y</mi><mo>∣</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mspace width="0.167em"></mspace><mi>d</mi><mi>t</mi></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">p(\theta\mid y)=\frac{p(y\mid\theta)p(\theta)}{\int p(y\mid t)p(t)\,dt}.</annotation></semantics></math></p>
+<p>For a function
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math>,
+the posterior expectation</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>∣</mo><mi>y</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><mo>∫</mo><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo>∣</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mspace width="0.167em"></mspace><mi>d</mi><mi>θ</mi></mrow><annotation encoding="application/x-tex">E[g(\theta)\mid y]=\int g(\theta)p(\theta\mid y)\,d\theta</annotation></semantics></math></p>
+<p>may represent a mean contrast, a treatment benefit indicator, a
+predictive quantity or a rank summary. If
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>θ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></msup><mo>,</mo><mi>…</mi><mo>,</mo><msup><mi>θ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>M</mi><mo stretchy="true" form="postfix">)</mo></mrow></msup></mrow><annotation encoding="application/x-tex">\theta^{(1)},\ldots,\theta^{(M)}</annotation></semantics></math>
+are independent draws from the posterior, approximate the integral
+by</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mrow><mi>E</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>g</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><mo accent="true">̂</mo></mover><mo>=</mo><mfrac><mn>1</mn><mi>M</mi></mfrac><munderover><mo>∑</mo><mrow><mi>m</mi><mo>=</mo><mn>1</mn></mrow><mi>M</mi></munderover><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>θ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow></msup><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\widehat{E[g]}=\frac1M\sum_{m=1}^M g(\theta^{(m)}).</annotation></semantics></math></p>
+<p>Under suitable regularity and finite variance, the Monte Carlo
+standard error (MCSE) of the average is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mi>g</mi></msub><mi>/</mi><msqrt><mi>M</mi></msqrt></mrow><annotation encoding="application/x-tex">s_g/\sqrt M</annotation></semantics></math>.
+MCSE measures numerical uncertainty due to finite simulation;
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mi>g</mi></msub><annotation encoding="application/x-tex">s_g</annotation></semantics></math>
+measures posterior uncertainty about the quantity. Increasing
+computational effort should reduce MCSE, not artificially narrow the
+posterior credible interval.</p>
+<p>Chapter 19 used one-dimensional quadrature for heterogeneity in a
+Gaussian model, then conditional normal draws for effects. The binomial
+common-effect example used importance sampling. Both are useful
+independent checks. But with many variance components, nonconjugate
+likelihoods, missing data or complex hierarchical structure,
+deterministic quadrature rapidly becomes difficult. MCMC supplies
+correlated draws from a Markov chain designed to have the target
+posterior as its invariant distribution.</p>
+<h3 id="markov-chains-and-equilibrium">Markov chains and
+equilibrium</h3>
+<p>A Markov chain has transition kernel
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>d</mi><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">K(x,dy)</annotation></semantics></math>:
+conditional on its current state, the next state is sampled according to
+that transition rule. A distribution
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>π</mi><annotation encoding="application/x-tex">\pi</annotation></semantics></math>
+is invariant if</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∫</mo><mi>π</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>d</mi><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>K</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>d</mi><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>π</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>d</mi><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\int \pi(dx)K(x,dy)=\pi(dy).</annotation></semantics></math></p>
+<p>A convenient sufficient condition for invariance is detailed
+balance,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>π</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>d</mi><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>K</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>d</mi><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>π</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>d</mi><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>K</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>y</mi><mo>,</mo><mi>d</mi><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\pi(dx)K(x,dy)=\pi(dy)K(y,dx).</annotation></semantics></math></p>
+<p>Invariance alone does not establish that a finite run adequately
+explores the distribution. Irreducibility, recurrence and other
+regularity properties matter for theoretical convergence, while finite
+numerical runs require empirical checking. A chain may remain stuck in
+one region for many iterations, fail to explore another mode, or have
+highly autocorrelated draws. Even long runs may be uninformative if the
+transition rule or model geometry makes movement ineffective.</p>
+<p>A useful design uses multiple chains with independent random streams
+and suitably dispersed initial states. Initialization should respect
+support and avoid physically impossible values. Warmup is used to reduce
+dependence on starting values and, for algorithms that adapt, to tune
+the transition. Retained iterations should follow the inference
+algorithm without uncontrolled adaptation. Removing the warmup period
+does not automatically establish convergence.</p>
+<h2 id="metropolis-hastings-a-worked-derivation">20.2
+Metropolis-Hastings: a worked derivation</h2>
+<p>Suppose the posterior is available up to a positive normalization
+factor,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>π</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>∝</mo><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>y</mi><mo>∣</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\pi(\theta)\propto p(y\mid\theta)p(\theta)</annotation></semantics></math>.
+From current state
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>,
+propose
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mi>′</mi></mrow><annotation encoding="application/x-tex">x&#39;</annotation></semantics></math>
+from a density
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mi>′</mi><mo>∣</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">q(x&#39;\mid x)</annotation></semantics></math>.
+Accept it with probability</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>x</mi><mi>′</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mo>min</mo><mrow><mo stretchy="true" form="prefix">{</mo><mn>1</mn><mo>,</mo><mfrac><mrow><mi>π</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mi>′</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>q</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>∣</mo><mi>x</mi><mi>′</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mi>π</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>q</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mi>′</mi><mo>∣</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac><mo stretchy="true" form="postfix">}</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\alpha(x,x&#39;)=\min\left\{1,\frac{\pi(x&#39;)q(x\mid x&#39;)}{\pi(x)q(x&#39;\mid x)}\right\}.</annotation></semantics></math></p>
+<p>Otherwise retain
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>.
+To verify detailed balance for two distinct states, the forward joint
+probability density is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>π</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>q</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mi>′</mi><mo>∣</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>α</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>x</mi><mi>′</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mo>min</mo><mo stretchy="false" form="prefix">{</mo><mi>π</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>q</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mi>′</mi><mo>∣</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mi>π</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mi>′</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>q</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>∣</mo><mi>x</mi><mi>′</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="false" form="postfix">}</mo><mo>,</mo></mrow><annotation encoding="application/x-tex">\pi(x)q(x&#39;\mid x)\alpha(x,x&#39;)=\min\{\pi(x)q(x&#39;\mid x),\pi(x&#39;)q(x\mid x&#39;)\},</annotation></semantics></math></p>
+<p>which is symmetric under interchange of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mi>′</mi></mrow><annotation encoding="application/x-tex">x&#39;</annotation></semantics></math>.
+Self-transitions account for rejections. The unknown posterior
+normalization cancels. Implement the acceptance step on the log scale:
+if
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>U</mi><mo>∼</mo><mo>Uniform</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">U\sim\operatorname{Uniform}(0,1)</annotation></semantics></math>,
+accept when</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>log</mo><mi>U</mi><mo>&lt;</mo><mo>min</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mo>log</mo><mi>π</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mi>′</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mo>log</mo><mi>π</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mo>log</mo><mi>q</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>∣</mo><mi>x</mi><mi>′</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mo>log</mo><mi>q</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mi>′</mi><mo>∣</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\log U&lt;\min(0,\log\pi(x&#39;)-\log\pi(x)+\log q(x\mid x&#39;)-\log q(x&#39;\mid x)).</annotation></semantics></math></p>
+<p>If the proposal is a symmetric normal random walk, the two log
+proposal terms cancel. Never remove rejected states from the output;
+repeated states are part of the Markov chain and removing them generally
+changes the estimated posterior.</p>
+<h3 id="sampling-heterogeneity-on-the-log-scale">Sampling heterogeneity
+on the log scale</h3>
+<p>For the Gaussian network from Chapter 19,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>∣</mo><mi>d</mi><mo>,</mo><mi>τ</mi><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>X</mi><mi>d</mi><mo>,</mo><mi>V</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>τ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">y\mid d,\tau\sim N(Xd,V(\tau))</annotation></semantics></math>,
+with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mo>=</mo><mi>S</mi><mo>+</mo><msup><mi>τ</mi><mn>2</mn></msup><mi>A</mi></mrow><annotation encoding="application/x-tex">V=S+\tau^2 A</annotation></semantics></math>.
+Under the proper effect prior
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mi>P</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">d\sim N(0,P)</annotation></semantics></math>
+and half-normal SD prior with scale three, integrating out
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>
+gives</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>∣</mo><mi>τ</mi><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mi>V</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>τ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mi>X</mi><mi>P</mi><msup><mi>X</mi><mi>T</mi></msup><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">y\mid\tau\sim N(0,V(\tau)+XPX^T).</annotation></semantics></math></p>
+<p>The marginal posterior of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>
+is proportional to this density times the half-normal prior. A direct
+normal random walk on
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>
+can propose negative SDs. Instead, define
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>η</mi><mo>=</mo><mo>log</mo><mi>τ</mi></mrow><annotation encoding="application/x-tex">\eta=\log\tau</annotation></semantics></math>
+and propose</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>η</mi><mi>′</mi><mo>=</mo><mi>η</mi><mo>+</mo><mi>ε</mi><mo>,</mo><mspace width="2.0em"></mspace><mi>ε</mi><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><msup><mi>h</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\eta&#39;=\eta+\varepsilon,\qquad\varepsilon\sim N(0,h^2).</annotation></semantics></math></p>
+<p>Since
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mo>=</mo><msup><mi>e</mi><mi>η</mi></msup></mrow><annotation encoding="application/x-tex">\tau=e^\eta</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mi>τ</mi><mi>/</mi><mi>d</mi><mi>η</mi><mo>=</mo><msup><mi>e</mi><mi>η</mi></msup></mrow><annotation encoding="application/x-tex">d\tau/d\eta=e^\eta</annotation></semantics></math>,
+the transformed posterior is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>η</mi><mo>∣</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>∝</mo><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>y</mi><mo>∣</mo><msup><mi>e</mi><mi>η</mi></msup><mo stretchy="true" form="postfix">)</mo></mrow><msub><mi>p</mi><mi>τ</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>e</mi><mi>η</mi></msup><mo stretchy="true" form="postfix">)</mo></mrow><msup><mi>e</mi><mi>η</mi></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">p(\eta\mid y)\propto p(y\mid e^\eta)p_\tau(e^\eta)e^\eta.</annotation></semantics></math></p>
+<p>The final exponential is the Jacobian. Omitting it targets the wrong
+density. Specifically, with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>τ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>V</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>τ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mi>X</mi><mi>P</mi><msup><mi>X</mi><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">C(\tau)=V(\tau)+XPX^T</annotation></semantics></math>,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>log</mo><msub><mi>π</mi><mi>η</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>η</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>−</mi><mfrac><mn>1</mn><mn>2</mn></mfrac><mo stretchy="false" form="prefix">{</mo><mo>log</mo><mrow><mo stretchy="true" form="prefix">|</mo><mi>C</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>e</mi><mi>η</mi></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">|</mo></mrow><mo>+</mo><msup><mi>y</mi><mi>T</mi></msup><mi>C</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>e</mi><mi>η</mi></msup><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>y</mi><mo>+</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>e</mi><mi>η</mi></msup><mi>/</mi><mn>3</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo stretchy="false" form="postfix">}</mo><mo>+</mo><mi>η</mi><mo>+</mo><mtext mathvariant="normal">constant</mtext><mi>.</mi></mrow><annotation encoding="application/x-tex">\log\pi_\eta(\eta)=-\frac12\{\log|C(e^\eta)|+y^TC(e^\eta)^{-1}y+(e^\eta/3)^2\}+\eta+\text{constant}.</annotation></semantics></math></p>
+<p>Then, at each retained
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>,
+draw the basic effects from their exact conditional posterior</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>∣</mo><mi>τ</mi><mo>,</mo><mi>y</mi><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>M</mi><msup><mi>X</mi><mi>T</mi></msup><msup><mi>V</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>y</mi><mo>,</mo><mi>M</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="1.0em"></mspace><mi>M</mi><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>P</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mo>+</mo><msup><mi>X</mi><mi>T</mi></msup><msup><mi>V</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>X</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">d\mid\tau,y\sim N(MX^TV^{-1}y,M),\quad M=(P^{-1}+X^TV^{-1}X)^{-1}.</annotation></semantics></math></p>
+<p>This is a collapsed Metropolis algorithm supplemented by an exact
+conditional draw. Integrating out the highly structured effect vector
+reduces the dimension of the random-walk component, but the repeated
+heterogeneity states still induce dependence in the joint draws.</p>
+<p>For a scalar demonstration, if the log posterior at the current state
+is -24.0 and at a proposed state -24.5, the acceptance probability is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>e</mi><mrow><mi>−</mi><mn>.5</mn></mrow></msup><mo>≈</mo><mn>.607</mn></mrow><annotation encoding="application/x-tex">e^{-.5}\approx.607</annotation></semantics></math>.
+A uniform draw .4 accepts; .8 rejects. If the proposed log posterior is
+larger, the symmetric proposal is accepted with probability one.
+Acceptance alone is not a convergence diagnostic.</p>
+<h2 id="two-actual-runs-on-the-same-synthetic-network">20.3 Two actual
+runs on the same synthetic network</h2>
+<p>We use the coherent generating scenario from <a
+href="workflow-18-continuous.csv">workflow-18-continuous.csv</a>: 33
+trials, six of them three-arm, providing 39 independent contrasts. The
+prior is exactly HN3 from Chapter 19, with symmetric pairwise effect SD
+15 mmHg and half-normal heterogeneity scale 3 mmHg. The prior,
+likelihood, data and effect direction are fixed across both runs.</p>
+<p>Each run starts four chains at heterogeneity SDs .6, 1.4, 4.5 and
+7.0. We discard the first 1,500 iterations (initial transient; no
+adaptation is used by this simple sampler) and retain 6,000 iterations
+per chain. The first run uses a normal log-SD proposal with SD .20. The
+second uses SD .005, deliberately far too small. The independent seeds
+and numerical algorithms appear in <a
+href="compute-20.py">compute-20.py</a>. All 48,000 retained records
+across both runs are in <a
+href="mcmc-20-draws.csv">mcmc-20-draws.csv</a>, and actual chain
+acceptances are in <a
+href="mcmc-20-acceptance.csv">mcmc-20-acceptance.csv</a>.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Run</th>
+<th style="text-align: right;">Proposal SD</th>
+<th style="text-align: right;">Chain 1</th>
+<th style="text-align: right;">Chain 2</th>
+<th style="text-align: right;">Chain 3</th>
+<th style="text-align: right;">Chain 4</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Better mixing</td>
+<td style="text-align: right;">.20</td>
+<td style="text-align: right;">.635</td>
+<td style="text-align: right;">.632</td>
+<td style="text-align: right;">.631</td>
+<td style="text-align: right;">.633</td>
+</tr>
+<tr class="even">
+<td>Sticky</td>
+<td style="text-align: right;">.005</td>
+<td style="text-align: right;">.965</td>
+<td style="text-align: right;">.988</td>
+<td style="text-align: right;">.985</td>
+<td style="text-align: right;">.977</td>
+</tr>
+</tbody>
+</table>
+<p>A tiny proposal almost always lands near the present state, so most
+proposals are accepted; however, the chain may require an enormous
+number of iterations to cross the relevant posterior region. A very
+large proposal can instead suffer frequent rejections. Neither
+near-perfect acceptance nor a specific universal acceptance rate
+guarantees efficient exploration. Tuning depends on the target
+dimension, geometry and algorithm. These rates refer to the elementary
+random-walk algorithm, not an optimal target for Stan.</p>
+<figure>
+<img src="mcmc-20-traces.png" style="width:100.0%"
+alt="Actual retained heterogeneity SD traces from two four-chain Metropolis runs. The dotted line is the independent quadrature posterior mean. Both runs target the same posterior; the sticky proposal leaves chains exploring different regions." />
+<figcaption aria-hidden="true">Actual retained heterogeneity SD traces
+from two four-chain Metropolis runs. The dotted line is the independent
+quadrature posterior mean. Both runs target the same posterior; the
+sticky proposal leaves chains exploring different regions.</figcaption>
+</figure>
+<p>The better-mixing run appears to move rapidly across the relevant
+region, whereas sticky chains retain visible separation. A trace plot
+preserves time order, enabling inspection of persistent drift, sudden
+jumps, long periods of inactivity and between-chain overlap. It does not
+prove that unexplored modes are absent. Use multiple views and compare
+chain-specific distributions.</p>
+<h3 id="rank-plots">Rank plots</h3>
+<p>Pool the retained draws of one parameter across all chains, rank the
+pooled sample (averaging ties), and plot each chain’s rank distribution.
+If the chains are sampling the same distribution, each chain should have
+a comparable spread across the pooled ranks. One chain concentrated
+among the lowest ranks and another among the highest indicates poor
+mixing. Rank plots are robust to the original parameter scale and reveal
+differences that are difficult to see in dense traces.</p>
+<figure>
+<img src="mcmc-20-rank-hist.png" style="width:100.0%"
+alt="Twenty-bin pooled-rank histograms for the four chains. The dashed line is the equal-count reference. These are chain diagnostic rank plots, not simulation-based calibration rank histograms." />
+<figcaption aria-hidden="true">Twenty-bin pooled-rank histograms for the
+four chains. The dashed line is the equal-count reference. These are
+chain diagnostic rank plots, not simulation-based calibration rank
+histograms.</figcaption>
+</figure>
+<p>Do not confuse these pooled-chain rank plots with treatment rankings
+(Chapter 19) or SBC ranks (Section 20.9). The former inspect mixing for
+one parameter; the latter rank treatments or a known simulated parameter
+value relative to posterior draws.</p>
+<h2 id="quantifying-mixing-and-monte-carlo-accuracy">20.4 Quantifying
+mixing and Monte Carlo accuracy</h2>
+<h3 id="classical-and-improved-split-r-hat">Classical and improved split
+R-hat</h3>
+<p>Suppose
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>
+equal-length chains contain
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math>
+retained draws each. Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mover><mi>x</mi><mo accent="true">‾</mo></mover><mi>m</mi></msub><annotation encoding="application/x-tex">\bar{x}_m</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>s</mi><mi>m</mi><mn>2</mn></msubsup><annotation encoding="application/x-tex">s_m^2</annotation></semantics></math>
+denote their means and within-chain sample variances. Set</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi><mo>=</mo><mfrac><mn>1</mn><mi>M</mi></mfrac><munderover><mo>∑</mo><mrow><mi>m</mi><mo>=</mo><mn>1</mn></mrow><mi>M</mi></munderover><msubsup><mi>s</mi><mi>m</mi><mn>2</mn></msubsup><mo>,</mo><mspace width="2.0em"></mspace><mi>B</mi><mo>=</mo><mfrac><mi>L</mi><mrow><mi>M</mi><mo>−</mo><mn>1</mn></mrow></mfrac><munderover><mo>∑</mo><mrow><mi>m</mi><mo>=</mo><mn>1</mn></mrow><mi>M</mi></munderover><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mover><mi>x</mi><mo accent="true">‾</mo></mover><mi>m</mi></msub><mo>−</mo><mover><mi>x</mi><mo accent="true">‾</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">W=\frac1M\sum_{m=1}^M s_m^2,\qquad B=\frac{L}{M-1}\sum_{m=1}^M(\bar{x}_m-\bar{x})^2.</annotation></semantics></math></p>
+<p>A pooled variance estimate is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mover><mi>V</mi><mo accent="true">̂</mo></mover><mo>+</mo></msup><mo>=</mo><mfrac><mrow><mi>L</mi><mo>−</mo><mn>1</mn></mrow><mi>L</mi></mfrac><mi>W</mi><mo>+</mo><mfrac><mi>B</mi><mi>L</mi></mfrac><mo>,</mo><mspace width="2.0em"></mspace><mover><mi>R</mi><mo accent="true">̂</mo></mover><mo>=</mo><msqrt><mrow><msup><mover><mi>V</mi><mo accent="true">̂</mo></mover><mo>+</mo></msup><mi>/</mi><mi>W</mi></mrow></msqrt><mi>.</mi></mrow><annotation encoding="application/x-tex">\widehat V^+=\frac{L-1}{L}W+\frac{B}{L},\qquad \widehat R=\sqrt{\widehat V^+/W}.</annotation></semantics></math></p>
+<p>When within-chain dispersion is small relative to differences among
+chain means, R-hat exceeds one. Split each chain into two halves to
+detect within-chain nonstationarity. Modern rank-normalized split R-hat
+first ranks the pooled split-chain draws and transforms the ranks to
+normal scores, for example</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>z</mi><mi>j</mi></msub><mo>=</mo><msup><mi>Φ</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mrow><msub><mi>r</mi><mi>j</mi></msub><mo>−</mo><mn>3</mn><mi>/</mi><mn>8</mn></mrow><mrow><mi>n</mi><mo>+</mo><mn>1</mn><mi>/</mi><mn>4</mn></mrow></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo></mrow><annotation encoding="application/x-tex">z_j=\Phi^{-1}\left(\frac{r_j-3/8}{n+1/4}\right),</annotation></semantics></math></p>
+<p>where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
+is the number of pooled draws and ties receive midranks. Compute split
+R-hat on the transformed draws and also on rank-normalized
+<em>folded</em> values
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">|</mo><mi>x</mi><mo>−</mo><mo>median</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">|</mo></mrow><annotation encoding="application/x-tex">|x-\operatorname{median}(x)|</annotation></semantics></math>;
+take their maximum. Folding helps identify differences in scale even if
+chain means match (Vehtari et al., 2021).</p>
+<p>For example four split chains of length 100 each might have
+within-chain variance 1.0 but between-chain quantity
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>=</mo><mn>25</mn></mrow><annotation encoding="application/x-tex">B=25</annotation></semantics></math>.
+Then
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mover><mi>V</mi><mo accent="true">̂</mo></mover><mo>+</mo></msup><mo>=</mo><mn>.99</mn><mo>+</mo><mn>.25</mn><mo>=</mo><mn>1.24</mn></mrow><annotation encoding="application/x-tex">\widehat V^+=.99+.25=1.24</annotation></semantics></math>
+and classical R-hat
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mn>1.24</mn></msqrt><mo>≈</mo><mn>1.114</mn></mrow><annotation encoding="application/x-tex">\sqrt{1.24}\approx1.114</annotation></semantics></math>.
+This is a diagnostic calculation, not a hypothesis test. A practical
+screening threshold near 1.01 for key parameters is often used, but no
+single fixed cutoff proves convergence. R-hat can be slightly below one
+because of finite-sample estimation; report the calculation rather than
+rounding everything to exactly one. Constant parameters, such as the
+reference effect constrained to zero, have no meaningful R-hat.</p>
+<h3 id="effective-sample-size">Effective sample size</h3>
+<p>For a stationary scalar chain, let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ρ</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\rho_k</annotation></semantics></math>
+be its autocorrelation at lag
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>.
+Under a Markov chain central limit theorem with an absolutely summable
+autocorrelation sequence, the variance of an estimated mean is
+approximately</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><mover><mi>x</mi><mo accent="true">‾</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mo>≃</mo><mfrac><msup><mi>σ</mi><mn>2</mn></msup><mi>n</mi></mfrac><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mn>2</mn><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mo accent="false">∞</mo></munderover><msub><mi>ρ</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\operatorname{Var}(\bar x)\simeq\frac{\sigma^2}{n}\left(1+2\sum_{k=1}^\infty\rho_k\right).</annotation></semantics></math></p>
+<p>The factor in parentheses is the integrated autocorrelation time. The
+effective sample size (ESS) is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">f</mi><mi mathvariant="normal">f</mi></mrow></msub><mo>=</mo><mfrac><mi>n</mi><mrow><mn>1</mn><mo>+</mo><mn>2</mn><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mo accent="false">∞</mo></munderover><msub><mi>ρ</mi><mi>k</mi></msub></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">n_{\mathrm{eff}}=\frac{n}{1+2\sum_{k=1}^\infty\rho_k}.</annotation></semantics></math></p>
+<p>Positive autocorrelation reduces numerical information. For an ideal
+stationary AR(1) process with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ρ</mi><mi>k</mi></msub><mo>=</mo><msup><mi>ρ</mi><mi>k</mi></msup></mrow><annotation encoding="application/x-tex">\rho_k=\rho^k</annotation></semantics></math>,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>+</mo><mn>2</mn><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mo accent="false">∞</mo></munderover><msup><mi>ρ</mi><mi>k</mi></msup><mo>=</mo><mfrac><mrow><mn>1</mn><mo>+</mo><mi>ρ</mi></mrow><mrow><mn>1</mn><mo>−</mo><mi>ρ</mi></mrow></mfrac><mo>,</mo><mspace width="1.0em"></mspace><msub><mi>n</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">f</mi><mi mathvariant="normal">f</mi></mrow></msub><mo>=</mo><mi>n</mi><mfrac><mrow><mn>1</mn><mo>−</mo><mi>ρ</mi></mrow><mrow><mn>1</mn><mo>+</mo><mi>ρ</mi></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">1+2\sum_{k=1}^\infty\rho^k=\frac{1+\rho}{1-\rho},\quad n_{\mathrm{eff}}=n\frac{1-\rho}{1+\rho}.</annotation></semantics></math></p>
+<p>If
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>10</mn><mo>,</mo><mn>000</mn></mrow><annotation encoding="application/x-tex">n=10,000</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ρ</mi><mo>=</mo><mn>.9</mn></mrow><annotation encoding="application/x-tex">\rho=.9</annotation></semantics></math>,
+ESS is approximately 526, not 10,000. Negative autocorrelation can
+produce ESS larger than the nominal number of draws. In practice these
+quantities are estimates and can be noisy, especially if chains have not
+mixed or distributions have heavy tails.</p>
+<p>Multi-chain ESS estimation accounts for between-chain disagreements
+and uses an initial positive, monotone paired estimate of the
+autocorrelation sum to reduce noise (Geyer, 1992; Vehtari et al., 2021).
+For bulk ESS the modern version applies this to rank-normalized
+split-chain draws. Tail ESS is the smaller of ESS estimates for
+indicators of lower and upper tail quantiles, commonly .05 and .95.
+These summarize numerical efficiency in different regions. The ESS
+relevant to the mean is based on the actual function of interest, not
+necessarily the rank-normalized bulk ESS.</p>
+<p>A useful starting target is at least 400 effective draws for bulk and
+tail quantities across four chains, but desired precision, rare events
+and decision-critical tail probabilities may demand much more. The
+threshold is not a universal criterion, nor does it replace inspecting
+the actual estimates and simulation error.</p>
+<figure>
+<img src="mcmc-20-acf.png" style="width:100.0%"
+alt="Mean within-chain SD autocorrelations and cumulative pooled mean calculations. The sticky run can appear stable over a short interval while remaining biased by the initial chain locations." />
+<figcaption aria-hidden="true">Mean within-chain SD autocorrelations and
+cumulative pooled mean calculations. The sticky run can appear stable
+over a short interval while remaining biased by the initial chain
+locations.</figcaption>
+</figure>
+<h3 id="mcse-for-quantities-used-in-research">MCSE for quantities used
+in research</h3>
+<p>If
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mi>g</mi></msub><annotation encoding="application/x-tex">s_g</annotation></semantics></math>
+is the posterior sample standard deviation of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math>,
+estimate the MCSE of its mean by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mi>g</mi></msub><mi>/</mi><msqrt><msub><mover><mi>n</mi><mo accent="true">̂</mo></mover><mrow><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">f</mi><mi mathvariant="normal">f</mi></mrow><mo>,</mo><mi>g</mi></mrow></msub></msqrt></mrow><annotation encoding="application/x-tex">s_g/\sqrt{\widehat n_{\mathrm{eff},g}}</annotation></semantics></math>.
+For a posterior probability
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>g</mi><mo>&gt;</mo><mi>c</mi><mo>∣</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">p=P(g&gt;c\mid y)</annotation></semantics></math>,
+use the indicator
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>I</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>g</mi><mo>&gt;</mo><mi>c</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">I(g&gt;c)</annotation></semantics></math>
+as the target function. Its approximate variance is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">p(1-p)</annotation></semantics></math>;
+its ESS must be computed for that indicator. It is incorrect to use the
+ESS for some unrelated basic effect. Quantile MCSE requires separate
+methods; near an extreme quantile, small density can make it large even
+when an average is precise.</p>
+<p>For a 1% posterior tail probability, 400 independent effective
+indicators yield approximate MCSE
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mrow><mn>.01</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>.99</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>400</mn></mrow></msqrt><mo>≃</mo><mn>.005</mn></mrow><annotation encoding="application/x-tex">\sqrt{.01(.99)/400}\simeq .005</annotation></semantics></math>.
+That is half the target probability, too imprecise for many decisions. A
+rare probability may require greatly more draws or specialized methods.
+If no rare events occur in a finite sample, zero observed frequency is
+not proof that the true posterior probability is exactly zero.</p>
+<h3 id="results-for-our-network">Results for our network</h3>
+<p>The complete numerical output is in <a
+href="mcmc-20-diagnostics.csv">mcmc-20-diagnostics.csv</a>. The
+following results are independently implemented screening diagnostics,
+not package output. For the continuous quantities the R-hat is the
+maximum of rank-normalized and folded split versions, and bulk and tail
+effective sample sizes use the initial positive and monotone paired
+autocorrelation estimator. For the indicator probability, we give the
+MCSE using the indicator’s raw mean ESS only.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Run and quantity</th>
+<th style="text-align: right;">R-hat</th>
+<th style="text-align: right;">Bulk ESS</th>
+<th style="text-align: right;">Tail ESS</th>
+<th style="text-align: right;">MCSE mean</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Better: heterogeneity SD</td>
+<td style="text-align: right;">1.001</td>
+<td style="text-align: right;">3,738</td>
+<td style="text-align: right;">4,784</td>
+<td style="text-align: right;">.0070</td>
+</tr>
+<tr class="even">
+<td>Better: combination mean</td>
+<td style="text-align: right;">1.000</td>
+<td style="text-align: right;">24,236</td>
+<td style="text-align: right;">23,261</td>
+<td style="text-align: right;">.0088</td>
+</tr>
+<tr class="odd">
+<td>Better: thiazide minus CCB</td>
+<td style="text-align: right;">1.000</td>
+<td style="text-align: right;">23,792</td>
+<td style="text-align: right;">22,781</td>
+<td style="text-align: right;">.0079</td>
+</tr>
+<tr class="even">
+<td>Sticky: heterogeneity SD</td>
+<td style="text-align: right;">3.115</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">11</td>
+<td style="text-align: right;">.4435</td>
+</tr>
+<tr class="odd">
+<td>Sticky: combination mean</td>
+<td style="text-align: right;">1.048</td>
+<td style="text-align: right;">24,388</td>
+<td style="text-align: right;">107</td>
+<td style="text-align: right;">.0086</td>
+</tr>
+<tr class="even">
+<td>Sticky: thiazide minus CCB</td>
+<td style="text-align: right;">1.049</td>
+<td style="text-align: right;">24,076</td>
+<td style="text-align: right;">120</td>
+<td style="text-align: right;">.0078</td>
+</tr>
+</tbody>
+</table>
+<p>The total number of retained draws is 24,000 per run. Slightly larger
+ESS values are possible for nearly independent or negatively correlated
+draws, with estimation variability. The sticky run illustrates why raw
+mean ESS alone can mislead: the conditional effect draws are freshly
+generated at each SD and their conditional means vary relatively little
+with SD in this example, while their scales and tails vary
+substantially. The folded R-hat and tail ESS flag the issue even when a
+mean-specific numerical error estimate appears small. MCSE estimates
+themselves rely on adequate stationarity and mixing; the sticky-run MCSE
+cannot be interpreted as a reliable precision certificate.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Quantity</th>
+<th style="text-align: right;">Quadrature reference</th>
+<th style="text-align: right;">Better run</th>
+<th style="text-align: right;">Sticky run</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Mean SD</td>
+<td style="text-align: right;">2.6711</td>
+<td style="text-align: right;">2.6723</td>
+<td style="text-align: right;">2.4475</td>
+</tr>
+<tr class="even">
+<td>Mean Combination vs placebo</td>
+<td style="text-align: right;">-12.7390</td>
+<td style="text-align: right;">-12.7443</td>
+<td style="text-align: right;">-12.7394</td>
+</tr>
+<tr class="odd">
+<td>Mean Thiazide vs CCB</td>
+<td style="text-align: right;">.0752</td>
+<td style="text-align: right;">.0850</td>
+<td style="text-align: right;">.0546</td>
+</tr>
+<tr class="even">
+<td>P(Combination vs placebo below -12)</td>
+<td style="text-align: right;">.7088</td>
+<td style="text-align: right;">.7142</td>
+<td style="text-align: right;">.7337</td>
+</tr>
+</tbody>
+</table>
+<p>The better-run posterior means agree with the benchmark within three
+estimated MCSEs for all four quantities. Its indicator probability has
+MCSE .0029. The sticky-run indicator MCSE estimate is .0239 with only
+about 343 effective indicator draws. Nearly identical combination mean
+estimates do not vindicate the sticky algorithm. It fails the SD
+diagnostic dramatically and shows scale/tail disagreement in treatment
+effects. Posterior prediction involving SD is particularly vulnerable.
+We would not report the sticky run as a validated analysis.</p>
+<p>To reproduce the diagnostics with an established R package after
+installing it, run <a
+href="chapter-20-diagnostics.R">chapter-20-diagnostics.R</a>. The script
+reconstructs the iteration-by-chain-by-variable array rather than
+pooling away the chain labels. It uses the <code>posterior</code>
+package to summarize draws. The package implementation may differ in
+small finite-sample details from the instructional calculation. Verify
+agreement in diagnosis and meaningful numerical precision, not bitwise
+matching of estimated ESS.</p>
+<h2 id="hamiltonian-monte-carlo-and-model-geometry">20.5 Hamiltonian
+Monte Carlo and model geometry</h2>
+<p>Random-walk methods move through parameter space by local stochastic
+steps; in higher dimensions, they may waste much computation revisiting
+nearby points. Hamiltonian Monte Carlo (HMC) introduces a momentum
+vector
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>
+with Gaussian distribution and defines a Hamiltonian</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo>,</mo><mi>p</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>U</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mi>K</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>p</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mi>U</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>−</mi><mo>log</mo><mi>π</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="1.0em"></mspace><mi>K</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>p</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msup><mi>p</mi><mi>T</mi></msup><msup><mi>M</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>p</mi><mo>,</mo></mrow><annotation encoding="application/x-tex">H(q,p)=U(q)+K(p),\qquad U(q)=-\log\pi(q),\quad K(p)=\frac12p^TM^{-1}p,</annotation></semantics></math></p>
+<p>where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>
+is the parameter vector and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>
+is a positive definite mass matrix. The Hamiltonian equations are</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>d</mi><mi>q</mi></mrow><mrow><mi>d</mi><mi>t</mi></mrow></mfrac><mo>=</mo><msup><mi>M</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>p</mi><mo>,</mo><mspace width="2.0em"></mspace><mfrac><mrow><mi>d</mi><mi>p</mi></mrow><mrow><mi>d</mi><mi>t</mi></mrow></mfrac><mo>=</mo><mi>−</mi><mi>∇</mi><mi>U</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\frac{dq}{dt}=M^{-1}p,\qquad\frac{dp}{dt}=-\nabla U(q).</annotation></semantics></math></p>
+<p>Exact Hamiltonian dynamics preserve energy and can move considerable
+distances through high-density regions. In numerical computation we
+approximate the trajectory with a reversible, volume-preserving leapfrog
+integrator. For step size
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ϵ</mi><annotation encoding="application/x-tex">\epsilon</annotation></semantics></math>,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right"><msub><mi>p</mi><mrow><mn>1</mn><mi>/</mi><mn>2</mn></mrow></msub></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><msub><mi>p</mi><mn>0</mn></msub><mo>−</mo><mfrac><mi>ϵ</mi><mn>2</mn></mfrac><mi>∇</mi><mi>U</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>q</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"><msub><mi>q</mi><mn>1</mn></msub></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><msub><mi>q</mi><mn>0</mn></msub><mo>+</mo><mi>ϵ</mi><msup><mi>M</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><msub><mi>p</mi><mrow><mn>1</mn><mi>/</mi><mn>2</mn></mrow></msub><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"><msub><mi>p</mi><mn>1</mn></msub></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><msub><mi>p</mi><mrow><mn>1</mn><mi>/</mi><mn>2</mn></mrow></msub><mo>−</mo><mfrac><mi>ϵ</mi><mn>2</mn></mfrac><mi>∇</mi><mi>U</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>q</mi><mn>1</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}p_{1/2}&amp;=p_0-\frac\epsilon2\nabla U(q_0),\\q_1&amp;=q_0+\epsilon M^{-1}p_{1/2},\\p_1&amp;=p_{1/2}-\frac\epsilon2\nabla U(q_1).\end{aligned}</annotation></semantics></math></p>
+<p>Repeat for a trajectory, then correct numerical integration error
+using a Metropolis probability
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>min</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><msup><mi>e</mi><mrow><mi>−</mi><mi>Δ</mi><mi>H</mi></mrow></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\min(1,e^{-\Delta H})</annotation></semantics></math>.
+For a simple standard normal target with identity mass,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>U</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mi>q</mi><mn>2</mn></msup><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">U(q)=q^2/2</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>∇</mi><mi>U</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>q</mi></mrow><annotation encoding="application/x-tex">\nabla U(q)=q</annotation></semantics></math>.
+At
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mn>0</mn></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">q_0=1</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mn>0</mn></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">p_0=0</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ϵ</mi><mo>=</mo><mn>.2</mn></mrow><annotation encoding="application/x-tex">\epsilon=.2</annotation></semantics></math>,
+one step gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mrow><mn>1</mn><mi>/</mi><mn>2</mn></mrow></msub><mo>=</mo><mi>−</mi><mn>.1</mn></mrow><annotation encoding="application/x-tex">p_{1/2}=-.1</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mn>1</mn></msub><mo>=</mo><mn>.98</mn></mrow><annotation encoding="application/x-tex">q_1=.98</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mn>1</mn></msub><mo>=</mo><mi>−</mi><mn>.198</mn></mrow><annotation encoding="application/x-tex">p_1=-.198</annotation></semantics></math>.
+The initial energy is .5, final energy is approximately .499802. This
+tiny integration error is corrected by the acceptance rule.</p>
+<p>Stan’s No-U-Turn Sampler (NUTS) adaptively chooses a trajectory
+length to avoid unnecessarily turning back along the path, and uses
+warmup to adapt step size and mass matrix (Hoffman &amp; Gelman, 2014).
+Standard HMC, the simplified teaching code below, and NUTS are related
+but not identical. The tuning parameters and diagnostics of each should
+not be conflated.</p>
+<h3 id="a-tiny-hierarchical-funnel">A tiny hierarchical funnel</h3>
+<p>Hierarchical models often have strong scale-dependent geometry. In a
+centered parameterization, suppose</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><msup><mn>3</mn><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mi>x</mi><mo>∣</mo><mi>v</mi><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><msup><mi>e</mi><mi>v</mi></msup><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">v\sim N(0,3^2),\qquad x\mid v\sim N(0,e^v).</annotation></semantics></math></p>
+<p>Ignoring constants, the negative log density is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>U</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>v</mi><mo>,</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac displaystyle="false"><mn>1</mn><mn>2</mn></mfrac><mo stretchy="false" form="prefix">{</mo><msup><mi>v</mi><mn>2</mn></msup><mi>/</mi><mn>9</mn><mo>+</mo><mi>v</mi><mo>+</mo><msup><mi>x</mi><mn>2</mn></msup><msup><mi>e</mi><mrow><mi>−</mi><mi>v</mi></mrow></msup><mo stretchy="false" form="postfix">}</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">U(v,x)=\tfrac12\{v^2/9+v+x^2e^{-v}\}.</annotation></semantics></math></p>
+<p>For negative
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math>,
+the conditional variance becomes small and the posterior narrows
+dramatically. A global integration step size suitable for the wide
+region may be too large in the neck. Conversely, choosing an extremely
+small step size to navigate the neck may make exploration of the wide
+region inefficient.</p>
+<p>A non-centered representation draws independent
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>9</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">v\sim N(0,9)</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">z\sim N(0,1)</annotation></semantics></math>,
+then defines
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><msup><mi>e</mi><mrow><mi>v</mi><mi>/</mi><mn>2</mn></mrow></msup><mi>z</mi></mrow><annotation encoding="application/x-tex">x=e^{v/2}z</annotation></semantics></math>.
+The joint target in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>v</mi><mo>,</mo><mi>z</mi><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(v,z)</annotation></semantics></math>
+has simple Gaussian geometry. Transform each draw back to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>v</mi><mo>,</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(v,x)</annotation></semantics></math>
+for a comparison of the same target distribution. The transformation and
+its associated density are encoded by defining the latent
+standard-normal parameter and the deterministic transformed quantity;
+adding an extra Jacobian correction to an already specified generative
+model would double count the change.</p>
+<p>We implemented a small fixed-step HMC illustration using the above
+potentials. It is not a Stan run. Four chains start at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>=</mo><mi>−</mi><mn>3</mn><mo>,</mo><mi>−</mi><mn>1</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">v=-3,-1,1,3</annotation></semantics></math>
+with the other coordinate zero, use an identity mass matrix and step
+size .18, independently randomize the length between 8 and 24 leapfrog
+steps, discard 500 initial iterations and retain 1,800 per chain. A
+trajectory with nonfinite energy error or absolute error greater than
+1,000 is flagged and rejected in this teaching algorithm. This is an
+illustration of numerical integration failure, not an exact definition
+or replication of Stan’s divergence detection.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Parameterization</th>
+<th style="text-align: right;">Retained draws</th>
+<th style="text-align: right;">Flagged large energy errors</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Centered</td>
+<td style="text-align: right;">7,200</td>
+<td style="text-align: right;">130</td>
+</tr>
+<tr class="even">
+<td>Non-centered</td>
+<td style="text-align: right;">7,200</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table>
+<figure>
+<img src="mcmc-20-funnel.png" style="width:100.0%"
+alt="The same hierarchical funnel target explored by two actual fixed-step HMC runs, displayed in the original (v,x) coordinates. Axes truncate extreme x values so the narrow region is visible. The transformed run reaches the neck more effectively." />
+<figcaption aria-hidden="true">The same hierarchical funnel target
+explored by two actual fixed-step HMC runs, displayed in the original
+(v,x) coordinates. Axes truncate extreme x values so the narrow region
+is visible. The transformed run reaches the neck more
+effectively.</figcaption>
+</figure>
+<p>This experiment is not a guarantee that non-centering always improves
+real network models. Depending on the relative strength of the data and
+prior, a centered or partially non-centered representation may be
+preferable. But it demonstrates how equivalent statistical models can
+behave differently computationally. Compare <a
+href="mcmc-20-funnel-summary.csv">mcmc-20-funnel-summary.csv</a> and <a
+href="mcmc-20-funnel-draws.csv">mcmc-20-funnel-draws.csv</a> for
+reproducibility.</p>
+<p>In an NMA with study-specific treatment deviations
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>u</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">u_{ij}</annotation></semantics></math>,
+the same idea suggests representing
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>u</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mi>τ</mi><msub><mi>z</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mi>/</mi><msqrt><mn>2</mn></msqrt></mrow><annotation encoding="application/x-tex">u_{ij}=\tau z_{ij}/\sqrt{2}</annotation></semantics></math>,
+with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">z_{ij}</annotation></semantics></math>
+standard-normal. Subtract the shared local baseline deviation to
+preserve multi-arm covariance. For the continuous Gaussian model,
+integrating out the latent deviations is another viable solution. In the
+binary logistic model, non-centering can be particularly helpful because
+the latent normal deviations cannot generally be integrated
+analytically.</p>
+<h2 id="interpreting-stan-sampler-diagnostics">20.6 Interpreting Stan
+sampler diagnostics</h2>
+<p>The official Stan diagnostic guide and CmdStanR documentation should
+be consulted alongside these principles. A computational warning
+indicates a need for understanding; it is not a cosmetic inconvenience
+to silence.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Diagnostic</th>
+<th>Main concern</th>
+<th>A practical first response</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Divergent transitions</td>
+<td>Numerical trajectories fail to explore problematic geometry
+reliably</td>
+<td>Inspect affected parameter regions; check model scales and
+parameterization</td>
+</tr>
+<tr class="even">
+<td>Maximum tree depth reached</td>
+<td>NUTS may terminate trajectory growth at the allowed limit</td>
+<td>Inspect efficiency and geometry before raising limit</td>
+</tr>
+<tr class="odd">
+<td>Low E-BFMI</td>
+<td>Momentum resampling may explore energy levels poorly</td>
+<td>Examine hierarchical geometry, heavy tails and parameterization</td>
+</tr>
+<tr class="even">
+<td>Elevated R-hat</td>
+<td>Chains disagree in location or scale, or exhibit drift</td>
+<td>Inspect traces, starting states and model identification</td>
+</tr>
+<tr class="odd">
+<td>Small bulk/tail ESS</td>
+<td>Numerical summaries or tail estimates may be imprecise</td>
+<td>Improve geometry and sampling, then increase draws if needed</td>
+</tr>
+</tbody>
+</table>
+<h3 id="divergences">Divergences</h3>
+<p>When an HMC trajectory cannot reliably traverse the local geometry,
+the numerical path may diverge. If retained samples systematically miss
+challenging regions, posterior estimates can be biased even if R-hat
+appears satisfactory. Trace plots alone cannot reveal every such
+problem. Investigate parameter-pair plots with divergence locations
+highlighted, constraints, weakly identified variation parameters and
+strongly varying curvature. Increasing <code>adapt_delta</code> in Stan
+generally requests a smaller integration step, potentially reducing
+divergences but increasing cost. It may help, but is not a substitute
+for understanding the geometry. Reparameterization, scaling and
+scientifically appropriate prior regularization may be required.</p>
+<h3 id="maximum-tree-depth-and-energy">Maximum tree depth and
+energy</h3>
+<p>The NUTS algorithm limits the number of leapfrog steps through a
+tree-depth cap. Persistent saturation is an efficiency warning and may
+signal difficult geometry. Raising the limit without examining other
+diagnostics can make an inefficient model much slower. If tree-depth
+warnings are isolated and all other diagnostics are satisfactory, the
+issue may primarily concern computational cost; document the assessment
+rather than automatically rejecting or ignoring it.</p>
+<p>A commonly used empirical energy Bayesian fraction of missing
+information (E-BFMI) estimate is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mrow><mi mathvariant="normal">B</mi><mi mathvariant="normal">F</mi><mi mathvariant="normal">M</mi><mi mathvariant="normal">I</mi></mrow><mo accent="true">̂</mo></mover><mo>=</mo><mfrac><mrow><mfrac><mn>1</mn><mrow><mi>L</mi><mo>−</mo><mn>1</mn></mrow></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>2</mn></mrow><mi>L</mi></munderover><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>E</mi><mi>i</mi></msub><mo>−</mo><msub><mi>E</mi><mrow><mi>i</mi><mo>−</mo><mn>1</mn></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mrow><mrow><mfrac><mn>1</mn><mi>L</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>L</mi></munderover><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>E</mi><mi>i</mi></msub><mo>−</mo><mover><mi>E</mi><mo accent="true">‾</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">\widehat{\mathrm{BFMI}}=\frac{\frac1{L-1}\sum_{i=2}^{L}(E_i-E_{i-1})^2}{\frac1L\sum_{i=1}^{L}(E_i-\bar E)^2}.</annotation></semantics></math></p>
+<p>Here
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>E</mi><mi>i</mi></msub><annotation encoding="application/x-tex">E_i</annotation></semantics></math>
+are sampler energy values recorded in iteration order. Low values, often
+below .3 as a screening threshold in Stan, can indicate insufficient
+exploration of the marginal energy distribution. E-BFMI is
+chain-specific; pooling chains could obscure a problem. The fixed-step
+funnel illustration computes analogous energy summaries, but they are
+not Stan diagnostics and should not be used to claim a successful NUTS
+fit. In particular, a centered example can flag energy errors even when
+this ratio exceeds .3.</p>
+<h3 id="a-disciplined-response-to-warnings">A disciplined response to
+warnings</h3>
+<ol type="1">
+<li>Preserve the initial model, log, code and warning counts.</li>
+<li>Check indexing, support, data scale, covariance, prior and model
+identification before tuning.</li>
+<li>Inspect the chain and sampler diagnostics for the parameters and
+contrasts that drive conclusions.</li>
+<li>Consider equivalent parameterizations and justified rescaling;
+compare against an independent benchmark where possible.</li>
+<li>If adjusting sampling settings, record what changed and why. Rerun
+multiple independent chains.</li>
+<li>Review the complete diagnostics again and quantify the numerical
+uncertainty of decision-relevant quantities.</li>
+</ol>
+<p>Do not discard divergent draws and report the rest as if sampling
+remained valid. Do not select a seed or prior simply because it removes
+an unwelcome warning or yields a desirable result. Do not repeatedly
+thin chains to make trace plots look better: thinning usually discards
+information; a display may downsample for readability while the analysis
+retains all draws.</p>
+<h2 id="posterior-predictive-checking">20.7 Posterior predictive
+checking</h2>
+<p>Stable posterior computation is necessary but not sufficient. Even an
+exactly computed posterior can be scientifically inappropriate. A
+posterior predictive check asks whether replicated data generated under
+the fitted model resemble relevant features of the observed data.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>y</mi><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">p</mi></mrow></msup><mo>∣</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mo>∫</mo><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>y</mi><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">p</mi></mrow></msup><mo>∣</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo>∣</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mspace width="0.167em"></mspace><mi>d</mi><mi>θ</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">p(y^{\mathrm{rep}}\mid y)=\int p(y^{\mathrm{rep}}\mid\theta)p(\theta\mid y)\,d\theta.</annotation></semantics></math></p>
+<p>For each joint posterior draw of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>,
+generate an independent replicated vector in the same observed study
+geometry,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>y</mi><mi>i</mi><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">p</mi></mrow></msubsup><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>X</mi><mi>i</mi></msub><mi>d</mi><mo>,</mo><msub><mi>S</mi><mi>i</mi></msub><mo>+</mo><msup><mi>τ</mi><mn>2</mn></msup><msub><mi>A</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">y_i^{\mathrm{rep}}\sim N(X_i d,S_i+\tau^2 A_i).</annotation></semantics></math></p>
+<p>This is prediction for analogous observations in the given arm
+designs with the same sampling variances. It is not prediction for an
+individual participant. In a model with explicitly sampled study random
+effects, a check that replicates conditional on the old random effects
+differs from one that generates new random effects. State which
+replication is appropriate for the question. Here we integrate the
+random effects into the marginal likelihood, so the replication is for
+new realizations conditional on the population parameters and fixed
+study designs.</p>
+<h3 id="discrepancies-in-the-gaussian-network">Discrepancies in the
+Gaussian network</h3>
+<p>Define a trial discrepancy at a given posterior draw by</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Q</mi><mi>i</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>y</mi><mo>,</mo><mi>d</mi><mo>,</mo><mi>τ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub><mi>X</mi><mi>i</mi></msub><mi>d</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>T</mi></msup><msubsup><mi>V</mi><mi>i</mi><mrow><mi>−</mi><mn>1</mn></mrow></msubsup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub><mi>X</mi><mi>i</mi></msub><mi>d</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">Q_i(y,d,\tau)=(y_i-X_i d)^TV_i^{-1}(y_i-X_i d).</annotation></semantics></math></p>
+<p>For a replicate generated with the same
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>,</mo><mi>τ</mi></mrow><annotation encoding="application/x-tex">d,\tau</annotation></semantics></math>,
+its discrepancy has a chi-squared distribution with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>m</mi><mi>i</mi></msub><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">m_i-1</annotation></semantics></math>
+degrees of freedom under the Gaussian assumptions. Because we compare
+observed and replicated discrepancies conditional on posterior draws,
+the observed discrepancy uses fitted quantities and should not be
+interpreted as an ordinary test statistic with a universal frequentist
+reference law.</p>
+<p>Two examples are</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mn>1</mn></msub><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>Q</mi><mi>i</mi></msub><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>T</mi><mn>2</mn></msub><mo>=</mo><munder><mo>max</mo><mi>i</mi></munder><mfrac><msub><mi>Q</mi><mi>i</mi></msub><mrow><msub><mi>m</mi><mi>i</mi></msub><mo>−</mo><mn>1</mn></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">T_1=\sum_iQ_i,\qquad T_2=\max_i\frac{Q_i}{m_i-1}.</annotation></semantics></math></p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mn>1</mn></msub><annotation encoding="application/x-tex">T_1</annotation></semantics></math>
+screens overall residual dispersion;
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mn>2</mn></msub><annotation encoding="application/x-tex">T_2</annotation></semantics></math>
+emphasizes the largest discrepancy per independent contrast dimension.
+Neither measures systematic transitivity violations directly. A
+posterior predictive tail area can be estimated by</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>p</mi><mo accent="true">̂</mo></mover><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">p</mi></mrow></msub><mo>=</mo><mfrac><mn>1</mn><mi>M</mi></mfrac><munder><mo>∑</mo><mi>m</mi></munder><mi>I</mi><mo stretchy="false" form="prefix">{</mo><mi>T</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>y</mi><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">p</mi><mo mathvariant="normal">,</mo><mi mathvariant="normal">m</mi></mrow></msup><mo>,</mo><msup><mi>θ</mi><mi>m</mi></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo>≥</mo><mi>T</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>y</mi><mo>,</mo><msup><mi>θ</mi><mi>m</mi></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="false" form="postfix">}</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">\widehat p_{\mathrm{pp}}=\frac1M\sum_m I\{T(y^{\mathrm{rep,m}},\theta^m)\ge T(y,\theta^m)\}.</annotation></semantics></math></p>
+<p>This construction uses the observed data both in the posterior and in
+the observed discrepancy, so posterior predictive tail areas do not have
+the uniform-null distribution of classical p-values and should not be
+mechanically dichotomized at .05. The goal is diagnosis, not a binary
+declaration of model truth (Gelman et al., 1996).</p>
+<p>Using 8,000 independent draws from the quadrature posterior mixture
+for each synthetic scenario, we obtain:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Scenario</th>
+<th>Discrepancy</th>
+<th style="text-align: right;">Observed mean</th>
+<th style="text-align: right;">Replicate mean</th>
+<th style="text-align: right;">Tail area</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Coherent</td>
+<td>Total Q</td>
+<td style="text-align: right;">39.26</td>
+<td style="text-align: right;">39.03</td>
+<td style="text-align: right;">.494</td>
+</tr>
+<tr class="even">
+<td>Coherent</td>
+<td>Max Q per df</td>
+<td style="text-align: right;">5.52</td>
+<td style="text-align: right;">5.54</td>
+<td style="text-align: right;">.486</td>
+</tr>
+<tr class="odd">
+<td>Inconsistent</td>
+<td>Total Q</td>
+<td style="text-align: right;">39.45</td>
+<td style="text-align: right;">39.03</td>
+<td style="text-align: right;">.485</td>
+</tr>
+<tr class="even">
+<td>Inconsistent</td>
+<td>Max Q per df</td>
+<td style="text-align: right;">5.42</td>
+<td style="text-align: right;">5.50</td>
+<td style="text-align: right;">.489</td>
+</tr>
+</tbody>
+</table>
+<figure>
+<img src="mcmc-20-ppc.png" style="width:100.0%"
+alt="Observed and replicated total Q for posterior draws in both teaching scenarios. Points above the diagonal have larger replicated discrepancies. Both cases show substantial overlap despite the deliberate inconsistency in one network." />
+<figcaption aria-hidden="true">Observed and replicated total Q for
+posterior draws in both teaching scenarios. Points above the diagonal
+have larger replicated discrepancies. Both cases show substantial
+overlap despite the deliberate inconsistency in one
+network.</figcaption>
+</figure>
+<p>The total replicate Q has expected value 39, the dimension of the
+marginal Gaussian observation vector at fixed parameters, not 39 minus
+the number of network coefficients. We generate it with a draw of the
+parameters and compare it at those same values. The observed and
+replicated distributions are very similar in both scenarios. The
+deliberately shifted population means can nevertheless conflict because
+a coherent model can absorb disagreement into fitted heterogeneity.
+Chapter 19’s between-design discrepancy was more targeted to
+incoherence. Even that diagnostic was not decisive in the shifted case.
+Inspect design patterns, pairwise residuals, direct versus indirect
+differences and contextual transitivity evidence.</p>
+<figure>
+<img src="mcmc-20-ppc-study.png" style="width:100.0%"
+alt="The six smallest trial-level posterior predictive discrepancy tail areas in each scenario (ordered separately). These screen unusually discordant trial blocks, not study quality rankings or adjusted significance tests." />
+<figcaption aria-hidden="true">The six smallest trial-level posterior
+predictive discrepancy tail areas in each scenario (ordered separately).
+These screen unusually discordant trial blocks, not study quality
+rankings or adjusted significance tests.</figcaption>
+</figure>
+<p>The study-specific results are in <a
+href="mcmc-20-ppc-study.csv">mcmc-20-ppc-study.csv</a>. They can guide
+examination of data entry, outcome compatibility, study populations and
+influential trials. A small tail area is not grounds by itself to
+exclude a study, and multiple screened discrepancies produce occasional
+extremes. A preplanned sensitivity analysis might evaluate alternative
+models or investigate a demonstrably erroneous study record.</p>
+<p>For binary networks, replicate the event counts using the binomial
+likelihood with the trial sizes and a specified local baseline.
+Appropriate discrepancies include extreme success counts, arm-level
+deviance, systematic prediction errors and patterns by design. A
+new-trial prediction additionally requires a model or assumption for the
+new study baseline, not simply reuse of the old intercept. Do not use
+Gaussian residual statistics for sparse counts without considering the
+count likelihood.</p>
+<h2 id="whole-study-cross-validation-and-predictive-comparison">20.8
+Whole-study cross-validation and predictive comparison</h2>
+<p>Model evaluation can go beyond in-sample fit by asking how well the
+analysis predicts evidence left out. For independent studies indexed by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>,
+define the leave-one-study-out (LOO) log predictive density</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>ℓ</mo><mi>i</mi></msub><mo>=</mo><mo>log</mo><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>∣</mo><msub><mi>y</mi><mrow><mi>−</mi><mi>i</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mo>log</mo><mo>∫</mo><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>∣</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo>∣</mo><msub><mi>y</mi><mrow><mi>−</mi><mi>i</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mspace width="0.167em"></mspace><mi>d</mi><mi>θ</mi><mo>,</mo></mrow><annotation encoding="application/x-tex">\ell_i=\log p(y_i\mid y_{-i})=\log\int p(y_i\mid\theta)p(\theta\mid y_{-i})\,d\theta,</annotation></semantics></math></p>
+<p>and the estimated expected log predictive density (ELPD),</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mrow><mi mathvariant="normal">E</mi><mi mathvariant="normal">L</mi><mi mathvariant="normal">P</mi><mi mathvariant="normal">D</mi></mrow><mo accent="true">̂</mo></mover><mrow><mi mathvariant="normal">L</mi><mi mathvariant="normal">O</mi><mi mathvariant="normal">O</mi></mrow></msub><mo>=</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>I</mi></munderover><msub><mo>ℓ</mo><mi>i</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">\widehat{\mathrm{ELPD}}_{\mathrm{LOO}}=\sum_{i=1}^{I}\ell_i.</annotation></semantics></math></p>
+<p>Higher log score corresponds to better predictive density for the
+held-out observations on their specified measurement scale. The
+prediction task here is a new independent study with known geometry and
+sampling covariance. In a multi-arm study, hold out the entire
+correlated trial block. Leaving out one of two independent local
+contrasts while retaining the shared baseline information and other
+contrast predicts part of an existing trial, not a new independent
+trial. Leaving out one of three redundant all-pairs rows may leak
+information even more directly.</p>
+<h3 id="exact-integration-benchmark">Exact integration benchmark</h3>
+<p>We can calculate LOO for the small Gaussian network without
+approximate importance weights. Under the proper prior, the marginal
+likelihood for the complete data is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mo>∫</mo><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>y</mi><mo>∣</mo><mi>d</mi><mo>,</mo><mi>τ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>d</mi><mo>,</mo><mi>τ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mspace width="0.167em"></mspace><mi>d</mi><mi>d</mi><mspace width="0.167em"></mspace><mi>d</mi><mi>τ</mi><mo>,</mo></mrow><annotation encoding="application/x-tex">p(y)=\int p(y\mid d,\tau)p(d,\tau)\,dd\,d\tau,</annotation></semantics></math></p>
+<p>and similarly for all trials except
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>.
+Then</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>∣</mo><msub><mi>y</mi><mrow><mi>−</mi><mi>i</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mrow><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mrow><mi>−</mi><mi>i</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac><mo>,</mo><mspace width="2.0em"></mspace><msub><mo>ℓ</mo><mi>i</mi></msub><mo>=</mo><mo>log</mo><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mo>log</mo><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mrow><mi>−</mi><mi>i</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">p(y_i\mid y_{-i})=\frac{p(y)}{p(y_{-i})},\qquad \ell_i=\log p(y)-\log p(y_{-i}).</annotation></semantics></math></p>
+<p>For the common-effect model
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\tau=0</annotation></semantics></math>,
+integrating
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>
+gives the exact Gaussian density. For the random-effects model, use the
+same symmetric effect prior, half-normal SD scale three, and numerical
+quadrature over
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>.
+Include all normal density constants and the grid integration width; any
+constants that change with the number of retained contrasts cannot
+simply be dropped when comparing predictive densities. The held-out
+block dimension may be one or two, but each is evaluated jointly.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Scenario</th>
+<th style="text-align: right;">Common ELPD</th>
+<th style="text-align: right;">Random ELPD</th>
+<th style="text-align: right;">Random - common</th>
+<th style="text-align: right;">Paired SE</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Coherent</td>
+<td style="text-align: right;">-140.38</td>
+<td style="text-align: right;">-100.42</td>
+<td style="text-align: right;">39.96</td>
+<td style="text-align: right;">14.80</td>
+</tr>
+<tr class="even">
+<td>Inconsistent</td>
+<td style="text-align: right;">-156.31</td>
+<td style="text-align: right;">-103.61</td>
+<td style="text-align: right;">52.70</td>
+<td style="text-align: right;">18.05</td>
+</tr>
+</tbody>
+</table>
+<p>The 132 individual log scores (33 studies, two models and two
+scenarios) are in <a
+href="mcmc-20-loo-study.csv">mcmc-20-loo-study.csv</a>. Positive
+differences favor the random-effects model for this predictive task. For
+differences
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mi>i</mi></msub><mo>=</mo><msub><mo>ℓ</mo><mrow><mi>i</mi><mo>,</mo><mi>R</mi></mrow></msub><mo>−</mo><msub><mo>ℓ</mo><mrow><mi>i</mi><mo>,</mo><mi>C</mi></mrow></msub></mrow><annotation encoding="application/x-tex">d_i=\ell_{i,R}-\ell_{i,C}</annotation></semantics></math>,
+a commonly used approximate paired SE is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>SE</mo><mrow><mo stretchy="true" form="prefix">(</mo><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>d</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>≈</mo><msqrt><mrow><mi>I</mi><mspace width="0.167em"></mspace><msubsup><mi>s</mi><mi>d</mi><mn>2</mn></msubsup></mrow></msqrt><mo>,</mo></mrow><annotation encoding="application/x-tex">\operatorname{SE}\left(\sum_i d_i\right)\approx\sqrt{I\,s_d^2},</annotation></semantics></math></p>
+<p>where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>s</mi><mi>d</mi><mn>2</mn></msubsup><annotation encoding="application/x-tex">s_d^2</annotation></semantics></math>
+is the sample variance of the per-study differences. This approximation
+can be unreliable with a small number of studies, heavy-tailed pointwise
+differences, influential studies or dependence induced by overlapping
+training sets. It should not be converted mechanically into a classical
+significance test. The scores suggest the random-effects model predicts
+better than the common-effect alternative, but both models impose
+coherent means and neither proves the scientific assumptions. In the
+deliberately inconsistent example, improved prediction can reflect the
+model’s ability to accommodate extra dispersion.</p>
+<figure>
+<img src="mcmc-20-loo.png" style="width:100.0%"
+alt="Each bar is the change in leave-one-study-out log score for the random-effects model relative to the common-effect model; positive values favor random effects. Studies are sorted separately for each synthetic scenario." />
+<figcaption aria-hidden="true">Each bar is the change in
+leave-one-study-out log score for the random-effects model relative to
+the common-effect model; positive values favor random effects. Studies
+are sorted separately for each synthetic scenario.</figcaption>
+</figure>
+<h3 id="approximate-psis-loo-with-stan-draws">Approximate PSIS-LOO with
+Stan draws</h3>
+<p>When exact refitting is expensive, Pareto-smoothed importance
+sampling (PSIS) can estimate LOO prediction from the full posterior
+draws (Vehtari, Gelman &amp; Gabry, 2017). The reciprocal likelihood
+contribution
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>∣</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">1/p(y_i\mid\theta)</annotation></semantics></math>
+provides raw importance ratios for the leave-one-out target. Some ratios
+may be extremely large. PSIS regularizes the upper tail and provides a
+Pareto shape diagnostic
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>k</mi><mo accent="true">̂</mo></mover><annotation encoding="application/x-tex">\hat k</annotation></semantics></math>
+to identify problematic approximations. Consult the installed
+<code>loo</code> documentation for sample-size-dependent diagnostic
+thresholds, especially when the effective number of draws is limited.
+Unstable observations may require actual refitting, moment matching or
+an appropriate alternative validation design. A reliable PSIS
+computation still requires trustworthy full-posterior sampling.</p>
+<p>For independent studies after marginalizing study-specific Gaussian
+effects, a per-study log likelihood vector suffices:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>log</mo><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>∣</mo><mi>d</mi><mo>,</mo><mi>τ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>−</mi><mfrac displaystyle="false"><mn>1</mn><mn>2</mn></mfrac><mrow><mo stretchy="true" form="prefix">{</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>m</mi><mi>i</mi></msub><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>log</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mi>π</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mo>log</mo><mrow><mo stretchy="true" form="prefix">|</mo><msub><mi>V</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">|</mo></mrow><mo>+</mo><msub><mi>Q</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">}</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\log p(y_i\mid d,\tau)=-\tfrac12\left\{(m_i-1)\log(2\pi)+\log|V_i|+Q_i\right\}.</annotation></semantics></math></p>
+<p>The supplied <a
+href="mcmc-20-study-blocks.stan">mcmc-20-study-blocks.stan</a> computes
+this joint density for each trial in generated quantities. It also
+produces replicated vectors, trial discrepancies and future true
+contrasts. Conditional independence of the trial blocks is important;
+the basic effects and heterogeneity are uncertain and shared across
+studies, but the likelihood factorizes at fixed parameters. The
+<code>loo</code> package uses the posterior draws with that
+factorization and chain information. If the model has latent study
+effects, use an appropriate integrated likelihood for new-study
+prediction rather than conditioning on held-out effects estimated from
+the held-out data. A binary new-study prediction needs additional
+modeling of the local baseline and relative effects.</p>
+<p>The PSIS workflow is supplied but not executed here. The exact
+numerical scores above are independent teaching benchmarks. In real
+reporting, publish estimated scores, pointwise comparisons, the relevant
+Pareto diagnostics, the strategies used for problem observations, and
+whether the predictive task matches the intended research question.</p>
+<h2 id="simulation-based-calibration">20.9 Simulation-based
+calibration</h2>
+<p>A known posterior benchmark is powerful but may be available only for
+a particular model and dataset. Simulation-based calibration (SBC) tests
+a computational procedure across simulated datasets generated from the
+specified prior and likelihood (Talts et al., 2018). It evaluates
+whether the computation is calibrated relative to the assumed joint
+probability model. It does not verify whether the assumed prior and
+likelihood describe real-world evidence.</p>
+<p>The basic procedure is:</p>
+<ol type="1">
+<li>Draw a parameter vector
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>θ</mi><mi>s</mi></msub><annotation encoding="application/x-tex">\theta_s</annotation></semantics></math>
+from the prior.</li>
+<li>Generate
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>y</mi><mi>s</mi></msub><annotation encoding="application/x-tex">y_s</annotation></semantics></math>
+from the likelihood conditional on
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>θ</mi><mi>s</mi></msub><annotation encoding="application/x-tex">\theta_s</annotation></semantics></math>.</li>
+<li>Fit exactly the same model and obtain
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>
+effectively independent posterior draws.</li>
+<li>For a scalar continuous quantity
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">g(\theta)</annotation></semantics></math>,
+calculate the rank
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mi>s</mi></msub><mo>=</mo><munderover><mo>∑</mo><mrow><mi>m</mi><mo>=</mo><mn>1</mn></mrow><mi>M</mi></munderover><mi>I</mi><mo stretchy="false" form="prefix">{</mo><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><msubsup><mi>θ</mi><mi>s</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow></msubsup><mo stretchy="true" form="postfix">)</mo></mrow><mo>&lt;</mo><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>θ</mi><mi>s</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="false" form="postfix">}</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">R_s=\sum_{m=1}^{M}I\{g(\theta_s^{(m)})&lt;g(\theta_s)\}.</annotation></semantics></math></li>
+<li>Repeat many times and examine the distribution of ranks.</li>
+</ol>
+<p>Under the data-generating prior-likelihood model and exact
+independent posterior draws, conditional on the simulated data, the true
+parameter and posterior draws are exchangeable draws from the same
+posterior. The truth can occupy any of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">M+1</annotation></semantics></math>
+ranks with equal probability. Ties need appropriate randomized ranking
+for discrete quantities; in the following examples the simulated true
+parameters are continuous and the numerical grid introduces a very small
+discretization approximation to the heterogeneity posterior.</p>
+<p>A U-shaped rank histogram indicates too many true values at extremes
+relative to posterior draws, consistent with an underdispersed
+posterior. A hump-shaped histogram can indicate overdispersion, and a
+sloped rank histogram can signal systematic directional bias. Correlated
+MCMC draws can distort ranks even when marginal draws are correct; use
+an appropriate SBC procedure accounting for numerical dependence. Finite
+simulation produces histogram variation: a flat histogram is an
+expectation, not a requirement that every bin have the same count.</p>
+<h3 id="worked-sbc-experiment">Worked SBC experiment</h3>
+<p>Using the same six-treatment Gaussian network geometry, we generate
+400 new datasets from the proper HN3 prior and the marginal Gaussian
+likelihood (not from the one observed synthetic dataset). In each
+replication the effects and heterogeneity are independently generated
+from their specified priors, the observation vector is generated from
+the model, and posterior quadrature is recomputed. Draw 199 posterior
+samples from the Gaussian mixture. This gives ranks 0 through 199. We
+examine both heterogeneity SD and the mean Combination contrast. A
+deliberately broken computation uses the same conditional posterior
+means and heterogeneity draws but scales the conditional posterior SD
+for the Combination effect by .4. This models a numerical mistake that
+discards uncertainty.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Algorithm</th>
+<th>Quantity</th>
+<th style="text-align: right;">Replicates</th>
+<th style="text-align: right;">Empirical 95% coverage</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Correct mixture approximation</td>
+<td>Combination</td>
+<td style="text-align: right;">400</td>
+<td style="text-align: right;">.948</td>
+</tr>
+<tr class="even">
+<td>Correct mixture approximation</td>
+<td>SD</td>
+<td style="text-align: right;">400</td>
+<td style="text-align: right;">.925</td>
+</tr>
+<tr class="odd">
+<td>Artificially underdispersed</td>
+<td>Combination</td>
+<td style="text-align: right;">400</td>
+<td style="text-align: right;">.593</td>
+</tr>
+</tbody>
+</table>
+<figure>
+<img src="mcmc-20-sbc.png" style="width:100.0%"
+alt="Simulation-based calibration rank histograms based on 400 independent datasets. Ten bins have expected count 40 each under uniform ranks; the dashed line is the reference. The deliberately underdispersed posterior exhibits strong excess extreme ranks." />
+<figcaption aria-hidden="true">Simulation-based calibration rank
+histograms based on 400 independent datasets. Ten bins have expected
+count 40 each under uniform ranks; the dashed line is the reference. The
+deliberately underdispersed posterior exhibits strong excess extreme
+ranks.</figcaption>
+</figure>
+<p>The empirical coverage is based on sample .025 and .975 quantiles of
+199 finite posterior draws. Even with exact sampling, finite posterior
+sample quantiles do not give exactly .95 coverage in every simulation
+experiment. At nominal .95 with 400 replicates the binomial sampling
+standard error is roughly .011. The .925 realized SD coverage is
+somewhat low, and should motivate larger repetitions, grid and
+quantile-accuracy checks rather than being declared proof of
+calibration. The independent deterministic posterior calculation,
+observed-data benchmark and rank profiles provide complementary
+evidence. In contrast, the deliberately underdispersed method’s .593
+coverage and extreme ranks are unambiguously troubling in this
+illustration.</p>
+<p>SBC tests algorithms under the model and across varying datasets. It
+does not establish real-world coverage under model misspecification,
+transitivity violations, selective publication or incorrect data
+extraction. Add separate simulation experiments under scientific
+violations to evaluate robustness; those are not SBC in the strict
+prior-predictive sense.</p>
+<h2 id="reproducible-workflow-in-r-and-stan">20.10 Reproducible workflow
+in R and Stan</h2>
+<p>A robust research workflow treats code, extracted data, model, prior,
+diagnostic output and reported estimand as mutually dependent artifacts.
+For a complex network, begin with a smaller model with a known result,
+compare the implementation to a reference, and then add complexity in
+isolated steps.</p>
+<p>The companion <a href="chapter-20.R">chapter-20.R</a> builds on <a
+href="chapter-19-base.R">chapter-19-base.R</a>. It prepares 39
+independent local contrasts as 33 study blocks, fits common and random
+Gaussian models in each scenario with CmdStanR, saves raw chain output,
+summaries and sampler diagnostics, generates trace/rank plots and
+exports posterior predictive summaries. It computes provisional PSIS-LOO
+only when conservative automated diagnostic screens do not flag the fit.
+Manual diagnostic inspection remains necessary; a lack of flags is never
+proof of convergence. Syntax compilation and package execution are
+pending in the production environment.</p>
+<h3 id="data-preparation-and-model-implementation">Data preparation and
+model implementation</h3>
+<p>The following code illustrates how to reconstruct the input
+specification. Run it from the source folder after installing CmdStanR
+and CmdStan from the official documentation.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="st">&quot;chapter-19-base.R&quot;</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>z <span class="ot">&lt;-</span> <span class="fu">prepare</span>(<span class="st">&quot;coherent&quot;</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>g <span class="ot">&lt;-</span> <span class="fu">split</span>(Adata[Adata<span class="sc">$</span>scenario<span class="sc">==</span><span class="st">&quot;coherent&quot;</span>, ],</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>           Adata<span class="sc">$</span>study[Adata<span class="sc">$</span>scenario<span class="sc">==</span><span class="st">&quot;coherent&quot;</span>])</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>nc <span class="ot">&lt;-</span> <span class="fu">as.integer</span>(<span class="fu">vapply</span>(g, nrow, <span class="dv">0</span><span class="dt">L</span>)<span class="sc">-</span><span class="dv">1</span><span class="dt">L</span>)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>first <span class="ot">&lt;-</span> <span class="fu">as.integer</span>(<span class="fu">cumsum</span>(<span class="fu">c</span>(<span class="dv">1</span><span class="dt">L</span>, <span class="fu">head</span>(nc,<span class="sc">-</span><span class="dv">1</span><span class="dt">L</span>))))</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">length</span>(nc)<span class="sc">==</span><span class="dv">33</span>, <span class="fu">sum</span>(nc)<span class="sc">==</span><span class="dv">39</span>)</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>dat <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fu">list</span>(<span class="at">N=</span><span class="fu">length</span>(z<span class="sc">$</span>y), <span class="at">K=</span><span class="fu">length</span>(T),</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>              <span class="at">J=</span><span class="fu">length</span>(nc), <span class="at">first=</span>first,</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>              <span class="at">ncontrast=</span>nc, <span class="at">P=</span><span class="fu">prior_cov</span>(<span class="dv">15</span>),</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>              <span class="at">hn_scale=</span><span class="dv">3</span>, <span class="at">use_random=</span><span class="dv">1</span><span class="dt">L</span>), z)</span></code></pre></div>
+<p>The same local-baseline ordering is generated by the preparation
+function and the per-study start vector. A validation step should match
+ordered study IDs and check block boundaries. The model iterates over a
+study, extracts its covariance submatrix, and evaluates the multivariate
+normal likelihood rather than multiplying the densities of correlated
+contrast rows.</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode stan"><code class="sourceCode stan"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (j <span class="cf">in</span> <span class="dv">1</span>:J) {</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">int</span> m = ncontrast[j];</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">int</span> a = first[j];</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">matrix</span>[m,m] V = block(S,a,a,m,m)</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>                 + square(tau)*block(A,a,a,m,m);</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  segment(y,a,m) ~ multi_normal_cholesky(</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    block(X,a,<span class="dv">1</span>,m,K<span class="dv">-1</span>)*d, cholesky_decompose(V));</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<p>The model file also implements a common-effect switch, with no free
+heterogeneity parameter for that model. In the random model, the
+half-normal prior and transformed SD match Chapter 19. For the common
+model the heterogeneity value is fixed at zero. In generated quantities,
+the model obtains a trial-specific multivariate log likelihood, observed
+and replicate discrepancies, and new hypothetical study contrasts.</p>
+<h3 id="sampling-assessing-diagnostics-and-reporting">Sampling,
+assessing diagnostics and reporting</h3>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(cmdstanr)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>mod <span class="ot">&lt;-</span> <span class="fu">cmdstan_model</span>(<span class="st">&quot;mcmc-20-study-blocks.stan&quot;</span>)</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> mod<span class="sc">$</span><span class="fu">sample</span>(<span class="at">data=</span>dat, <span class="at">seed=</span><span class="dv">20026</span>,</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">chains=</span><span class="dv">4</span>, <span class="at">parallel_chains=</span><span class="dv">4</span>,</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">iter_warmup=</span><span class="dv">1500</span>, <span class="at">iter_sampling=</span><span class="dv">2500</span>,</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">adapt_delta=</span>.<span class="dv">95</span>, <span class="at">max_treedepth=</span><span class="dv">12</span>)</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>ar <span class="ot">&lt;-</span> fit<span class="sc">$</span><span class="fu">draws</span>(<span class="at">variables=</span><span class="fu">c</span>(<span class="st">&quot;tau&quot;</span>,<span class="st">&quot;d&quot;</span>),</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>                <span class="at">format=</span><span class="st">&quot;draws_array&quot;</span>)</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>posterior<span class="sc">::</span><span class="fu">summarise_draws</span>(ar, <span class="st">&quot;mean&quot;</span>, <span class="st">&quot;sd&quot;</span>,</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;rhat&quot;</span>, <span class="st">&quot;ess_bulk&quot;</span>, <span class="st">&quot;ess_tail&quot;</span>, <span class="st">&quot;mcse_mean&quot;</span>)</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>fit<span class="sc">$</span><span class="fu">diagnostic_summary</span>()</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>bayesplot<span class="sc">::</span><span class="fu">mcmc_trace</span>(ar)</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>bayesplot<span class="sc">::</span><span class="fu">mcmc_rank_overlay</span>(ar)</span></code></pre></div>
+<p>The sampling configuration is a starting point. Four chains do not
+guarantee convergence, and increasing the number of retained draws is
+useful only if sampling is targeting and exploring the intended
+distribution. Keep diagnostics for each fit and chain, including energy
+and divergence records. For the continuous network, check against the
+independent quadrature estimates and effect orientation in Chapter 19;
+compare posterior mean estimates, credible intervals, predictions and
+marginal threshold probabilities, with allowances for numerical errors.
+Validate the common-effect binary model from Chapter 19 against its
+independent importance-sampling results before interpreting the
+random-effects extension.</p>
+<p>With satisfactory sampling, generated log-likelihood values can be
+used for provisional study-level PSIS-LOO:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>ll <span class="ot">&lt;-</span> fit<span class="sc">$</span><span class="fu">draws</span>(<span class="st">&quot;log_lik&quot;</span>, <span class="at">format=</span><span class="st">&quot;draws_array&quot;</span>)</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>scaled <span class="ot">&lt;-</span> <span class="fu">sweep</span>(ll, <span class="dv">3</span>, <span class="fu">apply</span>(ll, <span class="dv">3</span>, max), <span class="st">&quot;-&quot;</span>)</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>re <span class="ot">&lt;-</span> loo<span class="sc">::</span><span class="fu">relative_eff</span>(<span class="fu">exp</span>(scaled))</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>res <span class="ot">&lt;-</span> loo<span class="sc">::</span><span class="fu">loo</span>(ll, <span class="at">r_eff=</span>re)</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(res)</span></code></pre></div>
+<p>The likelihood is rescaled by a constant for each study before
+exponentiation to avoid numerical underflow; relative efficiency is
+unchanged by a positive constant multiplier. Inspect Pareto diagnostics
+and compare to <a
+href="mcmc-20-loo-summary.csv">mcmc-20-loo-summary.csv</a> for a known
+reference. The package uses approximate importance sampling; exact study
+deletion here is the calibration target, not a claim that approximations
+will be exact. If a diagnostic flags an observation and the exact
+deletion benchmark is unavailable, refit the reduced model or use
+another justified remedy.</p>
+<h3 id="a-small-validation-matrix">A small validation matrix</h3>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Check</th>
+<th>Evidence to retain</th>
+<th>If it fails</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Data mapping</td>
+<td>Unique trial IDs, arm counts, treatment labels</td>
+<td>Correct extraction and indexing</td>
+</tr>
+<tr class="even">
+<td>Covariance</td>
+<td>Sampling and heterogeneity blocks, reference invariance</td>
+<td>Repair contrast/variance specification</td>
+</tr>
+<tr class="odd">
+<td>Posterior benchmark</td>
+<td>Numerical comparison, MCSE and interval differences</td>
+<td>Investigate likelihood, prior, parameter constraints</td>
+</tr>
+<tr class="even">
+<td>Sampler</td>
+<td>Per-chain R-hat, ESS, warnings, trace/rank plots</td>
+<td>Diagnose geometry; refit explicitly</td>
+</tr>
+<tr class="odd">
+<td>Prediction</td>
+<td>Replicate discrepancies, LOO diagnostics and refits</td>
+<td>Revisit model and prior, define prediction unit</td>
+</tr>
+<tr class="even">
+<td>Calibration</td>
+<td>Prior simulations, rank histograms, coverage</td>
+<td>Increase replicates, investigate computational error</td>
+</tr>
+<tr class="odd">
+<td>Scientific validity</td>
+<td>Eligibility, effect modifiers, design comparisons, evidence
+certainty</td>
+<td>Reconsider synthesis or qualify conclusions</td>
+</tr>
+</tbody>
+</table>
+<p>An exact numerical match does not establish scientific validity.
+Reproducibility means another researcher can recreate and scrutinize the
+analysis, not simply obtain identical output from a possibly mistaken
+workflow.</p>
+<h2 id="laboratory-diagnosing-before-interpreting">20.11 Laboratory:
+diagnosing before interpreting</h2>
+<p>Open the <a href="mcmc-20-lab.html">Bayesian computation diagnostics
+lab</a>. It operates offline using precomputed, independently executed
+results.</p>
+<ol type="1">
+<li>Compare acceptance rates in the better and sticky runs. Inspect the
+four traces and R-hat, bulk ESS and tail ESS. Explain why a high
+acceptance rate can be misleading.</li>
+<li>Find the near-identical posterior means for Combination minus
+placebo. Compare heterogeneity estimates, folded diagnostics and ESS.
+Explain why the sticky run must not be used for final inference.</li>
+<li>Compare the coherent and shifted scenarios’ posterior predictive
+discrepancy summaries. Which discrepancy is specifically targeted to
+incoherence in Chapter 19? Why do general checks fail to identify all
+incompatibilities?</li>
+<li>Compare whole-study predictive ELPD differences between common and
+random models. Explain what the paired standard error describes and why
+it is not a classical significance test.</li>
+<li>Switch the SBC histogram between the correct mixture and
+artificially narrow posterior. Identify the characteristic extreme-rank
+pattern and discuss sample uncertainty in empirical coverage.</li>
+<li>Execute <code>python compute-20.py</code> (NumPy, SciPy, pandas and
+Matplotlib) to regenerate the examples. Inspect full unthinned draw
+files; the interactive trace displays every 20th draw for visual
+readability only.</li>
+<li>When R/CmdStan is available, run
+<code>Rscript chapter-20-diagnostics.R</code> and then
+<code>Rscript chapter-20.R</code>. Document version information, compile
+status, numerical agreement, diagnostic warnings and any changes. Do not
+report successful R/Stan execution merely because source files compile
+in another language or the Python benchmarks pass.</li>
+</ol>
+<h3 id="archiving-the-analysis">Archiving the analysis</h3>
+<p>Record immutable input files and their hashes; retain raw extraction
+separately from derived contrasts. Save treatment indices and outcome
+direction, model source, prior rationale, exact dependency versions,
+compiler and operating system details, code revision, chain seed and
+initialization strategy, adaptation settings, warnings, posterior
+outputs, predictive checks and final summaries. Use a versioned
+repository for code and public synthetic datasets; use appropriate
+private storage for sensitive or restricted study data and nonpublic
+instructor materials.</p>
+<p>Do not commit credentials, personal information or unpublished
+restricted data to a public repository. Record relative paths so another
+reader can reconstruct the workflow after downloading. Document RNG and
+numerical library differences: exact bitwise agreement across systems is
+not always expected, but agreement at the appropriate statistical and
+numerical tolerance is vital. Keep original outputs and dated reruns
+rather than overwriting a problematic fit without traceability.</p>
+<h2 id="exercises">Exercises</h2>
+<ol type="1">
+<li><strong>Monte Carlo precision.</strong> If independent posterior
+draws of an effect have SD 1.4, calculate the MCSE for 400 and 10,000
+independent draws. Explain why the posterior SD remains 1.4.</li>
+<li><strong>Metropolis update.</strong> A symmetric proposal moves from
+log density -18.2 to -19.0. Determine the acceptance probability and
+whether a uniform draw .35 would accept.</li>
+<li><strong>Transformation.</strong> Show why the posterior density in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>η</mi><mo>=</mo><mo>log</mo><mi>τ</mi></mrow><annotation encoding="application/x-tex">\eta=\log\tau</annotation></semantics></math>
+requires the factor
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>e</mi><mi>η</mi></msup><annotation encoding="application/x-tex">e^\eta</annotation></semantics></math>.
+What density would an omitted Jacobian sample on the original SD
+scale?</li>
+<li><strong>R-hat.</strong> Four split chains of length 200 have
+within-chain variance 2.0 and between-chain quantity
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>=</mo><mn>50</mn></mrow><annotation encoding="application/x-tex">B=50</annotation></semantics></math>.
+Calculate classical split R-hat and explain what the folded
+rank-normalized version adds.</li>
+<li><strong>Autocorrelation.</strong> For a stationary AR(1) process
+with lag-one autocorrelation .8 and 20,000 draws, derive the ESS.
+Calculate the MCSE if posterior SD is .9. Why is the actual ESS of a
+network contrast not generally this simple?</li>
+<li><strong>Threshold probability.</strong> For a posterior probability
+.02 based on 800 independent-effective indicator draws, compute the
+approximate MCSE. How many effective draws would be needed for MCSE at
+most .001?</li>
+<li><strong>HMC geometry.</strong> Derive the gradient of the centered
+funnel negative log density in Section 20.5. Show why the non-centered
+coordinates have independent Gaussian target distributions and explain
+how this helps numerical integration.</li>
+<li><strong>Diagnostic decision.</strong> Review a hypothetical Stan fit
+with R-hat 1.002, bulk ESS 1,800, tail ESS 1,200, but 35 divergences
+localized to small heterogeneity values. What should the analyst do
+before reporting results?</li>
+<li><strong>Predictive discrepancy.</strong> In 2,000 posterior
+predictive draws, a replicated discrepancy exceeds the observed
+discrepancy in 80 draws. Estimate the tail area. Explain why it does not
+establish a classical significant lack of fit or a particular
+cause.</li>
+<li><strong>Study deletion.</strong> A full model log marginal
+likelihood is -112.3 and the log marginal likelihood without a specified
+trial is -108.7. Calculate the trial’s LOO log predictive density, and
+explain why all correlated contrasts should be removed together.</li>
+<li><strong>Calibration.</strong> With 400 SBC replications and 199
+posterior draws each, determine the expected count per rank and per ten
+equal-width rank bins. Explain the difference between U-shaped ranks and
+a slope, and why neither must be caused by a unique algorithmic
+flaw.</li>
+<li><strong>Workflow audit.</strong> Design a reproducible computational
+validation plan for a binary random-effects network with multi-arm
+studies. Include baseline priors, covariance, model implementation,
+predictive target, diagnostics, prior predictive checks, alternative
+parameterizations, independent validation and reporting.</li>
+</ol>
+<h2 id="chapter-summary">Chapter summary</h2>
+<p>Bayesian inference and Bayesian computation must be distinguished. A
+correctly specified model defines a target distribution; numerical
+algorithms approximate its expectations and quantiles.
+Metropolis-Hastings, HMC and NUTS use different computational
+strategies, but all require careful validation and chain diagnostics.
+Rank-normalized split and folded R-hat, bulk and tail ESS, trace and
+rank plots, and MCSE help identify unreliable numerical summaries. The
+synthetic network demonstrates that nearly identical effect means can
+conceal severe heterogeneity mixing problems. HMC geometry can be
+improved through appropriate modeling and parameterization. Posterior
+predictive model checks, whole-study cross-validation and
+simulation-based calibration address different questions: fit,
+prediction and algorithmic calibration. None alone ensures sound
+scientific inference. Archive every important analytical choice, raw
+data, model, run and diagnostic. The next chapter turns from computation
+to planning, reporting and communicating a network meta-analysis.</p>
+<h2 id="references">References</h2>
+<ul>
+<li>Geyer, C. J. (1992). Practical Markov Chain Monte Carlo.
+<em>Statistical Science, 7</em>, 473–483. <a
+href="https://doi.org/10.1214/ss/1177011137"
+class="uri">https://doi.org/10.1214/ss/1177011137</a></li>
+<li>Gelman, A., Meng, X.-L., &amp; Stern, H. (1996). Posterior
+predictive assessment of model fitness via realized discrepancies.
+<em>Statistica Sinica, 6</em>, 733–807.</li>
+<li>Hoffman, M. D., &amp; Gelman, A. (2014). The No-U-Turn Sampler:
+Adaptively setting path lengths in Hamiltonian Monte Carlo. <em>Journal
+of Machine Learning Research, 15</em>, 1593–1623. <a
+href="https://jmlr.org/papers/v15/hoffman14a.html"
+class="uri">https://jmlr.org/papers/v15/hoffman14a.html</a></li>
+<li>Talts, S., Betancourt, M., Simpson, D., Vehtari, A., &amp; Gelman,
+A. (2018). Validating Bayesian inference algorithms with
+simulation-based calibration. arXiv:1804.06788. <a
+href="https://arxiv.org/abs/1804.06788"
+class="uri">https://arxiv.org/abs/1804.06788</a></li>
+<li>Vehtari, A., Gelman, A., &amp; Gabry, J. (2017). Practical Bayesian
+model evaluation using leave-one-out cross-validation and WAIC.
+<em>Statistics and Computing, 27</em>, 1413–1432. <a
+href="https://doi.org/10.1007/s11222-016-9696-4"
+class="uri">https://doi.org/10.1007/s11222-016-9696-4</a></li>
+<li>Vehtari, A., Gelman, A., Simpson, D., Carpenter, B., &amp; Bürkner,
+P.-C. (2021). Rank-normalization, folding, and localization: An improved
+R-hat for assessing convergence of MCMC. <em>Bayesian Analysis, 16</em>,
+667–718. <a href="https://doi.org/10.1214/20-BA1221"
+class="uri">https://doi.org/10.1214/20-BA1221</a></li>
+<li>Stan Development Team. <em>How to diagnose and resolve convergence
+problems</em>. <a
+href="https://mc-stan.org/learn-stan/diagnostics-warnings.html"
+class="uri">https://mc-stan.org/learn-stan/diagnostics-warnings.html</a></li>
+<li>Stan Development Team. <em>CmdStanR reference: sampler
+diagnostics</em>. <a
+href="https://mc-stan.org/cmdstanr/reference/fit-method-sampler_diagnostics.html"
+class="uri">https://mc-stan.org/cmdstanr/reference/fit-method-sampler_diagnostics.html</a></li>
+<li>Stan Development Team. <em>loo documentation: cross-validation FAQ
+and relative effective sample size</em>. <a
+href="https://mc-stan.org/loo/articles/online-only/faq.html"
+class="uri">https://mc-stan.org/loo/articles/online-only/faq.html</a></li>
+</ul>
+<div class="page-nav"><a href="chapter-19.html">← Previous</a><a href="part-5.html">Next →</a></div><footer>Abraham Ayebo · Meta-Analysis Made Practical, Volume IV · Reader review edition</footer></main></body></html>

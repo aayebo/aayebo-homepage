@@ -1,0 +1,334 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Forest Plots and Transparent Reporting | Meta-Analysis Made Practical</title><link rel="stylesheet" href="book.css"></head><body><a class="skip" href="#content">Skip to content</a><aside><a class="brand" href="index.html">Meta-Analysis Made Practical<span>Volume II · Fixed and Random Effects</span></a><nav aria-label="Book contents"><section><h2>Start</h2><a href="index.html">Preface</a></section><section><h2>Preparing evidence</h2><a href="chapter-01.html">1. From Individual Studies to Evidence Synthesis</a><a href="chapter-02.html">2. Systematic Review Questions, Protocols and Eligibility</a><a href="chapter-03.html">3. Searching, Screening and Risk of Bias</a><a href="chapter-04.html">4. Data Extraction and Harmonization</a></section><section><h2>Common-effect synthesis</h2><a href="chapter-05.html">5. Inverse-Variance Pooling and Its Mathematical Derivation</a><a href="chapter-06.html">6. Common-Effect versus Fixed-Effects Estimands</a><a href="chapter-07.html">7. Confidence Intervals and Statistical Inference</a></section><section><h2>Random effects and heterogeneity</h2><a href="chapter-08.html">8. Random-Effects Models and Hierarchical Intuition</a><a href="chapter-09.html">9. Estimating Between-Study Variance</a><a href="chapter-10.html">10. Random-Effects Inference: Wald and Hartung–Knapp Approaches</a><a href="chapter-11.html">11. Prediction Intervals and Generalizability</a><a href="chapter-12.html">12. Cochran&#x27;s Q, I-squared and Heterogeneity Interpretation</a></section><section><h2>Extensions and dependencies</h2><a href="chapter-13.html">13. Rare Events and Sparse Binary Data</a><a href="chapter-14.html">14. Subgroup Analysis and Tests of Interaction</a><a href="chapter-15.html">15. Meta-Regression and Ecological Bias</a><a href="chapter-16.html">16. Multilevel and Multivariate Meta-Analysis</a><a href="chapter-17.html">17. Robust Variance Estimation and Dependent Effects</a></section><section><h2>Reporting and assessment</h2><a href="chapter-18.html" aria-current="page">18. Forest Plots and Transparent Reporting</a><a href="chapter-19.html">19. Small-Study Effects and Publication Bias</a><a href="chapter-20.html">20. Sensitivity, Influence and Specification Analysis</a><a href="chapter-21.html">21. Certainty of Evidence and Clinical Interpretation</a></section><section><h2>Software and integrated studies</h2><a href="chapter-22.html">22. Reproducible Meta-Analysis with R</a><a href="chapter-23.html">23. Meta-Analysis with JASP</a><a href="chapter-24.html">Chapter 24 — Individual Participant Data and Integrated Research Case Studies</a></section><section><h2>Capstones and resources</h2><a href="clinical-capstone.html">Clinical capstone: Exercise and systolic blood pressure</a><a href="education-capstone.html">Education capstone: Active learning and achievement</a><a href="public-health-capstone.html">Public health capstone: Prevention, sparse events and absolute benefit</a><a href="activity-gallery.html">Interactive activity gallery</a><a href="appendix-a.html">Mathematical and Statistical Foundations</a><a href="appendix-b.html">Matrix Algebra for Meta-Analysis</a><a href="appendix-c.html">Probability Distributions and Statistical Tables</a><a href="appendix-d.html">Meta-Analysis Formula Reference</a><a href="appendix-e.html">Statistical Decision Trees and Model Selection</a><a href="appendix-f.html">R and JASP Computational Reference</a><a href="appendix-g.html">Research Protocols, Reporting and Reproducibility Templates</a><a href="appendix-h.html">Companion Datasets and Data Dictionaries</a><a href="research-report.html">Reproducible meta-analysis: teaching report</a><a href="references.html">References</a></section></nav></aside><main id="content"><h1 id="forest-plots-and-transparent-reporting">Forest Plots and
+Transparent Reporting</h1>
+<h2 id="motivation-and-objectives">18.1 Motivation and objectives</h2>
+<p>Imagine a clinician reading a review of exercise interventions. The
+abstract says blood pressure fell significantly, but does not describe
+the size of the reduction or whether a future clinic might experience a
+similar effect. A forest plot can communicate these distinctions. All
+numerical examples in this chapter are hypothetical. By the end, readers
+should be able to construct a forest plot from estimates and variances,
+distinguish confidence and prediction intervals, choose appropriate
+axes, and write a transparent results paragraph.</p>
+<h2 id="anatomy-of-a-forest-plot">18.2 Anatomy of a forest plot</h2>
+<p>Each row represents an effect estimate
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>y</mi><mi>i</mi></msub><annotation encoding="application/x-tex">y_i</annotation></semantics></math>
+and its uncertainty. For an approximately normal estimate with known
+sampling variance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mi>i</mi></msub><annotation encoding="application/x-tex">v_i</annotation></semantics></math>,
+the 95% confidence interval is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>i</mi></msub><mo>±</mo><msub><mi>z</mi><mn>0.975</mn></msub><msqrt><msub><mi>v</mi><mi>i</mi></msub></msqrt><mi>.</mi></mrow><annotation encoding="application/x-tex">y_i\pm z_{0.975}\sqrt{v_i}.</annotation></semantics></math></p>
+<p>A square marks the estimate, a horizontal line marks the interval,
+and a vertical reference line marks the null. The square
+<strong>area</strong>, not its side length, should be proportional to
+the chosen model weight. For random effects,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mi>i</mi></msub><mo>=</mo><mn>1</mn><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>v</mi><mi>i</mi></msub><mo>+</mo><msup><mi>τ</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">w_i=1/(v_i+\tau^2)</annotation></semantics></math>.
+The normalized weight is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>i</mi></msub><mo>=</mo><msub><mi>w</mi><mi>i</mi></msub><mi>/</mi><msub><mo>∑</mo><mi>j</mi></msub><msub><mi>w</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">p_i=w_i/\sum_jw_j</annotation></semantics></math>.
+A square of area
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><msub><mi>p</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">Cp_i</annotation></semantics></math>
+has side length
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msqrt><mrow><mi>C</mi><msub><mi>p</mi><mi>i</mi></msub></mrow></msqrt><annotation encoding="application/x-tex">\sqrt{Cp_i}</annotation></semantics></math>.
+If side length is proportional to weight instead, area exaggerates
+differences quadratically.</p>
+<p>The pooled diamond has center
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>μ</mi><mo accent="true">̂</mo></mover><mo>=</mo><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>p</mi><mi>i</mi></msub><msub><mi>y</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">\widehat\mu=\sum_i p_i y_i</annotation></semantics></math>
+and horizontal endpoints equal to the confidence limits. Its height is a
+graphical convention, not another measure of precision. For dependent
+effects, simple positive inverse-variance weights may not represent GLS
+contributions; label the display accordingly and avoid misleading square
+sizes.</p>
+<h2 id="worked-example-exercise-and-blood-pressure">18.3 Worked example:
+exercise and blood pressure</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Study</th>
+<th style="text-align: right;">MD</th>
+<th style="text-align: right;">SE</th>
+<th>95% CI</th>
+<th style="text-align: right;">REML weight (%)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A</td>
+<td style="text-align: right;">-4</td>
+<td style="text-align: right;">1</td>
+<td>(-5.96, -2.04)</td>
+<td style="text-align: right;">43.97</td>
+</tr>
+<tr class="even">
+<td>B</td>
+<td style="text-align: right;">-7</td>
+<td style="text-align: right;">2</td>
+<td>(-10.92, -3.08)</td>
+<td style="text-align: right;">15.54</td>
+</tr>
+<tr class="odd">
+<td>C</td>
+<td style="text-align: right;">-2</td>
+<td style="text-align: right;">1.5</td>
+<td>(-4.94, 0.94)</td>
+<td style="text-align: right;">24.95</td>
+</tr>
+<tr class="even">
+<td>D</td>
+<td style="text-align: right;">-5</td>
+<td style="text-align: right;">2</td>
+<td>(-8.92, -1.08)</td>
+<td style="text-align: right;">15.54</td>
+</tr>
+</tbody>
+</table>
+<p>Use the exact weights in the accompanying CSV (rounded values in the
+table may not sum to 100%). The REML estimate of between-study variance
+is 0.640. The pooled mean is -4.123 mmHg, SE 0.849, and plug-in Wald
+interval (-5.787, -2.458). The Hartung–Knapp interval is (-7.049,
+-1.196). These intervals describe uncertainty about the mean, not the
+distribution of individual patient responses.</p>
+<figure>
+<img src="forest-report.png"
+alt="Forest plot with study intervals, pooled Wald diamond and approximate normal prediction interval. The dotted line marks an illustrative clinically important reduction of 3 mmHg." />
+<figcaption aria-hidden="true">Forest plot with study intervals, pooled
+Wald diamond and approximate normal prediction interval. The dotted line
+marks an illustrative clinically important reduction of 3
+mmHg.</figcaption>
+</figure>
+<h2 id="prediction-versus-confidence-intervals">18.4 Prediction versus
+confidence intervals</h2>
+<p>For a new exchangeable study’s true effect, an approximate plug-in
+normal prediction interval is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>μ</mi><mo accent="true">̂</mo></mover><mo>±</mo><mn>1.96</mn><msqrt><mrow><msup><mover><mi>τ</mi><mo accent="true">̂</mo></mover><mn>2</mn></msup><mo>+</mo><mi>S</mi><mi>E</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mover><mi>μ</mi><mo accent="true">̂</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mrow></msqrt><mi>.</mi></mrow><annotation encoding="application/x-tex">\widehat\mu\pm 1.96\sqrt{\widehat\tau^2+SE(\widehat\mu)^2}.</annotation></semantics></math></p>
+<p>In this example it is (-6.409, -1.836). A t heuristic using
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>−</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">k-2</annotation></semantics></math>
+degrees of freedom gives (-9.142, 0.897). With only four studies both
+methods are uncertain; neither guarantees nominal coverage. Report the
+chosen method explicitly. A prediction interval for an observed estimate
+also includes its sampling variance. Neither interval predicts an
+individual patient’s response.</p>
+<h2 id="ratio-axes-and-transformations">18.5 Ratio axes and
+transformations</h2>
+<p>For a risk ratio, odds ratio or hazard ratio, synthesize on the log
+scale when appropriate. If
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mo>log</mo><mi>R</mi></mrow><annotation encoding="application/x-tex">y=\log R</annotation></semantics></math>,
+then the displayed ratio and interval are</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>=</mo><msup><mi>e</mi><mi>y</mi></msup><mo>,</mo><mspace width="2.0em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>e</mi><mrow><mi>y</mi><mo>−</mo><mn>1.96</mn><mi>S</mi><mi>E</mi></mrow></msup><mo>,</mo><msup><mi>e</mi><mrow><mi>y</mi><mo>+</mo><mn>1.96</mn><mi>S</mi><mi>E</mi></mrow></msup><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">R=e^y,\qquad (e^{y-1.96SE},e^{y+1.96SE}).</annotation></semantics></math></p>
+<p>The null is 1 on the ratio scale and 0 on the log scale. Ratios 0.5
+and 2 are equally far from the null on the log scale because
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>log</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.5</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>−</mi><mo>log</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\log(0.5)=-\log(2)</annotation></semantics></math>.
+A logarithmic axis with ratio labels preserves this symmetry. Never
+exponentiate a mean difference. Avoid labeling odds ratios as risk
+ratios.</p>
+<figure>
+<img src="forest-ratio.png"
+alt="Reciprocal ratios are symmetric around 1 only on the logarithmic axis." />
+<figcaption aria-hidden="true">Reciprocal ratios are symmetric around 1
+only on the logarithmic axis.</figcaption>
+</figure>
+<h2 id="clinical-thresholds-and-equivalence">18.6 Clinical thresholds
+and equivalence</h2>
+<p>A reduction of 3 mmHg is an illustrative threshold, not an
+established clinical recommendation. The pooled Wald interval excludes
+zero but includes -3; the evidence does not establish a reduction
+greater than 3 at the corresponding two-sided confidence level. For
+equivalence with margins
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mi>Δ</mi><mo>,</mo><mi>Δ</mi><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(-\Delta,\Delta)</annotation></semantics></math>,
+two one-sided tests at 5% require the 90% interval to lie entirely
+within the margins. Failure to reject zero is not equivalence.
+Prespecify thresholds with clinical justification and avoid choosing
+them after inspecting results.</p>
+<h2 id="transparent-display-decisions">18.7 Transparent display
+decisions</h2>
+<p>Use a common axis across comparable subgroups, preserve study
+identifiers, state the outcome and direction, and show effect estimates
+and confidence limits numerically. If an interval extends beyond the
+plotting range, use an arrow and retain the numeric endpoints. Do not
+silently omit studies or truncate uncertainty. For subgroup plots show
+subgroup estimates and the formal interaction test. For multiple effects
+per study group rows by study and state how dependence was handled. A
+study with a zero cell may require specialized estimation; do not invent
+a finite log ratio merely to display a row.</p>
+<h2 id="reporting-workflow">18.8 Reporting workflow</h2>
+<p>Start with the protocol and eligibility criteria; reconcile the study
+count with the flow diagram. Record effect measure, direction, time
+point, model, variance estimator, interval method, software version,
+heterogeneity statistics, missing-data rules, and sensitivity analyses.
+Report deviations from the protocol. PRISMA 2020 is a reporting
+guideline, not a guarantee of methodological quality. Provide data and
+code where permitted, and distinguish unavailable data from zero
+events.</p>
+<p><strong>Example results paragraph.</strong> Four hypothetical
+independent trials contributed systolic blood pressure mean differences.
+A random-effects synthesis using REML yielded a mean difference of -4.12
+mmHg (95% plug-in Wald CI -5.79 to -2.46; Hartung–Knapp CI -7.05 to
+-1.20). Estimated between-study variance was 0.64 mmHg squared; Cochran
+Q was 4.27 on 3 degrees of freedom, with Q-based I-squared 29.8%. The
+approximate normal prediction interval was -6.41 to -1.84 mmHg; a
+t-based sensitivity interval included zero. With four studies,
+heterogeneity and prediction remain uncertain. The data are synthetic
+and do not support clinical recommendations.</p>
+<h2 id="r-implementation">18.9 R implementation</h2>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(metafor)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">&quot;forest-data.csv&quot;</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">rma</span>(yi, vi, <span class="at">data=</span>d, <span class="at">method=</span><span class="st">&quot;REML&quot;</span>, <span class="at">test=</span><span class="st">&quot;z&quot;</span>)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">forest</span>(fit, <span class="at">slab=</span>d<span class="sc">$</span>study, <span class="at">xlab=</span><span class="st">&quot;Mean difference (mmHg)&quot;</span>,</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>       <span class="at">refline=</span><span class="dv">0</span>, <span class="at">addpred=</span><span class="cn">TRUE</span>)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="fu">predict</span>(fit)</span></code></pre></div>
+<p>See <a href="forest-report.R">R script</a> for explicit plotting and
+interval calculations. Package prediction defaults may differ from the
+chapter’s normal approximation; compare method and degrees of freedom
+before reporting. For ratios, use <code>atransf=exp</code> with
+log-scale axis positions and label the measure.</p>
+<h2 id="jasp-implementation">18.10 JASP implementation</h2>
+<p>Import <a href="forest-data.csv">forest data</a>, select the
+classical meta-analysis module if installed, assign yi and sei to effect
+and standard error, and select REML random effects. Request a forest
+plot and heterogeneity statistics. Check the interval method, direction
+and weights against the numerical example. Interface labels and
+prediction interval options vary by version. If a required option is
+absent, export the estimates and use R rather than substituting an
+unrelated interval. These are workflow instructions, not verified
+screenshots.</p>
+<h2 id="interactive-activity">18.11 Interactive activity</h2>
+<p>Open the <a href="forest-report-lab.html">forest plot laboratory</a>.
+Vary the assumed heterogeneity and clinical threshold. Compare the
+pooled diamond with the prediction line and explain why study confidence
+intervals do not change when the pooling model changes. The lab uses
+known supplied heterogeneity and normal intervals, not
+estimated-heterogeneity inference.</p>
+<h2 id="key-takeaways-and-exercises">18.12 Key takeaways and
+exercises</h2>
+<p>A forest plot is a statistical display, not a vote count of
+significant studies. Label the model, scale, interval type and
+direction; distinguish statistical from clinical importance; make
+uncertainty visible.</p>
+<ol type="1">
+<li>Compute Study A’s 95% interval.</li>
+<li>Compute Study C’s interval.</li>
+<li>Which studies have intervals crossing zero?</li>
+<li>Compute the weight of A at tau squared zero.</li>
+<li>Compute its normalized weight at tau squared zero.</li>
+<li>If one square has four times another’s area, compare their side
+lengths.</li>
+<li>Explain the pooled diamond’s width.</li>
+<li>Compute the normal prediction half-width from the example.</li>
+<li>Why is a prediction interval not an individual patient
+interval?</li>
+<li>Transform log RR -0.4 with SE 0.2 to a ratio and interval.</li>
+<li>Explain reciprocal symmetry on a log axis.</li>
+<li>Does the pooled Wald interval establish a reduction greater than
+3?</li>
+<li>What should happen when an interval exceeds the plot boundary?</li>
+<li>Explain why subgroup significance comparisons are insufficient.</li>
+<li>List five items needed for reproducible reporting.</li>
+<li>Rewrite the example results paragraph for a lay audience without
+implying causality or clinical recommendations.</li>
+</ol>
+<h2 id="suggested-readings">Suggested readings</h2>
+<ul>
+<li>Borenstein et al. (2009). <em>Introduction to Meta-Analysis</em>.
+Wiley.</li>
+<li>Higgins et al. (eds.). <em>Cochrane Handbook for Systematic Reviews
+of Interventions</em>, chapters on meta-analysis and
+interpretation.</li>
+<li>Page et al. (2021). The PRISMA 2020 statement. <em>BMJ</em>, 372,
+n71. doi:10.1136/bmj.n71.</li>
+<li>Viechtbauer (2010). Conducting meta-analyses in R with the metafor
+package. <em>Journal of Statistical Software</em>, 36(3).</li>
+</ul>
+<h2
+id="advanced-workshop-displaying-decisions-without-hiding-uncertainty">18.9
+Advanced workshop: displaying decisions without hiding uncertainty</h2>
+<p>A forest plot is an argument about what is comparable. Begin with a
+common outcome definition, time point, effect direction and scale. If a
+study uses a different construct, do not simply place it on the same
+axis because its estimate is standardized. A standardized mean
+difference does not make anxiety and achievement interchangeable.</p>
+<h3 id="ratio-axes-and-asymmetric-intervals">Ratio axes and asymmetric
+intervals</h3>
+<p>Suppose a hypothetical risk ratio is 0.80 and its log-scale standard
+error is 0.20. The interval is obtained by exponentiating both
+endpoints:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>exp</mo><mrow><mo stretchy="true" form="prefix">[</mo><mo>log</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.80</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>±</mo><mn>1.96</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.20</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.541</mn><mo>,</mo><mn>1.184</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\exp[\log(0.80)\pm1.96(0.20)]=(0.541,1.184).</annotation></semantics></math></p>
+<p>The interval is symmetric on the log scale, not on the original
+scale. The null is 1. A ratio of 0.5 and a ratio of 2 should lie equally
+far from the null on a logarithmic axis. Never compute an interval by
+adding and subtracting a log-scale standard error from the untransformed
+ratio.</p>
+<h3 id="distinguishing-decision-thresholds">Distinguishing decision
+thresholds</h3>
+<p>For the recurring blood-pressure example, the mean estimate is -4.123
+mmHg, its Wald interval is (-5.787,-2.458), and an illustrative
+clinically meaningful threshold is -3. The confidence interval excludes
+zero but crosses -3. A prediction interval addresses a different
+question: the plausible true effect in an exchangeable new setting. It
+is not a confidence interval for the mean and does not describe
+individual patient responses.</p>
+<figure>
+<img src="part6-threshold.png"
+alt="The same pooled result against the null and an illustrative clinical threshold." />
+<figcaption aria-hidden="true">The same pooled result against the null
+and an illustrative clinical threshold.</figcaption>
+</figure>
+<h3 id="reporting-workshop">Reporting workshop</h3>
+<p>Construct a plot with study labels, effect direction, numerical
+estimates and intervals, model and estimator, confidence level,
+heterogeneity, and a clearly distinguished prediction interval if
+appropriate. Include the number of independent studies, not merely the
+number of effect sizes. When intervals extend beyond the axis, use
+arrows and report numerical limits. For accessibility, use shapes and
+line styles in addition to color. A caption should identify the outcome,
+time point, units, model and interval method. Avoid ordering studies by
+observed effect unless the purpose is explicitly exploratory;
+chronological or prespecified subgroup ordering is often more
+informative.</p>
+<h3 id="additional-exercises">Additional exercises</h3>
+<ol type="1">
+<li>Compute the log-scale interval for RR 0.80 with SE 0.20 and
+back-transform it.</li>
+<li>Explain why a confidence interval excluding zero can cross a
+meaningful threshold.</li>
+<li>Describe two accessibility improvements for a forest plot.</li>
+<li>Write a caption for the blood-pressure example that distinguishes
+the mean and prediction intervals.</li>
+</ol>
+<h2
+id="research-workshop-reporting-against-two-decision-boundaries">Research
+workshop: reporting against two decision boundaries</h2>
+<p>A forest plot can answer different questions depending on its
+reference line. Suppose a pooled mean difference is −4.06 mmHg with
+standard error 0.72. The normal interval is approximately [−5.47,
+−2.65]. The null is zero, whereas an illustrative minimum important
+reduction is 3 mmHg. The interval excludes zero but crosses −3. These
+statements are compatible because they refer to different
+hypotheses.</p>
+<p>For a prespecified threshold
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>,
+the one-sided test of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>H</mi><mn>0</mn></msub><mo>:</mo><mi>μ</mi><mo>≥</mo><mi>c</mi></mrow><annotation encoding="application/x-tex">H_0:\mu\ge c</annotation></semantics></math>
+against
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>H</mi><mn>1</mn></msub><mo>:</mo><mi>μ</mi><mo>&lt;</mo><mi>c</mi></mrow><annotation encoding="application/x-tex">H_1:\mu&lt;c</annotation></semantics></math>
+uses</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>z</mi><mi>c</mi></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mover><mi>μ</mi><mo accent="true">̂</mo></mover><mo>−</mo><mi>c</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mi>S</mi><mi>E</mi><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>p</mi><mi>c</mi></msub><mo>=</mo><mi>Φ</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>z</mi><mi>c</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">z_c=(\widehat\mu-c)/SE,\qquad p_c=\Phi(z_c).</annotation></semantics></math></p>
+<p>At
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>=</mo><mi>−</mi><mn>3</mn></mrow><annotation encoding="application/x-tex">c=-3</annotation></semantics></math>,
+the statistic is −1.47 and the one-sided p-value is approximately 0.071.
+A 95% two-sided interval is not the same decision rule as a 5% one-sided
+test. The corresponding one-sided upper confidence bound is −4.06 +
+1.645(0.72) = −2.88. It does not establish a reduction exceeding 3
+mmHg.</p>
+<h3 id="publication-exercise">Publication exercise</h3>
+<p>Write a results paragraph specifying the effect scale, time point,
+interval method and threshold. Use a separate line for the prediction
+interval if one is available. Avoid the phrase “no effect” for an
+interval crossing zero. In R, calculate
+<code>pnorm((-4.06+3)/.72)</code>; in JASP, fit the prespecified model
+and export the estimate and SE, then calculate the threshold test
+separately if the interface does not support it.</p>
+<h3 id="exercises">Exercises</h3>
+<p>18D1. Calculate the upper one-sided bound. 18D2. Repeat the threshold
+test at −2. 18D3. Explain why a prediction interval cannot replace a
+confidence interval. 18D4. Draft an accessible figure caption.</p>
+<p><a href="depth6-lab.html">Open the reporting and credibility
+laboratory</a>.</p>
+<div class="page-nav"><a href="chapter-17.html">← Previous</a><a href="chapter-19.html">Next →</a></div><footer>Abraham Ayebo · Meta-Analysis Made Practical, Volume II · Reader review edition</footer></main></body></html>

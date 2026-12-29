@@ -1,0 +1,374 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Meta-Analysis with JASP | Meta-Analysis Made Practical</title><link rel="stylesheet" href="book.css"></head><body><a class="skip" href="#content">Skip to content</a><aside><a class="brand" href="index.html">Meta-Analysis Made Practical<span>Volume II · Fixed and Random Effects</span></a><nav aria-label="Book contents"><section><h2>Start</h2><a href="index.html">Preface</a></section><section><h2>Preparing evidence</h2><a href="chapter-01.html">1. From Individual Studies to Evidence Synthesis</a><a href="chapter-02.html">2. Systematic Review Questions, Protocols and Eligibility</a><a href="chapter-03.html">3. Searching, Screening and Risk of Bias</a><a href="chapter-04.html">4. Data Extraction and Harmonization</a></section><section><h2>Common-effect synthesis</h2><a href="chapter-05.html">5. Inverse-Variance Pooling and Its Mathematical Derivation</a><a href="chapter-06.html">6. Common-Effect versus Fixed-Effects Estimands</a><a href="chapter-07.html">7. Confidence Intervals and Statistical Inference</a></section><section><h2>Random effects and heterogeneity</h2><a href="chapter-08.html">8. Random-Effects Models and Hierarchical Intuition</a><a href="chapter-09.html">9. Estimating Between-Study Variance</a><a href="chapter-10.html">10. Random-Effects Inference: Wald and Hartung–Knapp Approaches</a><a href="chapter-11.html">11. Prediction Intervals and Generalizability</a><a href="chapter-12.html">12. Cochran&#x27;s Q, I-squared and Heterogeneity Interpretation</a></section><section><h2>Extensions and dependencies</h2><a href="chapter-13.html">13. Rare Events and Sparse Binary Data</a><a href="chapter-14.html">14. Subgroup Analysis and Tests of Interaction</a><a href="chapter-15.html">15. Meta-Regression and Ecological Bias</a><a href="chapter-16.html">16. Multilevel and Multivariate Meta-Analysis</a><a href="chapter-17.html">17. Robust Variance Estimation and Dependent Effects</a></section><section><h2>Reporting and assessment</h2><a href="chapter-18.html">18. Forest Plots and Transparent Reporting</a><a href="chapter-19.html">19. Small-Study Effects and Publication Bias</a><a href="chapter-20.html">20. Sensitivity, Influence and Specification Analysis</a><a href="chapter-21.html">21. Certainty of Evidence and Clinical Interpretation</a></section><section><h2>Software and integrated studies</h2><a href="chapter-22.html">22. Reproducible Meta-Analysis with R</a><a href="chapter-23.html" aria-current="page">23. Meta-Analysis with JASP</a><a href="chapter-24.html">Chapter 24 — Individual Participant Data and Integrated Research Case Studies</a></section><section><h2>Capstones and resources</h2><a href="clinical-capstone.html">Clinical capstone: Exercise and systolic blood pressure</a><a href="education-capstone.html">Education capstone: Active learning and achievement</a><a href="public-health-capstone.html">Public health capstone: Prevention, sparse events and absolute benefit</a><a href="activity-gallery.html">Interactive activity gallery</a><a href="appendix-a.html">Mathematical and Statistical Foundations</a><a href="appendix-b.html">Matrix Algebra for Meta-Analysis</a><a href="appendix-c.html">Probability Distributions and Statistical Tables</a><a href="appendix-d.html">Meta-Analysis Formula Reference</a><a href="appendix-e.html">Statistical Decision Trees and Model Selection</a><a href="appendix-f.html">R and JASP Computational Reference</a><a href="appendix-g.html">Research Protocols, Reporting and Reproducibility Templates</a><a href="appendix-h.html">Companion Datasets and Data Dictionaries</a><a href="research-report.html">Reproducible meta-analysis: teaching report</a><a href="references.html">References</a></section></nav></aside><main id="content"><h1 id="meta-analysis-with-jasp">Meta-Analysis with JASP</h1>
+<h2 id="from-a-spreadsheet-to-a-defensible-synthesis">From a spreadsheet
+to a defensible synthesis</h2>
+<p>A clinical researcher has extracted four trials but has never written
+R code. Can the researcher reproduce Chapter 22’s results using a
+graphical interface? Yes, provided the effect sizes, sampling variances,
+model and inference settings match. This chapter uses JASP as a
+graphical route to the same statistical reasoning. All data are
+hypothetical. Interface instructions are conceptual, not screenshots or
+verified version-specific menu labels.</p>
+<p><strong>Learning objectives.</strong> Import analysis-ready data;
+distinguish standard errors from variances; fit common-effect and
+random-effects models; interpret forest plots and heterogeneity; compare
+moderator models; investigate sensitivity and small-study effects;
+document a reproducible graphical analysis.</p>
+<h2 id="prepare-and-validate-the-input">1. Prepare and validate the
+input</h2>
+<p>Download <a href="jasp-clinical.csv">clinical effects</a> and <a
+href="jasp-education.csv">education effects</a>. These are derived from
+Chapter 22’s raw arm summaries. Each row represents one independent
+study. Keep the raw files unchanged. The analysis-ready columns are
+<code>study</code> (nominal identifier), <code>yi</code> (scale effect
+estimate), <code>sei</code> (scale standard error), <code>vi</code>
+(scale sampling variance), and, for education, <code>delivery</code>
+(nominal moderator). Use either standard error or variance according to
+the analysis field, never interchange them.</p>
+<p>For independent treatment and control groups,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>i</mi></msub><mo>=</mo><msub><mover><mi>X</mi><mo accent="true">‾</mo></mover><mrow><mi>T</mi><mi>i</mi></mrow></msub><mo>−</mo><msub><mover><mi>X</mi><mo accent="true">‾</mo></mover><mrow><mi>C</mi><mi>i</mi></mrow></msub><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>v</mi><mi>i</mi></msub><mo>=</mo><msubsup><mi>s</mi><mrow><mi>T</mi><mi>i</mi></mrow><mn>2</mn></msubsup><mi>/</mi><msub><mi>n</mi><mrow><mi>T</mi><mi>i</mi></mrow></msub><mo>+</mo><msubsup><mi>s</mi><mrow><mi>C</mi><mi>i</mi></mrow><mn>2</mn></msubsup><mi>/</mi><msub><mi>n</mi><mrow><mi>C</mi><mi>i</mi></mrow></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">y_i=\bar X_{Ti}-\bar X_{Ci},\qquad v_i=s_{Ti}^2/n_{Ti}+s_{Ci}^2/n_{Ci}.</annotation></semantics></math></p>
+<p>For study A, the mean difference is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>126</mn><mo>−</mo><mn>130</mn><mo>=</mo><mi>−</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">126-130=-4</annotation></semantics></math>
+mmHg and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>=</mo><mn>25</mn><mi>/</mi><mn>50</mn><mo>+</mo><mn>25</mn><mi>/</mi><mn>50</mn><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">v=25/50+25/50=1</annotation></semantics></math>.
+For study B,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>=</mo><mn>80</mn><mi>/</mi><mn>40</mn><mo>+</mo><mn>80</mn><mi>/</mi><mn>40</mn><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">v=80/40+80/40=4</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mi>E</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">SE=2</annotation></semantics></math>.
+Entering 4 into a standard-error field would instead imply variance 16,
+reducing its common-effect weight by a factor of four.</p>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Study</th>
+<th style="text-align: right;">Effect</th>
+<th style="text-align: right;">SE</th>
+<th style="text-align: right;">Variance</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">A</td>
+<td style="text-align: right;">-4</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">B</td>
+<td style="text-align: right;">-7</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">C</td>
+<td style="text-align: right;">-2</td>
+<td style="text-align: right;">1.5</td>
+<td style="text-align: right;">2.25</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">D</td>
+<td style="text-align: right;">-5</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">4</td>
+</tr>
+</tbody>
+</table>
+<h2 id="import-and-specify-the-analysis">2. Import and specify the
+analysis</h2>
+<ol type="1">
+<li>Open the clinical CSV in JASP. Check that four rows are visible and
+that numeric columns are scale variables. Set study identifiers to
+nominal.</li>
+<li>Enable the Meta-Analysis module if necessary. Locate the classical
+meta-analysis analysis for precomputed effects (names and controls
+differ by version).</li>
+<li>Assign <code>yi</code> to the effect-size field and <code>sei</code>
+to the standard-error field, or <code>vi</code> if the field explicitly
+requests variance. Assign <code>study</code> to labels if
+supported.</li>
+<li>Select a common-effect model (often labeled fixed effects). Request
+estimates, confidence intervals, heterogeneity statistics and a forest
+plot where available.</li>
+<li>Save the project as a <code>.jasp</code> file. Record the installed
+JASP version and the exact analysis settings. Do not overwrite the
+original CSV.</li>
+</ol>
+<h2 id="verify-the-common-effect-results">3. Verify the common-effect
+results</h2>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mi>i</mi></msub><mo>=</mo><mn>1</mn><mi>/</mi><msub><mi>v</mi><mi>i</mi></msub><mo>,</mo><mspace width="2.0em"></mspace><mover><mi>μ</mi><mo accent="true">̂</mo></mover><mo>=</mo><mfrac><mrow><mo>∑</mo><msub><mi>w</mi><mi>i</mi></msub><msub><mi>y</mi><mi>i</mi></msub></mrow><mrow><mo>∑</mo><msub><mi>w</mi><mi>i</mi></msub></mrow></mfrac><mo>,</mo><mspace width="2.0em"></mspace><mi>S</mi><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><mover><mi>μ</mi><mo accent="true">̂</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>1</mn><mi>/</mi><msqrt><mrow><mo>∑</mo><msub><mi>w</mi><mi>i</mi></msub></mrow></msqrt><mi>.</mi></mrow><annotation encoding="application/x-tex">w_i=1/v_i,\qquad \hat\mu=\frac{\sum w_i y_i}{\sum w_i},\qquad SE(\hat\mu)=1/\sqrt{\sum w_i}.</annotation></semantics></math></p>
+<p>Here the sum of weights is 1.94444 and the weighted numerator is
+-7.88889. The pooled effect is -4.05714, with SE 0.71714 and normal 95%
+CI (-5.463, -2.652). The null is zero. Negative effects favor exercise
+for this outcome.</p>
+<p>Cochran’s
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mo>=</mo><mo>∑</mo><msub><mi>w</mi><mi>i</mi></msub><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mover><mi>μ</mi><mo accent="true">̂</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo>=</mo><mn>4.27143</mn></mrow><annotation encoding="application/x-tex">Q=\sum w_i(y_i-\hat\mu)^2=4.27143</annotation></semantics></math>,
+with 3 degrees of freedom and p = 0.234. The conventional Q-based
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>I</mi><mn>2</mn></msup><mo>=</mo><mo>max</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>Q</mi><mo>−</mo><mn>3</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mi>Q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>29.77</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">I^2=\max(0,(Q-3)/Q)=29.77\%</annotation></semantics></math>.
+Failure to reject homogeneity is not evidence that heterogeneity is
+absent.</p>
+<h2 id="random-effects-and-inference">4. Random effects and
+inference</h2>
+<p>Change the model to random effects and select REML if supported.
+Request normal/Wald inference for the first comparison, then
+Hartung–Knapp if available. The model assumes independent study effects
+with marginal variance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mi>i</mi></msub><mo>+</mo><msup><mi>τ</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">v_i+\tau^2</annotation></semantics></math>.
+The weights become
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>v</mi><mi>i</mi></msub><mo>+</mo><msup><mover><mi>τ</mi><mo accent="true">̂</mo></mover><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">1/(v_i+\hat\tau^2)</annotation></semantics></math>.
+The estimated variance is 0.639745 mmHg squared, not a standard
+deviation. The pooled mean is -4.123 and the Wald interval is (-5.787,
+-2.458). Hartung–Knapp uses a residual scale and a t reference
+distribution, yielding (-7.049, -1.196) in the unmodified version.</p>
+<figure>
+<img src="jasp-clinical-forest.png" style="width:95.0%"
+alt="Clinical forest plot: independently calculated reference, not JASP output." />
+<figcaption aria-hidden="true">Clinical forest plot: independently
+calculated reference, not JASP output.</figcaption>
+</figure>
+<p>A prediction interval concerns a new exchangeable true study effect,
+not the average. A normal plug-in interval is approximately (-6.409,
+-1.836); a t-based interval with two degrees of freedom is wider.
+Compare the exact prediction method before comparing endpoints across
+software.</p>
+<h2 id="educational-research-standardized-effects">5. Educational
+research: standardized effects</h2>
+<p>Open the education CSV in a separate project. The effect sizes are
+Hedges’ g, with positive values favoring active learning. The exact
+small-sample correction is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>ν</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>Γ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>ν</mi><mi>/</mi><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><msqrt><mrow><mi>ν</mi><mi>/</mi><mn>2</mn></mrow></msqrt><mi>Γ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>ν</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">J(\nu)=\Gamma(\nu/2)/(\sqrt{\nu/2}\Gamma((\nu-1)/2))</annotation></semantics></math>.
+The supplied variance uses the large-sample approximation
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>=</mo><mn>1</mn><mi>/</mi><msub><mi>n</mi><mi>T</mi></msub><mo>+</mo><mn>1</mn><mi>/</mi><msub><mi>n</mi><mi>C</mi></msub><mo>+</mo><msup><mi>g</mi><mn>2</mn></msup><mi>/</mi><mrow><mo stretchy="true" form="prefix">[</mo><mn>2</mn><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>n</mi><mi>T</mi></msub><mo>+</mo><msub><mi>n</mi><mi>C</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">v=1/n_T+1/n_C+g^2/[2(n_T+n_C)]</annotation></semantics></math>.
+Importing precomputed effects avoids differences in effect-size variance
+conventions.</p>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Model</th>
+<th style="text-align: right;">Estimate</th>
+<th style="text-align: right;">SE</th>
+<th style="text-align: left;">95% Wald CI</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Common effect</td>
+<td style="text-align: right;">0.3522</td>
+<td style="text-align: right;">0.0805</td>
+<td style="text-align: left;">(0.1944, 0.5100)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">REML</td>
+<td style="text-align: right;">0.3486</td>
+<td style="text-align: right;">0.0858</td>
+<td style="text-align: left;">(0.1804, 0.5168)</td>
+</tr>
+</tbody>
+</table>
+<figure>
+<img src="jasp-education-forest.png" style="width:95.0%"
+alt="Educational forest plot: independently calculated reference." />
+<figcaption aria-hidden="true">Educational forest plot: independently
+calculated reference.</figcaption>
+</figure>
+<p>The REML variance is 0.00497. The conventional Q-based I-squared is
+21.89%, whereas an estimator-based I-squared can differ. The unmodified
+Hartung–Knapp interval is (0.1113, 0.5859). With six studies,
+uncertainty in heterogeneity and moderator estimates is substantial.</p>
+<h2 id="moderators-and-credibility-checks">6. Moderators and credibility
+checks</h2>
+<p>If the installed module supports categorical moderators, add
+<code>delivery</code> as a factor, choose classroom as reference and
+request the coefficient for online minus classroom. Interpret this as a
+between-study association, not a randomized comparison. Test the
+moderator coefficient directly rather than comparing separate subgroup
+p-values. If only numeric moderators are supported, a documented 0/1
+indicator can represent two categories. Do not code three or more
+unordered categories as a single continuous variable.</p>
+<p>For sensitivity analysis, use a supported leave-one-out option or
+duplicate the analysis with a documented filter excluding one study at a
+time. Re-estimate heterogeneity after each exclusion. Preserve the
+primary analysis. Compare estimates, intervals and heterogeneity, not
+merely significance. A flagged study is not automatically invalid.</p>
+<p>Funnel plots and asymmetry tests may be available. With four or six
+studies, formal asymmetry tests are generally uninformative; use the
+plots for illustration only. A symmetric funnel does not prove absence
+of publication bias. For dependent effects, ordinary independent-effect
+pooling is inappropriate; use the methods of Chapters 16–17 in software
+that explicitly supports the required covariance and robust
+inference.</p>
+<h2 id="reconcile-software-output">7. Reconcile software output</h2>
+<p>If JASP and R disagree, compare in this order: rows retained; effect
+direction and scale; SE versus variance; model and heterogeneity
+estimator; confidence level and Wald versus t inference; small-sample
+adjustments; prediction method; rounding. For ratio outcomes, import log
+ratios and log-scale SEs unless the field explicitly requires another
+scale. Exponentiate estimates and interval endpoints for interpretation,
+not the SE. A numerical match is not proof of a valid model.</p>
+<p>Use the <a href="jasp-lab.html">interactive verification lab</a> to
+see how an input mistake changes the pooled result. Save the completed
+<a href="jasp-settings-audit.csv">settings audit</a> alongside the
+<code>.jasp</code> project and exported tables. Record any unsupported
+feature rather than substituting a different method without
+disclosure.</p>
+<h2 id="reporting-and-exercises">8. Reporting and exercises</h2>
+<p>Example: Four hypothetical trials were synthesized using
+inverse-variance random effects with REML heterogeneity estimation and
+normal 95% confidence intervals. The pooled mean difference was -4.12
+mmHg (95% CI -5.79 to -2.46), with estimated between-study variance 0.64
+mmHg squared. The interval crossed the illustrative clinical threshold
+of -3 mmHg. Software version and actual settings must be added after
+execution.</p>
+<ol type="1">
+<li>Identify the analysis unit in each dataset.</li>
+<li>Calculate study B’s variance from its SE.</li>
+<li>Explain the effect of entering variance as SE.</li>
+<li>Calculate study A’s common-effect percentage weight.</li>
+<li>Reproduce the common-effect mean by hand.</li>
+<li>Explain why Q is not a model-selection rule.</li>
+<li>Reproduce the REML weights using the supplied variance.</li>
+<li>Compare Wald and Hartung–Knapp intervals.</li>
+<li>Explain the prediction interval target.</li>
+<li>Identify the favorable direction in the education dataset.</li>
+<li>Explain why precomputed g is useful for comparison.</li>
+<li>Interpret the delivery moderator without causal language.</li>
+<li>Explain why subgroup significance is not an interaction test.</li>
+<li>Design a leave-one-out sensitivity analysis.</li>
+<li>Explain why a funnel plot cannot establish publication bias.</li>
+<li>Complete the settings audit and document any discrepancies.</li>
+</ol>
+<p><strong>Suggested reading:</strong> JASP official documentation
+(https://jasp-stats.org/); Viechtbauer (2010), <em>Conducting
+Meta-Analyses in R with the metafor Package</em>, Journal of Statistical
+Software, 36(3); Cochrane Handbook, chapters on synthesis and reporting
+biases. Verify software-specific instructions against the installed
+release.</p>
+<h2 id="workshop-a-cross-software-discrepancy-audit">Workshop: a
+cross-software discrepancy audit</h2>
+<p>Import the clinical CSV and identify the uncertainty field
+explicitly. Study A has SE 1, but Study B has SE 2 and variance 4. A
+field expecting SE must receive 2, not 4. If variances are supplied as
+SEs, the program effectively squares them again. This changes both
+weights and uncertainty.</p>
+<p>For a common-effect analysis the reference mean is -4.057 and SE
+0.717. Recompute by hand using weights 1, 0.25, 0.444444 and 0.25. For
+REML the reference mean is -4.123 and estimated heterogeneity variance
+0.640. Compare point estimates before comparing intervals. If means
+agree but intervals differ, inspect the confidence level, normal versus
+t inference, and residual scale adjustment. If means differ, inspect the
+effect direction, uncertainty field, filters and heterogeneity estimator
+first.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Audit field</th>
+<th>Required record</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Input</td>
+<td>Exact CSV and checksum</td>
+</tr>
+<tr class="even">
+<td>Effect</td>
+<td>Treatment minus control</td>
+</tr>
+<tr class="odd">
+<td>Uncertainty</td>
+<td>SE or variance, as requested</td>
+</tr>
+<tr class="even">
+<td>Model</td>
+<td>Common effect or REML</td>
+</tr>
+<tr class="odd">
+<td>Inference</td>
+<td>Wald or Hartung–Knapp</td>
+</tr>
+<tr class="even">
+<td>Output</td>
+<td>Saved analysis and exported table</td>
+</tr>
+</tbody>
+</table>
+<p>For the classroom capstone in Chapter 24, import
+<code>part7-classroom-effects.csv</code> rather than individual student
+records. Each row is an independent study estimate constructed from
+classroom means. This is an aggregate-data workflow, not a JASP
+implementation of a multilevel IPD model. If the installed module does
+not expose a required setting, record the limitation and use the R
+workflow instead. Do not infer menu labels from this conceptual
+guide.</p>
+<h3 id="additional-exercises">Additional exercises</h3>
+<ol type="1">
+<li>Explain the effect of confusing SE and variance. 2. Identify why
+identical means can have different intervals. 3. Document a complete
+settings audit. 4. Explain why the student-level CSV is not suitable for
+direct aggregate synthesis.</li>
+</ol>
+<h2
+id="research-workshop-diagnosing-cross-software-disagreement">Research
+workshop: diagnosing cross-software disagreement</h2>
+<p>A common source of disagreement is entering a standard error in a
+field that expects a variance, or vice versa. The resulting weights
+change nonlinearly: correct weights are
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><msub><mi>v</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">1/v_i</annotation></semantics></math>,
+while treating SE as variance gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><msqrt><msub><mi>v</mi><mi>i</mi></msub></msqrt></mrow><annotation encoding="application/x-tex">1/\sqrt{v_i}</annotation></semantics></math>
+and treating variance as SE gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><msubsup><mi>v</mi><mi>i</mi><mn>2</mn></msubsup></mrow><annotation encoding="application/x-tex">1/v_i^2</annotation></semantics></math>.
+The latter concentrates weight on the most precise studies. The units
+are also inconsistent with the statistical model.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Input interpretation</th>
+<th style="text-align: right;">Pooled MD</th>
+<th style="text-align: right;">SE</th>
+<th style="text-align: right;">95% normal CI</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Correct variance</td>
+<td style="text-align: right;">-4.0571</td>
+<td style="text-align: right;">0.7171</td>
+<td style="text-align: right;">-5.4627 to -2.6516</td>
+</tr>
+<tr class="even">
+<td>SE entered as variance</td>
+<td style="text-align: right;">-4.2500</td>
+<td style="text-align: right;">0.6124</td>
+<td style="text-align: right;">-5.4503 to -3.0498</td>
+</tr>
+<tr class="odd">
+<td>Variance entered as SE</td>
+<td style="text-align: right;">-3.8903</td>
+<td style="text-align: right;">0.8696</td>
+<td style="text-align: right;">-5.5946 to -2.1860</td>
+</tr>
+</tbody>
+</table>
+<figure>
+<img src="depth7-audit.png"
+alt="Consequences of misinterpreting uncertainty columns. The two erroneous intervals are diagnostic examples, not valid inference." />
+<figcaption aria-hidden="true">Consequences of misinterpreting
+uncertainty columns. The two erroneous intervals are diagnostic
+examples, not valid inference.</figcaption>
+</figure>
+<h3 id="guided-jasp-comparison">Guided JASP comparison</h3>
+<p>Import <code>jasp-clinical.csv</code>. Identify the effect and
+uncertainty fields in the installed meta-analysis module, consult its
+documentation, and select the corresponding SE or variance column.
+Select the common-effect model and normal inference if available.
+Compare the pooled estimate, SE, and confidence limits with the first
+row above. Save the analysis and record the version. If the result
+differs, check effect direction, missing rows, weighting, heterogeneity
+estimation, and interval method in that order. Do not deliberately
+report the erroneous fits as research findings. The exact interface has
+not been verified in this edition.</p>
+<h3 id="exercises">Exercises</h3>
+<p>23B.1 Derive the weights for each erroneous interpretation. 23B.2
+Explain why the error is invisible when all variances equal one. 23B.3
+Describe how reversing all effects changes the interval. 23B.4 Explain
+why matching pooled estimates alone is insufficient.</p>
+<div class="page-nav"><a href="chapter-22.html">← Previous</a><a href="chapter-24.html">Next →</a></div><footer>Abraham Ayebo · Meta-Analysis Made Practical, Volume II · Reader review edition</footer></main></body></html>

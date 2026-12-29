@@ -1,0 +1,462 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Inverse-Variance Pooling and Its Mathematical Derivation | Meta-Analysis Made Practical</title><link rel="stylesheet" href="book.css"></head><body><a class="skip" href="#content">Skip to content</a><aside><a class="brand" href="index.html">Meta-Analysis Made Practical<span>Volume II · Fixed and Random Effects</span></a><nav aria-label="Book contents"><section><h2>Start</h2><a href="index.html">Preface</a></section><section><h2>Preparing evidence</h2><a href="chapter-01.html">1. From Individual Studies to Evidence Synthesis</a><a href="chapter-02.html">2. Systematic Review Questions, Protocols and Eligibility</a><a href="chapter-03.html">3. Searching, Screening and Risk of Bias</a><a href="chapter-04.html">4. Data Extraction and Harmonization</a></section><section><h2>Common-effect synthesis</h2><a href="chapter-05.html" aria-current="page">5. Inverse-Variance Pooling and Its Mathematical Derivation</a><a href="chapter-06.html">6. Common-Effect versus Fixed-Effects Estimands</a><a href="chapter-07.html">7. Confidence Intervals and Statistical Inference</a></section><section><h2>Random effects and heterogeneity</h2><a href="chapter-08.html">8. Random-Effects Models and Hierarchical Intuition</a><a href="chapter-09.html">9. Estimating Between-Study Variance</a><a href="chapter-10.html">10. Random-Effects Inference: Wald and Hartung–Knapp Approaches</a><a href="chapter-11.html">11. Prediction Intervals and Generalizability</a><a href="chapter-12.html">12. Cochran&#x27;s Q, I-squared and Heterogeneity Interpretation</a></section><section><h2>Extensions and dependencies</h2><a href="chapter-13.html">13. Rare Events and Sparse Binary Data</a><a href="chapter-14.html">14. Subgroup Analysis and Tests of Interaction</a><a href="chapter-15.html">15. Meta-Regression and Ecological Bias</a><a href="chapter-16.html">16. Multilevel and Multivariate Meta-Analysis</a><a href="chapter-17.html">17. Robust Variance Estimation and Dependent Effects</a></section><section><h2>Reporting and assessment</h2><a href="chapter-18.html">18. Forest Plots and Transparent Reporting</a><a href="chapter-19.html">19. Small-Study Effects and Publication Bias</a><a href="chapter-20.html">20. Sensitivity, Influence and Specification Analysis</a><a href="chapter-21.html">21. Certainty of Evidence and Clinical Interpretation</a></section><section><h2>Software and integrated studies</h2><a href="chapter-22.html">22. Reproducible Meta-Analysis with R</a><a href="chapter-23.html">23. Meta-Analysis with JASP</a><a href="chapter-24.html">Chapter 24 — Individual Participant Data and Integrated Research Case Studies</a></section><section><h2>Capstones and resources</h2><a href="clinical-capstone.html">Clinical capstone: Exercise and systolic blood pressure</a><a href="education-capstone.html">Education capstone: Active learning and achievement</a><a href="public-health-capstone.html">Public health capstone: Prevention, sparse events and absolute benefit</a><a href="activity-gallery.html">Interactive activity gallery</a><a href="appendix-a.html">Mathematical and Statistical Foundations</a><a href="appendix-b.html">Matrix Algebra for Meta-Analysis</a><a href="appendix-c.html">Probability Distributions and Statistical Tables</a><a href="appendix-d.html">Meta-Analysis Formula Reference</a><a href="appendix-e.html">Statistical Decision Trees and Model Selection</a><a href="appendix-f.html">R and JASP Computational Reference</a><a href="appendix-g.html">Research Protocols, Reporting and Reproducibility Templates</a><a href="appendix-h.html">Companion Datasets and Data Dictionaries</a><a href="research-report.html">Reproducible meta-analysis: teaching report</a><a href="references.html">References</a></section></nav></aside><main id="content"><h1
+id="inverse-variance-pooling-and-its-mathematical-derivation">Inverse-Variance
+Pooling and Its Mathematical Derivation</h1>
+<h2 id="motivating-question">Motivating question</h2>
+<p>Four hypothetical exercise trials report changes in systolic blood
+pressure relative to usual care. The studies differ in precision. Should
+each trial receive the same vote? A large sample is often more
+informative, but sample size alone does not determine precision: outcome
+variability, allocation, design and adjustment also matter. This chapter
+develops a principled weighting rule and makes its assumptions
+explicit.</p>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Derive the pooled estimator by constrained optimization, likelihood
+and weighted least squares; calculate weights, standard errors and
+confidence intervals; distinguish precision from study quality;
+investigate influence and dependence; and reproduce the analysis in R
+and JASP.</p>
+<h2 id="the-model-and-the-scientific-target">5.1 The model and the
+scientific target</h2>
+<p>Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>y</mi><mi>i</mi></msub><annotation encoding="application/x-tex">y_i</annotation></semantics></math>
+denote an observed effect and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mi>i</mi></msub><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">v_i&gt;0</annotation></semantics></math>
+its sampling variance. Under an independent common-effect model,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Y</mi><mi>i</mi></msub><mo>=</mo><mi>μ</mi><mo>+</mo><msub><mi>ε</mi><mi>i</mi></msub><mo>,</mo><mspace width="2.0em"></mspace><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>ε</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0</mn><mo>,</mo><mspace width="2.0em"></mspace><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>ε</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mi>v</mi><mi>i</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">Y_i=\mu+\varepsilon_i,\qquad E(\varepsilon_i)=0,\qquad \operatorname{Var}(\varepsilon_i)=v_i.</annotation></semantics></math></p>
+<p>Assume independent errors and treat variances as known. Normality is
+additionally needed for the exact normal likelihood and normal interval
+below. In practice variances are estimated, so inference is generally
+approximate. The common-effect assumption concerns true effects, not
+equality of observed estimates. Compatibility of outcomes, contrasts,
+time points and study designs must be assessed before pooling.</p>
+<h2 id="derivation-i-minimum-variance">5.2 Derivation I: minimum
+variance</h2>
+<p>Consider a linear estimator
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>=</mo><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>a</mi><mi>i</mi></msub><msub><mi>Y</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">T=\sum_i a_iY_i</annotation></semantics></math>.
+Unbiasedness for every
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math>
+requires
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>a</mi><mi>i</mi></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\sum_i a_i=1</annotation></semantics></math>.
+Independence gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>T</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mo>∑</mo><mi>i</mi></msub><msubsup><mi>a</mi><mi>i</mi><mn>2</mn></msubsup><msub><mi>v</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">\operatorname{Var}(T)=\sum_i a_i^2v_i</annotation></semantics></math>.
+Minimize this expression subject to the constraint using</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><msubsup><mi>a</mi><mi>i</mi><mn>2</mn></msubsup><msub><mi>v</mi><mi>i</mi></msub><mo>−</mo><mi>λ</mi><mrow><mo stretchy="true" form="prefix">(</mo><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>a</mi><mi>i</mi></msub><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">L=\sum_i a_i^2v_i-\lambda(\sum_i a_i-1).</annotation></semantics></math></p>
+<p>The first-order equations are
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><msub><mi>a</mi><mi>i</mi></msub><msub><mi>v</mi><mi>i</mi></msub><mo>−</mo><mi>λ</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">2a_iv_i-\lambda=0</annotation></semantics></math>,
+so
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mi>i</mi></msub><mo>=</mo><mi>λ</mi><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><msub><mi>v</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">a_i=\lambda/(2v_i)</annotation></semantics></math>.
+Summing gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mn>2</mn><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mo>∑</mo><mi>j</mi></msub><mn>1</mn><mi>/</mi><msub><mi>v</mi><mi>j</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\lambda=2/(\sum_j1/v_j)</annotation></semantics></math>.
+Thus, writing
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mi>i</mi></msub><mo>=</mo><mn>1</mn><mi>/</mi><msub><mi>v</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">w_i=1/v_i</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi><mo>=</mo><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>w</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">W=\sum_i w_i</annotation></semantics></math>,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>a</mi><mi>i</mi></msub><mo>=</mo><msub><mi>w</mi><mi>i</mi></msub><mi>/</mi><mi>W</mi><mo>,</mo><mspace width="2.0em"></mspace><mover><mi>μ</mi><mo accent="true">̂</mo></mover><mo>=</mo><mfrac><mrow><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>w</mi><mi>i</mi></msub><msub><mi>y</mi><mi>i</mi></msub></mrow><mi>W</mi></mfrac><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">\boxed{a_i=w_i/W,\qquad \widehat\mu=\frac{\sum_i w_iy_i}{W}.}</annotation></semantics></math></p>
+<p>The Hessian is diagonal with positive entries
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><msub><mi>v</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">2v_i</annotation></semantics></math>,
+so this stationary point is the unique constrained minimum. Its variance
+simplifies to</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><mover><mi>μ</mi><mo accent="true">̂</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><mfrac><mrow><msubsup><mi>w</mi><mi>i</mi><mn>2</mn></msubsup><msub><mi>v</mi><mi>i</mi></msub></mrow><msup><mi>W</mi><mn>2</mn></msup></mfrac><mo>=</mo><mfrac><mn>1</mn><mi>W</mi></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">\operatorname{Var}(\widehat\mu)=\sum_i\frac{w_i^2v_i}{W^2}=\frac1W.</annotation></semantics></math></p>
+<p>An alternative proof uses Cauchy–Schwarz:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>a</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo>≤</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mo>∑</mo><mi>i</mi></msub><msubsup><mi>a</mi><mi>i</mi><mn>2</mn></msubsup><msub><mi>v</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><msub><mo>∑</mo><mi>i</mi></msub><mn>1</mn><mi>/</mi><msub><mi>v</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">1=(\sum_i a_i)^2\le (\sum_i a_i^2v_i)(\sum_i1/v_i)</annotation></semantics></math>.
+Equality holds exactly for weights proportional to inverse variance.
+Normality is not needed for this minimum-variance linear unbiased
+result.</p>
+<h2 id="derivation-ii-maximum-likelihood">5.3 Derivation II: maximum
+likelihood</h2>
+<p>Assume independent
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Y</mi><mi>i</mi></msub><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>μ</mi><mo>,</mo><msub><mi>v</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">Y_i\sim N(\mu,v_i)</annotation></semantics></math>
+with known variances. The likelihood is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>μ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><munder><mo>∏</mo><mi>i</mi></munder><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mi>π</mi><msub><mi>v</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>1</mn><mi>/</mi><mn>2</mn></mrow></msup><mo>exp</mo><mrow><mo stretchy="true" form="prefix">[</mo><mi>−</mi><mfrac><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mi>μ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mrow><mn>2</mn><msub><mi>v</mi><mi>i</mi></msub></mrow></mfrac><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">L(\mu)=\prod_i(2\pi v_i)^{-1/2}\exp\left[-\frac{(y_i-\mu)^2}{2v_i}\right].</annotation></semantics></math></p>
+<p>The log likelihood, up to an additive constant, is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>ℓ</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>μ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>−</mi><mfrac displaystyle="false"><mn>1</mn><mn>2</mn></mfrac><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>w</mi><mi>i</mi></msub><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mi>μ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">\ell(\mu)=-\tfrac12\sum_i w_i(y_i-\mu)^2</annotation></semantics></math>.
+Its score is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>ℓ</mo><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>μ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>w</mi><mi>i</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mi>μ</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\ell&#39;(\mu)=\sum_i w_i(y_i-\mu)</annotation></semantics></math>.
+Setting it to zero yields the same weighted mean. The second derivative
+is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mi>W</mi><mo>&lt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">-W&lt;0</annotation></semantics></math>,
+confirming a maximum. Fisher information is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>W</mi><annotation encoding="application/x-tex">W</annotation></semantics></math>,
+so its inverse is the estimator variance. Under this exact normal model
+the estimator attains the information bound.</p>
+<h2 id="derivation-iii-weighted-least-squares">5.4 Derivation III:
+weighted least squares</h2>
+<p>Minimize
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>w</mi><mi>i</mi></msub><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">Q(m)=\sum_i w_i(y_i-m)^2</annotation></semantics></math>.
+Differentiation gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>−</mi><mn>2</mn><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>w</mi><mi>i</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">Q&#39;(m)=-2\sum_i w_i(y_i-m)</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mi>″</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>2</mn><mi>W</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">Q&#39;&#39;(m)=2W&gt;0</annotation></semantics></math>.
+The minimum occurs at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>=</mo><mover><mi>μ</mi><mo accent="true">̂</mo></mover></mrow><annotation encoding="application/x-tex">m=\widehat\mu</annotation></semantics></math>.
+The identity</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>Q</mi><mrow><mo stretchy="true" form="prefix">(</mo><mover><mi>μ</mi><mo accent="true">̂</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mi>W</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>m</mi><mo>−</mo><mover><mi>μ</mi><mo accent="true">̂</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">Q(m)=Q(\widehat\mu)+W(m-\widehat\mu)^2</annotation></semantics></math></p>
+<p>follows by expanding the square and using
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>w</mi><mi>i</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mover><mi>μ</mi><mo accent="true">̂</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\sum_iw_i(y_i-\widehat\mu)=0</annotation></semantics></math>.
+This connects pooling with intercept-only weighted regression. Do not
+automatically use the default residual-scale estimate from a generic
+weighted regression package: the meta-analysis model treats the supplied
+variances as the sampling variances.</p>
+<figure>
+<img src="pool-objective.png" style="width:78.0%"
+alt="Weighted residual sum of squares and its unique minimum." />
+<figcaption aria-hidden="true">Weighted residual sum of squares and its
+unique minimum.</figcaption>
+</figure>
+<h2 id="worked-example-exercise-and-blood-pressure">5.5 Worked example:
+exercise and blood pressure</h2>
+<p>Use the rounded harmonized values from Chapter 4. All studies are
+fictional, independent for this exercise, and assumed to address a
+compatible contrast in mmHg. Negative effects favor exercise.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Study</th>
+<th style="text-align: right;">MD</th>
+<th style="text-align: right;">SE</th>
+<th style="text-align: right;">Variance</th>
+<th style="text-align: right;">Weight</th>
+<th style="text-align: right;">Weight (%)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A</td>
+<td style="text-align: right;">-4</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">51.43</td>
+</tr>
+<tr class="even">
+<td>B</td>
+<td style="text-align: right;">-7</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">0.25</td>
+<td style="text-align: right;">12.86</td>
+</tr>
+<tr class="odd">
+<td>C</td>
+<td style="text-align: right;">-2</td>
+<td style="text-align: right;">1.5</td>
+<td style="text-align: right;">2.25</td>
+<td style="text-align: right;">0.4444</td>
+<td style="text-align: right;">22.86</td>
+</tr>
+<tr class="even">
+<td>D</td>
+<td style="text-align: right;">-5</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">0.25</td>
+<td style="text-align: right;">12.86</td>
+</tr>
+</tbody>
+</table>
+<p>The sum of weights is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi><mo>=</mo><mn>1.944444</mn></mrow><annotation encoding="application/x-tex">W=1.944444</annotation></semantics></math>.
+The weighted numerator is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>7.888889</mn></mrow><annotation encoding="application/x-tex">-7.888889</annotation></semantics></math>.
+The pooled estimate is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>4.057143</mn></mrow><annotation encoding="application/x-tex">-4.057143</annotation></semantics></math>
+mmHg and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mi>E</mi><mo>=</mo><mn>1</mn><mi>/</mi><msqrt><mi>W</mi></msqrt><mo>=</mo><mn>0.717137</mn></mrow><annotation encoding="application/x-tex">SE=1/\sqrt{W}=0.717137</annotation></semantics></math>.
+A normal-based 95% interval is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>4.057143</mn><mo>±</mo><mn>1.96</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.717137</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">-4.057143\pm1.96(0.717137)</annotation></semantics></math>,
+approximately
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>5.463</mn><mo>,</mo><mi>−</mi><mn>2.652</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(-5.463,-2.652)</annotation></semantics></math>.
+The interval describes uncertainty about the common effect, not the
+range of effects in new settings.</p>
+<figure>
+<img src="pool-forest.png" style="width:78.0%"
+alt="Forest plot; square areas are proportional to inverse-variance weights." />
+<figcaption aria-hidden="true">Forest plot; square areas are
+proportional to inverse-variance weights.</figcaption>
+</figure>
+<h2 id="sampling-distribution-and-efficiency">5.6 Sampling distribution
+and efficiency</h2>
+<p>Under the normal model, linear combinations are normal, hence
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>μ</mi><mo accent="true">̂</mo></mover><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>μ</mi><mo>,</mo><mn>1</mn><mi>/</mi><mi>W</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\widehat\mu\sim N(\mu,1/W)</annotation></semantics></math>.
+The equal-weight mean has variance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>v</mi><mi>i</mi></msub><mi>/</mi><msup><mi>k</mi><mn>2</mn></msup><mo>=</mo><mn>0.703125</mn></mrow><annotation encoding="application/x-tex">\sum_i v_i/k^2=0.703125</annotation></semantics></math>
+and standard error 0.838525, compared with pooled variance 0.514286.
+Both are unbiased under the model, but inverse-variance pooling reduces
+variance by about 26.9%. When all variances are equal, the estimators
+coincide.</p>
+<p>The companion simulation uses 10,000 independent repetitions with
+true effect -4 and the four known variances. Compare empirical standard
+deviations with the theoretical values; they need not match exactly.
+Check coverage by counting intervals that contain -4, not by counting
+significant results.</p>
+<figure>
+<img src="pool-simulation.png" style="width:78.0%"
+alt="Simulated sampling distributions under the common-effect model." />
+<figcaption aria-hidden="true">Simulated sampling distributions under
+the common-effect model.</figcaption>
+</figure>
+<h2 id="precision-influence-and-limitations">5.7 Precision, influence
+and limitations</h2>
+<p>If only
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>y</mi><mi>i</mi></msub><annotation encoding="application/x-tex">y_i</annotation></semantics></math>
+changes by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>δ</mi><annotation encoding="application/x-tex">\delta</annotation></semantics></math>,
+holding variances fixed, the pooled estimate changes by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mi>i</mi></msub><mi>δ</mi></mrow><annotation encoding="application/x-tex">a_i\delta</annotation></semantics></math>.
+Study A therefore shifts the pooled estimate by about 0.514 mmHg for
+each 1 mmHg change in its estimate. This is not a measure of study
+quality. A precise biased study can dominate a synthesis. Do not use
+arbitrary quality scores as inverse variances.</p>
+<p>Deleting study
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>
+gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>μ</mi><mo accent="true">̂</mo></mover><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mi>i</mi><mo stretchy="true" form="postfix">)</mo></mrow></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>W</mi><mover><mi>μ</mi><mo accent="true">̂</mo></mover><mo>−</mo><msub><mi>w</mi><mi>i</mi></msub><msub><mi>y</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>W</mi><mo>−</mo><msub><mi>w</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\widehat\mu_{(-i)}=(W\widehat\mu-w_iy_i)/(W-w_i)</annotation></semantics></math>,
+provided at least one other study remains. A leave-one-out analysis can
+reveal sensitivity but does not justify deleting an inconvenient result.
+The residual statistic
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mo>=</mo><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>w</mi><mi>i</mi></msub><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mover><mi>μ</mi><mo accent="true">̂</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">Q=\sum_iw_i(y_i-\widehat\mu)^2</annotation></semantics></math>
+has a chi-square distribution with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">k-1</annotation></semantics></math>
+degrees of freedom under the independent normal common-effect model with
+known variances. Chapter 12 develops its limitations as a heterogeneity
+diagnostic. A nonsignificant Q does not establish equality of true
+effects.</p>
+<h2 id="dependence-and-ratio-measures">5.8 Dependence and ratio
+measures</h2>
+<p>For correlated estimates with known positive-definite covariance
+matrix
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>V</mi><annotation encoding="application/x-tex">V</annotation></semantics></math>,
+generalized least squares gives</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>μ</mi><mo accent="true">̂</mo></mover><mo>=</mo><mfrac><mrow><msup><mn>𝟏</mn><mi>T</mi></msup><msup><mi>V</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>y</mi></mrow><mrow><msup><mn>𝟏</mn><mi>T</mi></msup><msup><mi>V</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mn>𝟏</mn></mrow></mfrac><mo>,</mo><mspace width="2.0em"></mspace><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><mover><mi>μ</mi><mo accent="true">̂</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><msup><mn>𝟏</mn><mi>T</mi></msup><msup><mi>V</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mn>𝟏</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">\widehat\mu=\frac{\mathbf1^TV^{-1}y}{\mathbf1^TV^{-1}\mathbf1},\qquad \operatorname{Var}(\widehat\mu)=(\mathbf1^TV^{-1}\mathbf1)^{-1}.</annotation></semantics></math></p>
+<p>This follows from minimizing
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>y</mi><mo>−</mo><mi>m</mi><mn>𝟏</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>T</mi></msup><msup><mi>V</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>y</mi><mo>−</mo><mi>m</mi><mn>𝟏</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">(y-m\mathbf1)^TV^{-1}(y-m\mathbf1)</annotation></semantics></math>.
+A diagonal
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>V</mi><annotation encoding="application/x-tex">V</annotation></semantics></math>
+recovers ordinary inverse-variance pooling. Shared controls and repeated
+outcomes require attention to covariance; Chapter 16 develops this
+further.</p>
+<p>For risk ratios, use
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>i</mi></msub><mo>=</mo><mo>log</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>R</mi><msub><mi>R</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">y_i=\log(RR_i)</annotation></semantics></math>
+and its log-scale variance. Exponentiate the pooled estimate and
+interval endpoints, not the standard error. For example, two log ratios
+-0.2 and -0.5 with SE 0.1 and 0.2 yield pooled log ratio -0.26, SE
+0.08944 and pooled RR 0.771 (95% CI approximately 0.647 to 0.919). The
+pooled log ratio is not an arithmetic mean of raw ratios.</p>
+<h2 id="r-implementation">5.9 R implementation</h2>
+<p>Run the companion script from the project directory. First compute
+manually, then compare with metafor.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">&quot;pooling-data.csv&quot;</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>w <span class="ot">&lt;-</span> <span class="dv">1</span><span class="sc">/</span>d<span class="sc">$</span>vi</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>mu <span class="ot">&lt;-</span> <span class="fu">sum</span>(w<span class="sc">*</span>d<span class="sc">$</span>yi)<span class="sc">/</span><span class="fu">sum</span>(w)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>se <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(<span class="dv">1</span><span class="sc">/</span><span class="fu">sum</span>(w))</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">mu=</span>mu, <span class="at">se=</span>se, <span class="at">lower=</span>mu<span class="fl">-1.96</span><span class="sc">*</span>se, <span class="at">upper=</span>mu<span class="fl">+1.96</span><span class="sc">*</span>se)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="co"># install.packages(&quot;metafor&quot;) # if needed</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> metafor<span class="sc">::</span><span class="fu">rma.uni</span>(<span class="at">yi=</span>yi, <span class="at">vi=</span>vi, <span class="at">data=</span>d, <span class="at">method=</span><span class="st">&quot;FE&quot;</span>)</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(fit)</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>metafor<span class="sc">::</span><span class="fu">forest</span>(fit, <span class="at">slab=</span>d<span class="sc">$</span>study)</span></code></pre></div>
+<h2 id="jasp-implementation">5.10 JASP implementation</h2>
+<p>Open <code>pooling-data.csv</code>, set study labels to nominal and
+yi and sei to scale. In the meta-analysis module choose the classical
+generic effect-size analysis, assign yi as effect and sei as standard
+error, and select the fixed/common-effect option with normal inference.
+Request a forest plot and compare the estimate and interval with the
+manual results. Interface labels vary by version; do not enter vi into
+an SE field. If the module asks for variance instead, use vi. This is a
+conceptual workflow, not a tested version-specific screenshot guide.</p>
+<h2 id="interactive-laboratory">5.11 Interactive laboratory</h2>
+<p>Open <a href="pooling-lab.html">the pooling laboratory</a>. Change
+each effect and SE independently. Compare the weighted and unweighted
+means, the pooled interval and relative weights. Investigate what
+happens when one study is extremely precise, then restore the original
+data. Record why precision alone cannot establish credibility.</p>
+<h2 id="practice-exercises">5.12 Practice exercises</h2>
+<ol type="1">
+<li>Explain why equal sample sizes need not imply equal weights.</li>
+<li>Derive the constraint on linear unbiased weights.</li>
+<li>Show that the Hessian in the constrained optimization is positive
+definite.</li>
+<li>Derive the likelihood score and information.</li>
+<li>Prove the weighted residual identity in Section 5.4.</li>
+<li>Compute all four normalized weights by hand.</li>
+<li>Compute the pooled estimate, SE and interval.</li>
+<li>Compare the equal-weight and inverse-variance variances.</li>
+<li>Increase Study A’s effect by 2 mmHg without changing its SE. Find
+the new pooled estimate.</li>
+<li>Omit Study B and calculate the pooled estimate.</li>
+<li>Two log risk ratios are -0.2 and -0.5, with SE 0.1 and 0.2.
+Calculate the pooled ratio and interval.</li>
+<li>Explain why a shared control invalidates the independent variance
+calculation.</li>
+<li>If all four studies share a bias of -2 mmHg, what is the bias of
+their weighted average?</li>
+<li>Use the simulation dataset to estimate interval coverage and explain
+Monte Carlo variation.</li>
+</ol>
+<h2 id="summary">Summary</h2>
+<p>Inverse-variance pooling is a consequence of an explicit statistical
+model, not a universal averaging rule. Under independent unbiased
+common-effect estimates with known variances it is the minimum-variance
+linear unbiased estimator. Under normality it is also the maximum
+likelihood estimator. Its interpretation depends on the scientific
+target and the credibility of the input evidence.</p>
+<h2 id="suggested-readings">Suggested readings</h2>
+<p>Hedges and Olkin (1985), <em>Statistical Methods for
+Meta-Analysis</em>; Borenstein et al. (2009), <em>Introduction to
+Meta-Analysis</em>; Viechtbauer (2010), Conducting meta-analyses in R
+with the metafor package, <em>Journal of Statistical Software</em>,
+36(3), doi:10.18637/jss.v036.i03. Full reference reconciliation will
+occur in the editorial phase.</p>
+<h2 id="research-workshop-precision-information-and-bias">5.8 Research
+workshop: precision, information and bias</h2>
+<h3 id="the-geometry-of-weighted-least-squares">The geometry of weighted
+least squares</h3>
+<p>The weighted residual sum of squares is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>w</mi><mi>i</mi></msub><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">S(m)=\sum_i w_i(y_i-m)^2</annotation></semantics></math>.
+Writing
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mi>m</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mover><mi>μ</mi><mo accent="true">̂</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mover><mi>μ</mi><mo accent="true">̂</mo></mover><mo>−</mo><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">y_i-m=(y_i-\widehat\mu)+(\widehat\mu-m)</annotation></semantics></math>
+and expanding gives</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>Q</mi><mo>+</mo><mi>W</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>m</mi><mo>−</mo><mover><mi>μ</mi><mo accent="true">̂</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo>,</mo></mrow><annotation encoding="application/x-tex">S(m)=Q+W(m-\widehat\mu)^2,</annotation></semantics></math></p>
+<p>because the weighted residuals sum to zero. Thus the curvature is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>W</mi></mrow><annotation encoding="application/x-tex">2W</annotation></semantics></math>
+and the minimum occurs at the pooled estimate. In a Gaussian model with
+known variances, the log likelihood differs from
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mi>S</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">-S(m)/2</annotation></semantics></math>
+only by a constant. Its negative second derivative is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>W</mi><annotation encoding="application/x-tex">W</annotation></semantics></math>,
+the Fisher information. Independent information adds, not standard
+errors.</p>
+<p>For the recurring four trials,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi><mo>=</mo><mn>35</mn><mi>/</mi><mn>18</mn></mrow><annotation encoding="application/x-tex">W=35/18</annotation></semantics></math>,
+and the pooled estimate is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>4.0571</mn></mrow><annotation encoding="application/x-tex">-4.0571</annotation></semantics></math>
+with standard error
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.7171</mn><annotation encoding="application/x-tex">0.7171</annotation></semantics></math>.
+Adding an independent trial with variance 1 increases information to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>53</mn><mi>/</mi><mn>18</mn></mrow><annotation encoding="application/x-tex">53/18</annotation></semantics></math>
+and reduces the standard error to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mrow><mn>18</mn><mi>/</mi><mn>53</mn></mrow></msqrt><mo>=</mo><mn>0.5828</mn></mrow><annotation encoding="application/x-tex">\sqrt{18/53}=0.5828</annotation></semantics></math>.
+The new estimate depends on the observed result of that trial.</p>
+<h3 id="when-precision-amplifies-bias">When precision amplifies
+bias</h3>
+<p>Suppose only study A has additive bias
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>.
+The normalized precision weight of A is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>18</mn><mi>/</mi><mn>35</mn></mrow><annotation encoding="application/x-tex">18/35</annotation></semantics></math>.
+Then the pooled estimator has bias
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>18</mn><mi>b</mi><mi>/</mi><mn>35</mn></mrow><annotation encoding="application/x-tex">18b/35</annotation></semantics></math>,
+and</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mi>S</mi><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><mover><mi>μ</mi><mo accent="true">̂</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mn>18</mn><mn>35</mn></mfrac><mo>+</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mrow><mn>18</mn><mi>b</mi></mrow><mn>35</mn></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">MSE(\widehat\mu)=\frac{18}{35}+\left(\frac{18b}{35}\right)^2.</annotation></semantics></math></p>
+<p>Equal weights instead yield variance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>11.25</mn><mi>/</mi><mn>16</mn><mo>=</mo><mn>0.703125</mn></mrow><annotation encoding="application/x-tex">11.25/16=0.703125</annotation></semantics></math>
+and squared bias
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>b</mi><mn>2</mn></msup><mi>/</mi><mn>16</mn></mrow><annotation encoding="application/x-tex">b^2/16</annotation></semantics></math>.
+The crossover occurs at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">|</mo><mi>b</mi><mo stretchy="true" form="postfix">|</mo></mrow><mo>≈</mo><mn>0.966</mn></mrow><annotation encoding="application/x-tex">|b|\approx0.966</annotation></semantics></math>.
+This is not a recommendation to use equal weights whenever bias is
+suspected: bias is generally unknown, and eligibility and risk-of-bias
+judgments must be scientifically justified.</p>
+<figure>
+<img src="part2-bias.png"
+alt="Precision weighting and bias–variance trade-off." />
+<figcaption aria-hidden="true">Precision weighting and bias–variance
+trade-off.</figcaption>
+</figure>
+<h3 id="correlated-estimates-a-two-study-derivation">Correlated
+estimates: a two-study derivation</h3>
+<p>Let two estimates have variances
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mn>1</mn></msub><mo>,</mo><msub><mi>v</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">v_1,v_2</annotation></semantics></math>
+and covariance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>.
+For weights
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>,</mo><mn>1</mn><mo>−</mo><mi>a</mi></mrow><annotation encoding="application/x-tex">a,1-a</annotation></semantics></math>,
+the variance is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>a</mi><mn>2</mn></msup><msub><mi>v</mi><mn>1</mn></msub><mo>+</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>a</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><msub><mi>v</mi><mn>2</mn></msub><mo>+</mo><mn>2</mn><mi>a</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>a</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>c</mi></mrow><annotation encoding="application/x-tex">a^2v_1+(1-a)^2v_2+2a(1-a)c</annotation></semantics></math>.
+Differentiation gives</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mfrac><mrow><msub><mi>v</mi><mn>2</mn></msub><mo>−</mo><mi>c</mi></mrow><mrow><msub><mi>v</mi><mn>1</mn></msub><mo>+</mo><msub><mi>v</mi><mn>2</mn></msub><mo>−</mo><mn>2</mn><mi>c</mi></mrow></mfrac><mo>,</mo><mspace width="2.0em"></mspace><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><mover><mi>μ</mi><mo accent="true">̂</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mrow><msub><mi>v</mi><mn>1</mn></msub><msub><mi>v</mi><mn>2</mn></msub><mo>−</mo><msup><mi>c</mi><mn>2</mn></msup></mrow><mrow><msub><mi>v</mi><mn>1</mn></msub><mo>+</mo><msub><mi>v</mi><mn>2</mn></msub><mo>−</mo><mn>2</mn><mi>c</mi></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">a=\frac{v_2-c}{v_1+v_2-2c},\qquad \operatorname{Var}(\widehat\mu)=\frac{v_1v_2-c^2}{v_1+v_2-2c}.</annotation></semantics></math></p>
+<p>For
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mn>1</mn></msub><mo>=</mo><mn>1</mn><mo>,</mo><msub><mi>v</mi><mn>2</mn></msub><mo>=</mo><mn>4</mn><mo>,</mo><mi>c</mi><mo>=</mo><mn>0.8</mn></mrow><annotation encoding="application/x-tex">v_1=1,v_2=4,c=0.8</annotation></semantics></math>,
+the optimal first weight is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3.2</mn><mi>/</mi><mn>3.4</mn><mo>=</mo><mn>0.9412</mn></mrow><annotation encoding="application/x-tex">3.2/3.4=0.9412</annotation></semantics></math>,
+and the variance is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3.36</mn><mi>/</mi><mn>3.4</mn><mo>=</mo><mn>0.9882</mn></mrow><annotation encoding="application/x-tex">3.36/3.4=0.9882</annotation></semantics></math>.
+Ignoring covariance would give weight 0.8 and report variance 0.8,
+although the actual variance of that estimator is 1.056. Negative GLS
+weights are possible; they are not probabilities. The covariance matrix
+must be positive definite for the usual inverse formula.</p>
+<h3 id="research-laboratory">Research laboratory</h3>
+<p>Open <a href="part2-lab.html">the Part II laboratory</a> and vary the
+bias of study A. Compare theoretical MSE with the 10,000 simulated
+repetitions per scenario in <code>part2-simulation.csv</code>. In JASP,
+use the original effect and SE columns for the common-effect reference
+fit; calculate the hypothetical bias and MSE separately, rather than
+treating them as observed study data.</p>
+<h3 id="additional-exercises">Additional exercises</h3>
+<p>5A. Derive the weighted residual decomposition. 5B. Compute the new
+pooled effect if the additional variance-one study reports -6. 5C. Find
+the bias crossover algebraically. 5D. Recalculate the two-study GLS
+weights for covariance zero.</p>
+<h2
+id="second-pass-workshop-information-budgets-and-marginal-precision">Second-pass
+workshop: information budgets and marginal precision</h2>
+<p>Imagine that a clinical research consortium has one study with
+variance 1 and can obtain additional independent studies, each with
+variance 4. Under a common normal mean with known variances, information
+adds:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>I</mi><mo>=</mo><mn>1</mn><mo>+</mo><mi>k</mi><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">I=1+k/4</annotation></semantics></math>.
+The standard error is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>I</mi><mrow><mi>−</mi><mn>1</mn><mi>/</mi><mn>2</mn></mrow></msup><annotation encoding="application/x-tex">I^{-1/2}</annotation></semantics></math>.
+The first additional study changes the SE from 1 to 0.8944; the fourth
+brings it to 0.7071. Sixteen additional studies bring it to 0.4472. The
+marginal improvement decreases even though each new study contributes
+the same information.</p>
+<p>Differentiating the continuous relaxation gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>S</mi><mi>E</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mi>d</mi><mi>k</mi><mo>=</mo><mi>−</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mi>/</mi><mn>8</mn><mo stretchy="true" form="postfix">)</mo></mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>k</mi><mi>/</mi><mn>4</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>3</mn><mi>/</mi><mn>2</mn></mrow></msup></mrow><annotation encoding="application/x-tex">d(SE)/dk=-(1/8)(1+k/4)^{-3/2}</annotation></semantics></math>.
+This is a planning approximation, not a reason to exclude eligible
+evidence. To achieve a target SE
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>,
+solve
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>≥</mo><mn>4</mn><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>s</mi><mrow><mi>−</mi><mn>2</mn></mrow></msup><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">k\ge 4(s^{-2}-1)</annotation></semantics></math>
+and round upward, with a minimum of zero.</p>
+<figure>
+<img src="depth2-precision.png"
+alt="Diminishing marginal precision under the common-effect model." />
+<figcaption aria-hidden="true">Diminishing marginal precision under the
+common-effect model.</figcaption>
+</figure>
+<h3 id="efficiency-proof-using-an-orthogonal-decomposition">Efficiency
+proof using an orthogonal decomposition</h3>
+<p>Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>a</mi><mi>i</mi><mo>*</mo></msubsup><mo>=</mo><msub><mi>w</mi><mi>i</mi></msub><mi>/</mi><mi>W</mi></mrow><annotation encoding="application/x-tex">a_i^*=w_i/W</annotation></semantics></math>
+and let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>a</mi><mi>i</mi></msub><annotation encoding="application/x-tex">a_i</annotation></semantics></math>
+be any fixed weights summing to one. Write
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mi>i</mi></msub><mo>=</mo><msubsup><mi>a</mi><mi>i</mi><mo>*</mo></msubsup><mo>+</mo><msub><mi>d</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">a_i=a_i^*+d_i</annotation></semantics></math>.
+Because
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mi>i</mi></msub><msubsup><mi>a</mi><mi>i</mi><mo>*</mo></msubsup><mo>=</mo><mn>1</mn><mi>/</mi><mi>W</mi></mrow><annotation encoding="application/x-tex">v_i a_i^*=1/W</annotation></semantics></math>,
+the cross term in the variance expansion vanishes:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>v</mi><mi>i</mi></msub><msubsup><mi>a</mi><mi>i</mi><mn>2</mn></msubsup><mo>=</mo><mn>1</mn><mi>/</mi><mi>W</mi><mo>+</mo><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>v</mi><mi>i</mi></msub><msubsup><mi>d</mi><mi>i</mi><mn>2</mn></msubsup><mi>.</mi></mrow><annotation encoding="application/x-tex">\sum_i v_i a_i^2=1/W+\sum_i v_i d_i^2.</annotation></semantics></math></p>
+<p>The excess variance is nonnegative and is zero only at the
+inverse-variance solution when all variances are positive. This
+establishes optimality among linear unbiased estimators of a common
+effect. It does not establish optimality for different scientific
+targets or biased observations.</p>
+<h3 id="educational-application">Educational application</h3>
+<p>A seminar study has variance 1 and a lecture study variance 4. Their
+normalized precision weights are 0.8 and 0.2. If their effects are 2 and
+8 points, the precision-weighted result is 3.2 points. Equal course
+weighting gives 5 points. The variance comparison is meaningful only
+after specifying the estimand: under distinct true effects the two
+summaries need not estimate the same quantity.</p>
+<h3 id="practice-and-research-tasks">Practice and research tasks</h3>
+<p>5B1. Find the number of additional variance-four studies required for
+SE at most 0.25.</p>
+<p>5B2. For variances 1 and 4, compute the excess variance of equal
+weights using the decomposition.</p>
+<p>5B3. Explain why doubling every sample size does not necessarily
+halve the standard error.</p>
+<p>5B4. In R, verify the information budget using
+<code>depth2-workshop.R</code>. In JASP, enter a hypothetical
+independent study per row with its effect and standard error, choose
+common-effect synthesis, and compare the conventional SE. Record the
+installed version and settings.</p>
+<div class="page-nav"><a href="chapter-04.html">← Previous</a><a href="chapter-06.html">Next →</a></div><footer>Abraham Ayebo · Meta-Analysis Made Practical, Volume II · Reader review edition</footer></main></body></html>

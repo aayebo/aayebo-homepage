@@ -1,0 +1,187 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Network Geometry and Graphical Representation | Meta-Analysis Made Practical</title><link rel="stylesheet" href="book.css"></head><body><a class="skip" href="#content">Skip to content</a><aside><a class="brand" href="index.html">Meta-Analysis Made Practical<span>Volume IV · Network Meta-Analysis</span></a><nav aria-label="Book contents"><section><h2>Start</h2><a href="index.html">Preface</a><a href="contents.html">Table of contents</a><a href="copyright.html">Publication information</a></section><section><h2>Foundations and Assumptions</h2><a href="part-1.html">Part introduction</a><a href="chapter-01.html">1. Introduction to Network Meta-Analysis</a><a href="chapter-02.html">2. From Pairwise Meta-Analysis to Networks of Evidence</a><a href="chapter-03.html" aria-current="page">3. Network Geometry and Graphical Representation</a><a href="chapter-04.html">4. Direct, Indirect and Mixed Treatment Comparisons</a><a href="chapter-05.html">5. Transitivity, Consistency and Exchangeability</a></section><section><h2>Statistical Models</h2><a href="part-2.html">Part introduction</a><a href="chapter-06.html">6. Mathematical Foundations of Network Models</a><a href="chapter-07.html">7. Common-Effect Network Meta-Analysis</a><a href="chapter-08.html">8. Random-Effects Network Meta-Analysis</a><a href="chapter-09.html">9. Between-Study Heterogeneity and Prediction</a><a href="chapter-10.html">10. Multi-Arm Trials, Correlated Contrasts and Complex Designs</a><a href="chapter-11.html">11. Binary, Continuous and Survival Outcomes</a></section><section><h2>Model Evaluation and Interpretation</h2><a href="part-3.html">Part introduction</a><a href="chapter-12.html">12. Global Assessment of Inconsistency</a><a href="chapter-13.html">13. Local Inconsistency and Node-Splitting</a><a href="chapter-14.html">14. Treatment Ranking and Its Uncertainty</a><a href="chapter-15.html">15. Network Meta-Regression and Effect Modification</a><a href="chapter-16.html">16. Small-Study Effects, Reporting Bias and Sensitivity Analysis</a><a href="chapter-17.html">17. Certainty of Evidence, Clinical Relevance and Decision-Making</a></section><section><h2>Computational Workflows</h2><a href="part-4.html">Part introduction</a><a href="chapter-18.html">18. Frequentist Network Meta-Analysis in R</a><a href="chapter-19.html">19. Bayesian Network Meta-Analysis</a><a href="chapter-20.html">20. Bayesian Computation, Diagnostics and Reproducible Workflows</a></section><section><h2>Applied Research and Reporting</h2><a href="part-5.html">Part introduction</a><a href="chapter-21.html">21. Planning, Reporting and Presenting a Network Meta-Analysis</a><a href="chapter-22.html">22. Integrated Clinical, Educational and Public Health Capstones</a></section><section><h2>Appendices</h2><a href="appendix-a.html">A. Graph Theory and Matrix Algebra</a><a href="appendix-b.html">B. Effect Sizes, Transformations and Covariance</a><a href="appendix-c.html">C. Software Setup and Reproducible Analysis</a><a href="appendix-d.html">D. Data Dictionaries and Extraction Templates</a><a href="appendix-e.html">E. Worked Numerical Reference Tables</a><a href="appendix-f.html">F. Reporting, Appraisal and Reproducibility Checklist</a><a href="appendix-g.html">G. Interactive Laboratory Guide</a><a href="appendix-h.html">H. Supplementary Exercises and Applied Projects</a></section><section><h2>Resources</h2><a href="laboratories.html">Interactive laboratory directory</a><a href="references.html">Consolidated references</a><a href="glossary.html">Glossary</a><a href="subject-index.html">Subject index</a><a href="about-author.html">About the author</a></section></nav></aside><main id="content"><h1 id="network-geometry-and-graphical-representation">3. Network Geometry
+and Graphical Representation</h1>
+<h2 id="motivating-question-and-learning-objectives">Motivating question
+and learning objectives</h2>
+<p>A review compares six hypertension interventions. Some pairs have
+never been studied directly. Can the review still estimate their
+relative effects? The answer depends first on the geometry of the
+evidence network, and then on scientific assumptions about
+comparability. By the end of this chapter, readers should be able to
+construct a graph from trial arms, distinguish connectivity from
+density, identify bridges and loops, construct an incidence matrix, and
+explain why connectedness is necessary but not sufficient for valid
+network inference.</p>
+<h2 id="nodes-edges-and-trial-designs">3.1 Nodes, edges and trial
+designs</h2>
+<p>An undirected graph
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>V</mi><mo>,</mo><mi>E</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">G=(V,E)</annotation></semantics></math>
+consists of a set of vertices V and a set of unordered pairs E. In
+network meta-analysis, a vertex is an intervention and an edge indicates
+at least one randomized direct comparison. A node may represent a drug
+class, a dose, or a specific regimen. This definition must be
+prespecified: merging clinically different doses can obscure effect
+modification, whereas splitting equivalent interventions may fragment
+the network.</p>
+<p>An edge can be weighted by trial count, sample size, or statistical
+precision. These are different quantities. A large trial count does not
+necessarily imply high precision. Always label the meaning of edge width
+and node size.</p>
+<figure>
+<img src="geometry-03.png" style="width:95.0%"
+alt="Clinical network. Labels on edges count trials containing both treatments; all nodes have equal size." />
+<figcaption aria-hidden="true">Clinical network. Labels on edges count
+trials containing both treatments; all nodes have equal
+size.</figcaption>
+</figure>
+<p>The synthetic clinical dataset contains 11 trials, six interventions,
+nine two-arm designs and two three-arm trials. Each three-arm trial
+contributes three displayed pairs but only two independent contrasts.
+Therefore there are 15 trial-pair occurrences but only 13 independent
+within-trial contrasts. Treating all displayed pairs as independent
+double-counts information.</p>
+<h2 id="density-degree-and-connectivity">3.2 Density, degree and
+connectivity</h2>
+<p>For K interventions there are
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>K</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">K(K-1)/2</annotation></semantics></math>
+possible undirected pairs. If m distinct edges are observed, density
+is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo>=</mo><mfrac><mrow><mn>2</mn><mi>m</mi></mrow><mrow><mi>K</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>K</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">D=\frac{2m}{K(K-1)}.</annotation></semantics></math></p>
+<p>Our clinical network has K=6 and m=10, giving density 10/15=0.667.
+Five pairs have no direct evidence. The degree of a node is the number
+of its distinct neighbors, not the number of trials. ARB has degree
+five; placebo has degree three. The sum of degrees is 20, twice the
+number of edges.</p>
+<p>A path is a sequence of adjacent vertices. Two nodes belong to the
+same connected component if a path joins them. In a connected graph,
+every pair is linked by some path. A star network can be connected even
+when its density is low: for six nodes and five edges, density is 1/3. A
+dense graph can nevertheless be disconnected if it consists of separate
+cliques.</p>
+<h2 id="paths-and-indirect-comparisons">3.3 Paths and indirect
+comparisons</h2>
+<p>For a path A–B–C–D, define
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mrow><mi>X</mi><mi>Y</mi></mrow></msub><annotation encoding="application/x-tex">d_{XY}</annotation></semantics></math>
+as the effect of X minus Y. Under consistency,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mrow><mi>D</mi><mi>A</mi></mrow></msub><mo>=</mo><msub><mi>d</mi><mrow><mi>D</mi><mi>C</mi></mrow></msub><mo>+</mo><msub><mi>d</mi><mrow><mi>C</mi><mi>B</mi></mrow></msub><mo>+</mo><msub><mi>d</mi><mrow><mi>B</mi><mi>A</mi></mrow></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">d_{DA}=d_{DC}+d_{CB}+d_{BA}.</annotation></semantics></math></p>
+<p>If the three independent estimates are -2, -1 and -3, respectively,
+the indirect estimate is -6. With variances 1, 2 and 1.5, the variance
+is 4.5 and the standard error is 2.121. The approximate 95% interval is
+(-10.158,-1.842). When estimates share trial arms, covariance terms must
+be included. The shortest path is not necessarily the most precise path,
+and a full network model can use multiple paths jointly.</p>
+<h2 id="adjacency-and-incidence-matrices">3.4 Adjacency and incidence
+matrices</h2>
+<p>For an illustrative triangle A, B, C, the unweighted adjacency matrix
+is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">A=\begin{pmatrix}0&amp;1&amp;1\\1&amp;0&amp;1\\1&amp;1&amp;0\end{pmatrix}.</annotation></semantics></math></p>
+<p>Rows and columns represent treatments. The diagonal is zero and the
+matrix is symmetric. A weighted adjacency matrix replaces ones with edge
+weights. Row sums of the unweighted matrix give node degrees.</p>
+<p>Orient each edge arbitrarily. For contrasts B-A, C-A and C-B, the
+incidence matrix is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">B=\begin{pmatrix}-1&amp;1&amp;0\\-1&amp;0&amp;1\\0&amp;-1&amp;1\end{pmatrix}.</annotation></semantics></math></p>
+<p>The vector of expected contrasts is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mi>θ</mi></mrow><annotation encoding="application/x-tex">B\theta</annotation></semantics></math>.
+Every row sums to zero, so adding a common constant to all treatment
+parameters leaves the contrasts unchanged. Setting A to zero removes the
+first column and gives a full-rank design matrix X. More generally, for
+K vertices and c connected components, the incidence matrix has rank
+K-c. To see why,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mi>z</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">Bz=0</annotation></semantics></math>
+requires equal entries at both ends of every edge; hence z is constant
+within each component. The null space has dimension c, and rank-nullity
+gives the result.</p>
+<h2 id="loops-and-inconsistency">3.5 Loops and inconsistency</h2>
+<p>A closed loop returns to its starting node. In a triangle,
+consistency implies</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mrow><mi>B</mi><mi>A</mi></mrow></msub><mo>+</mo><msub><mi>d</mi><mrow><mi>C</mi><mi>B</mi></mrow></msub><mo>−</mo><msub><mi>d</mi><mrow><mi>C</mi><mi>A</mi></mrow></msub><mo>=</mo><mn>0</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">d_{BA}+d_{CB}-d_{CA}=0.</annotation></semantics></math></p>
+<p>Observed estimates need not satisfy this identity exactly because of
+sampling variation. If independent estimates are -5, 1 and -2, the loop
+discrepancy is -2. If their variances are 1, 1.44 and 2.25, its standard
+error is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mn>4.69</mn></msqrt><mo>=</mo><mn>2.166</mn></mrow><annotation encoding="application/x-tex">\sqrt{4.69}=2.166</annotation></semantics></math>.
+The standardized discrepancy is -0.924. This is not strong evidence of
+inconsistency, but absence of statistical significance does not
+establish transitivity.</p>
+<p>The dimension of the graph cycle space is m-K+c. In our clinical
+network it equals 10-6+1=5. This counts independent graphical cycles,
+not necessarily independent statistical inconsistency tests. A triangle
+created entirely by a single three-arm trial is algebraically consistent
+by construction; it does not provide three independent sources of
+evidence.</p>
+<h2 id="bridges-disconnected-networks-and-identifiability">3.6 Bridges,
+disconnected networks and identifiability</h2>
+<p>A bridge is an edge whose removal increases the number of connected
+components. A tree has K-1 edges and every edge is a bridge. The
+clinical network has no bridges: deleting any one distinct comparison
+type leaves the graph connected. Removing several comparisons can still
+disconnect it. Removing both edges incident to combination therapy
+isolates that intervention. The remaining five interventions form a
+connected component, and the incidence rank drops from five to four.</p>
+<p>Without additional assumptions or external information, a contrast
+between disconnected components cannot be estimated by a standard
+consistency model. A proper Bayesian prior may produce a posterior for
+such a contrast, but the data do not identify it; the result depends on
+the prior or other bridging assumptions. Report this limitation rather
+than interpreting a prior-driven contrast as randomized comparative
+evidence.</p>
+<h2 id="r-implementation">3.7 R implementation</h2>
+<p>The following code builds the graph from the actual arm-level data.
+The full script also calculates bridges and the incidence rank. The
+igraph package is required.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(igraph)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">&#39;clinical.csv&#39;</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>pairs <span class="ot">&lt;-</span> <span class="fu">do.call</span>(rbind, <span class="fu">lapply</span>(<span class="fu">split</span>(d<span class="sc">$</span>treatment, d<span class="sc">$</span>study),</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  <span class="cf">function</span>(x) <span class="fu">t</span>(<span class="fu">combn</span>(x, <span class="dv">2</span>))))</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>g <span class="ot">&lt;-</span> <span class="fu">graph_from_edgelist</span>(pairs, <span class="at">directed =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="fu">E</span>(g)<span class="sc">$</span>weight <span class="ot">&lt;-</span> <span class="dv">1</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>g <span class="ot">&lt;-</span> <span class="fu">simplify</span>(g, <span class="at">edge.attr.comb =</span> <span class="fu">list</span>(<span class="at">weight =</span> <span class="st">&#39;sum&#39;</span>))</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">degree</span>(g))</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">edge_density</span>(g))</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">components</span>(g)<span class="sc">$</span>no)</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(g, <span class="at">edge.width =</span> <span class="fu">E</span>(g)<span class="sc">$</span>weight <span class="sc">*</span> <span class="dv">2</span>)</span></code></pre></div>
+<p><a href="geometry-lab.html">Open the network connectivity
+laboratory</a>. Remove comparison types and observe how connectivity and
+the number of estimable within-component contrasts change. The activity
+is topological, not a statistical reanalysis of trial data.</p>
+<h2 id="common-mistakes-and-reporting-guidance">3.8 Common mistakes and
+reporting guidance</h2>
+<p>Do not confuse an edge with a trial, a graphical loop with
+independent evidence, or connectivity with scientific validity. Describe
+treatment definitions, trial counts, multi-arm designs, edge weights and
+disconnected components. Compare distributions of plausible effect
+modifiers across designs before pooling. A network plot is a descriptive
+diagnostic, not proof of transitivity.</p>
+<h2 id="exercises">Exercises</h2>
+<ol type="1">
+<li>Calculate the maximum number of direct comparison types for eight
+interventions.</li>
+<li>A connected network has eight nodes and nine edges. Find density and
+cycle-space dimension.</li>
+<li>Explain why a three-arm trial contributes three displayed edges but
+two independent contrasts.</li>
+<li>For the path A–B–C, effects B-A=-4 and C-B=1 with independent
+variances 2 and 3, calculate C-A and its standard error.</li>
+<li>Construct the incidence matrix for the path A–B–C–D, oriented from
+left to right.</li>
+<li>A graph has six nodes and two connected components of sizes four and
+two. Find its incidence rank and number of estimable within-component
+pairwise contrasts.</li>
+<li>Use the laboratory to isolate combination therapy. Explain the
+change in estimability.</li>
+<li>Explain why a closed loop within a single three-arm trial is not an
+independent inconsistency test.</li>
+</ol>
+<h2 id="suggested-readings">Suggested readings</h2>
+<ul>
+<li>Salanti (2012), Indirect and mixed-treatment comparison, network, or
+multiple-treatments meta-analysis: many names, many benefits, many
+concerns for the next generation evidence synthesis tool. Research
+Synthesis Methods.</li>
+<li>Rücker (2012), Network meta-analysis, electrical networks and graph
+theory. Research Synthesis Methods.</li>
+<li>Higgins et al. (2012), Consistency and inconsistency in network
+meta-analysis: concepts and models for multi-arm studies. Research
+Synthesis Methods.</li>
+</ul>
+<div class="page-nav"><a href="chapter-02.html">← Previous</a><a href="chapter-04.html">Next →</a></div><footer>Abraham Ayebo · Meta-Analysis Made Practical, Volume IV · Reader review edition</footer></main></body></html>

@@ -1,0 +1,407 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bayesian Model Comparison and Bayes Factors | Meta-Analysis Made Practical</title><link rel="stylesheet" href="book.css"></head><body><a class="skip" href="#content">Skip to content</a><aside><a class="brand" href="index.html">Meta-Analysis Made Practical<span>Volume III · Bayesian Meta-Analysis</span></a><nav aria-label="Book contents"><section><h2>Start</h2><a href="index.html">Preface</a></section><section><h2>Foundations of Bayesian Statistics</h2><a href="part-1.html">Part introduction</a><a href="chapter-01.html">1. Introduction to Bayesian Thinking</a><a href="chapter-02.html">2. Probability, Conditional Probability and Bayes&#x27; Theorem</a><a href="chapter-03.html">3. Prior, Likelihood and Posterior Distributions</a><a href="chapter-04.html">4. Conjugate Priors and Analytical Bayesian Inference</a><a href="chapter-05.html">5. Credible Intervals, Prediction and Bayesian Decision-Making</a></section><section><h2>Bayesian Meta-Analysis Models</h2><a href="part-2.html">Part introduction</a><a href="chapter-06.html">6. Bayesian Common-Effect Meta-Analysis</a><a href="chapter-07.html">7. Bayesian Random-Effects Meta-Analysis</a><a href="chapter-08.html">8. Hierarchical Models and Partial Pooling</a><a href="chapter-09.html">9. Prior Distributions for Between-Study Heterogeneity</a><a href="chapter-10.html">10. Bayesian Prediction and Generalizability</a></section><section><h2>Bayesian Computation</h2><a href="part-3.html">Part introduction</a><a href="chapter-11.html">11. Numerical Integration and Monte Carlo Methods</a><a href="chapter-12.html">12. Markov Chain Monte Carlo</a><a href="chapter-13.html">13. Gibbs Sampling, Metropolis–Hastings and Hamiltonian Monte Carlo</a><a href="chapter-14.html">14. Convergence Diagnostics and Effective Sample Size</a></section><section><h2>Model Evaluation and Advanced Methods</h2><a href="part-4.html">Part introduction</a><a href="chapter-15.html">15. Prior and Posterior Predictive Checks</a><a href="chapter-16.html" aria-current="page">16. Bayesian Model Comparison and Bayes Factors</a><a href="chapter-17.html">17. Prior Sensitivity and Robust Bayesian Inference</a><a href="chapter-18.html">18. Bayesian Meta-Regression and Dependent Effects</a></section><section><h2>Software and Research Applications</h2><a href="part-5.html">Part introduction</a><a href="chapter-19.html">19. Bayesian Meta-Analysis Using R and bayesmeta</a><a href="chapter-20.html">20. Bayesian Hierarchical Modeling Using brms and Stan</a><a href="chapter-21.html">21. Bayesian Meta-Analysis Using JASP</a><a href="chapter-22.html">22. Integrated Research Applications and Reproducible Reporting</a></section><section><h2>Resources</h2><a href="appendix-a.html">Probability Distributions for Bayesian Analysis</a><a href="appendix-b.html">Mathematical Foundations and Matrix Algebra</a><a href="appendix-c.html">Numerical Integration and Computational Algorithms</a><a href="appendix-d.html">Practical Guide to Bayesian Prior Selection</a><a href="appendix-e.html">Bayesian Meta-Analysis with R</a><a href="appendix-f.html">Stan Programming for Bayesian Meta-Analysis</a><a href="appendix-g.html">Bayesian Meta-Analysis with JASP</a><a href="appendix-h.html">Companion Datasets and Research Projects</a><a href="laboratories.html">Interactive laboratory gallery</a><a href="glossary.html">Glossary</a><a href="subject-index.html">Subject index</a><a href="chapter-reading.html">Chapter reading guide</a><a href="references.html">References</a></section></nav></aside><main id="content"><h1 id="bayesian-model-comparison-and-bayes-factors">Bayesian Model
+Comparison and Bayes Factors</h1>
+<h2 id="motivation-and-objectives">16.1 Motivation and objectives</h2>
+<p>Should four studies of a blood-pressure intervention be synthesized
+under a common-effect model or a random-effects model? Rather than
+choosing a model solely because a heterogeneity test is significant,
+Bayesian comparison asks how well each model predicts the observed
+evidence before fitting. By the end of this chapter, readers should be
+able to derive a Bayes factor, distinguish it from posterior model odds,
+assess prior sensitivity and explain why predictive comparison answers a
+different question.</p>
+<h2 id="marginal-likelihood-and-posterior-odds">16.2 Marginal likelihood
+and posterior odds</h2>
+<p>For a model
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>M</mi><mi>j</mi></msub><annotation encoding="application/x-tex">M_j</annotation></semantics></math>
+with parameter
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ϕ</mi><mi>j</mi></msub><annotation encoding="application/x-tex">\phi_j</annotation></semantics></math>,
+the marginal likelihood is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>m</mi><mi>j</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mo>∫</mo><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>y</mi><mo>∣</mo><msub><mi>ϕ</mi><mi>j</mi></msub><mo>,</mo><msub><mi>M</mi><mi>j</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>ϕ</mi><mi>j</mi></msub><mo>∣</mo><msub><mi>M</mi><mi>j</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>d</mi><msub><mi>ϕ</mi><mi>j</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">m_j(y)=\int p(y\mid\phi_j,M_j)p(\phi_j\mid M_j)d\phi_j.</annotation></semantics></math></p>
+<p>This averages the likelihood over the prior, rather than maximizing
+it. A flexible model may fit exceptionally well at some parameter values
+but predict poorly across much of its prior. Proper, scientifically
+defensible priors are essential for ordinary marginal likelihoods.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><msub><mi>F</mi><mn>10</mn></msub><mo>=</mo><mfrac><mrow><msub><mi>m</mi><mn>1</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><msub><mi>m</mi><mn>0</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac><mo>,</mo><mspace width="2.0em"></mspace><mfrac><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>M</mi><mn>1</mn></msub><mo>∣</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>M</mi><mn>0</mn></msub><mo>∣</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac><mo>=</mo><mi>B</mi><msub><mi>F</mi><mn>10</mn></msub><mfrac><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>M</mi><mn>1</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>M</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">BF_{10}=\frac{m_1(y)}{m_0(y)},\qquad \frac{P(M_1\mid y)}{P(M_0\mid y)}=BF_{10}\frac{P(M_1)}{P(M_0)}.</annotation></semantics></math></p>
+<p>With exactly two models and equal prior probabilities,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>M</mi><mn>1</mn></msub><mo>∣</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>B</mi><msub><mi>F</mi><mn>10</mn></msub><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>B</mi><msub><mi>F</mi><mn>10</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">P(M_1\mid y)=BF_{10}/(1+BF_{10})</annotation></semantics></math>.
+A factor of 3 changes prior odds of 1:1 to 3:1; it does not mean the
+alternative is three times more likely independently of the prior odds.
+If prior probability is 0.2, the same factor gives posterior probability
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.8</mn><mo>+</mo><mn>3</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0.429</mn></mrow><annotation encoding="application/x-tex">3(0.2)/(0.8+3(0.2))=0.429</annotation></semantics></math>.</p>
+<h2 id="comparing-common-and-random-effects">16.3 Comparing common and
+random effects</h2>
+<p>Use the recurring hypothetical data
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>4</mn><mo>,</mo><mi>−</mi><mn>7</mn><mo>,</mo><mi>−</mi><mn>2</mn><mo>,</mo><mi>−</mi><mn>5</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">y=(-4,-7,-2,-5)</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>4</mn><mo>,</mo><mn>2.25</mn><mo>,</mo><mn>4</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">v=(1,4,2.25,4)</annotation></semantics></math>.
+Both models use
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>4</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\mu\sim N(0,4)</annotation></semantics></math>,
+where 4 is the variance. Model
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>M</mi><mn>0</mn></msub><annotation encoding="application/x-tex">M_0</annotation></semantics></math>
+sets
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\tau=0</annotation></semantics></math>;
+model
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>M</mi><mn>1</mn></msub><annotation encoding="application/x-tex">M_1</annotation></semantics></math>
+assigns
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mo>∼</mo><mrow><mi mathvariant="normal">H</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">f</mi><mi mathvariant="normal">N</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">m</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">l</mi></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\tau\sim\mathrm{HalfNormal}(a)</annotation></semantics></math>.</p>
+<p>Conditional on heterogeneity, let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mi>i</mi></msub><mo>=</mo><msub><mi>v</mi><mi>i</mi></msub><mo>+</mo><msup><mi>τ</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">d_i=v_i+\tau^2</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><mn>1</mn><mi>/</mi><mn>4</mn><mo>+</mo><msub><mo>∑</mo><mi>i</mi></msub><mn>1</mn><mi>/</mi><msub><mi>d</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">A=1/4+\sum_i1/d_i</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>=</mo><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>y</mi><mi>i</mi></msub><mi>/</mi><msub><mi>d</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">B=\sum_i y_i/d_i</annotation></semantics></math>,
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>=</mo><msub><mo>∑</mo><mi>i</mi></msub><msubsup><mi>y</mi><mi>i</mi><mn>2</mn></msubsup><mi>/</mi><msub><mi>d</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">C=\sum_i y_i^2/d_i</annotation></semantics></math>.
+Completing the square in the normal likelihood times the normal prior
+yields</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>log</mo><mi>L</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>τ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>−</mi><mfrac><mn>1</mn><mn>2</mn></mfrac><mrow><mo stretchy="true" form="prefix">[</mo><mi>k</mi><mo>log</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mi>π</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><munder><mo>∑</mo><mi>i</mi></munder><mo>log</mo><msub><mi>d</mi><mi>i</mi></msub><mo>+</mo><mo>log</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>4</mn><mi>A</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mi>C</mi><mo>−</mo><mfrac><msup><mi>B</mi><mn>2</mn></msup><mi>A</mi></mfrac><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\log L(\tau)=-\frac12\left[k\log(2\pi)+\sum_i\log d_i+\log(4A)+C-\frac{B^2}{A}\right].</annotation></semantics></math></p>
+<p>Thus
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>m</mi><mn>0</mn></msub><mo>=</mo><mi>L</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">m_0=L(0)</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>m</mi><mn>1</mn></msub><mo>=</mo><msubsup><mo>∫</mo><mn>0</mn><mi>∞</mi></msubsup><mi>L</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo>∣</mo><msub><mi>M</mi><mn>1</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>d</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">m_1=\int_0^\infty L(t)p(t\mid M_1)dt</annotation></semantics></math>.
+The Bayes factor can be evaluated by one-dimensional quadrature, without
+MCMC. A continuous prior on heterogeneity alone assigns zero probability
+to exactly zero; explicit model probabilities require a separate
+point-mass model.</p>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Half-normal scale</th>
+<th style="text-align: right;">BF10</th>
+<th style="text-align: right;">Posterior probability of M1 (equal
+odds)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">0.5</td>
+<td style="text-align: right;">1.0101</td>
+<td style="text-align: right;">0.5025</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0.9944</td>
+<td style="text-align: right;">0.4986</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0.8846</td>
+<td style="text-align: right;">0.4694</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">0.5703</td>
+<td style="text-align: right;">0.3632</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">0.3347</td>
+<td style="text-align: right;">0.2507</td>
+</tr>
+</tbody>
+</table>
+<figure>
+<img src="model-comparison.png"
+alt="Sensitivity of the Bayes factor to the heterogeneity prior." />
+<figcaption aria-hidden="true">Sensitivity of the Bayes factor to the
+heterogeneity prior.</figcaption>
+</figure>
+<p>At scale 2, the data provide little discrimination between models. A
+broader prior allocates probability to large heterogeneity values that
+are poorly supported by these data. This is not proof of homogeneity. Do
+not select a prior after inspecting the Bayes factor simply to favor a
+preferred conclusion.</p>
+<h2 id="model-averaging-and-predictive-comparison">16.4 Model averaging
+and predictive comparison</h2>
+<p>For a common estimand such as the population mean, average posterior
+distributions rather than just point estimates:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>μ</mi><mo>∣</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><munder><mo>∑</mo><mi>j</mi></munder><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>μ</mi><mo>∣</mo><mi>y</mi><mo>,</mo><msub><mi>M</mi><mi>j</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>M</mi><mi>j</mi></msub><mo>∣</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">p(\mu\mid y)=\sum_j p(\mu\mid y,M_j)P(M_j\mid y).</annotation></semantics></math></p>
+<p>The variance includes both average within-model variance and variance
+of model-specific means. A future true study effect under the
+common-effect model equals the common mean; under random effects it
+includes heterogeneity. Model averaging is meaningful only when the
+estimands and scientific assumptions are compatible.</p>
+<p>Leave-one-study-out prediction instead evaluates
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mi>i</mi></msub><mo>log</mo><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>∣</mo><msub><mi>y</mi><mrow><mi>−</mi><mi>i</mi></mrow></msub><mo>,</mo><msub><mi>M</mi><mi>j</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\sum_i\log p(y_i\mid y_{-i},M_j)</annotation></semantics></math>,
+integrating over the posterior fitted without study
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>.
+Higher expected log predictive density indicates better estimated
+predictive performance, not greater posterior model probability. For
+hierarchical models, hold out entire studies and integrate their latent
+effects. PSIS-LOO can approximate refitting, but high Pareto-k
+diagnostics require attention; with four studies exact refitting is
+feasible and uncertainty is substantial. WAIC is another predictive
+approximation, not a Bayes factor. Predictive stacking weights are not
+posterior model probabilities.</p>
+<h2 id="r-implementation">16.5 R implementation</h2>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="st">&#39;chapter-16.R&#39;</span>)</span></code></pre></div>
+<p>The companion script computes the marginal likelihood by integrating
+the normal mean analytically and heterogeneity numerically. JASP model
+comparison depends on the installed module and version; verify that the
+likelihood, prior scale and model odds match before comparing output. Do
+not assume that a default Bayes factor uses the same model.</p>
+<p><a href="model-odds-lab.html">Interactive model-odds
+laboratory</a></p>
+<h2 id="exercises">16.6 Exercises</h2>
+<ol type="1">
+<li>Interpret BF10 = 0.25.</li>
+<li>Calculate posterior model probability for BF10 = 4 and prior
+probability 0.1.</li>
+<li>Explain why improper priors can invalidate marginal likelihood
+comparisons.</li>
+<li>Derive the conditional integrated likelihood by completing the
+square.</li>
+<li>Reproduce the table with R.</li>
+<li>Explain why a continuous prior cannot give positive posterior mass
+to exactly zero heterogeneity.</li>
+<li>Compare prior scales 0.5 and 10 in scientific terms.</li>
+<li>Explain why a Bayes factor near one is not evidence of
+equivalence.</li>
+<li>Derive the model-averaged mean for means -3 and -4 with weights 0.7
+and 0.3.</li>
+<li>Explain the extra between-model variance term.</li>
+<li>Describe leave-one-study-out prediction for the clinical
+example.</li>
+<li>Distinguish predictive stacking weights from posterior model
+probabilities.</li>
+</ol>
+<h2 id="summary-and-suggested-reading">Summary and suggested
+reading</h2>
+<p>Bayes factors quantify relative prior predictive evidence; posterior
+model odds also require prior model odds. Predictive criteria evaluate
+out-of-sample performance. Report prior sensitivity and avoid
+interpreting weak discrimination as proof of equality. Suggested
+reading: Kass and Raftery (1995), <em>Bayes Factors</em>; Vehtari,
+Gelman and Gabry (2017), <em>Practical Bayesian model evaluation using
+leave-one-out cross-validation and WAIC</em>. Bibliographic details
+await final verification.</p>
+<h2 id="workshop-evidence-versus-prior-model-odds">Workshop: Evidence
+versus prior model odds</h2>
+<p>Suppose two models have marginal likelihoods 0.012 and 0.004 for the
+same observed data. Their ratio is 3. If the prior probability of the
+first model is 0.20, its posterior probability is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.8</mn><mo>+</mo><mn>3</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0.4286</mn></mrow><annotation encoding="application/x-tex">3(0.2)/(0.8+3(0.2))=0.4286</annotation></semantics></math>.
+With equal prior odds the result is 0.75. The evidence ratio is
+unchanged; the posterior probability is not.</p>
+<figure>
+<img src="evaluation-odds.png"
+alt="Posterior model probabilities across prior odds" />
+<figcaption aria-hidden="true">Posterior model probabilities across
+prior odds</figcaption>
+</figure>
+<h3 id="model-averaging-and-uncertainty">Model averaging and
+uncertainty</h3>
+<p>For a parameter with conditional posterior means
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>m</mi><mi>j</mi></msub><annotation encoding="application/x-tex">m_j</annotation></semantics></math>,
+variances
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>s</mi><mi>j</mi><mn>2</mn></msubsup><annotation encoding="application/x-tex">s_j^2</annotation></semantics></math>
+and posterior model weights
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>w</mi><mi>j</mi></msub><annotation encoding="application/x-tex">w_j</annotation></semantics></math>,
+the mixture mean is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>=</mo><msub><mo>∑</mo><mi>j</mi></msub><msub><mi>w</mi><mi>j</mi></msub><msub><mi>m</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">m=\sum_j w_jm_j</annotation></semantics></math>.
+The variance is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo>∣</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><munder><mo>∑</mo><mi>j</mi></munder><msub><mi>w</mi><mi>j</mi></msub><mrow><mo stretchy="true" form="prefix">[</mo><msubsup><mi>s</mi><mi>j</mi><mn>2</mn></msubsup><mo>+</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>m</mi><mi>j</mi></msub><mo>−</mo><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\operatorname{Var}(\theta\mid y)=\sum_j w_j[s_j^2+(m_j-m)^2].</annotation></semantics></math></p>
+<p>For weights 0.25 and 0.75, means 0 and 0.4, and variances 0 and 0.04,
+the mixture mean is 0.3 and variance is 0.06. The first model has a
+point mass at zero. A normal approximation to this mixture would conceal
+that mass. Conditional estimates within the nonzero model and
+unconditional estimates answer different questions.</p>
+<h3 id="predictive-comparison">Predictive comparison</h3>
+<p>Leave-one-study-out validation predicts an omitted study using a
+posterior fitted to the remaining studies. It evaluates predictive
+performance rather than prior-averaged evidence. For dependent effects,
+hold out an entire independent study cluster. A Bayes factor and a
+predictive score can prefer different models without either calculation
+being incorrect.</p>
+<h3 id="workshop-exercises">Workshop exercises</h3>
+<ol type="1">
+<li>Compute posterior model probability for BF=5 and prior probability
+0.1.</li>
+<li>Recompute the mixture mean and variance for equal weights in the
+worked example.</li>
+<li>Explain why a held-out outcome from a study already in training is
+not a new-study validation.</li>
+</ol>
+<h2
+id="second-research-workshop-the-prior-scale-and-marginal-likelihood">Second
+research workshop: the prior scale and marginal likelihood</h2>
+<p>Consider one hypothetical standardized observation
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">y=2</annotation></semantics></math>
+with sampling variance 1. Under the null model the true effect is zero.
+Under the alternative the true effect has a normal prior with mean zero
+and variance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>s</mi><mn>2</mn></msup><annotation encoding="application/x-tex">s^2</annotation></semantics></math>.
+Integrating the alternative likelihood gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Y</mi><mo>∣</mo><msub><mi>M</mi><mn>1</mn></msub><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo>+</mo><msup><mi>s</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">Y\mid M_1\sim N(0,1+s^2)</annotation></semantics></math>,
+whereas
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Y</mi><mo>∣</mo><msub><mi>M</mi><mn>0</mn></msub><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">Y\mid M_0\sim N(0,1)</annotation></semantics></math>.</p>
+<p>Dividing the two normal densities gives</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><msub><mi>F</mi><mn>10</mn></msub><mo>=</mo><mfrac><mn>1</mn><msqrt><mrow><mn>1</mn><mo>+</mo><msup><mi>s</mi><mn>2</mn></msup></mrow></msqrt></mfrac><mo>exp</mo><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mrow><msup><mi>y</mi><mn>2</mn></msup><msup><mi>s</mi><mn>2</mn></msup></mrow><mrow><mn>2</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><msup><mi>s</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">BF_{10}=\frac{1}{\sqrt{1+s^2}}\exp\left(\frac{y^2s^2}{2(1+s^2)}\right).</annotation></semantics></math></p>
+<p>The first factor penalizes diffuse prior predictions; the second
+rewards the alternative for accommodating a nonzero observation. As the
+prior scale tends to zero, the models become indistinguishable and the
+Bayes factor tends to one. As the scale tends to infinity, the Bayes
+factor tends to zero for fixed data. A diffuse prior is not neutral for
+model comparison.</p>
+<figure>
+<img src="evaluation-second-bf.png"
+alt="Bayes factor sensitivity to alternative prior scale" />
+<figcaption aria-hidden="true">Bayes factor sensitivity to alternative
+prior scale</figcaption>
+</figure>
+<h3 id="worked-calculations">Worked calculations</h3>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Alternative prior SD</th>
+<th style="text-align: right;">Bayes factor</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">0.5</td>
+<td style="text-align: right;">1.334</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1.922</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">2.215</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">1.342</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">0.721</td>
+</tr>
+</tbody>
+</table>
+<p>Differentiating the log Bayes factor with respect to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><msup><mi>s</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">u=s^2</annotation></semantics></math>
+gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>1</mn><mi>/</mi><mrow><mo stretchy="true" form="prefix">[</mo><mn>2</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>u</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow><mo>+</mo><msup><mi>y</mi><mn>2</mn></msup><mi>/</mi><mrow><mo stretchy="true" form="prefix">[</mo><mn>2</mn><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>u</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">-1/[2(1+u)]+y^2/[2(1+u)^2]</annotation></semantics></math>.
+For this observation the maximum occurs at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">u=3</annotation></semantics></math>.
+This is a mathematical sensitivity illustration, not a recommendation to
+choose the prior by maximizing the observed Bayes factor. Such a choice
+uses the evidence twice and changes the interpretation of the
+comparison.</p>
+<p>For meta-analysis, both the prior on the mean and the prior on
+heterogeneity can influence the marginal likelihood. Use proper priors
+and report prior model odds separately. Compare predictive validation as
+a complementary criterion, not as a replacement for the marginal
+likelihood.</p>
+<h3 id="exercises-1">Exercises</h3>
+<ol type="1">
+<li>Derive the Bayes factor by dividing the two normal densities.</li>
+<li>Compute the posterior probability of the alternative at prior SD 1
+and prior model probability 0.2.</li>
+<li>Explain why maximizing the Bayes factor over prior scales after
+observing the data is not a prespecified analysis.</li>
+</ol>
+<h2 id="extended-lesson-model-averaging-with-a-point-mass">Extended
+lesson: model averaging with a point mass</h2>
+<p>Model uncertainty can change the shape of a posterior distribution,
+not merely its variance. Suppose a null model fixes
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>θ</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\theta=0</annotation></semantics></math>
+and an alternative has conditional posterior
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.4</mn><mo>,</mo><mn>0.04</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">N(0.4,0.04)</annotation></semantics></math>.
+Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math>
+be the posterior probability of the alternative. The model-averaged
+distribution is a mixture of a point mass at zero and a continuous
+normal distribution. Its mean is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.4</mn><mi>w</mi></mrow><annotation encoding="application/x-tex">0.4w</annotation></semantics></math>.
+Applying the law of total variance yields</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo>∣</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0.04</mn><mi>w</mi><mo>+</mo><mn>0.16</mn><mi>w</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>w</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\operatorname{Var}(\theta\mid y)=0.04w+0.16w(1-w).</annotation></semantics></math></p>
+<p>The first term describes uncertainty within the alternative; the
+second describes uncertainty between model means. At
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo>=</mo><mn>0.75</mn></mrow><annotation encoding="application/x-tex">w=0.75</annotation></semantics></math>,
+the mean is 0.30 and variance is 0.06. The probability of a strictly
+positive effect is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mi>Φ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">w\Phi(2)</annotation></semantics></math>,
+approximately 0.733. The probability of an exactly zero effect is 0.25.
+A continuous normal approximation cannot preserve that point mass.</p>
+<figure>
+<img src="extended-mixture.png"
+alt="Model-averaged variance as a function of posterior model weight" />
+<figcaption aria-hidden="true">Model-averaged variance as a function of
+posterior model weight</figcaption>
+</figure>
+<h3 id="quantiles-and-scientific-interpretation">Quantiles and
+scientific interpretation</h3>
+<p>The mixture CDF is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>w</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>I</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo>≥</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mi>w</mi><mi>Φ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo>−</mo><mn>0.4</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>0.2</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">F(t)=(1-w)I(t\geq0)+w\Phi((t-0.4)/0.2)</annotation></semantics></math>.
+Define the quantile by the generalized inverse
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>inf</mo><mo stretchy="false" form="prefix">{</mo><mi>t</mi><mo>:</mo><mi>F</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>≥</mo><mi>p</mi><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\inf\{t:F(t)\geq p\}</annotation></semantics></math>.
+If a requested probability lies within the jump at zero, the quantile is
+zero. Report whether summaries are conditional on effect inclusion or
+averaged over all models. An inclusion Bayes factor compares prior and
+posterior inclusion odds for a specified model ensemble; it does not
+directly measure the probability of clinically meaningful benefit.
+Predictive stacking weights are not posterior model probabilities and
+should not be interpreted as such.</p>
+<h3 id="research-checkpoints">Research checkpoints</h3>
+<ol type="1">
+<li>Find the mixture mean and variance at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo>=</mo><mn>0.5</mn></mrow><annotation encoding="application/x-tex">w=0.5</annotation></semantics></math>.</li>
+<li>Calculate the probability of an exactly zero effect at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo>=</mo><mn>0.8</mn></mrow><annotation encoding="application/x-tex">w=0.8</annotation></semantics></math>.</li>
+<li>Explain why a continuous normal approximation loses information
+about the null model.</li>
+</ol>
+<h2 id="teaching-module-sequential-evidence-and-model-odds">Teaching
+module: sequential evidence and model odds</h2>
+<p>Bayes factors compare prior predictive densities. They can be updated
+sequentially, but the predictive density for the second observation must
+condition on the first. For models
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>M</mi><mn>0</mn></msub><mo>,</mo><msub><mi>M</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">M_0,M_1</annotation></semantics></math>
+and observations
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mn>1</mn></msub><mo>,</mo><msub><mi>y</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">y_1,y_2</annotation></semantics></math>,
+the chain rule yields</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><msub><mi>F</mi><mn>10</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mn>1</mn></msub><mo>,</mo><msub><mi>y</mi><mn>2</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>B</mi><msub><mi>F</mi><mn>10</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mn>1</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mfrac><mrow><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mn>2</mn></msub><mo>∣</mo><msub><mi>y</mi><mn>1</mn></msub><mo>,</mo><msub><mi>M</mi><mn>1</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mn>2</mn></msub><mo>∣</mo><msub><mi>y</mi><mn>1</mn></msub><mo>,</mo><msub><mi>M</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">BF_{10}(y_1,y_2)=BF_{10}(y_1)\frac{p(y_2\mid y_1,M_1)}{p(y_2\mid y_1,M_0)}.</annotation></semantics></math></p>
+<h3 id="worked-example-two-standardized-observations">Worked example:
+two standardized observations</h3>
+<p>Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>M</mi><mn>0</mn></msub><annotation encoding="application/x-tex">M_0</annotation></semantics></math>
+fix the effect at zero and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>M</mi><mn>1</mn></msub><annotation encoding="application/x-tex">M_1</annotation></semantics></math>
+assign a standard normal prior to a shared effect. Both observations
+have independent unit sampling variance conditional on the effect. The
+first observation is 2. Under the alternative, its marginal variance is
+2 and its posterior effect distribution is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>1</mn><mi>/</mi><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">N(1,1/2)</annotation></semantics></math>.
+The second observation is therefore predicted by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>3</mn><mi>/</mi><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">N(1,3/2)</annotation></semantics></math>
+under the alternative and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">N(0,1)</annotation></semantics></math>
+under the null. If the second observation is -1, the evidence can
+reverse direction. The first Bayes factor is 1.9221; the incremental
+factor is 0.3548; the combined factor is 0.6821. With equal prior model
+odds, the final alternative probability is 0.4055.</p>
+<figure>
+<img src="teaching-eval-16.png"
+alt="Sequential Bayes factor as the second observation changes" />
+<figcaption aria-hidden="true">Sequential Bayes factor as the second
+observation changes</figcaption>
+</figure>
+<p>Multiplying two Bayes factors computed separately using the original
+prior would instead correspond to independent latent effects under the
+alternative. The scientific assumption about a shared effect matters.
+For a meta-analysis with heterogeneity, the second predictive density
+must integrate over the updated joint posterior of the mean and
+heterogeneity.</p>
+<h3 id="guided-exercises">Guided exercises</h3>
+<ol type="1">
+<li>Derive the alternative predictive variance of the second
+observation.</li>
+<li>Compute the incremental Bayes factor when the second observation
+equals 1.</li>
+<li>Explain why multiplying two original-prior Bayes factors is
+inappropriate for a shared effect.</li>
+</ol>
+<p><a href="lab-sequential-evidence.html">Open the sequential bayes
+factors laboratory</a>.</p>
+<div class="page-nav"><a href="chapter-15.html">← Previous</a><a href="chapter-17.html">Next →</a></div><footer>Abraham Ayebo · Meta-Analysis Made Practical, Volume III · Reader review edition</footer></main></body></html>

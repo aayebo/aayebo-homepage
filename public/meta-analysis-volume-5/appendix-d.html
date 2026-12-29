@@ -1,0 +1,1095 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Appendix D. R, lavaan, OpenMx and metaSEM Setup | Meta-Analysis Made Practical</title><link rel="stylesheet" href="book.css"></head><body><a class="skip" href="#content">Skip to content</a><aside><a class="brand" href="index.html">Meta-Analysis Made Practical<span>Volume V · Meta-Analytic Structural Equation Modeling</span></a><nav aria-label="Book contents"><section><h2>Start</h2><a href="index.html">Preface</a><a href="contents.html">Table of contents</a><a href="copyright.html">Publication information</a><a href="notation.html">Notation and abbreviations</a><a href="acknowledgments.html">Acknowledgments</a><a href="series.html">About the series</a></section><section><h2>Foundations of Structural Equation Modeling</h2><a href="part-1.html">Part introduction</a><a href="chapter-01.html">1. From Meta-Analysis to Structural Equation Modeling</a><a href="chapter-02.html">2. Correlation, Covariance and Matrix Algebra</a><a href="chapter-03.html">3. Path Analysis and Recursive Structural Models</a><a href="chapter-04.html">4. Latent Variables and Confirmatory Factor Analysis</a><a href="chapter-05.html">5. Identification, Estimation and Model Fit</a></section><section><h2>Synthesizing Correlation and Covariance Matrices</h2><a href="part-2.html">Part introduction</a><a href="chapter-06.html">6. Systematic Review and Data Extraction for MASEM</a><a href="chapter-07.html">7. Correlation Effect Sizes and Sampling Distributions</a><a href="chapter-08.html">8. Dependence Among Correlations</a><a href="chapter-09.html">9. Common-Effect Multivariate Meta-Analysis</a><a href="chapter-10.html">10. Random-Effects Multivariate Meta-Analysis and Missing Matrices</a></section><section><h2>Two-Stage and One-Stage MASEM</h2><a href="part-3.html">Part introduction</a><a href="chapter-11.html">11. Two-Stage MASEM: Stage 1, Common-Effect Synthesis</a><a href="chapter-12.html">12. Two-Stage MASEM: Stage 1, Random-Effects Synthesis</a><a href="chapter-13.html">13. Two-Stage MASEM: Stage 2, Structural Model Fitting</a><a href="chapter-14.html">14. One-Stage Meta-Analytic Structural Equation Modeling</a><a href="chapter-15.html">15. Comparing MASEM Estimators and Model Specifications</a></section><section><h2>Advanced Models and Robustness</h2><a href="part-4.html">Part introduction</a><a href="chapter-16.html">16. Meta-Analytic Mediation and Indirect Effects</a><a href="chapter-17.html">17. Moderation and Subgroup MASEM</a><a href="chapter-18.html">18. Meta-Analytic Factor Analysis and Measurement Invariance</a><a href="chapter-19.html">19. Multilevel Evidence, Overlapping Samples and Complex Dependence</a><a href="chapter-20.html">20. Model Diagnostics, Bias and Sensitivity Analysis</a></section><section><h2>Research Workflows and Reproducible Capstones</h2><a href="part-5.html">Part introduction</a><a href="chapter-21.html">21. Bayesian MASEM and Prior Sensitivity</a><a href="chapter-22.html">22. Educational Research Capstone: Motivation and Achievement</a><a href="chapter-23.html">23. Health and Behavioral Sciences Capstone: Psychosocial Pathways</a><a href="chapter-24.html">24. Reporting, Reproducibility and Independent Research Projects</a></section><section><h2>Appendices</h2><a href="appendix-a.html">A. Matrix Algebra and Probability Reference</a><a href="appendix-b.html">B. SEM Notation, Identification and Fit</a><a href="appendix-c.html">C. Correlation Extraction and Harmonization Templates</a><a href="appendix-d.html" aria-current="page">D. R, lavaan, OpenMx and metaSEM Setup</a><a href="appendix-e.html">E. Sampling Covariance and Simulation Reference</a><a href="appendix-f.html">F. TSSEM and One-Stage Modeling Workflow Recipes</a><a href="appendix-g.html">Appendix G: Bayesian and Sensitivity-Analysis Reference</a><a href="appendix-h.html">H. Reproducibility, Glossary and Reporting Checklist</a></section><section><h2>Resources</h2><a href="laboratories.html">Laboratory and resource directory</a><a href="glossary.html">Glossary</a><a href="references.html">Consolidated references</a><a href="subject-index.html">Subject index</a><a href="about-author.html">About the author</a></section></nav></aside><main id="content"><h1 id="appendix-d.-r-lavaan-openmx-and-metasem-setup">Appendix D. R,
+lavaan, OpenMx and metaSEM Setup</h1>
+<p>A reproducible meta-analytic structural equation model requires more
+than a script that produces output on one computer. The researcher needs
+to establish the computational environment, make the input definitions
+explicit, record software versions, understand numerical warnings, and
+validate important results against mathematical references. Software may
+be installed correctly while a model is specified incorrectly;
+similarly, a correct model specification may encounter a numerical
+failure. The aim of this appendix is to distinguish those cases.</p>
+<p>This appendix provides an installation and setup sequence, a
+deterministic covariance example with known path coefficients, a
+complete-matrix TSSEM fixture, a diagnostic laboratory and a small
+project starter bundle. The examples are deliberately fictional. No
+participant observations, substantive educational effects or population
+inference are supplied. The mathematical reference computations have
+been checked independently; the native R package runs require
+verification on a computer with the relevant versions installed.</p>
+<h2 id="learning-objectives">Learning objectives</h2>
+<ol type="1">
+<li>Install R and, optionally, an appropriate integrated development
+environment.</li>
+<li>Distinguish R, RStudio, Quarto, package libraries and package
+versions.</li>
+<li>Configure an isolated project, record the operating environment, and
+generate and restore a genuine lockfile.</li>
+<li>Verify a covariance matrix and reconstruct a three-variable path
+model independently of an SEM package.</li>
+<li>Fit comparable single-matrix specifications in lavaan and OpenMx and
+compare their point estimates.</li>
+<li>Implement a minimal two-stage meta-analytic SEM workflow in metaSEM
+with named study matrices and verified sample sizes.</li>
+<li>Recognize installation failures, incomplete inputs, numerical
+instability, poor model identification and unsupported inference.</li>
+<li>Archive source materials, execution records and results without
+exposing private data.</li>
+</ol>
+<h2 id="d.1-orient-yourself-in-the-software-ecosystem">D.1 Orient
+yourself in the software ecosystem</h2>
+<p>R is the language and computational engine. RStudio is an optional
+environment for writing and debugging R code. An R script is an ordinary
+text file that should be runnable without relying on clicks in an
+editor. Quarto creates reports, websites and books; when R code is
+executed through Quarto, an R engine and the relevant packages must be
+available. Merely opening the HTML edition of this book does not require
+R.</p>
+<p>The three statistical packages in this volume address complementary
+tasks. lavaan is useful for specifying observed-variable and
+latent-variable structural models using readable equations. OpenMx
+provides flexible matrix-based and path-based specifications,
+expectation functions and optimization. metaSEM implements meta-analysis
+using SEM methods; in particular, it can fit two-stage meta-analytic
+structural equation models and other dependence-aware synthesis methods.
+The distinctions matter: a conventional SEM fit to a single covariance
+matrix with a genuine sample size is not a substitute for a
+meta-analytic SEM analysis of multiple estimated correlation
+matrices.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Component</th>
+<th>Main role</th>
+<th>Verification</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>R</td>
+<td>Execute statistical code</td>
+<td>Version and session information</td>
+</tr>
+<tr class="even">
+<td>RStudio</td>
+<td>Edit scripts and projects</td>
+<td>Correct R executable and project</td>
+</tr>
+<tr class="odd">
+<td>lavaan</td>
+<td>Fit SEM models</td>
+<td>Known single-matrix slope check</td>
+</tr>
+<tr class="even">
+<td>OpenMx</td>
+<td>Flexible SEM computation</td>
+<td>Same model, equivalent moment fit</td>
+</tr>
+<tr class="odd">
+<td>metaSEM</td>
+<td>Synthesize matrices and fit MASEM</td>
+<td>Common-moment TSSEM fixture</td>
+</tr>
+<tr class="even">
+<td>renv</td>
+<td>Record and restore package environment</td>
+<td>Snapshot, status, restore</td>
+</tr>
+<tr class="odd">
+<td>Quarto</td>
+<td>Render documents and ebook</td>
+<td>Clean render from intended project</td>
+</tr>
+</tbody>
+</table>
+<p>Table D.1. The software components and a meaningful verification step
+for each.</p>
+<figure>
+<img src="app-d-workflow.png" style="width:95.0%"
+alt="Figure D.1. A reproducible computational project begins with installation and ends with a checked, documented archive." />
+<figcaption aria-hidden="true">Figure D.1. A reproducible computational
+project begins with installation and ends with a checked, documented
+archive.</figcaption>
+</figure>
+<h3 id="d.1.1-installing-r">D.1.1 Installing R</h3>
+<p>Go to the Comprehensive R Archive Network (CRAN) at <a
+href="https://cran.r-project.org/">https://cran.r-project.org/</a>.
+Select the distribution that matches your operating system and hardware.
+Prefer an official precompiled installer or your distribution’s trusted
+package manager when available. The instructions are deliberately
+version-neutral because requirements change; check the live CRAN package
+pages for the minimum compatible R version. For example, the metaSEM
+CRAN page consulted for this appendix lists R version 4.2.0 or newer as
+a minimum dependency, not a guarantee that every combination of OS, R
+and package version is compatible.</p>
+<ul>
+<li><strong>Windows:</strong> install R from the CRAN Windows base
+distribution. Use the normal installer and a compatible architecture. If
+R is installed in a protected directory, use a writable personal or
+project library for packages rather than running the IDE as
+administrator. Rtools is used for compiling packages from source.
+Install the Rtools series appropriate to the installed R version only
+when a source build requires it; most ordinary binary-package
+installations do not require it.</li>
+<li><strong>macOS:</strong> choose the appropriate CRAN package for the
+Mac’s architecture and supported macOS release. Prefer a consistent
+architecture across R, packages and compilation tools. If a source build
+is needed, consult the official macOS R instructions for Xcode
+command-line tools, Fortran and compatible system libraries rather than
+mixing incompatible binaries.</li>
+<li><strong>Linux:</strong> follow the CRAN instructions for your
+distribution or your approved distribution repository. Compiled package
+dependencies can require development packages and a working compiler.
+Resolve system-library errors using your institution’s IT guidance or
+the distribution’s documentation. Do not elevate privileges or install
+unrelated software just because a statistical package fails.</li>
+</ul>
+<p>If using RStudio Desktop, install it from Posit’s official
+documentation after R. It is optional. A successful RStudio launch is
+not proof that the relevant packages can load. Open the R console and
+run:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>R.version.string</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>R.version<span class="sc">$</span>arch</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">R.home</span>()</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">sessionInfo</span>()</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">.libPaths</span>()</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="fu">Sys.which</span>(<span class="st">&quot;Rscript&quot;</span>)</span></code></pre></div>
+<p>The first lines identify the running R version, architecture and home
+directory; the session record also reports loaded packages and platform
+information. The library search path shows where R looks for packages.
+On a Windows machine, a shell command may not find Rscript until its
+program directory is on the PATH, but RStudio can still run R. Use
+RStudio’s Terminal or a shell configured to find the same executable. Do
+not confuse a terminal command with R syntax entered at the R
+console.</p>
+<h3 id="d.1.2-package-installation-and-loading">D.1.2 Package
+installation and loading</h3>
+<p>Install from a deliberate CRAN repository. In a fresh project,
+install the needed packages if missing. The setup script accompanying
+this appendix does exactly that when explicitly requested.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">options</span>(<span class="at">repos =</span> <span class="fu">c</span>(<span class="at">CRAN =</span> <span class="st">&quot;https://cloud.r-project.org&quot;</span>))</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>pkgs <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;lavaan&quot;</span>, <span class="st">&quot;OpenMx&quot;</span>, <span class="st">&quot;metaSEM&quot;</span>, <span class="st">&quot;renv&quot;</span>)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>missing <span class="ot">&lt;-</span> pkgs[<span class="sc">!</span><span class="fu">vapply</span>(pkgs, requireNamespace,</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>                       <span class="fu">logical</span>(<span class="dv">1</span>), <span class="at">quietly =</span> <span class="cn">TRUE</span>)]</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">length</span>(missing)) <span class="fu">install.packages</span>(missing)</span></code></pre></div>
+<p>A package may be installed yet not load because a shared library or
+dependency is missing. Check both namespace availability and version.
+The following pattern reports the running version, not a version
+manually copied from a website:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (p <span class="cf">in</span> pkgs) {</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="sc">!</span><span class="fu">requireNamespace</span>(p, <span class="at">quietly =</span> <span class="cn">TRUE</span>))</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">stop</span>(<span class="st">&quot;Cannot load: &quot;</span>, p)</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">print</span>(<span class="fu">packageVersion</span>(p))</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<p>Installation is normally a setup action, not a line in every analysis
+notebook. A script that upgrades packages each time it runs can change
+the statistical implementation without the reader’s knowledge. Avoid
+unnecessary optional dependencies for a minimal project; install
+plotting packages or knitr only if that task actually requires them.</p>
+<p>Explicit namespace calls such as lavaan::sem and OpenMx::mxModel
+prevent ambiguity when two packages export similar function names. For
+help, use help(“sem”, package = “lavaan”), help(“mxRun”, package =
+“OpenMx”) and help(“tssem1”, package = “metaSEM”). The installed help is
+especially useful when an online manual describes a different version.
+To cite the software, run citation(“lavaan”), citation(“OpenMx”),
+citation(“metaSEM”) and citation() for R. Cite the statistical methods
+as well as the programs.</p>
+<h2 id="d.2-create-a-reproducible-project">D.2 Create a reproducible
+project</h2>
+<p>Use a dedicated working directory for this appendix, not an existing
+research-data folder. Extract the starter bundle to that directory. An
+RStudio Project is convenient because the project directory becomes the
+default context, but a terminal-based workflow is equally valid.
+Relative paths make the scripts portable. Do not hard-code an author’s
+personal downloads directory, cloud storage path or credentials.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Directory or file</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>scripts or root-level R files</td>
+<td>Stable analysis code</td>
+</tr>
+<tr class="even">
+<td>data or root-level CSV files</td>
+<td>Read-only input for a particular run</td>
+</tr>
+<tr class="odd">
+<td>output</td>
+<td>Derived tables, figures and fitted objects</td>
+</tr>
+<tr class="even">
+<td>logs</td>
+<td>Commands, messages, warnings and session details</td>
+</tr>
+<tr class="odd">
+<td>renv.lock</td>
+<td>Actual recorded environment</td>
+</tr>
+<tr class="even">
+<td>README</td>
+<td>Input definitions and reproduction steps</td>
+</tr>
+</tbody>
+</table>
+<p>Table D.2. A project structure. The supplied small starter uses
+root-level scripts and data for ease of use; larger projects can use
+subdirectories if their paths are updated consistently.</p>
+<p>A reproducible archive should distinguish source data, code and
+generated outputs. Do not treat an R workspace image as the sole record
+of an analysis. A script that works only after an earlier interactive
+session created objects is not independently reproducible. In an IDE,
+disable automatic restoration of an old workspace for this project,
+avoid reliance on the global environment, and restart before a final
+run. Inspect any startup configuration in your own project; it may alter
+package-library paths, locale or options.</p>
+<p>A simple command-line test from the project folder is:</p>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">Rscript</span> appendix-d.R</span></code></pre></div>
+<p>This script first checks the deterministic numerical references using
+base R. It does not install anything and does not invoke external
+packages by default. When all three SEM packages are installed, run:</p>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">Rscript</span> appendix-d.R <span class="at">--native</span></span></code></pre></div>
+<p>To capture a dated execution log in a suitable shell, choose a new
+filename and redirect both normal output and diagnostic messages:</p>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">Rscript</span> appendix-d.R <span class="at">--native</span> <span class="op">&gt;</span> run-log.txt <span class="dv">2</span><span class="op">&gt;&amp;</span><span class="dv">1</span></span></code></pre></div>
+<p>Read the log even when the process exits with code zero. A warning is
+not necessarily fatal, and a program that prints an error status may
+still complete the surrounding script unless the error is explicitly
+checked. In Windows PowerShell an alternative is to use a new transcript
+file via a supported output command or invoke Rscript in a configured
+shell. Keep the recorded output local until it has been checked for
+sensitive paths and information.</p>
+<h3 id="d.2.1-environment-locking-with-renv">D.2.1 Environment locking
+with renv</h3>
+<p>An R package environment describes the versions and sources used by a
+project. renv provides a private project library alongside a record of
+the packages required to recreate it. A lockfile is not a list of
+recommended package versions typed by the author. It should be generated
+from a verified environment after the actual analysis works.</p>
+<p>In the dedicated extracted project, first install renv if needed. At
+the R console, explicitly initialize a new bare project, install the
+packages into the project library, then test using a restarted R
+session:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="st">&quot;renv&quot;</span>)</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>renv<span class="sc">::</span><span class="fu">init</span>(<span class="at">bare =</span> <span class="cn">TRUE</span>)</span></code></pre></div>
+<p>After initialization, ensure the project is active, verify
+.libPaths(), and run:</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">options</span>(<span class="at">repos =</span> <span class="fu">c</span>(<span class="at">CRAN =</span> <span class="st">&quot;https://cloud.r-project.org&quot;</span>))</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>renv<span class="sc">::</span><span class="fu">install</span>(<span class="fu">c</span>(<span class="st">&quot;lavaan&quot;</span>, <span class="st">&quot;OpenMx&quot;</span>, <span class="st">&quot;metaSEM&quot;</span>,</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>                <span class="st">&quot;rmarkdown&quot;</span>))</span></code></pre></div>
+<p>Invoke the baseline and native checks from that project after
+restarting. For the small dedicated project, recording all installed
+project packages is an explicit way to capture its dependencies,
+including those used indirectly:</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>renv<span class="sc">::</span><span class="fu">snapshot</span>(<span class="at">type =</span> <span class="st">&quot;all&quot;</span>)</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>renv<span class="sc">::</span><span class="fu">status</span>()</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="fu">sessionInfo</span>()</span></code></pre></div>
+<p>Check that renv.lock exists and contains the real versions, sources
+and repository metadata. Commit that file and the normal renv
+activation/configuration files if using Git; do not commit the entire
+installed project library, cache or private logs. Review the
+automatically generated ignore files before committing. The lockfile
+records R and package information but does not install the R executable,
+operating system, compiler or every external library. For difficult
+source dependencies, document those details separately. A lockfile also
+does not guarantee numerical equality across hardware, BLAS libraries,
+optimizers or future repository availability.</p>
+<p>To restore on another computer, copy or clone the source project
+(including its actual lockfile and activation files), use an appropriate
+R version, open from the project folder and run:</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>renv<span class="sc">::</span><span class="fu">restore</span>()</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>renv<span class="sc">::</span><span class="fu">status</span>()</span></code></pre></div>
+<p>Inspect proposed changes before accepting. A restoration can install
+or change packages in the project library. Restart and rerun the checks.
+If restoration fails because a recorded package source is unavailable,
+do not quietly edit the version field and claim the old analysis was
+reproduced. Document the modification, verify it and generate a new
+lockfile only after the new environment passes. The appendix includes an
+empty environment record rather than a fabricated lockfile, because the
+native R environment was not available during manuscript production.</p>
+<h3 id="worked-example-d.1-diagnosing-a-version-mismatch">Worked example
+D.1: Diagnosing a version mismatch</h3>
+<p>Imagine that a script ran on a colleague’s computer but your RStudio
+session reports that a function is unused or has an unrecognized
+argument. Before changing the model syntax, compare the exact R
+executable, package version, active library paths and installed
+documentation. A project may be using an older private library while the
+global library contains a newer package. Restart after changing an
+installation; a loaded compiled namespace cannot always be safely
+replaced while in use. Re-run the base checks and the same fitted model
+after resolving the environment mismatch.</p>
+<p>Do not downgrade other projects’ packages to fix this one. Keep the
+new environment isolated. Record which test succeeded, how its
+coefficient estimates compare, and whether any numerical diagnostics
+changed.</p>
+<h2 id="d.3-known-answer-covariance-benchmark">D.3 Known-answer
+covariance benchmark</h2>
+<p>Before fitting a multiple-study model, establish a reference that can
+be calculated without an optimizer. In the fictional example,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math>
+is self-efficacy,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>
+engagement and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Y</mi><annotation encoding="application/x-tex">Y</annotation></semantics></math>
+achievement, in a common analytic set with hypothetical
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>240</mn></mrow><annotation encoding="application/x-tex">n=240</annotation></semantics></math>.
+The supplied covariance fixture in order
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>X</mi><mo>,</mo><mi>M</mi><mo>,</mo><mi>Y</mi><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(X,M,Y)</annotation></semantics></math>
+is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>4</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>3</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>3.84</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>3</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>9</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>7.20</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>3.84</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>7.20</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>16</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+S=\begin{pmatrix}
+4&amp;3&amp;3.84\\
+3&amp;9&amp;7.20\\
+3.84&amp;7.20&amp;16
+\end{pmatrix}.
+</annotation></semantics></math></p>
+<p>The diagonal standard deviations are
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo>,</mo><mn>3</mn><mo>,</mo><mn>4</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(2,3,4)</annotation></semantics></math>.
+Writing
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo>=</mo><mo>diag</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo>,</mo><mn>3</mn><mo>,</mo><mn>4</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">D=\operatorname{diag}(2,3,4)</annotation></semantics></math>,
+the corresponding correlation matrix is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>=</mo><msup><mi>D</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>S</mi><msup><mi>D</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>.50</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>.48</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>.50</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>.60</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>.48</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>.60</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+R=D^{-1}SD^{-1}=
+\begin{pmatrix}
+1&amp;.50&amp;.48\\.50&amp;1&amp;.60\\.48&amp;.60&amp;1
+\end{pmatrix}.
+</annotation></semantics></math></p>
+<p>The standardized regression model with uncorrelated disturbances
+is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>=</mo><mi>a</mi><mi>X</mi><mo>+</mo><msub><mi>e</mi><mi>M</mi></msub><mo>,</mo><mspace width="2.0em"></mspace><mi>Y</mi><mo>=</mo><mi>c</mi><mi>′</mi><mi>X</mi><mo>+</mo><mi>b</mi><mi>M</mi><mo>+</mo><msub><mi>e</mi><mi>Y</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex"> M=aX+e_M,\qquad Y=c&#39;X+bM+e_Y. </annotation></semantics></math></p>
+<p>The covariance representation fits observed scores, not latent
+variables. Centering is implicit in the covariance model; no mean or
+intercept is estimated. The slope
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>
+is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mrow><mi>X</mi><mi>M</mi></mrow></msub><mi>/</mi><msub><mi>S</mi><mrow><mi>X</mi><mi>X</mi></mrow></msub></mrow><annotation encoding="application/x-tex">S_{XM}/S_{XX}</annotation></semantics></math>
+and the second equation’s slopes are obtained by solving</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>S</mi><mrow><mi>X</mi><mi>X</mi></mrow></msub></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>S</mi><mrow><mi>X</mi><mi>M</mi></mrow></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>S</mi><mrow><mi>X</mi><mi>M</mi></mrow></msub></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>S</mi><mrow><mi>M</mi><mi>M</mi></mrow></msub></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mi>c</mi><mi>′</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>b</mi></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>S</mi><mrow><mi>X</mi><mi>Y</mi></mrow></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>S</mi><mrow><mi>M</mi><mi>Y</mi></mrow></msub></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\begin{pmatrix}S_{XX}&amp;S_{XM}\\ S_{XM}&amp;S_{MM}\end{pmatrix}
+\begin{pmatrix}c&#39;\\ b\end{pmatrix}
+=\begin{pmatrix}S_{XY}\\ S_{MY}\end{pmatrix}.
+</annotation></semantics></math></p>
+<p>These equations derive directly from the normal equations for linear
+least squares. They do not depend on the details of a specific
+optimizer. In R, prefer solve(A,b) to explicitly computing an inverse.
+For the first equation the result is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mn>3</mn><mi>/</mi><mn>4</mn><mo>=</mo><mn>.75</mn></mrow><annotation encoding="application/x-tex">a=3/4=.75</annotation></semantics></math>.
+For the second,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>4</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>3</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>3</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>9</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>3.84</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>7.20</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>.48</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>.64</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\begin{pmatrix}4&amp;3\\3&amp;9\end{pmatrix}^{-1}
+\begin{pmatrix}3.84\\7.20\end{pmatrix}
+=\begin{pmatrix}.48\\.64\end{pmatrix}.
+</annotation></semantics></math></p>
+<p>Hence the unstandardized indirect association is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mi>b</mi><mo>=</mo><mn>.75</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>.64</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>.48</mn></mrow><annotation encoding="application/x-tex">ab=.75(.64)=.48</annotation></semantics></math>,
+and the total association is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mi>′</mi><mo>+</mo><mi>a</mi><mi>b</mi><mo>=</mo><mn>.96</mn></mrow><annotation encoding="application/x-tex">c&#39;+ab=.96</annotation></semantics></math>.
+On the correlation scale,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mn>.50</mn><mo>,</mo><mspace width="1.0em"></mspace><mi>b</mi><mo>=</mo><mfrac><mrow><mn>.60</mn><mo>−</mo><mn>.50</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>.48</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mn>1</mn><mo>−</mo><msup><mn>.50</mn><mn>2</mn></msup></mrow></mfrac><mo>=</mo><mn>.48</mn><mo>,</mo><mspace width="1.0em"></mspace><mi>c</mi><mi>′</mi><mo>=</mo><mfrac><mrow><mn>.48</mn><mo>−</mo><mn>.50</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>.60</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mn>1</mn><mo>−</mo><msup><mn>.50</mn><mn>2</mn></msup></mrow></mfrac><mo>=</mo><mn>.24</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
+a=.50,\quad b=\frac{.60-.50(.48)}{1-.50^2}=.48,\quad
+c&#39;=\frac{.48-.50(.60)}{1-.50^2}=.24.
+</annotation></semantics></math></p>
+<p>The standardized indirect association is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>.24</mn><annotation encoding="application/x-tex">.24</annotation></semantics></math>
+and the total is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>.48</mn><annotation encoding="application/x-tex">.48</annotation></semantics></math>.
+Although the unstandardized and standardized numerical values differ,
+they represent the same covariance structure in different measurement
+units. With
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>
+measured in M units per X unit and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>
+in Y units per M unit, the product is in Y units per X unit.
+Standardization changes the total by the factor
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mi>X</mi></msub><mi>/</mi><msub><mi>s</mi><mi>Y</mi></msub><mo>=</mo><mn>2</mn><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">s_X/s_Y=2/4</annotation></semantics></math>.</p>
+<figure>
+<img src="app-d-path.png" style="width:80.0%"
+alt="Figure D.2. Standardized paths corresponding to the deterministic correlation fixture. Arrows encode the specification; they do not establish causal effects." />
+<figcaption aria-hidden="true">Figure D.2. Standardized paths
+corresponding to the deterministic correlation fixture. Arrows encode
+the specification; they do not establish causal effects.</figcaption>
+</figure>
+<h3 id="worked-example-d.2-validate-implied-moments">Worked example D.2:
+Validate implied moments</h3>
+<p>The residual variance of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>
+on the covariance scale is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>9</mn><mo>−</mo><mn>.75</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>3</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>6.75</mn></mrow><annotation encoding="application/x-tex">9-.75(3)=6.75</annotation></semantics></math>.
+For
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Y</mi><annotation encoding="application/x-tex">Y</annotation></semantics></math>,
+use the regression projection:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ψ</mi><mi>Y</mi></msub><mo>=</mo><msub><mi>S</mi><mrow><mi>Y</mi><mi>Y</mi></mrow></msub><mo>−</mo><mi>c</mi><mi>′</mi><msub><mi>S</mi><mrow><mi>X</mi><mi>Y</mi></mrow></msub><mo>−</mo><mi>b</mi><msub><mi>S</mi><mrow><mi>M</mi><mi>Y</mi></mrow></msub><mo>=</mo><mn>16</mn><mo>−</mo><mn>.48</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>3.84</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mn>.64</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>7.20</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>9.5488</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\psi_Y=S_{YY}-c&#39;S_{XY}-bS_{MY}
+=16-.48(3.84)-.64(7.20)=9.5488.
+</annotation></semantics></math></p>
+<p>On the correlation scale the residual variances are
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>.75</mn><annotation encoding="application/x-tex">.75</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>.5968</mn><annotation encoding="application/x-tex">.5968</annotation></semantics></math>.
+Both are positive. Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math>
+contain the path coefficients, with rows representing outcomes and
+columns predictors:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>.50</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>.24</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>.48</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mi>Ψ</mi><mo>=</mo><mo>diag</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>.75</mn><mo>,</mo><mn>.5968</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+B=\begin{pmatrix}0&amp;0&amp;0\\ .50&amp;0&amp;0\\ .24&amp;.48&amp;0\end{pmatrix},
+\qquad \Psi=\operatorname{diag}(1,.75,.5968).
+</annotation></semantics></math></p>
+<p>Then</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Σ</mi><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>I</mi><mo>−</mo><mi>B</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>Ψ</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>I</mi><mo>−</mo><mi>B</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mi>T</mi></mrow></msup><mo>=</mo><mi>R</mi><mi>.</mi></mrow><annotation encoding="application/x-tex"> \Sigma=(I-B)^{-1}\Psi(I-B)^{-T}=R. </annotation></semantics></math></p>
+<p>As a check, the implied
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mi>Y</mi></mrow><annotation encoding="application/x-tex">XY</annotation></semantics></math>
+coordinate is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mi>′</mi><mo>+</mo><mi>a</mi><mi>b</mi><mo>=</mo><mn>.48</mn></mrow><annotation encoding="application/x-tex">c&#39;+ab=.48</annotation></semantics></math>;
+the implied
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mi>Y</mi></mrow><annotation encoding="application/x-tex">MY</annotation></semantics></math>
+coordinate is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>+</mo><mi>a</mi><mi>c</mi><mi>′</mi><mo>=</mo><mn>.60</mn></mrow><annotation encoding="application/x-tex">b+ac&#39;=.60</annotation></semantics></math>;
+and the implied
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Y</mi><annotation encoding="application/x-tex">Y</annotation></semantics></math>
+variance is one. The determinant of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi><annotation encoding="application/x-tex">R</annotation></semantics></math>
+is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>.4476</mn><annotation encoding="application/x-tex">.4476</annotation></semantics></math>
+and the minimum eigenvalue is about
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>.3990</mn><annotation encoding="application/x-tex">.3990</annotation></semantics></math>.
+This well-conditioned positive definite teaching matrix is deliberately
+easy to fit.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Quantity</th>
+<th style="text-align: right;">Covariance scale</th>
+<th style="text-align: right;">Correlation scale</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math></td>
+<td style="text-align: right;">.7500</td>
+<td style="text-align: right;">.5000</td>
+</tr>
+<tr class="even">
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math></td>
+<td style="text-align: right;">.6400</td>
+<td style="text-align: right;">.4800</td>
+</tr>
+<tr class="odd">
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mi>′</mi></mrow><annotation encoding="application/x-tex">c&#39;</annotation></semantics></math></td>
+<td style="text-align: right;">.4800</td>
+<td style="text-align: right;">.2400</td>
+</tr>
+<tr class="even">
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mi>b</mi></mrow><annotation encoding="application/x-tex">ab</annotation></semantics></math></td>
+<td style="text-align: right;">.4800</td>
+<td style="text-align: right;">.2400</td>
+</tr>
+<tr class="odd">
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mi>′</mi><mo>+</mo><mi>a</mi><mi>b</mi></mrow><annotation encoding="application/x-tex">c&#39;+ab</annotation></semantics></math></td>
+<td style="text-align: right;">.9600</td>
+<td style="text-align: right;">.4800</td>
+</tr>
+<tr class="even">
+<td>Variance of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math></td>
+<td style="text-align: right;">4.0000</td>
+<td style="text-align: right;">1.0000</td>
+</tr>
+<tr class="odd">
+<td>Residual variance of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math></td>
+<td style="text-align: right;">6.7500</td>
+<td style="text-align: right;">.7500</td>
+</tr>
+<tr class="even">
+<td>Residual variance of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Y</mi><annotation encoding="application/x-tex">Y</annotation></semantics></math></td>
+<td style="text-align: right;">9.5488</td>
+<td style="text-align: right;">.5968</td>
+</tr>
+</tbody>
+</table>
+<p>Table D.3. Algebraic point-estimate reference. These are not
+estimates extracted from native lavaan, OpenMx or metaSEM output.</p>
+<p>The full three-variable recursive covariance model has six
+independent observed covariance entries and six free parameters (three
+slopes and three variances). Under the stated conditions it is
+saturated, with zero degrees of freedom. Perfect reproduction of this
+fixture therefore verifies numerical translation, not substantive
+adequacy of a mediation hypothesis. If the direct path is fixed to zero,
+the correlation model requires
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mrow><mi>X</mi><mi>Y</mi></mrow></msub><mo>=</mo><msub><mi>r</mi><mrow><mi>X</mi><mi>M</mi></mrow></msub><msub><mi>r</mi><mrow><mi>M</mi><mi>Y</mi></mrow></msub><mo>=</mo><mn>.30</mn></mrow><annotation encoding="application/x-tex">r_{XY}=r_{XM}r_{MY}=.30</annotation></semantics></math>;
+the actual coordinate
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>.48</mn><annotation encoding="application/x-tex">.48</annotation></semantics></math>
+differs by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>.18</mn><annotation encoding="application/x-tex">.18</annotation></semantics></math>.
+A restricted model cannot reproduce every coordinate exactly. This does
+not by itself assess causality or identify a mediator; a causal analysis
+requires a defensible design and additional assumptions about
+confounding, temporal ordering and measurement.</p>
+<h2 id="d.4-fit-a-single-matrix-model-in-lavaan">D.4 Fit a single-matrix
+model in lavaan</h2>
+<p>The script reads a named covariance matrix from the provided CSV. The
+text syntax describes the same equations as those above. Use package
+namespaces and named parameters so that the reference slopes can be
+matched by name rather than assuming the order of printed results.</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>model <span class="ot">&lt;-</span> <span class="st">&quot;</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="st">  M ~ a*X</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="st">  Y ~ b*M + cp*X</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="st">  X ~~ vx*X</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="st">  M ~~ vm*M</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a><span class="st">  Y ~~ vy*Y</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a><span class="st">  M ~~ 0*Y</span></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a><span class="st">  indirect := a*b</span></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a><span class="st">  total := cp+a*b</span></span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a><span class="st">&quot;</span></span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> lavaan<span class="sc">::</span><span class="fu">sem</span>(</span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>  model, <span class="at">sample.cov =</span> S, <span class="at">sample.nobs =</span> <span class="dv">240</span>,</span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">meanstructure =</span> <span class="cn">FALSE</span>, <span class="at">fixed.x =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a>  <span class="at">sample.cov.rescale =</span> <span class="cn">FALSE</span></span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(fit, <span class="at">fit.measures =</span> <span class="cn">TRUE</span>, <span class="at">standardized =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a>lavaan<span class="sc">::</span><span class="fu">lavInspect</span>(fit, <span class="st">&quot;converged&quot;</span>)</span></code></pre></div>
+<p>This is a covariance-only specification. The exogenous variance is
+treated as random and modeled explicitly by setting fixed.x to FALSE.
+The fixture uses an exact working covariance scale, and the rescale
+setting is explicit for this numerical illustration. In an actual ML
+analysis from an ordinary sample covariance computed with denominator
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n-1</annotation></semantics></math>,
+lavaan normally performs the $ (n-1)/n $ rescaling. Understand that
+convention before overriding it. Changing the covariance convention
+changes the variance estimator and likelihood details even when the
+slope ratios are unchanged.</p>
+<p>Inspect the estimated coefficients, residual variances, convergence
+indicator and post-fit admissibility checks. The script compares the
+labels a, b and cp against the covariance-scale reference, allowing a
+small numerical tolerance. It does not compare standard errors across
+software because their finite-sample and likelihood conventions may
+differ. A saturated model can have undefined or uninformative fit
+indices; do not claim excellent model fit just because a software
+summary prints a favorable number.</p>
+<p>For standardized coefficients, use the appropriate standardized
+output and compare it to the correlation-scale reference. Check whether
+an output column standardizes observed variables, latent variables,
+exogenous variables or only certain parameters. A product of coherently
+standardized paths is a standardized indirect association in this simple
+model, but a product assembled from different types of standardized
+columns is not meaningful.</p>
+<h2 id="d.5-fit-the-same-covariance-structure-in-openmx">D.5 Fit the
+same covariance structure in OpenMx</h2>
+<p>OpenMx permits direct specification of a RAM model. A directed path
+contributes an entry to the asymmetric coefficient matrix; a variance or
+symmetric covariance contributes to the residual covariance matrix. Use
+the same manifest variables, no means, a covariance dataset and the
+hypothetical common count.</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>vars <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;X&quot;</span>, <span class="st">&quot;M&quot;</span>, <span class="st">&quot;Y&quot;</span>)</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>mx <span class="ot">&lt;-</span> OpenMx<span class="sc">::</span><span class="fu">mxModel</span>(</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;CovariancePath&quot;</span>, <span class="at">type =</span> <span class="st">&quot;RAM&quot;</span>,</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">manifestVars =</span> vars,</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>  OpenMx<span class="sc">::</span><span class="fu">mxPath</span>(<span class="st">&quot;X&quot;</span>, <span class="at">to =</span> <span class="st">&quot;M&quot;</span>, <span class="at">arrows =</span> <span class="dv">1</span>,</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>                 <span class="at">free =</span> <span class="cn">TRUE</span>, <span class="at">values =</span> .<span class="dv">4</span>, <span class="at">labels =</span> <span class="st">&quot;a&quot;</span>),</span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>  OpenMx<span class="sc">::</span><span class="fu">mxPath</span>(<span class="fu">c</span>(<span class="st">&quot;M&quot;</span>, <span class="st">&quot;X&quot;</span>), <span class="at">to =</span> <span class="st">&quot;Y&quot;</span>, <span class="at">arrows =</span> <span class="dv">1</span>,</span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>                 <span class="at">free =</span> <span class="cn">TRUE</span>, <span class="at">values =</span> <span class="fu">c</span>(.<span class="dv">4</span>, .<span class="dv">2</span>),</span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>                 <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">&quot;b&quot;</span>, <span class="st">&quot;cp&quot;</span>)),</span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>  OpenMx<span class="sc">::</span><span class="fu">mxPath</span>(vars, <span class="at">arrows =</span> <span class="dv">2</span>, <span class="at">free =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>                 <span class="at">values =</span> <span class="fu">c</span>(<span class="dv">4</span>, <span class="dv">7</span>, <span class="dv">10</span>),</span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>                 <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">&quot;vx&quot;</span>, <span class="st">&quot;vm&quot;</span>, <span class="st">&quot;vy&quot;</span>)),</span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>  OpenMx<span class="sc">::</span><span class="fu">mxData</span>(<span class="at">observed =</span> S, <span class="at">type =</span> <span class="st">&quot;cov&quot;</span>,</span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a>                 <span class="at">numObs =</span> <span class="dv">240</span>)</span>
+<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a>mxfit <span class="ot">&lt;-</span> OpenMx<span class="sc">::</span><span class="fu">mxRun</span>(mx)</span>
+<span id="cb12-17"><a href="#cb12-17" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(mxfit)</span>
+<span id="cb12-18"><a href="#cb12-18" aria-hidden="true" tabindex="-1"></a>OpenMx<span class="sc">::</span><span class="fu">omxGetParameters</span>(mxfit)</span></code></pre></div>
+<p>Here the residual covariances are not free paths. The variance
+starting values are positive and expressed on the covariance scale.
+Starting values are not estimates. The OpenMx model should recover the
+same three point-estimate slopes, within optimization tolerance, if the
+corresponding statistical specification is used and the fit is
+successful.</p>
+<h3 id="worked-example-d.3-reconciling-two-implementations">Worked
+example D.3: Reconciling two implementations</h3>
+<p>If lavaan reports an
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>
+near
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>.75</mn><annotation encoding="application/x-tex">.75</annotation></semantics></math>
+but OpenMx reports an
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>
+near
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>.50</mn><annotation encoding="application/x-tex">.50</annotation></semantics></math>,
+first check the input scale. Did one model receive the covariance
+fixture and the other the correlation fixture? If both used the same
+scale, inspect variable names, the path direction, residual covariance
+specification, treatment of exogenous variables and optimizer status.
+Only after these checks should you consider whether an actual
+implementation difference exists.</p>
+<p>The supplied script requires a conventional successful OpenMx status
+code for its basic smoke test and compares the named slopes. In research
+analyses, interpret any other status using the installed package’s
+documentation rather than assuming that every nonzero status has the
+same meaning. Review the Hessian, gradients, residuals and implied
+covariance when appropriate. Simply rerunning the optimizer with more
+iterations is not a remedy for a structurally unidentified model.</p>
+<h2 id="d.6-a-minimal-metasem-example">D.6 A minimal metaSEM
+example</h2>
+<p>A single covariance matrix tests the SEM translation but not the
+meta-analysis. The supplied study-moments file contains two alternative
+scenarios, each consisting of 12 named fictional matrix records and
+hypothetical sample sizes totaling 2,495. In the common scenario, all 12
+correlations are exactly identical to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi><annotation encoding="application/x-tex">R</annotation></semantics></math>:
+this is a deterministic, population-like smoke fixture intentionally
+designed to make the common-moment point-estimate target clear. The
+varied scenario constructs admissible study matrices with different path
+coefficients; it is not actual heterogeneous data or a Monte Carlo
+study. Never combine the scenarios as 24 studies.</p>
+<p>Use Appendix C’s extraction checks before constructing a real
+correlation list. Matrices must share the same canonical variable order,
+have unique consistent names and be aligned with their verified
+study-specific sample sizes. A provenance ledger must establish overlap
+decisions separately. In the teaching fixture every matrix is stipulated
+complete, independently indexed and common-set for demonstration.</p>
+<p>The code reads the common scenario, constructs named
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>×</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">3\times3</annotation></semantics></math>
+matrices and verifies that they are positive definite. In a real
+analysis, choose the Stage 1 model based on the estimand, clinical or
+educational comparability, heterogeneity and the method’s requirements.
+The FEM choice is purposeful here: it verifies an identical-moment
+fixture, rather than serving as a default scientific recommendation.</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>stage1 <span class="ot">&lt;-</span> metaSEM<span class="sc">::</span><span class="fu">tssem1</span>(</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">Cov =</span> common<span class="sc">$</span>Cov, <span class="at">n =</span> common<span class="sc">$</span>n,</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">method =</span> <span class="st">&quot;FEM&quot;</span>, <span class="at">cor.analysis =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">suppressWarnings =</span> <span class="cn">FALSE</span>, <span class="at">silent =</span> <span class="cn">FALSE</span></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(stage1)</span></code></pre></div>
+<p>The common-effect Stage 1 recipe estimates a pooled correlation
+structure under its model assumptions. The list of hypothetical sample
+sizes is associated one-to-one with the study matrices; it is not simply
+a substitute for the sampling covariance of the pooled correlations.
+Stage 2 takes the Stage 1 object, which carries the estimated moments
+and their uncertainty.</p>
+<p>Convert a path model into a RAM specification. The metric of the
+covariance-only lavaan illustration differed; now
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math>
+has unit variance, and the implied diagonals must equal one in a
+correlation structure.</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>ram_model <span class="ot">&lt;-</span> <span class="st">&quot;</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="st">  M ~ a*X</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="st">  Y ~ b*M + cp*X</span></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="st">  X ~~ 1*X</span></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a><span class="st">  M ~~ vm*M</span></span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a><span class="st">  Y ~~ vy*Y</span></span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a><span class="st">  M ~~ 0*Y</span></span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a><span class="st">&quot;</span></span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>RAM <span class="ot">&lt;-</span> metaSEM<span class="sc">::</span><span class="fu">lavaan2RAM</span>(</span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>  ram_model, <span class="at">obs.variables =</span> <span class="fu">c</span>(<span class="st">&quot;X&quot;</span>, <span class="st">&quot;M&quot;</span>, <span class="st">&quot;Y&quot;</span>)</span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(RAM)</span>
+<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a>stage2 <span class="ot">&lt;-</span> metaSEM<span class="sc">::</span><span class="fu">tssem2</span>(</span>
+<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a>  stage1, <span class="at">RAM =</span> RAM, <span class="at">diag.constraints =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb14-15"><a href="#cb14-15" aria-hidden="true" tabindex="-1"></a>  <span class="at">suppressWarnings =</span> <span class="cn">FALSE</span>, <span class="at">silent =</span> <span class="cn">FALSE</span></span>
+<span id="cb14-16"><a href="#cb14-16" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb14-17"><a href="#cb14-17" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(stage2)</span>
+<span id="cb14-18"><a href="#cb14-18" aria-hidden="true" tabindex="-1"></a><span class="fu">coef</span>(stage2)</span></code></pre></div>
+<p>The Stage 2 reference target for the repeated common fixture is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mn>.50</mn></mrow><annotation encoding="application/x-tex">a=.50</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><mn>.48</mn></mrow><annotation encoding="application/x-tex">b=.48</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mi>′</mi><mo>=</mo><mn>.24</mn></mrow><annotation encoding="application/x-tex">c&#39;=.24</annotation></semantics></math>.
+Inspect the printed RAM matrices before fitting. In the documented
+correlation-based implicit-diagonal approach, dependent-variable
+residual variances are computed to preserve the unit diagonal, rather
+than estimated as independent free scale parameters. Check the installed
+help for diag.constraints and the chosen interval method. Explicit
+constraints require attention to how uncertainty is computed. The
+example deliberately compares point estimates only.</p>
+<p>The script has an optional varied-scenario REM run, requested via a
+separate option:</p>
+<div class="sourceCode" id="cb15"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="ex">Rscript</span> appendix-d.R <span class="at">--native</span> <span class="at">--varied-rem</span></span></code></pre></div>
+<p>It fits Stage 1 with method REM and RE.type Diag for demonstration.
+In a real random-effects synthesis, a diagonal between-study covariance
+is a simplifying structural assumption rather than a mathematical
+identity. It says the modeled random deviations in different moment
+coordinates are uncorrelated under that model. A six-parameter symmetric
+heterogeneity covariance for the three pair coordinates is more flexible
+but may be unstable with limited independent studies. Variance
+components near a boundary require special attention. Do not use the
+optional varied scenario’s output to report evidence about real
+populations or to claim that a particular heterogeneity model is
+superior.</p>
+<figure>
+<img src="app-d-studies.png" style="width:93.0%"
+alt="Figure D.3. The separate varied scenario contains 12 deliberately constructed positive definite matrices with changing correlations. These are not sampled studies." />
+<figcaption aria-hidden="true">Figure D.3. The separate varied scenario
+contains 12 deliberately constructed positive definite matrices with
+changing correlations. These are not sampled studies.</figcaption>
+</figure>
+<h3
+id="worked-example-d.4-why-a-pooled-matrix-alone-is-not-enough">Worked
+example D.4: Why a pooled matrix alone is not enough</h3>
+<p>Imagine exporting only the estimated common matrix
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>R</mi><mo accent="true">̂</mo></mover><annotation encoding="application/x-tex">\widehat R</annotation></semantics></math>
+and entering it into lavaan with sample.nobs set to 2,495. This does not
+generally produce valid MASEM standard errors. A Stage 1 estimate has a
+sampling covariance for its distinct off-diagonal moments. A proper
+Stage 2 criterion uses that covariance information, e.g.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mover><mi>r</mi><mo accent="true">̂</mo></mover><mo>−</mo><mi>r</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow><mi>T</mi></msup><msup><mover><mi>V</mi><mo accent="true">̂</mo></mover><mrow><mi>−</mi><mn>1</mn></mrow></msup><mrow><mo stretchy="true" form="prefix">(</mo><mover><mi>r</mi><mo accent="true">̂</mo></mover><mo>−</mo><mi>r</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex"> Q(\theta)=(\widehat r-r(\theta))^T
+\widehat V^{-1}(\widehat r-r(\theta)). </annotation></semantics></math></p>
+<p>Here
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>V</mi><mo accent="true">̂</mo></mover><annotation encoding="application/x-tex">\widehat V</annotation></semantics></math>
+is the sampling covariance of the estimated moment vector, not the
+participant covariance matrix. Incomplete inputs, heterogeneity, study
+dependence and differing precisions all affect this object. The
+synthetic repeated-moment example makes the slopes easy to predict but
+not the inferential assumptions automatically correct. Chapter 13 and
+Appendix F develop this point in more detail.</p>
+<h2 id="d.7-diagnose-problems-in-the-right-order">D.7 Diagnose problems
+in the right order</h2>
+<p>One of the most expensive mistakes in applied MASEM is adjusting a
+model to avoid an error without determining which layer failed. An
+invalid input matrix, missing runtime dependency and a flat likelihood
+need different remedies.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Observed symptom</th>
+<th>Likely layer</th>
+<th>First check</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>No R executable</td>
+<td>Runtime</td>
+<td>R.home, PATH, architecture</td>
+</tr>
+<tr class="even">
+<td>Package cannot load</td>
+<td>Library</td>
+<td>Dependency, current library</td>
+</tr>
+<tr class="odd">
+<td>Function argument unused</td>
+<td>API</td>
+<td>Installed version and help</td>
+</tr>
+<tr class="even">
+<td>Missing or conflicting sample sizes</td>
+<td>Data</td>
+<td>Extraction ledger and set IDs</td>
+</tr>
+<tr class="odd">
+<td>Nonpositive eigenvalue</td>
+<td>Moment validity</td>
+<td>Source cells and set definition</td>
+</tr>
+<tr class="even">
+<td>Nonconvergence or large gradient</td>
+<td>Optimization</td>
+<td>Model, starts, scale, boundaries</td>
+</tr>
+<tr class="odd">
+<td>Singular Hessian or missing SE</td>
+<td>Information</td>
+<td>Identification and constraints</td>
+</tr>
+<tr class="even">
+<td>Successful fit but wrong slopes</td>
+<td>Specification</td>
+<td>Variable order, units, paths</td>
+</tr>
+</tbody>
+</table>
+<p>Table D.4. Use the symptom as a starting point, not a definitive
+diagnosis.</p>
+<h3 id="d.7.1-input-gates">D.7.1 Input gates</h3>
+<p>A complete Pearson correlation matrix must be symmetric, have unit
+diagonal, have finite entries in the marginal interval and be positive
+semidefinite. Many complete-matrix procedures also require positive
+definiteness. If the common analytic count is absent, defer the input
+rather than using recruitment count as an invented sample size. Named
+matrices alone do not establish independence of their samples.
+Missingness must be explicit, not filled with zeros.</p>
+<p>For three variables with correlations
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>,</mo><mi>v</mi><mo>,</mo><mi>w</mi></mrow><annotation encoding="application/x-tex">u,v,w</annotation></semantics></math>,
+the determinant is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>det</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>R</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>1</mn><mo>+</mo><mn>2</mn><mi>u</mi><mi>v</mi><mi>w</mi><mo>−</mo><msup><mi>u</mi><mn>2</mn></msup><mo>−</mo><msup><mi>v</mi><mn>2</mn></msup><mo>−</mo><msup><mi>w</mi><mn>2</mn></msup><mi>.</mi></mrow><annotation encoding="application/x-tex"> \det(R)=1+2uvw-u^2-v^2-w^2. </annotation></semantics></math></p>
+<p>In the executable input gate a small relative eigenvalue tolerance,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mi>−</mi><mn>10</mn></mrow></msup><annotation encoding="application/x-tex">10^{-10}</annotation></semantics></math>
+times the larger of one and the maximum absolute eigenvalue, separates
+numerical singularity from indefiniteness. This is a computational
+tolerance, not a general tolerance for reporting errors or a license to
+repair matrices.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Case</th>
+<th style="text-align: right;">XM</th>
+<th style="text-align: right;">XY</th>
+<th style="text-align: right;">MY</th>
+<th>Gate</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Valid</td>
+<td style="text-align: right;">.50</td>
+<td style="text-align: right;">.48</td>
+<td style="text-align: right;">.60</td>
+<td>Ready</td>
+</tr>
+<tr class="even">
+<td>Inconsistent</td>
+<td style="text-align: right;">.80</td>
+<td style="text-align: right;">.60</td>
+<td style="text-align: right;">-.10</td>
+<td>Indefinite</td>
+</tr>
+<tr class="odd">
+<td>Boundary</td>
+<td style="text-align: right;">1.00</td>
+<td style="text-align: right;">.20</td>
+<td style="text-align: right;">.20</td>
+<td>Singular</td>
+</tr>
+<tr class="even">
+<td>Partial</td>
+<td style="text-align: right;">.40</td>
+<td style="text-align: right;">.20</td>
+<td style="text-align: right;">–</td>
+<td>Incomplete</td>
+</tr>
+<tr class="odd">
+<td>Unknown n</td>
+<td style="text-align: right;">.50</td>
+<td style="text-align: right;">.48</td>
+<td style="text-align: right;">.60</td>
+<td>Missing n</td>
+</tr>
+<tr class="even">
+<td>Invalid r</td>
+<td style="text-align: right;">1.05</td>
+<td style="text-align: right;">.48</td>
+<td style="text-align: right;">.60</td>
+<td>Outside range</td>
+</tr>
+</tbody>
+</table>
+<p>Table D.5. Six deterministic diagnostic cases. The gate is for this
+complete input workflow; methods supporting incomplete moment vectors
+have their own requirements.</p>
+<figure>
+<img src="app-d-diagnostic.png" style="width:82.0%"
+alt="Figure D.4. The valid, indefinite and singular complete input matrices have different eigenvalue diagnostics. A merely valid marginal range is insufficient." />
+<figcaption aria-hidden="true">Figure D.4. The valid, indefinite and
+singular complete input matrices have different eigenvalue diagnostics.
+A merely valid marginal range is insufficient.</figcaption>
+</figure>
+<h3 id="worked-example-d.5-investigating-a-matrix-warning">Worked
+example D.5: Investigating a matrix warning</h3>
+<p>The inconsistent three-correlation tuple
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>.80</mn><mo>,</mo><mn>.60</mn><mo>,</mo><mi>−</mi><mn>.10</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(.80,.60,-.10)</annotation></semantics></math>
+gives determinant
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>.106</mn></mrow><annotation encoding="application/x-tex">-.106</annotation></semantics></math>.
+The corresponding minimum eigenvalue is approximately
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>.04951</mn></mrow><annotation encoding="application/x-tex">-.04951</annotation></semantics></math>,
+indicating an inadmissible common-case matrix. Changing the sign of a
+single correlation simply to obtain a positive determinant has no
+defensible basis. Investigate original table labels, scale directions,
+pairwise sets, rounding and possible transcription errors. Even if a
+near-positive-definite projection is used in a sensitivity analysis,
+retain the original data and distinguish mathematical adjustment from
+source correction.</p>
+<p>The singular tuple
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>.20</mn><mo>,</mo><mn>.20</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(1,.20,.20)</annotation></semantics></math>
+has determinant zero. The exact linear dependence might arise from
+scoring duplication or a genuine boundary. It does not justify inventing
+a regular correlation by truncating the value. The example gate holds it
+out of a complete positive-definite workflow. The interactive laboratory
+allows the reader to reproduce these calculations and see the
+distinction between invalid inputs and unavailable information. Its
+conservative three-variable determinant tolerance is a preflight aid;
+borderline cases require the native eigenvalue check.</p>
+<h3 id="d.7.2-optimization-and-inferential-warnings">D.7.2 Optimization
+and inferential warnings</h3>
+<p>A parameter at a bound may result from the data or from a poor
+constraint choice. Negative residual variances can indicate a
+Heywood-type solution. A large gradient means the optimizer may not have
+located a stationary point. An indefinite curvature matrix or nearly
+singular Hessian may indicate a flat or irregular likelihood, poor
+scaling or a failure of identification. Do not discard every such
+warning without investigation.</p>
+<p>Use Chapter 20 and Appendix B to reason about identification. Count
+independent observed moments and model parameters; then check stronger
+local or global identification conditions. A saturated model in a smoke
+test can have little empirical ability to reject its structure. For a
+more complex model, inspect the model-implied matrix, residuals,
+estimated variances, eigenvalues, convergence and interval calculations.
+Numerical convergence is necessary for routine interpretation but is not
+sufficient for scientific validity. Compare reasonable starting values
+while keeping the target model fixed; record all material differences.
+Do not select the run with the most favorable inference.</p>
+<p>For the same model on different computers, small differences due to
+rounding, numerical libraries and solver settings are possible. A
+tolerance in a numerical smoke test is a predefined engineering
+criterion, not a hypothesis test. Comparing path coefficients to within
+.001 or .005 in these fixtures is practical, but no general scientific
+standard follows. If standard errors differ materially, review the
+treatment of covariance denominators, exogenous variables, the
+likelihood, estimation method and the source of the moment sampling
+covariance. Do not assert equivalence solely because point estimates
+match.</p>
+<h2 id="d.8-rendering-and-sharing-the-results">D.8 Rendering and sharing
+the results</h2>
+<p>Quarto documents can execute R with knitr when an appropriate version
+of R and rmarkdown are installed. Consult the official instructions to
+verify the selected engine, especially when multiple R executables are
+present. In a terminal, quarto check can help identify the installed
+rendering environment. Run the book build from the intended project, not
+from an unrelated directory. The production source in this series uses a
+precomputed numerical reference and explicit script links; a successful
+HTML render is not proof that every statistical result was executed.</p>
+<p>When demonstrating an interactive lab in a browser, the JavaScript
+computations are not the same as invoking R or OpenMx. The offline
+Appendix D lab computes the three-variable determinant, eligibility
+status, and the standardized slope decomposition using simple equations.
+It cannot install R, inspect your local software or fit native package
+models. Treat it as a teaching and preflight aid.</p>
+<h3 id="worked-example-d.6-package-the-verified-analysis">Worked example
+D.6: Package the verified analysis</h3>
+<p>Suppose the known-answer base checks pass, both single-matrix
+packages recover the covariance-scale slopes, the common TSSEM fixture
+recovers the standardized slopes, optimization diagnostics are
+acceptable and the native log is reviewed. Now snapshot the environment,
+record the R and package versions, input hashes and run command,
+preserve the actual log, and test a clean restoration on a comparable
+machine.</p>
+<p>The project archive contains only approved source files, fictional
+study moments and permitted generated results. Keep the original input
+immutable for a recorded run. Preserve the association between the
+source checksum, lockfile checksum, execution record and derived result.
+File hashes help confirm byte identity; they do not establish validity
+of the input data or statistical design.</p>
+<p>When preparing a public ebook or GitHub repository, publish the
+reader-facing files and approved example resources. Do not publish
+private source articles, extraction records containing identifying
+information, real participant data, tokens, credentials, local paths or
+private instructor solutions. The cumulative production archive is
+private; a separate public reader package should be assembled after
+review. This approach protects the scholarly and teaching assets while
+enabling readers to reproduce the examples using their own R
+environment.</p>
+<h2 id="exercises">Exercises</h2>
+<ol type="1">
+<li>Explain how R, RStudio, Quarto and a package such as lavaan differ.
+Why does a successful RStudio launch not guarantee that a metaSEM model
+can be fitted?</li>
+<li>Write a short command sequence that installs missing packages from
+an official repository, checks the running versions and records a
+session.</li>
+<li>Explain the role of an actual renv lockfile. Name three things it
+does not fully restore.</li>
+<li>Use the given covariance fixture to compute the three unstandardized
+slopes and the total association independently of an SEM optimizer.</li>
+<li>Standardize the covariance matrix and calculate the corresponding
+path decomposition and both residual variances. Explain why comparing
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>.75</mn><annotation encoding="application/x-tex">.75</annotation></semantics></math>
+to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>.50</mn><annotation encoding="application/x-tex">.50</annotation></semantics></math>
+without units would be misleading.</li>
+<li>Explain why the full three-variable regression structure is
+saturated, and identify the correlation restriction implied by
+eliminating the direct path.</li>
+<li>Use the offline lab to inspect the indefinite and singular fixtures.
+Calculate the determinant for the indefinite pair vector. What should be
+recorded before any proposed repair?</li>
+<li>Two published correlations are based on
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">n=100</annotation></semantics></math>
+each. Explain why equal counts alone cannot verify a common analytic
+sample, or independence across reports.</li>
+<li>Explain the distinction between Stage 2 using a Stage 1 object and
+conventional SEM receiving a pooled correlation matrix with the sum of
+the study counts.</li>
+<li>Extract the starter files, run the base-R checks, and where the
+packages are available, try the native run from a clean project.
+Document actual versions, diagnostics, any failed checks and how they
+were handled. Do not replace a failure with a fabricated successful
+transcript.</li>
+</ol>
+<h2 id="references-and-official-documentation">References and official
+documentation</h2>
+<p>Cheung, M. W.-L. (2015). metaSEM: An R package for meta-analysis
+using structural equation modeling. <em>Frontiers in Psychology, 5</em>,
+1521. <a
+href="https://doi.org/10.3389/fpsyg.2014.01521">https://doi.org/10.3389/fpsyg.2014.01521</a>.</p>
+<p>Cheung, M. W.-L., &amp; Chan, W. (2005). Meta-analytic structural
+equation modeling: A two-stage approach. <em>Psychological Methods,
+10</em>(1), 40–64. <a
+href="https://doi.org/10.1037/1082-989X.10.1.40">https://doi.org/10.1037/1082-989X.10.1.40</a>.</p>
+<p>Rosseel, Y. (2012). lavaan: An R package for structural equation
+modeling. <em>Journal of Statistical Software, 48</em>(2), 1–36. <a
+href="https://doi.org/10.18637/jss.v048.i02">https://doi.org/10.18637/jss.v048.i02</a>.</p>
+<p>Official resources consulted for implementation and setup; software
+requirements and argument names can change. Consult installed help for
+the version actually used:</p>
+<ul>
+<li><a href="https://cran.r-project.org/">CRAN downloads and
+operating-system guidance</a> and <a
+href="https://cran.r-project.org/bin/windows/Rtools/">Windows
+Rtools</a>.</li>
+<li><a href="https://docs.posit.co/ide/user/download.html">Posit RStudio
+Desktop download guide</a>.</li>
+<li><a href="https://lavaan.ugent.be/tutorial/install.html">lavaan
+installation</a> and <a
+href="https://lavaan.ugent.be/tutorial/cov.html">covariance matrix
+input</a>.</li>
+<li><a href="https://openmx.ssri.psu.edu/installing-openmx">OpenMx
+installation</a> and <a href="https://openmx.ssri.psu.edu/">OpenMx
+documentation</a>.</li>
+<li><a href="https://CRAN.R-project.org/package=metaSEM">metaSEM CRAN
+package</a> and <a
+href="https://cran.r-project.org/web/packages/metaSEM/refman/metaSEM.html">reference
+manual</a>.</li>
+<li><a href="https://rstudio.github.io/renv/">renv project workflow</a>,
+<a
+href="https://rstudio.github.io/renv/reference/snapshot.html">snapshot</a>
+and <a
+href="https://rstudio.github.io/renv/reference/restore.html">restore</a>.</li>
+<li><a href="https://quarto.org/docs/computations/r.html">Quarto with
+R</a>.</li>
+</ul>
+<h2 id="downloadable-resources">Downloadable resources</h2>
+<ul>
+<li><a href="appendix-d-lab.html">Offline setup and validation
+laboratory</a></li>
+<li><a href="appendix-d-DATA-DICTIONARY.md">Data dictionary and
+reproduction instructions</a></li>
+<li><a href="appendix-d-setup.R">Explicit package setup script</a> and
+<a href="appendix-d.R">base-R and optional native verification
+script</a></li>
+<li><a href="appendix-d-covariance.csv">Covariance matrix</a>, <a
+href="appendix-d-correlation.csv">correlation matrix</a>, <a
+href="appendix-d-expected.csv">known-answer reference</a></li>
+<li><a href="appendix-d-study-moments.csv">Synthetic alternative
+study-moment scenarios</a>, <a
+href="appendix-d-diagnostic-fixtures.csv">input-gate fixtures</a>, <a
+href="appendix-d-lab-data.json">lab reference data</a></li>
+<li><a href="appendix-d-environment-template.txt">Environment record
+template</a></li>
+</ul>
+<div class="page-nav"><a href="appendix-c.html">← Previous</a><a href="appendix-e.html">Next →</a></div><footer>Abraham Ayebo · Meta-Analysis Made Practical, Volume V · Reader review edition</footer></main></body></html>

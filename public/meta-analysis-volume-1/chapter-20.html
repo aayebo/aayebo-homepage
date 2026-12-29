@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Interpreting and Reporting Effect Sizes | Meta-Analysis Made Practical</title><link rel="stylesheet" href="book.css"></head><body>
+<a class="skip" href="#content">Skip to content</a>
+<aside><a class="brand" href="index.html">Meta-Analysis Made Practical<span>Volume I · Effect Sizes</span></a><nav aria-label="Book contents"><section><h2>Start</h2><a href="index.html">Preface</a></section><section><h2>Foundations</h2><a href="chapter-01.html">1. Why Effect Sizes Matter</a><a href="chapter-02.html">2. Foundations of Effect Sizes</a><a href="chapter-03.html">3. Understanding Outcomes and Study Designs</a></section><section><h2>Binary and survival outcomes</h2><a href="chapter-04.html">4. Binary Outcomes: Risk, Odds, and Contingency Tables</a><a href="chapter-05.html">5. Relative Risk: Measuring Comparative Risk</a><a href="chapter-06.html">6. The Odds Ratio: Understanding One of the Most Misunderstood Effect Sizes</a><a href="chapter-07.html">7. Absolute Measures of Effect: Quantifying Clinical Impact</a><a href="chapter-08.html">8. Hazard Ratios and Survival Outcomes</a></section><section><h2>Continuous and association outcomes</h2><a href="chapter-09.html">9. Mean Difference</a><a href="chapter-10.html">10. Standardized Mean Difference</a><a href="chapter-11.html">11. Paired and Repeated-Measures Effects</a><a href="chapter-12.html">12. Correlation and Fisher&#x27;s Transformation</a><a href="chapter-13.html">13. Regression-Based Effect Sizes</a></section><section><h2>Computation and synthesis</h2><a href="chapter-14.html">14. Selecting the Appropriate Effect Size</a><a href="chapter-15.html">15. Computing Effect Sizes from Published Studies</a><a href="chapter-16.html">16. Transformations of Effect Sizes</a><a href="chapter-17.html">17. Sampling Variance, Standard Errors, and Confidence Intervals</a><a href="chapter-18.html">18. Missing Information and Complex Study Designs</a><a href="chapter-19.html">19. Inverse-Variance Weighting and Pooling</a></section><section><h2>Interpretation and applications</h2><a href="chapter-20.html" aria-current="page">20. Interpreting and Reporting Effect Sizes</a><a href="chapter-21.html">21. Common Misconceptions and Errors</a><a href="chapter-22.html">22. Comprehensive Research Case Studies</a></section><section><h2>Resources</h2><a href="laboratories.html">Interactive laboratory directory</a><a href="appendix-a.html">Effect-size formula reference</a><a href="appendix-b.html">Statistical foundations</a><a href="appendix-c.html">Selecting an effect size</a><a href="appendix-d.html">R quick start</a><a href="appendix-e.html">JASP quick start</a><a href="appendix-f.html">Extraction and audit templates</a><a href="appendix-g.html">Companion data and laboratories</a><a href="appendix-h.html">Glossary</a><a href="references.html">References</a><a href="subject-index.html">Subject index</a><a href="notation-index.html">Mathematical notation index</a></section></nav></aside>
+<main id="content"><h1 id="interpreting-and-reporting-effect-sizes">Interpreting and
+Reporting Effect Sizes</h1>
+<h2 id="from-a-number-to-a-scientific-conclusion">20.1 From a number to
+a scientific conclusion</h2>
+<p>Imagine a new antihypertensive intervention lowers systolic blood
+pressure by 0.6 mmHg in a very large trial. A smaller trial estimates a
+reduction of 10 mmHg but has a wide confidence interval. Which result is
+more useful? Neither a p-value nor an effect estimate alone answers the
+question. We need magnitude, uncertainty, clinical context and evidence
+quality.</p>
+<p><strong>Learning objectives.</strong> Interpret effect sizes on their
+reporting scales; distinguish statistical evidence from practical
+importance; use meaningful thresholds; translate relative effects into
+absolute effects; distinguish confidence and prediction intervals;
+communicate limitations; prepare reproducible publication-ready results
+in R and JASP.</p>
+<p>All numerical examples in this chapter are hypothetical. The blood
+pressure example revisits the distinction between statistical and
+practical significance in Chapter 1.</p>
+<h2 id="magnitude-precision-and-importance">20.2 Magnitude, precision
+and importance</h2>
+<p>A p-value is a probability, under a specified null model, of a test
+statistic at least as extreme as observed. It is not the probability
+that the null hypothesis is true. Statistical significance is not a
+measure of benefit. A confidence interval conveys uncertainty under the
+assumptions of the procedure; a frequentist 95% interval procedure
+covers the fixed target in 95% of repeated applications under those
+assumptions.</p>
+<p>Consider a prespecified meaningful reduction of 5 mmHg. Define the
+mean difference as intervention minus control, so negative values favor
+treatment. The following four scenarios illustrate why the null and the
+meaningful threshold are distinct.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Scenario</th>
+<th style="text-align: right;">MD (mmHg)</th>
+<th>95% CI</th>
+<th>Interpretation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A</td>
+<td style="text-align: right;">-0.6</td>
+<td>-0.9 to -0.3</td>
+<td>Precise, below meaningful magnitude</td>
+</tr>
+<tr class="even">
+<td>B</td>
+<td style="text-align: right;">-10</td>
+<td>-22 to 2</td>
+<td>Meaningful benefit possible; uncertain</td>
+</tr>
+<tr class="odd">
+<td>C</td>
+<td style="text-align: right;">-8</td>
+<td>-11 to -5.5</td>
+<td>Interval supports meaningful benefit</td>
+</tr>
+<tr class="even">
+<td>D</td>
+<td style="text-align: right;">-3</td>
+<td>-7 to 1</td>
+<td>Meaningful benefit and no benefit plausible</td>
+</tr>
+</tbody>
+</table>
+<figure>
+<img src="figures/ch20-threshold.png"
+alt="Hypothetical intervals compared with the null and a prespecified meaningful benefit threshold." />
+<figcaption aria-hidden="true">Hypothetical intervals compared with the
+null and a prespecified meaningful benefit threshold.</figcaption>
+</figure>
+<p>The threshold is illustrative, not a universal clinical
+recommendation. Thresholds should reflect patient priorities, baseline
+severity, harms, costs and the outcome’s measurement properties.
+Population-level effects can matter even when individual changes are
+small. A confidence interval entirely within prespecified equivalence
+margins can support equivalence using an appropriate testing procedure;
+merely crossing zero cannot.</p>
+<h2 id="mathematical-insight-relative-and-absolute-effects">20.3
+Mathematical Insight: relative and absolute effects</h2>
+<p>For a risk ratio
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi><annotation encoding="application/x-tex">R</annotation></semantics></math>
+and a reference risk
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mn>0</mn></msub><annotation encoding="application/x-tex">p_0</annotation></semantics></math>,
+the implied exposed or intervention risk is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mn>1</mn></msub><mo>=</mo><mi>R</mi><msub><mi>p</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">p_1=Rp_0</annotation></semantics></math>,
+provided this is a compatible and transportable risk ratio and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><msub><mi>p</mi><mn>0</mn></msub><mo>≤</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">Rp_0\leq1</annotation></semantics></math>.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mi>D</mi><mo>=</mo><msub><mi>p</mi><mn>1</mn></msub><mo>−</mo><msub><mi>p</mi><mn>0</mn></msub><mo>=</mo><msub><mi>p</mi><mn>0</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>R</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">RD=p_1-p_0=p_0(R-1).</annotation></semantics></math></p>
+<p>If
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>=</mo><mn>0.80</mn></mrow><annotation encoding="application/x-tex">R=0.80</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mn>0</mn></msub><mo>=</mo><mn>0.20</mn></mrow><annotation encoding="application/x-tex">p_0=0.20</annotation></semantics></math>,
+the risk difference is -0.04, or 40 fewer events per 1,000. With
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mn>0</mn></msub><mo>=</mo><mn>0.05</mn></mrow><annotation encoding="application/x-tex">p_0=0.05</annotation></semantics></math>,
+the same ratio implies 10 fewer events per 1,000. For a causal
+beneficial intervention over a specified time horizon,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mi>N</mi><mi>T</mi><mo>=</mo><mn>1</mn><mi>/</mi><mrow><mo stretchy="true" form="prefix">|</mo><mi>R</mi><mi>D</mi><mo stretchy="true" form="postfix">|</mo></mrow></mrow><annotation encoding="application/x-tex">NNT=1/|RD|</annotation></semantics></math>,
+conventionally rounded upward. Do not interpret an observational
+association as a treatment effect.</p>
+<p>For an odds ratio
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>O</mi><annotation encoding="application/x-tex">O</annotation></semantics></math>,
+solve
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><msub><mi>p</mi><mn>1</mn></msub><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mi>p</mi><mn>1</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow><mi>/</mi><mrow><mo stretchy="true" form="prefix">[</mo><msub><mi>p</mi><mn>0</mn></msub><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mi>p</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">O=[p_1/(1-p_1)]/[p_0/(1-p_0)]</annotation></semantics></math>
+to obtain</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mn>1</mn></msub><mo>=</mo><mfrac><mrow><mi>O</mi><msub><mi>p</mi><mn>0</mn></msub></mrow><mrow><mn>1</mn><mo>−</mo><msub><mi>p</mi><mn>0</mn></msub><mo>+</mo><mi>O</mi><msub><mi>p</mi><mn>0</mn></msub></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">p_1=\frac{Op_0}{1-p_0+Op_0}.</annotation></semantics></math></p>
+<p>An odds ratio of 2 with baseline risk 0.30 implies risk 0.462, not
+0.60. An adjusted conditional odds ratio cannot generally be converted
+into a marginal risk ratio using a single population baseline risk. A
+hazard ratio is not a risk ratio; absolute survival contrasts require
+survival information and suitable assumptions.</p>
+<figure>
+<img src="figures/ch20-absolute.png"
+alt="Absolute differences implied by a constant hypothetical risk ratio of 0.80." />
+<figcaption aria-hidden="true">Absolute differences implied by a
+constant hypothetical risk ratio of 0.80.</figcaption>
+</figure>
+<h2 id="research-spotlight-cardiovascular-disease">20.4 Research
+Spotlight: cardiovascular disease</h2>
+<p>Continue the three hypothetical studies from Chapter 19. The
+common-effect pooled RR is calculated on the log scale using
+inverse-variance weights. A reference risk of 100 per 1,000 over a
+common follow-up is assumed solely for illustration. The resulting
+absolute contrast is conditional on that reference risk; uncertainty in
+baseline risk and transportability is not included.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Quantity</th>
+<th style="text-align: right;">Result</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Studies</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr class="even">
+<td>Pooled RR</td>
+<td style="text-align: right;">1.328</td>
+</tr>
+<tr class="odd">
+<td>95% Wald CI</td>
+<td style="text-align: right;">1.212 to 1.455</td>
+</tr>
+<tr class="even">
+<td>Reference risk per 1,000</td>
+<td style="text-align: right;">100</td>
+</tr>
+<tr class="odd">
+<td>Implied exposed risk per 1,000</td>
+<td style="text-align: right;">132.8</td>
+</tr>
+<tr class="even">
+<td>Additional events per 1,000</td>
+<td style="text-align: right;">32.8 (21.2 to 45.5)</td>
+</tr>
+</tbody>
+</table>
+<figure>
+<img src="figures/ch20-forest.png"
+alt="Common-effect forest plot for the hypothetical cardiovascular studies." />
+<figcaption aria-hidden="true">Common-effect forest plot for the
+hypothetical cardiovascular studies.</figcaption>
+</figure>
+<p><strong>From Statistical Output to Publication.</strong> Across three
+hypothetical independent studies, the common-effect pooled risk ratio
+was 1.33 (95% CI 1.21–1.46), indicating an estimated 33% higher risk in
+the exposed group. At an illustrative reference risk of 100 per 1,000,
+this corresponds to approximately 33 additional events per 1,000 over
+the same follow-up. The association does not establish causation;
+confounding, selection and outcome definitions require assessment. The
+common-effect assumption also requires scientific justification.</p>
+<h2 id="interpreting-heterogeneous-evidence">20.5 Interpreting
+heterogeneous evidence</h2>
+<p>A random-effects confidence interval describes uncertainty about the
+mean true effect, not the range of true effects. An approximate
+prediction interval for a new comparable study’s true effect, treating
+heterogeneity as known, is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>μ</mi><mo accent="true">̂</mo></mover><mo>±</mo><mn>1.96</mn><msqrt><mrow><msup><mi>τ</mi><mn>2</mn></msup><mo>+</mo><mi>S</mi><mi>E</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mover><mi>μ</mi><mo accent="true">̂</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mrow></msqrt><mi>.</mi></mrow><annotation encoding="application/x-tex">\hat\mu\pm1.96\sqrt{\tau^2+SE(\hat\mu)^2}.</annotation></semantics></math></p>
+<p>For an illustrative log RR mean of -0.20, SE 0.06 and between-study
+SD 0.20, the confidence interval on the ratio scale is approximately
+0.73 to 0.92, while the prediction interval is 0.54 to 1.23. Thus a mean
+association favoring intervention does not establish benefit in every
+setting. In practice, estimated heterogeneity and few studies require
+more careful interval methods, covered in Volume II.</p>
+<p>Do not interpret I-squared as the percentage of patients affected, or
+as an absolute magnitude of heterogeneity. Do not infer subgroup
+differences because one subgroup has a significant result and another
+does not; test the contrast directly. Study-level moderators may be
+confounded and need not describe individual-level effect
+modification.</p>
+<h2 id="educational-research-standardized-effects">20.6 Educational
+research: standardized effects</h2>
+<p>Suppose active learning yields Hedges’
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mo>=</mo><mn>0.40</mn></mrow><annotation encoding="application/x-tex">g=0.40</annotation></semantics></math>
+(95% CI 0.15 to 0.65). This means a difference of approximately 0.40
+pooled within-study standard deviations, not a 40% improvement. If a
+defensible reference SD is 12 examination points, an illustrative
+rescaling gives 4.8 points (1.8 to 7.8). The reference SD must be
+justified and compatible with the construct and standardization method.
+Conventional small, medium and large labels are not universal importance
+thresholds.</p>
+<h2 id="from-statistical-output-to-publication">20.7 From Statistical
+Output to Publication</h2>
+<p>Report the population, comparison, outcome, time horizon, effect
+measure, direction, number of studies, model, estimator, confidence
+interval method, heterogeneity (where relevant), sensitivity analyses
+and limitations. Include participant counts when available and avoid
+double counting. State whether estimates are adjusted and what
+adjustment means. A forest plot should label the effect scale, null,
+direction, individual estimates and intervals, weights and pooled
+result. For random effects, report the heterogeneity estimator and
+interval method; consider prediction intervals when appropriate.</p>
+<p>PRISMA 2020 provides reporting guidance for systematic reviews; it is
+not a risk-of-bias tool. Certainty of evidence should consider risk of
+bias, inconsistency, indirectness, imprecision and publication bias
+where applicable. Statistical precision alone cannot establish high
+certainty.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Avoid</th>
+<th>Prefer</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>No effect because p &gt; 0.05</td>
+<td>Estimate and interval; explain compatible effects</td>
+</tr>
+<tr class="even">
+<td>OR 2 means twice the risk</td>
+<td>Twice the odds; specify baseline risk if translating</td>
+</tr>
+<tr class="odd">
+<td>g = 0.40 means 40% improvement</td>
+<td>0.40 standard deviations</td>
+</tr>
+<tr class="even">
+<td>All settings benefit</td>
+<td>Mean effect; discuss heterogeneity and prediction</td>
+</tr>
+<tr class="odd">
+<td>Observational RR proves causation</td>
+<td>Association; discuss confounding</td>
+</tr>
+</tbody>
+</table>
+<h2 id="implementation-in-r">20.8 Implementation in R</h2>
+<p>Use the companion CSV. The following code reproduces the
+common-effect summary and forest plot; the complete script also prints
+absolute contrasts.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(metafor)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">&#39;chapter-20-studies.csv&#39;</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>m <span class="ot">&lt;-</span> <span class="fu">rma</span>(<span class="at">yi=</span>yi, <span class="at">vi=</span>vi, <span class="at">data=</span>d, <span class="at">method=</span><span class="st">&#39;FE&#39;</span>)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(m)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">forest</span>(m, <span class="at">slab=</span>d<span class="sc">$</span>Study, <span class="at">atransf=</span>exp, <span class="at">refline=</span><span class="dv">0</span>,</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>       <span class="at">xlab=</span><span class="st">&#39;Risk ratio&#39;</span>)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="fu">exp</span>(<span class="fu">c</span>(<span class="fu">coef</span>(m), m<span class="sc">$</span>ci.lb, m<span class="sc">$</span>ci.ub))</span></code></pre></div>
+<h2 id="implementation-in-jasp">20.9 Implementation in JASP</h2>
+<p><strong>Ready-to-import teaching data.</strong> <a
+href="jasp-chapter-20.csv">jasp-chapter-20.csv</a>. Use study as nominal
+labels, yi as the analysis-scale effect and sei as its standard error;
+vi is the variance, not the SE. Compare with the <a
+href="jasp-reference-results.csv">independently calculated reference
+results</a>. These are prepared inputs, not JASP-verified output.</p>
+<p>Import the companion CSV. In the meta-analysis module select a
+classical generic effect-size analysis (labels may vary by version). Use
+yi as the effect and SE as its standard error, not RR as the effect with
+a log-scale SE. Select the fixed/common-effect model and request a
+forest plot and confidence interval. If the software displays log
+estimates, exponentiate the estimate and both interval endpoints for
+reporting. Compare with the worked table. Record the software version
+and settings. Do not exponentiate the SE.</p>
+<h2 id="interactive-laboratory">20.10 Interactive laboratory</h2>
+<p><a href="lab-20.html">Open the interpretation laboratory</a>. Change
+the reference risk and risk ratio; compare absolute event differences.
+Explain why a baseline-risk assumption changes the interpretation
+without changing the relative estimate. The lab uses a fixed reference
+risk and does not model its uncertainty.</p>
+<h2 id="practice-exercises">20.11 Practice exercises</h2>
+<ol type="1">
+<li>Interpret RR 1.42 without causal language.</li>
+<li>Translate RR 0.80 at baseline risk 0.10 into events prevented per
+1,000.</li>
+<li>Compute NNT for Exercise 2 assuming a causal intervention.</li>
+<li>Repeat Exercise 2 at baseline risk 0.40.</li>
+<li>Convert OR 2 at baseline risk 0.30 to implied risk.</li>
+<li>Explain why HR 0.70 is not a 30% reduction in cumulative risk.</li>
+<li>Interpret MD -0.6 with CI -0.9 to -0.3 using a meaningful threshold
+of -5.</li>
+<li>Interpret MD -10 with CI -22 to 2.</li>
+<li>Translate g 0.40 (0.15 to 0.65) using reference SD 12.</li>
+<li>Explain the distinction between a confidence and prediction
+interval.</li>
+<li>Rewrite: ‘The treatment was ineffective because p = 0.12.’</li>
+<li>Draft a results paragraph for the cardiovascular example, including
+assumptions and limitations.</li>
+</ol>
+<h2 id="summary-and-suggested-readings">20.12 Summary and suggested
+readings</h2>
+<p>Effect estimates need context, uncertainty and a clearly defined
+estimand. Report relative and absolute effects when justified,
+distinguish average effects from variation across settings, and
+communicate evidence limitations. Never use statistical significance
+alone to determine importance.</p>
+<p>Suggested readings: Borenstein et al., <em>Introduction to
+Meta-Analysis</em> (2009); Higgins et al., <em>Cochrane Handbook for
+Systematic Reviews of Interventions</em>, 2nd ed. (2019); Page et al.,
+PRISMA 2020 statement, <em>BMJ</em> 372:n71 (2021); Wasserstein and
+Lazar, ASA statement on p-values, <em>The American Statistician</em>
+70:129–133 (2016); Viechtbauer, conducting meta-analyses in R with
+metafor, <em>Journal of Statistical Software</em> 36(3) (2010).</p>
+<h2 id="advanced-extension-translating-evidence-into-decisions">Advanced
+extension: Translating evidence into decisions</h2>
+<p>A meaningful effect is not necessarily a worthwhile intervention.
+Decisions depend on baseline risk, adverse outcomes, costs, patient
+preferences and the credibility of the evidence. Consider an
+intervention with a hypothetical causal RR of 0.80 at a fixed follow-up
+time. If the untreated risk is 0.05, 10 events are prevented per 1,000;
+if it is 0.30, 60 are prevented. Neither number is a universal property
+of the intervention.</p>
+<figure>
+<img src="figures/v20.png"
+alt="Absolute benefit depends on baseline risk, even when the relative effect is constant." />
+<figcaption aria-hidden="true">Absolute benefit depends on baseline
+risk, even when the relative effect is constant.</figcaption>
+</figure>
+<h3
+id="mathematical-insight-uncertainty-in-absolute-effects">Mathematical
+insight: uncertainty in absolute effects</h3>
+<p>Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>=</mo><msub><mi>p</mi><mn>0</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>R</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">B=p_0(1-R)</annotation></semantics></math>
+denote absolute benefit. The gradient with respect to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>p</mi><mn>0</mn></msub><mo>,</mo><mi>R</mi><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(p_0,R)</annotation></semantics></math>
+is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>R</mi><mo>,</mo><mi>−</mi><msub><mi>p</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(1-R,-p_0)</annotation></semantics></math>.
+The multivariate delta method gives</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>B</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>≈</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>R</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><msub><mi>v</mi><mi>p</mi></msub><mo>+</mo><msubsup><mi>p</mi><mn>0</mn><mn>2</mn></msubsup><msub><mi>v</mi><mi>R</mi></msub><mo>−</mo><mn>2</mn><msub><mi>p</mi><mn>0</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>R</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>Cov</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>p</mi><mn>0</mn></msub><mo>,</mo><mi>R</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\operatorname{Var}(B)\approx (1-R)^2v_p+p_0^2v_R-2p_0(1-R)\operatorname{Cov}(p_0,R).</annotation></semantics></math></p>
+<p>For independent estimates
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mn>0</mn></msub><mo>=</mo><mn>0.20</mn></mrow><annotation encoding="application/x-tex">p_0=0.20</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>p</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0.03</mn></mrow><annotation encoding="application/x-tex">SE(p_0)=0.03</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>=</mo><mn>0.80</mn></mrow><annotation encoding="application/x-tex">R=0.80</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>R</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0.05</mn></mrow><annotation encoding="application/x-tex">SE(R)=0.05</annotation></semantics></math>,
+the benefit is 0.04 and the approximate SE is 0.01166. The normal
+interval is 0.0171 to 0.0629, or about 17 to 63 events prevented per
+1,000. Treating baseline risk as known would omit the first variance
+term. This approximation can be inadequate near probability boundaries;
+joint simulation is an alternative when an appropriate joint
+distribution is available.</p>
+<h3 id="equivalence-is-not-a-nonsignificant-difference">Equivalence is
+not a nonsignificant difference</h3>
+<p>Suppose an educational intervention has a mean difference of 0.4
+points and SE 0.8. Prespecify equivalence bounds of -2 and 2 points. Two
+one-sided tests at level 0.05 correspond to checking whether the 90% CI
+lies entirely within these bounds. The interval is approximately
+(-0.916, 1.716), supporting equivalence under the stated model. A 95%
+interval containing zero alone would not establish equivalence. Bounds
+must be justified independently of the observed data.</p>
+<h3 id="evidence-certainty-and-reporting-clinic">Evidence certainty and
+reporting clinic</h3>
+<p>Separate the estimated magnitude from certainty in the evidence.
+Examine risk of bias, inconsistency, indirectness, imprecision and
+publication bias. A narrow interval does not resolve confounding or
+selective reporting. For observational cardiovascular evidence, use
+association language. For educational outcomes, state the instrument and
+meaningful difference. For a survival outcome, specify the time horizon
+and proportional hazards assumptions. A reporting paragraph should
+identify the estimand, number of studies, model, effect estimate,
+interval, sensitivity results and limitations. PRISMA is a reporting
+guideline, not a substitute for risk-of-bias assessment.</p>
+<h3 id="r-and-jasp-workshop">R and JASP workshop</h3>
+<p>In R calculate <code>sqrt((1-.8)^2*.03^2+.2^2*.05^2)</code> and
+compare with the conditional SE <code>.2*.05</code>. In JASP use the
+supplied chapter 20 dataset for the generic effect-size synthesis, then
+translate the pooled ratio using several explicitly hypothetical
+baseline risks outside the synthesis. Do not interpret these
+translations as observed event counts.</p>
+<h3 id="advanced-exercises">Advanced exercises</h3>
+<ol type="1">
+<li>Find events prevented per 1,000 for RR 0.75 and baseline risk
+0.12.</li>
+<li>Derive the gradient of absolute benefit with respect to baseline
+risk and RR.</li>
+<li>With equivalence bounds +/-2, estimate 0.4 and SE 1.2, assess
+equivalence using a 90% interval.</li>
+<li>Explain why a narrow observational confidence interval cannot
+establish causality.</li>
+</ol>
+<h2 id="linked-scholarly-readings">Linked scholarly readings</h2>
+<p>For further study: <span class="citation"
+data-cites="borenstein2009 cochrane2019 page2021 wasserstein2016 viechtbauer2010">(Borenstein
+et al. 2009; Higgins et al. 2019; Page et al. 2021; Wasserstein and
+Lazar 2016; Viechtbauer 2010)</span>.</p>
+<h2 id="research-transfer-assessment">Research transfer assessment</h2>
+<p><strong>Interpretation.</strong> RR 0.8 at baseline risks 0.05 and
+0.30. Compare absolute benefit.</p>
+<p>Explain the assumptions, identify the analysis scale and describe one
+circumstance in which the calculation would be misleading.</p>
+<div class="page-nav"><a href="chapter-19.html">← Previous</a><a href="chapter-21.html">Next →</a></div><footer>Abraham Ayebo · Meta-Analysis Made Practical, Volume I · Reader review edition</footer></main></body></html>

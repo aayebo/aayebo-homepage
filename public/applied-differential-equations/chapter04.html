@@ -1,0 +1,1404 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Higher-Order Differential Equations and Applications | Volume IV</title><link rel="stylesheet" href="styles.css"><script defer src="mathjax/tex-chtml.js"></script></head><body><header><a href="index.html">APPLIED MATHEMATICS USING R AND PYTHON</a> · VOLUME IV · Abraham Ayebo</header><div class="layout"><nav aria-label="Book navigation"><input type="search" placeholder="Find chapter" aria-label="Filter chapter titles" oninput="document.querySelectorAll('nav a').forEach(a=>a.hidden=!a.textContent.toLowerCase().includes(this.value.toLowerCase()))"><a class="" href="index.html">Applied Differential Equations Using R and Python</a><a class="" href="chapter01.html">1. Foundations of Differential Equations and Mathematical Modeling</a><a class="" href="chapter02.html">2. First-Order Differential Equations and Applications</a><a class="" href="chapter03.html">3. Numerical Methods and Computational Modeling</a><a class="active" href="chapter04.html">4. Higher-Order Differential Equations and Applications</a><a class="" href="chapter05.html">5. Systems of Differential Equations and Biological Modeling</a><a class="" href="chapter06.html">6. Nonlinear Dynamics, Stability and Disease Modeling</a><a class="" href="chapter07.html">7. Partial Differential Equations and Biomedical Applications</a><a class="" href="chapter08.html">8. Data-Driven Differential Equations and Integrated Modeling</a><a class="" href="lab.html">Interactive laboratory</a><a class="" href="resources.html">Computational resources</a><a class="" href="appendix-a.html">Getting Started with R for Differential Equations</a><a class="" href="appendix-b.html">Getting Started with Python for Differential Equations</a></nav><main><h1
+id="higher-order-differential-equations-and-applications">Higher-Order
+Differential Equations and Applications</h1>
+<h2 class="unnumbered"
+id="motivating-problem-measuring-a-changing-pressure">Motivating
+problem: measuring a changing pressure</h2>
+<p>A laboratory pressure transducer may overshoot after a sudden change
+in input. The observed oscillation can be an artifact of the measuring
+system rather than a feature of the underlying physiological signal. How
+can we distinguish the two? This chapter develops a second-order model
+of the instrument, then uses its parameters to explain overshoot,
+response delay and frequency distortion. All numerical parameters are
+hypothetical and are not clinical recommendations.</p>
+<h5 id="learning-objectives.">Learning objectives.</h5>
+<p>Derive second-order balance laws; solve initial value problems with
+real, repeated and complex roots; distinguish transient and forced
+responses; interpret damping and resonance; use Laplace transforms for
+step inputs; implement and verify simulations in R and Python.</p>
+<h2
+id="introduction-to-second-order-differential-equations">Introduction to
+Second-Order Differential Equations</h2>
+<p>A second-order equation relates an unknown function to its first and
+second derivatives. In mechanics, displacement determines velocity and
+acceleration; in electrical circuits, charge determines current and its
+rate of change. Two independent initial measurements are generally
+necessary to predict the future state.</p>
+<h5 id="definition">Definition</h5>
+<p>A linear second-order equation has the form <span
+class="math display">\[a_2(t)y&#39;&#39;+a_1(t)y&#39;+a_0(t)y=g(t),\]</span>
+where the coefficients depend only on the independent variable. On an
+interval where <span class="math inline">\(a_2\ne0\)</span>, division
+gives the normal form <span
+class="math inline">\(y&#39;&#39;+p(t)y&#39;+q(t)y=f(t)\)</span>. The
+equation is homogeneous if <span class="math inline">\(f=0\)</span>.</p>
+<h5 id="example">Example</h5>
+<p>A spring with mass <span class="math inline">\(m\)</span>, damping
+coefficient <span class="math inline">\(c\)</span>, stiffness <span
+class="math inline">\(k\)</span>, and applied force <span
+class="math inline">\(F(t)\)</span> satisfies <span
+class="math inline">\(my&#39;&#39;+cy&#39;+ky=F(t)\)</span>. Newton’s
+law gives this equation by adding the restoring force <span
+class="math inline">\(-ky\)</span> and resistive force <span
+class="math inline">\(-cy&#39;\)</span>. The units of each term are
+force. Initial displacement and velocity determine the initial state. In
+contrast, <span class="math inline">\(y&#39;&#39;+\sin y=0\)</span> is
+nonlinear, even though the highest derivative appears linearly.</p>
+<h2 id="linear-differential-operators">Linear Differential
+Operators</h2>
+<p>Write <span class="math inline">\(D=d/dt\)</span> and <span
+class="math inline">\(L=D^2+p(t)D+q(t)\)</span>. The operator maps twice
+continuously differentiable functions to continuous functions.
+Differentiation and multiplication by a prescribed coefficient are
+linear, so <span class="math display">\[L[\alpha u+\beta v]=\alpha
+L[u]+\beta L[v].\]</span> The kernel of <span
+class="math inline">\(L\)</span> consists of homogeneous solutions. If
+<span class="math inline">\(L[y_p]=f\)</span>, every solution of the
+forced equation is <span class="math inline">\(y_p+y_h\)</span>, where
+<span class="math inline">\(L[y_h]=0\)</span>: subtracting <span
+class="math inline">\(y_p\)</span> proves the claim. Forced response
+methods are developed later in the book.</p>
+<h5 id="example-1">Example</h5>
+<p>For <span class="math inline">\(L=D^2-3D+2\)</span>, <span
+class="math inline">\(L[e^{rt}]=(r^2-3r+2)e^{rt}\)</span>. Thus <span
+class="math inline">\(e^t\)</span> and <span
+class="math inline">\(e^{2t}\)</span> lie in the kernel. But <span
+class="math inline">\(L[1]=2\)</span>, so <span
+class="math inline">\(1+3e^t\)</span> solves <span
+class="math inline">\(L[y]=2\)</span>.</p>
+<h2 id="homogeneous-equations-with-constant-coefficients">Homogeneous
+Equations with Constant Coefficients</h2>
+<p>For <span class="math inline">\(ay&#39;&#39;+by&#39;+cy=0\)</span>,
+<span class="math inline">\(a\ne0\)</span>, substitution of <span
+class="math inline">\(e^{rt}\)</span> gives the characteristic equation
+<span class="math inline">\(ar^2+br+c=0\)</span>. The discriminant <span
+class="math inline">\(\Delta=b^2-4ac\)</span> distinguishes the three
+cases. The characteristic polynomial is an algebraic representation of
+the constant-coefficient operator. This substitution is not generally
+valid as a solution method when coefficients vary with time.</p>
+<h2 id="distinct-real-characteristic-roots">Distinct Real Characteristic
+Roots</h2>
+<p>For distinct real roots <span class="math inline">\(r_1,r_2\)</span>,
+the functions <span class="math inline">\(e^{r_1t},e^{r_2t}\)</span>
+have Wronskian <span
+class="math inline">\((r_2-r_1)e^{(r_1+r_2)t}\)</span>, so <span
+class="math display">\[y=C_1e^{r_1t}+C_2e^{r_2t}.\]</span></p>
+<h5 id="example-2">Example</h5>
+<p>Solve <span class="math inline">\(y&#39;&#39;+5y&#39;+6y=0\)</span>,
+<span class="math inline">\(y(0)=2\)</span>, <span
+class="math inline">\(y&#39;(0)=-5\)</span>. The polynomial factors as
+<span class="math inline">\((r+2)(r+3)\)</span>. The initial equations
+are <span class="math inline">\(C_1+C_2=2\)</span> and <span
+class="math inline">\(-2C_1-3C_2=-5\)</span>, giving <span
+class="math inline">\(C_1=C_2=1\)</span>. Both modes decay, but the
+slower mode <span class="math inline">\(e^{-2t}\)</span> dominates at
+large times.</p>
+<p>If one root is positive, generic solutions grow, although special
+initial data can eliminate that mode. A zero root produces a constant
+mode. Both roots negative imply asymptotic decay of every solution.</p>
+<h2 id="repeated-characteristic-roots">Repeated Characteristic
+Roots</h2>
+<p>When <span class="math inline">\(r=-b/(2a)\)</span> is repeated, the
+operator factors as <span class="math inline">\(a(D-r)^2\)</span>. Set
+<span class="math inline">\(y=e^{rt}z\)</span>. Since <span
+class="math inline">\((D-r)(e^{rt}z)=e^{rt}z&#39;\)</span>, the equation
+reduces to <span class="math inline">\(z&#39;&#39;=0\)</span>. Thus
+<span class="math display">\[y=(C_1+C_2t)e^{rt}.\]</span> The Wronskian
+of <span class="math inline">\(e^{rt},te^{rt}\)</span> is <span
+class="math inline">\(e^{2rt}\)</span>, which never vanishes.</p>
+<h5 id="example-3">Example</h5>
+<p>Solve <span class="math inline">\(y&#39;&#39;+4y&#39;+4y=0\)</span>,
+<span class="math inline">\(y(0)=1\)</span>, <span
+class="math inline">\(y&#39;(0)=0\)</span>. The repeated root is <span
+class="math inline">\(-2\)</span>. Differentiating <span
+class="math inline">\((C_1+C_2t)e^{-2t}\)</span> at zero gives <span
+class="math inline">\(C_2-2C_1=0\)</span>. Therefore <span
+class="math inline">\(y=(1+2t)e^{-2t}\)</span>.</p>
+<h2 id="complex-characteristic-roots">Complex Characteristic Roots</h2>
+<p>If the roots are <span class="math inline">\(\alpha\pm
+i\beta\)</span> with <span class="math inline">\(\beta&gt;0\)</span>,
+Euler’s identity gives the real basis <span
+class="math inline">\(e^{\alpha t}\cos\beta t,e^{\alpha t}\sin\beta
+t\)</span>. Its Wronskian is <span class="math inline">\(\beta
+e^{2\alpha t}\)</span>. The general real solution is <span
+class="math display">\[y=e^{\alpha t}(C_1\cos\beta t+C_2\sin\beta
+t).\]</span> For initial conditions at zero, <span
+class="math inline">\(C_1=y(0)\)</span> and <span
+class="math inline">\(C_2=(y&#39;(0)-\alpha y(0))/\beta\)</span>. The
+envelope is <span class="math inline">\(\pm Ae^{\alpha t}\)</span>,
+where <span class="math inline">\(A=\sqrt{C_1^2+C_2^2}\)</span>; the
+oscillation period of the trigonometric factor is <span
+class="math inline">\(2\pi/\beta\)</span>.</p>
+<h5 id="example-4">Example</h5>
+<p>Solve <span class="math inline">\(y&#39;&#39;+2y&#39;+5y=0\)</span>,
+<span class="math inline">\(y(0)=2\)</span>, <span
+class="math inline">\(y&#39;(0)=0\)</span>. The roots are <span
+class="math inline">\(-1\pm2i\)</span>, giving <span
+class="math inline">\(y=e^{-t}(2\cos2t+\sin2t)\)</span>. Its envelope is
+<span class="math inline">\(\pm\sqrt5e^{-t}\)</span>.</p>
+<h5 id="guided-investigation.">Guided investigation.</h5>
+<p>For <span class="math inline">\(y&#39;&#39;+2\zeta
+y&#39;+y=0\)</span> with initial state <span
+class="math inline">\((1,0)\)</span>, compare <span
+class="math inline">\(\zeta=0.2,1,2\)</span>. Predict which solution
+crosses zero, and explain why the slow root for large damping can
+produce a longer return to equilibrium. Verify using the scripts
+below.</p>
+<h2 id="structure-of-the-general-solution">Structure of the general
+solution</h2>
+<p>Let <span class="math inline">\(L[y]=y&#39;&#39;+py&#39;+qy\)</span>.
+Linearity means <span
+class="math inline">\(L[au+bv]=aL[u]+bL[v]\)</span> for constants <span
+class="math inline">\(a,b\)</span>.</p>
+<h5 id="theorem">Theorem</h5>
+<p>If <span class="math inline">\(y_p\)</span> is any particular
+solution of <span class="math inline">\(L[y]=g\)</span> and <span
+class="math inline">\(y_1,y_2\)</span> form a fundamental set for <span
+class="math inline">\(L[y]=0\)</span>, every solution is <span
+class="math inline">\(y=y_p+C_1y_1+C_2y_2\)</span>.</p>
+<div class="proof">
+<p><em>Proof.</em> Applying <span class="math inline">\(L\)</span> to
+the proposed expression gives <span class="math inline">\(g\)</span>.
+Conversely, if <span class="math inline">\(y\)</span> solves the forced
+equation, <span class="math inline">\(L[y-y_p]=g-g=0\)</span>. The
+homogeneous solution space has dimension two by existence and uniqueness
+for the initial value problem, so <span
+class="math inline">\(y-y_p\)</span> is a linear combination of the
+fundamental solutions. ◻</p>
+</div>
+<p>The forced solution set is affine, not a vector space unless <span
+class="math inline">\(g=0\)</span>. Two particular solutions differ by a
+homogeneous solution. Initial conditions must be applied to the complete
+solution, not merely its homogeneous part.</p>
+<h5 id="example-5">Example</h5>
+<p>Solve <span class="math inline">\(y&#39;&#39;-y=3\)</span>, <span
+class="math inline">\(y(0)=0\)</span>, <span
+class="math inline">\(y&#39;(0)=2\)</span>. A constant particular
+solution is <span class="math inline">\(-3\)</span>. Thus <span
+class="math inline">\(y=C_1e^t+C_2e^{-t}-3\)</span>. The initial
+conditions give <span class="math inline">\(C_1+C_2=3\)</span> and <span
+class="math inline">\(C_1-C_2=2\)</span>, so <span
+class="math inline">\(y=\frac52e^t+\frac12e^{-t}-3\)</span>.</p>
+<h2 id="the-method-of-undetermined-coefficients">The method of
+undetermined coefficients</h2>
+<p>For constant coefficients and forcing composed of polynomials,
+exponentials, sines and cosines, choose a trial function from a
+finite-dimensional space closed under differentiation. Substitute and
+match coefficients. Include all terms of the relevant degree even when
+some are absent from the forcing.</p>
+<div class="center">
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Forcing</th>
+<th style="text-align: left;">Trial before resonance correction</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><span
+class="math inline">\(P_n(t)\)</span></td>
+<td style="text-align: left;"><span
+class="math inline">\(A_nt^n+\cdots+A_0\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span
+class="math inline">\(e^{at}P_n(t)\)</span></td>
+<td style="text-align: left;"><span
+class="math inline">\(e^{at}(A_nt^n+\cdots+A_0)\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(\cos
+bt\)</span> or <span class="math inline">\(\sin bt\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(A\cos bt+B\sin
+bt\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(e^{at}\cos
+bt\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(e^{at}(A\cos
+bt+B\sin bt)\)</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+<h5 id="example-6">Example</h5>
+<p>Solve <span
+class="math inline">\(y&#39;&#39;+3y&#39;+2y=t^2\)</span>. Set <span
+class="math inline">\(y_p=At^2+Bt+C\)</span>. Substitution yields <span
+class="math inline">\(2At^2+(6A+2B)t+2A+3B+2C=t^2\)</span>. Therefore
+<span class="math inline">\(A=1/2\)</span>, <span
+class="math inline">\(B=-3/2\)</span>, <span
+class="math inline">\(C=7/4\)</span>. The general solution is <span
+class="math inline">\(C_1e^{-t}+C_2e^{-2t}+t^2/2-3t/2+7/4\)</span>.</p>
+<h5 id="example-7">Example</h5>
+<p>For <span class="math inline">\(y&#39;&#39;+2y&#39;+5y=\cos
+t\)</span>, substitution of <span class="math inline">\(A\cos t+B\sin
+t\)</span> gives <span class="math inline">\(4A+2B=1\)</span>, <span
+class="math inline">\(4B-2A=0\)</span>. Hence <span
+class="math inline">\(A=1/5\)</span>, <span
+class="math inline">\(B=1/10\)</span>. The sine term is necessary even
+though the input is purely cosine.</p>
+<h2 id="resonance-and-modification-of-trial-solutions">Resonance and
+modification of trial solutions</h2>
+<p>Write the constant-coefficient operator as <span
+class="math inline">\(P(D)\)</span>, where <span
+class="math inline">\(D=d/dt\)</span>. The identity <span
+class="math inline">\(P(D)(e^{\lambda t}v)=e^{\lambda
+t}P(D+\lambda)v\)</span> follows by repeated differentiation. If <span
+class="math inline">\(\lambda\)</span> is a root of multiplicity <span
+class="math inline">\(s\)</span> of <span
+class="math inline">\(P\)</span>, the shifted operator contains a factor
+<span class="math inline">\(D^s\)</span>. Multiply the usual trial by
+<span class="math inline">\(t^s\)</span> to avoid overlap with the
+homogeneous space. For sinusoidal forcing use <span
+class="math inline">\(\lambda=a+ib\)</span> and take real or imaginary
+parts.</p>
+<h5 id="example-8">Example</h5>
+<p>For <span class="math inline">\(y&#39;&#39;-2y&#39;+y=e^t\)</span>,
+the root <span class="math inline">\(1\)</span> has multiplicity two.
+Set <span class="math inline">\(y_p=At^2e^t\)</span>. Since <span
+class="math inline">\((D-1)^2(t^2e^t)=2e^t\)</span>, <span
+class="math inline">\(A=1/2\)</span>.</p>
+<h5 id="example-9">Example</h5>
+<p>For <span class="math inline">\(y&#39;&#39;+4y=\cos 2t\)</span>, the
+ordinary cosine trial is annihilated by <span
+class="math inline">\(L\)</span>. Since <span
+class="math inline">\(L[t\sin 2t]=4\cos 2t\)</span>, a particular
+solution is <span class="math inline">\(t\sin 2t/4\)</span>. The growing
+envelope is the signature of undamped resonance.</p>
+<h2 id="forced-mechanical-oscillations">Forced mechanical
+oscillations</h2>
+<p>The mass–spring–damper model is <span
+class="math inline">\(my&#39;&#39;+cy&#39;+ky=F_0\cos\omega t\)</span>,
+with <span class="math inline">\(m,k&gt;0\)</span>, <span
+class="math inline">\(c\ge0\)</span>. Here <span
+class="math inline">\(\omega_0=\sqrt{k/m}\)</span> and <span
+class="math inline">\(\zeta=c/(2\sqrt{mk})\)</span>. The complex trial
+<span class="math inline">\(Y e^{i\omega t}\)</span> gives <span
+class="math inline">\(Y=F_0/(k-m\omega^2+ic\omega)\)</span>. Taking real
+parts yields <span class="math display">\[y_p=A\cos(\omega t-\phi),\quad
+A=\frac{F_0}{\sqrt{(k-m\omega^2)^2+c^2\omega^2}},\quad
+\phi=\operatorname{atan2}(c\omega,k-m\omega^2).\]</span> This formula
+requires a nonzero denominator. The phase must be computed in the
+correct quadrant.</p>
+<h5 id="example-10">Example</h5>
+<p>For <span class="math inline">\(m=1,c=1,k=4,F_0=2,\omega=2\)</span>,
+the amplitude is <span class="math inline">\(1\)</span> and phase is
+<span class="math inline">\(\pi/2\)</span>, giving <span
+class="math inline">\(y_p=\sin 2t\)</span>. With zero initial
+displacement and velocity, the homogeneous correction is <span
+class="math inline">\(-4e^{-t/2}\sin(\sqrt{15}t/2)/\sqrt{15}\)</span>.</p>
+<h2 id="transient-and-steady-state-responses">Transient and steady-state
+responses</h2>
+<p>When <span class="math inline">\(m,c,k&gt;0\)</span>, both
+characteristic roots have negative real parts. Consequently the
+homogeneous component decays and the sinusoidal particular solution is
+the asymptotic response. The transient depends on initial conditions;
+the steady-state amplitude does not. For undamped systems the
+homogeneous component generally persists, so this decomposition does not
+imply convergence. Multiplying the equation by <span
+class="math inline">\(y&#39;\)</span> yields the energy balance <span
+class="math display">\[\frac{d}{dt}\left(\tfrac12m(y&#39;)^2+\tfrac12ky^2\right)=F_0\cos(\omega
+t)y&#39;-c(y&#39;)^2.\]</span> The input can supply or remove energy
+instantaneously; damping always dissipates energy. Over a steady-state
+cycle the net energy change is zero.</p>
+<h2 id="mechanical-energy-and-energy-dissipation">Mechanical Energy and
+Energy Dissipation</h2>
+<h5 id="theorem-1">Theorem</h5>
+<p>For <span
+class="math inline">\(mx&#39;&#39;+cx&#39;+kx=F(t)\)</span>, the energy
+<span class="math inline">\(E=mv^2/2+kx^2/2\)</span> satisfies <span
+class="math inline">\(E&#39;=Fv-cv^2\)</span>.</p>
+<div class="proof">
+<p><em>Proof.</em> Differentiate <span class="math inline">\(E\)</span>
+to obtain <span class="math inline">\(mv
+v&#39;+kxv=v(mx&#39;&#39;+kx)\)</span>. Substitute the governing
+equation. ◻</p>
+</div>
+<p>For an unforced system with positive damping, energy is
+nonincreasing. Integrating gives <span
+class="math inline">\(E(t)+c\int_0^t v(s)^2\,ds=E(0)\)</span>. This
+provides a numerical validation check independent of the displacement
+formula. A forced system can gain energy when input power exceeds
+dissipated power.</p>
+<h2 id="biomedical-applications-and-cardiovascular-modeling">Biomedical
+Applications and Cardiovascular Modeling</h2>
+<p>A simplified lumped vascular model uses pressure difference <span
+class="math inline">\(p\)</span>, flow <span
+class="math inline">\(Q\)</span>, inertance <span
+class="math inline">\(L\)</span>, resistance <span
+class="math inline">\(R\)</span> and compliance <span
+class="math inline">\(C\)</span>. Conservation and a pressure balance
+give <span class="math inline">\(Cp&#39;=Q-Q_{out}\)</span> and <span
+class="math inline">\(LQ&#39;=p_{in}-p-RQ\)</span>. For a closed
+compliant compartment (<span class="math inline">\(Q_{out}=0\)</span>),
+elimination yields <span
+class="math inline">\(LCp&#39;&#39;+RCp&#39;+p=p_{in}\)</span>. The
+analogy with an RLC circuit is exact for this idealized model. A real
+circulation requires outflow, nonlinear vessel properties and measured
+parameters; the model is instructional, not a clinical prediction
+tool.</p>
+<h5 id="example-11">Example</h5>
+<p>In normalized units <span
+class="math inline">\(L=C=1,R=2,p_{in}=1\)</span>, with <span
+class="math inline">\(p(0)=p&#39;(0)=0\)</span>, the pressure is <span
+class="math inline">\(p=1-(1+t)e^{-t}\)</span>. It approaches the
+imposed pressure without oscillation.</p>
+<h2 id="transforms-of-derivatives-and-integrals">Transforms of
+Derivatives and Integrals</h2>
+<p>The Laplace transform converts differentiation into algebra. For a
+function of exponential order define <span
+class="math inline">\(F(s)=\int_0^\infty e^{-st}f(t)\,dt\)</span> for
+sufficiently large real <span class="math inline">\(s\)</span>. Direct
+integration gives <span class="math inline">\(\mathcal
+L\{1\}=1/s\)</span> and <span class="math inline">\(\mathcal
+L\{e^{at}\}=1/(s-a)\)</span>. Integration by parts gives <span
+class="math inline">\(\mathcal L\{\cos bt\}=s/(s^2+b^2)\)</span> and
+<span class="math inline">\(\mathcal L\{\sin bt\}=b/(s^2+b^2)\)</span>.
+To invert a rational expression, decompose it into partial fractions and
+match these formulas. A delayed step <span
+class="math inline">\(u(t-a)\)</span> is zero before <span
+class="math inline">\(a\)</span> and one after <span
+class="math inline">\(a\)</span>; its transform is <span
+class="math inline">\(e^{-as}/s\)</span>. A rectangular pulse is the
+difference of two steps. Linearity then permits the response to be
+constructed by subtracting a delayed copy of the step response. For
+sufficiently regular functions of exponential order (including the
+derivatives used), integration by parts gives <span
+class="math display">\[\mathcal L\{f&#39;\}=sF(s)-f(0+),\qquad \mathcal
+L\{f&#39;&#39;\}=s^2F(s)-sf(0+)-f&#39;(0+).\]</span> Repeated
+application gives <span class="math inline">\(\mathcal
+L\{f^{(n)}\}=s^nF-\sum_{j=0}^{n-1}s^{n-1-j}f^{(j)}(0+)\)</span>. Also
+<span class="math inline">\(\mathcal L\{\int_0^t
+f(u)du\}=F(s)/s\)</span>, by applying the first derivative identity to
+the integral.</p>
+<h2 id="solving-initial-value-problems">Solving Initial Value
+Problems</h2>
+<h5 id="example-12">Example</h5>
+<p>Solve <span class="math inline">\(y&#39;&#39;+3y&#39;+2y=1\)</span>,
+<span class="math inline">\(y(0)=y&#39;(0)=0\)</span>. Transforming
+yields <span class="math inline">\((s^2+3s+2)Y=1/s\)</span>.
+Decomposition gives <span
+class="math display">\[Y=\frac{1}{2s}-\frac{1}{s+1}+\frac{1}{2(s+2)},\quad
+y=\tfrac12-e^{-t}+\tfrac12e^{-2t}.\]</span> The initial conditions hold,
+and substitution verifies the equation. The steady displacement is <span
+class="math inline">\(1/2\)</span>.</p>
+<h5 id="example-13">Example</h5>
+<p>For <span class="math inline">\(y&#39;&#39;+4y=\cos 2t\)</span> with
+zero initial conditions, <span
+class="math inline">\(Y=s/(s^2+4)^2\)</span>. Since <span
+class="math inline">\(\mathcal L\{t\sin 2t\}=4s/(s^2+4)^2\)</span>, the
+response is <span class="math inline">\((t/4)\sin 2t\)</span>. The
+growing envelope represents ideal undamped resonance.</p>
+<h2 id="transfer-functions-and-system-responses">Transfer Functions and
+System Responses</h2>
+<p>For a linear time-invariant system with zero initial conditions,
+<span class="math inline">\(H(s)=Y(s)/G(s)\)</span> describes the
+input-output relation. For <span
+class="math inline">\(my&#39;&#39;+cy&#39;+ky=g\)</span>, <span
+class="math inline">\(H=1/(ms^2+cs+k)\)</span>. Its inverse <span
+class="math inline">\(h\)</span> is the causal impulse response, and
+<span class="math inline">\(y=h*g\)</span>. Nonzero initial conditions
+contribute an additional zero-input response. For rational strictly
+proper transfer functions, poles strictly in the left half-plane imply
+an absolutely integrable impulse response and bounded-input
+bounded-output stability. This statement concerns the transfer function,
+not hidden internal modes.</p>
+<h2
+id="respiratory-mechanics-resistance-compliance-and-inertance">Respiratory
+mechanics: resistance, compliance and inertance</h2>
+<p>Let <span class="math inline">\(V(t)\)</span> denote volume above a
+reference volume (L), and <span class="math inline">\(Q=V&#39;\)</span>
+flow (L/s). A lumped linear model balances pressure against elastic,
+resistive and inertial contributions: <span class="math display">\[I
+V&#39;&#39;+R V&#39;+V/C=P(t).\]</span> Here <span
+class="math inline">\(I\)</span> has units pressure s<span
+class="math inline">\(^2\)</span>/L, <span
+class="math inline">\(R\)</span> pressure s/L and <span
+class="math inline">\(C\)</span> L/pressure. The elastic term represents
+the pressure required to maintain a volume; resistance represents the
+pressure needed to sustain flow; inertance accounts for acceleration of
+the moving gas. This is a simplified passive model, not a ventilator
+prescription. If inertance is negligible, the model reduces to a
+first-order equation with time constant <span
+class="math inline">\(RC\)</span>. The second-order model is useful for
+exploring when that approximation breaks down.</p>
+<h5 id="example-14">Example</h5>
+<p>Use normalized units <span
+class="math inline">\(I=1,R=3,C=1/2\)</span> and a unit step pressure.
+Starting at rest, solve <span
+class="math inline">\(V&#39;&#39;+3V&#39;+2V=1\)</span>. The roots are
+<span class="math inline">\(-1,-2\)</span> and the equilibrium is <span
+class="math inline">\(1/2\)</span>. Thus <span
+class="math inline">\(V=1/2+A e^{-t}+B e^{-2t}\)</span>. The initial
+conditions give <span class="math inline">\(A+B=-1/2\)</span> and <span
+class="math inline">\(-A-2B=0\)</span>, so <span
+class="math inline">\(A=-1,B=1/2\)</span>. The flow is <span
+class="math inline">\(Q=e^{-t}-e^{-2t}\)</span>, which peaks at <span
+class="math inline">\(t=\ln2\)</span> with value <span
+class="math inline">\(1/4\)</span>. The volume approaches <span
+class="math inline">\(1/2\)</span> monotonically.</p>
+<h5 id="guided-investigation.-1">Guided investigation.</h5>
+<p>Keep compliance fixed and vary resistance. Compare the time to reach
+90 percent of equilibrium and the maximum flow. Explain why a change in
+resistance changes the transient but not the equilibrium. Repeat with a
+finite-duration pressure pulse; preserve volume and flow at the
+switching time.</p>
+<h2
+id="biomechanics-and-rehabilitation-a-linearized-joint-model">Biomechanics
+and rehabilitation: a linearized joint model</h2>
+<p>For a small angular displacement <span
+class="math inline">\(\theta\)</span> from equilibrium, a rotational
+balance is <span
+class="math display">\[J\theta&#39;&#39;+b\theta&#39;+\kappa\theta=M(t).\]</span>
+<span class="math inline">\(J\)</span> is moment of inertia, <span
+class="math inline">\(b\)</span> rotational damping, <span
+class="math inline">\(\kappa\)</span> effective stiffness and <span
+class="math inline">\(M\)</span> applied torque. The linear
+approximation assumes small excursions and constant parameters; active
+muscle recruitment and nonlinear joint constraints are omitted.</p>
+<h5 id="example-15">Example</h5>
+<p>Let <span class="math inline">\(J=0.25\)</span>, <span
+class="math inline">\(b=0.5\)</span>, <span
+class="math inline">\(\kappa=4\)</span> in consistent SI units. Then
+<span class="math inline">\(\omega_n=4\)</span> rad/s, <span
+class="math inline">\(\zeta=0.25\)</span> and <span
+class="math inline">\(\omega_d=\sqrt{15}\)</span>. For release from
+<span class="math inline">\(\theta(0)=0.1\)</span> rad with zero angular
+velocity, the solution is <span
+class="math inline">\(0.1e^{-t}[\cos(\sqrt{15}t)+\sin(\sqrt{15}t)/\sqrt{15}]\)</span>.
+The envelope decays exponentially. The mechanical energy <span
+class="math inline">\(E=J(\theta&#39;)^2/2+\kappa\theta^2/2\)</span>
+satisfies <span class="math inline">\(E&#39;=-b(\theta&#39;)^2\)</span>
+in the absence of torque. This provides a numerical verification
+check.</p>
+<h2 id="medical-instrumentation-step-and-frequency-response">Medical
+instrumentation: step and frequency response</h2>
+<p>A normalized sensor model is <span
+class="math inline">\(y&#39;&#39;+2\zeta\omega_n
+y&#39;+\omega_n^2y=\omega_n^2u(t)\)</span>. For a unit step and zero
+initial state, the equilibrium is one. When <span
+class="math inline">\(0&lt;\zeta&lt;1\)</span>, the solution is <span
+class="math display">\[y(t)=1-e^{-\zeta\omega_nt}\left[\cos(\omega_dt)+\frac{\zeta\omega_n}{\omega_d}\sin(\omega_dt)\right],\quad
+\omega_d=\omega_n\sqrt{1-\zeta^2}.\]</span> Differentiating gives <span
+class="math inline">\(y&#39;=\omega_n^2e^{-\zeta\omega_nt}\sin(\omega_dt)/\omega_d\)</span>.
+The first maximum occurs at <span
+class="math inline">\(t_p=\pi/\omega_d\)</span> and fractional overshoot
+is <span
+class="math inline">\(\exp[-\pi\zeta/\sqrt{1-\zeta^2}]\)</span>. At
+critical damping the limiting solution is <span
+class="math inline">\(1-(1+\omega_nt)e^{-\omega_nt}\)</span>.
+Overdamping produces two negative real roots and a slower nonoscillatory
+response.</p>
+<h5 id="example-16">Example</h5>
+<p>For <span class="math inline">\(\omega_n=8\)</span> rad/s and <span
+class="math inline">\(\zeta=0.25\)</span>, the first peak occurs at
+approximately <span class="math inline">\(0.406\)</span> s and overshoot
+is approximately <span class="math inline">\(44.4\%\)</span>. These
+quantities describe the instrument model, not the patient’s
+pressure.</p>
+<p>For sinusoidal input the gain is <span
+class="math inline">\(G(\omega)=\omega_n^2/\sqrt{(\omega_n^2-\omega^2)^2+(2\zeta\omega_n\omega)^2}\)</span>.
+A gain above one amplifies the input; a gain below one attenuates it.
+Phase lag also matters when comparing signals. A resonant peak at
+positive frequency exists only for <span
+class="math inline">\(\zeta&lt;1/\sqrt2\)</span>.</p>
+<h2 id="computational-laboratories">Computational laboratories</h2>
+<p>Convert <span
+class="math inline">\(ay&#39;&#39;+by&#39;+cy=f(t)\)</span> to <span
+class="math inline">\(y&#39;=v\)</span>, <span
+class="math inline">\(v&#39;=(f(t)-bv-cy)/a\)</span>. Use the same
+initial state, output grid and parameters in both languages. Compare
+with exact solutions whenever available. The following scripts generate
+the chapter figures and print numerical checks. Install NumPy, SciPy and
+Matplotlib for Python; the R version uses base R and RK4 with a fixed
+step. Run from the code directory. The figures use hypothetical
+parameters.</p>
+<figure>
+<img src="assets/unit04/ch04/figures/damping.png"
+alt="Step response for three damping regimes; all approach the same equilibrium." />
+<figcaption aria-hidden="true">Step response for three damping regimes;
+all approach the same equilibrium.</figcaption>
+</figure>
+<figure>
+<img src="assets/unit04/ch04/figures/gain.png"
+alt="Frequency response of the normalized sensor." />
+<figcaption aria-hidden="true">Frequency response of the normalized
+sensor.</figcaption>
+</figure>
+<figure>
+<img src="assets/unit04/ch04/figures/respiration.png"
+alt="Volume and flow for the normalized respiratory model." />
+<figcaption aria-hidden="true">Volume and flow for the normalized
+respiratory model.</figcaption>
+</figure>
+<figure>
+<img src="assets/unit04/ch04/figures/joint.png"
+alt="Joint displacement and mechanical energy during free recovery." />
+<figcaption aria-hidden="true">Joint displacement and mechanical energy
+during free recovery.</figcaption>
+</figure>
+<figure>
+<img src="assets/unit04/ch04/figures/pressure.png"
+alt="Pressure response of a normalized inertance-resistance-compliance model." />
+<figcaption aria-hidden="true">Pressure response of a normalized
+inertance-resistance-compliance model.</figcaption>
+</figure>
+<h2 id="computational-investigations-using-r">Computational
+investigations using R</h2>
+<pre><code># Run from the code directory. Base R only.
+solve_model &lt;- function(a,b,c,f,t,y0=c(0,0)) {
+  rhs &lt;- function(t,y) c(y[2],(f(t)-b*y[2]-c*y[1])/a)
+  y &lt;- matrix(0,length(t),2); y[1,] &lt;- y0
+  for(i in seq_len(length(t)-1)) {
+    h &lt;- t[i+1]-t[i]; x &lt;- y[i,]; s &lt;- t[i]
+    k1 &lt;- rhs(s,x); k2 &lt;- rhs(s+h/2,x+h*k1/2)
+    k3 &lt;- rhs(s+h/2,x+h*k2/2); k4 &lt;- rhs(s+h,x+h*k3)
+    y[i+1,] &lt;- x+h*(k1+2*k2+2*k3+k4)/6
+  }
+  y
+}
+plot_curves &lt;- function(name,t,y,labels,xlab,ylab) {
+  pdf(file.path(&#39;..&#39;,&#39;figures&#39;,paste0(name,&#39;_R.pdf&#39;)),7,3.5)
+  cols &lt;- c(&#39;#176b70&#39;,&#39;#bd842b&#39;,&#39;#586b94&#39;)
+  matplot(t,y,type=&#39;l&#39;,lty=1,lwd=2,col=cols,xlab=xlab,ylab=ylab)
+  legend(&#39;topright&#39;,labels,col=cols,lty=1,bty=&#39;n&#39;); dev.off()
+}
+t &lt;- seq(0,3,length.out=601); z &lt;- c(.25,1,2)
+y &lt;- sapply(z,function(z) solve_model(1,16*z,64,function(t)64,t)[,1])
+stopifnot(max(abs(y[,2]-(1-exp(-8*t)*(1+8*t))))&lt;1e-6)
+plot_curves(&#39;damping&#39;,t,y,paste(&#39;zeta =&#39;,z),&#39;Time (s)&#39;,&#39;Normalized output&#39;)
+w &lt;- seq(0,24,length.out=601)
+g &lt;- sapply(z,function(z)64/sqrt((64-w^2)^2+(16*z*w)^2))
+plot_curves(&#39;gain&#39;,w,g,paste(&#39;zeta =&#39;,z),&#39;Frequency (rad/s)&#39;,&#39;Gain&#39;)
+t &lt;- seq(0,8,length.out=801)
+y &lt;- solve_model(1,3,2,function(t)1,t)
+stopifnot(max(abs(y[,1]-(.5-exp(-t)+.5*exp(-2*t))))&lt;1e-6)
+plot_curves(&#39;respiration&#39;,t,y,c(&#39;Volume&#39;,&#39;Flow&#39;),&#39;Time (normalized)&#39;,&#39;Normalized magnitude&#39;)
+t &lt;- seq(0,5,length.out=501)
+y &lt;- solve_model(.25,.5,4,function(t)0,t,c(.1,0))
+E &lt;- .125*y[,2]^2+2*y[,1]^2
+stopifnot(max(diff(E))&lt;1e-8)
+plot_curves(&#39;joint&#39;,t,cbind(y[,1],E/.02),c(&#39;Angle (rad)&#39;,&#39;Energy ratio&#39;),&#39;Time (s)&#39;,&#39;Angle or energy ratio&#39;)
+t &lt;- seq(0,8,length.out=801)
+y &lt;- solve_model(1,2,1,function(t)1,t)[,1]
+stopifnot(max(abs(y-(1-(1+t)*exp(-t))))&lt;1e-6)
+plot_curves(&#39;pressure&#39;,t,y,&#39;Pressure&#39;,&#39;Time (normalized)&#39;,&#39;Normalized pressure&#39;)
+print(pi/(8*sqrt(1-.25^2))); print(exp(-pi*.25/sqrt(1-.25^2)))</code></pre>
+<h2 id="computational-investigations-using-python">Computational
+investigations using Python</h2>
+<pre><code>import numpy as np
+import matplotlib.pyplot as plt
+from scipy.integrate import solve_ivp
+from pathlib import Path
+out = Path(__file__).resolve().parent.parent / &#39;figures&#39;
+out.mkdir(exist_ok=True)
+def solve(a,b,c,f,t,y0=(0,0)):
+    return solve_ivp(lambda t,y:[y[1],(f(t)-b*y[1]-c*y[0])/a],
+                     (t[0],t[-1]),y0,t_eval=t,rtol=1e-10,atol=1e-12).y
+
+def save(name,x,curves,xlabel,ylabel):
+    fig,ax=plt.subplots(figsize=(7,3.5))
+    for y,label,color in zip(curves[0],curves[1],[&#39;#176b70&#39;,&#39;#bd842b&#39;,&#39;#586b94&#39;]):
+        ax.plot(x,y,label=label,color=color,lw=2)
+    ax.set(xlabel=xlabel,ylabel=ylabel); ax.legend(frameon=False)
+    ax.spines[[&#39;top&#39;,&#39;right&#39;]].set_visible(False); ax.grid(alpha=.15)
+    fig.tight_layout(); fig.savefig(out/(name+&#39;.pdf&#39;)); plt.close(fig)
+t=np.linspace(0,3,601); zetas=[.25,1,2]
+ys=[solve(1,16*z,64,lambda t:64,t)[0] for z in zetas]
+exact=1-np.exp(-8*t)*(1+8*t)
+assert np.max(abs(ys[1]-exact))&lt;1e-8
+save(&#39;damping&#39;,t,(ys,[f&#39;zeta = {z}&#39; for z in zetas]),&#39;Time (s)&#39;,&#39;Normalized output&#39;)
+w=np.linspace(0,24,601)
+save(&#39;gain&#39;,w,([64/np.sqrt((64-w*w)**2+(16*z*w)**2) for z in zetas],[f&#39;zeta = {z}&#39; for z in zetas]),&#39;Frequency (rad/s)&#39;,&#39;Gain&#39;)
+t=np.linspace(0,8,801); V,Q=solve(1,3,2,lambda t:1,t)
+assert np.max(abs(V-(.5-np.exp(-t)+.5*np.exp(-2*t))))&lt;1e-8
+save(&#39;respiration&#39;,t,([V,Q],[&#39;Volume&#39;,&#39;Flow&#39;]),&#39;Time (normalized)&#39;,&#39;Normalized magnitude&#39;)
+t=np.linspace(0,5,501); th,v=solve(.25,.5,4,lambda t:0,t,(.1,0))
+E=.125*v*v+2*th*th
+assert np.max(np.diff(E))&lt;1e-10
+save(&#39;joint&#39;,t,([th,E/.02],[&#39;Angle (rad)&#39;,&#39;Energy / initial energy&#39;]),&#39;Time (s)&#39;,&#39;Angle or energy ratio&#39;)
+t=np.linspace(0,8,801); P=solve(1,2,1,lambda t:1,t)[0]
+assert np.max(abs(P-(1-(1+t)*np.exp(-t))))&lt;1e-8
+save(&#39;pressure&#39;,t,([P],[&#39;Pressure&#39;]),&#39;Time (normalized)&#39;,&#39;Normalized pressure&#39;)
+print(&#39;All four analytical/energy checks passed.&#39;)
+print(&#39;Sensor peak time:&#39;,np.pi/(8*np.sqrt(1-.25**2)))
+print(&#39;Sensor overshoot:&#39;,np.exp(-np.pi*.25/np.sqrt(1-.25**2)))</code></pre>
+<h2 id="reduction-of-order-and-the-wronskian">Reduction of order and the
+Wronskian</h2>
+<p>For <span
+class="math inline">\(y&#39;&#39;+p(t)y&#39;+q(t)y=0\)</span>, suppose a
+nonzero solution <span class="math inline">\(y_1\)</span> is known on an
+interval. Write <span class="math inline">\(y=v y_1\)</span>.
+Substitution and cancellation of the terms involving <span
+class="math inline">\(v\)</span> give <span
+class="math display">\[v&#39;&#39;y_1+v&#39;(2y_1&#39;+py_1)=0.\]</span>
+Setting <span class="math inline">\(w=v&#39;\)</span> produces a
+first-order linear equation. Integration gives <span
+class="math display">\[y_2=y_1\int \frac{e^{-\int
+p(t)\,dt}}{y_1^2}\,dt.\]</span> The Wronskian <span
+class="math inline">\(W=y_1y_2&#39;-y_1&#39;y_2\)</span> satisfies <span
+class="math inline">\(W&#39;=-pW\)</span>. Thus a nonzero Wronskian at
+one point ensures independence throughout the interval of continuous
+coefficients.</p>
+<h5 id="example-17">Example</h5>
+<p>For <span
+class="math inline">\(t^2y&#39;&#39;-2ty&#39;+2y=0\)</span>, <span
+class="math inline">\(t&gt;0\)</span>, a known solution is <span
+class="math inline">\(y_1=t\)</span>. Here <span
+class="math inline">\(p=-2/t\)</span> and the integrand is <span
+class="math inline">\(t^2/t^2=1\)</span>. Therefore <span
+class="math inline">\(y_2=t^2\)</span>. Their Wronskian is <span
+class="math inline">\(t^2\)</span>, nonzero for positive <span
+class="math inline">\(t\)</span>.</p>
+<h5 id="guided-practice-a.">Guided practice A.</h5>
+<p>Find a second solution of <span
+class="math inline">\(y&#39;&#39;+4y&#39;+4y=0\)</span> from <span
+class="math inline">\(y_1=e^{-2t}\)</span>. Verify independence.</p>
+<h2 id="variation-of-parameters-for-nonperiodic-forcing">Variation of
+parameters for nonperiodic forcing</h2>
+<p>Let <span class="math inline">\(y_1,y_2\)</span> be independent
+homogeneous solutions of <span
+class="math inline">\(y&#39;&#39;+py&#39;+qy=g\)</span>. Seek <span
+class="math inline">\(y_p=u_1y_1+u_2y_2\)</span> with <span
+class="math inline">\(u_1&#39;y_1+u_2&#39;y_2=0\)</span>. Substitution
+yields <span
+class="math inline">\(u_1&#39;y_1&#39;+u_2&#39;y_2&#39;=g\)</span>.
+Solving the two-by-two system gives <span
+class="math display">\[u_1&#39;=-y_2g/W,\qquad u_2&#39;=y_1g/W.\]</span>
+Definite integrals from the initial time yield a particular solution
+with zero initial displacement and velocity. This is useful for a
+measured input that is not a polynomial or sinusoid.</p>
+<h5 id="example-18">Example</h5>
+<p>Consider <span
+class="math inline">\(y&#39;&#39;+3y&#39;+2y=e^{-3t}\)</span> with zero
+initial conditions. With <span
+class="math inline">\(y_1=e^{-t}\)</span>, <span
+class="math inline">\(y_2=e^{-2t}\)</span> and <span
+class="math inline">\(W=-e^{-3t}\)</span>, integration gives <span
+class="math inline">\(u_1=(1-e^{-2t})/2\)</span> and <span
+class="math inline">\(u_2=e^{-t}-1\)</span>. Hence <span
+class="math inline">\(y=\tfrac12e^{-t}-e^{-2t}+\tfrac12e^{-3t}\)</span>.
+Direct substitution verifies the equation and both initial
+conditions.</p>
+<h5 id="guided-practice-b.">Guided practice B.</h5>
+<p>Repeat for <span class="math inline">\(g(t)=1\)</span> with the same
+homogeneous operator and initial conditions.</p>
+<h2 id="impulse-response-and-convolution">Impulse response and
+convolution</h2>
+<p>For a hypothetical linear sensor, let <span
+class="math inline">\(y&#39;&#39;+3y&#39;+2y=u(t)\)</span> with zero
+initial state. The impulse response is <span
+class="math inline">\(h(t)=e^{-t}-e^{-2t}\)</span> for <span
+class="math inline">\(t\ge0\)</span>. Its Laplace transform is <span
+class="math inline">\(1/[(s+1)(s+2)]\)</span>. The response to an
+ordinary input is <span class="math display">\[y(t)=\int_0^t
+h(t-s)u(s)\,ds.\]</span> For a unit rectangular pulse on <span
+class="math inline">\([0,2)\)</span>, define <span
+class="math inline">\(G(t)=\frac12-e^{-t}+\frac12e^{-2t}\)</span> for
+<span class="math inline">\(t\ge0\)</span>, and zero otherwise. Then
+<span class="math inline">\(y(t)=G(t)-G(t-2)\)</span>. Both <span
+class="math inline">\(y\)</span> and <span
+class="math inline">\(y&#39;\)</span> are continuous at the switch;
+acceleration changes because the forcing jumps. The integral of the
+output over all time equals one half the integral of the input, since
+<span class="math inline">\(\int_0^\infty h=1/2\)</span>.</p>
+<figure>
+<img src="assets/unit04/ch04/figures/expanded.png"
+alt="Response of a linear sensor to a finite pulse." />
+<figcaption aria-hidden="true">Response of a linear sensor to a finite
+pulse.</figcaption>
+</figure>
+<h5 id="guided-practice-c.">Guided practice C.</h5>
+<p>Calculate <span class="math inline">\(y(2)\)</span> and the total
+output area. Explain why the peak need not occur at the input
+switch.</p>
+<h2
+id="nondimensionalization-of-a-respiratory-mechanics-model">Nondimensionalization
+of a respiratory mechanics model</h2>
+<p>Consider <span class="math inline">\(I V&#39;&#39;+R
+V&#39;+EV=P(t)\)</span>, where <span class="math inline">\(V\)</span> is
+volume, <span class="math inline">\(I\)</span> inertance, <span
+class="math inline">\(R\)</span> resistance and <span
+class="math inline">\(E\)</span> elastance. Assume positive constants
+and a pressure scale <span class="math inline">\(P_0\)</span>. Set <span
+class="math inline">\(\tau=t\sqrt{E/I}\)</span> and <span
+class="math inline">\(v=EV/P_0\)</span>. The chain rule gives <span
+class="math display">\[v_{\tau\tau}+2\zeta v_\tau+v=p(\tau),\qquad
+\zeta=R/(2\sqrt{IE}).\]</span> The dimensionless damping ratio controls
+the response shape, while <span
+class="math inline">\(\sqrt{I/E}\)</span> sets the time scale. For <span
+class="math inline">\(I=1\)</span>, <span
+class="math inline">\(E=4\)</span>, <span
+class="math inline">\(R=2\)</span>, the damping ratio is <span
+class="math inline">\(1/2\)</span> and the natural frequency is 2 in
+inverse time units. The damped frequency is <span
+class="math inline">\(\sqrt3\)</span>. A different model with <span
+class="math inline">\(I=4\)</span>, <span
+class="math inline">\(E=1\)</span>, <span
+class="math inline">\(R=2\)</span> has the same damping ratio but
+natural frequency <span class="math inline">\(1/2\)</span>; its
+dimensional response is slower.</p>
+<h5 id="guided-practice-d.">Guided practice D.</h5>
+<p>Determine critical resistance in each model and compare their natural
+periods. Explain why identical dimensionless curves need not imply
+identical dimensional volumes.</p>
+<h2 id="computational-laboratory-finite-pulse-response">Computational
+laboratory: finite-pulse response</h2>
+<p>Use the analytical convolution benchmark to verify a numerical
+solution. Integrate separately before and after the switch so that the
+discontinuous input is not averaged inadvertently. The state consists of
+displacement and velocity; both must be passed to the restarted solver.
+The scripts use a fixed-step RK4 update and report maximum displacement
+error on a common grid.</p>
+<pre><code>G &lt;- function(t) {t &lt;- pmax(t,0); .5-exp(-t)+.5*exp(-2*t)}
+for(h in c(.1,.05,.025)) {
+ z &lt;- c(0,0); err &lt;- 0
+ for(j in 0:(round(6/h)-1)) {
+  u &lt;- as.numeric(j&lt;round(2/h))
+  f &lt;- function(z) c(z[2],u-3*z[2]-2*z[1])
+  a &lt;- f(z); b &lt;- f(z+h*a/2); c1 &lt;- f(z+h*b/2); d &lt;- f(z+h*c1)
+  z &lt;- z+h*(a+2*b+2*c1+d)/6
+  t &lt;- (j+1)*h; err &lt;- max(err,abs(z[1]-G(t)+G(t-2)))
+ }
+ print(c(h,err))
+}
+
+import numpy as np
+def G(t):
+    t=np.maximum(t,0)
+    return .5-np.exp(-t)+.5*np.exp(-2*t)
+for h in [.1,.05,.025]:
+    z=np.zeros(2); err=0
+    for j in range(round(6/h)):
+        u=float(j&lt;round(2/h))
+        def f(z): return np.array([z[1],u-3*z[1]-2*z[0]])
+        a=f(z); b=f(z+h*a/2); c=f(z+h*b/2); d=f(z+h*c)
+        z+=h*(a+2*b+2*c+d)/6
+        t=(j+1)*h
+        err=max(err,abs(z[0]-G(t)+G(t-2)))
+    print(h,err)</code></pre>
+<h2 id="additional-integrative-exercises">Additional integrative
+exercises</h2>
+<ol type="1">
+<li><p>Verify that <span class="math inline">\(1\)</span> and <span
+class="math inline">\(t\)</span> are independent solutions of <span
+class="math inline">\(y&#39;&#39;=0\)</span> and compute their
+Wronskian.</p></li>
+<li><p>Solve <span
+class="math inline">\(y&#39;&#39;+2y&#39;+y=0\)</span>, <span
+class="math inline">\(y(0)=2\)</span>, <span
+class="math inline">\(y&#39;(0)=0\)</span>.</p></li>
+<li><p>Use variation of parameters for <span
+class="math inline">\(y&#39;&#39;+y=\cos t\)</span> with zero initial
+state.</p></li>
+<li><p>Derive the impulse response for <span
+class="math inline">\(y&#39;&#39;+4y&#39;+4y=u(t)\)</span>.</p></li>
+<li><p>For the pulse model above, calculate the output at <span
+class="math inline">\(t=3\)</span> and the total output area for a pulse
+of height 3 and duration 2.</p></li>
+<li><p>Determine the damping ratio and damped frequency for <span
+class="math inline">\(I=2,R=4,E=8\)</span>.</p></li>
+<li><p>For an unforced oscillator with positive damping, derive the
+energy derivative and explain why displacement alone need not decrease
+monotonically.</p></li>
+<li><p>Design a hypothetical sensor calibration experiment that
+separates transient response from steady-state gain. Identify at least
+two limitations of a linear model.</p></li>
+</ol>
+<h2
+id="cardiovascular-dynamics-a-compliant-chamber-with-inertial-outflow">Cardiovascular
+dynamics: a compliant chamber with inertial outflow</h2>
+<p>A simplified chamber stores fluid with compliance <span
+class="math inline">\(C\)</span> (volume per pressure). Let <span
+class="math inline">\(P\)</span> denote pressure relative to a fixed
+downstream reference and <span class="math inline">\(Q\)</span> the
+outflow. A prescribed inflow <span class="math inline">\(U\)</span>
+satisfies conservation of volume, while an inertial resistance model
+relates pressure to flow: <span
+class="math display">\[CP&#39;=U-Q,\qquad LQ&#39;+RQ=P.\]</span> Here
+<span class="math inline">\(R\)</span> has units pressure times time per
+volume and <span class="math inline">\(L\)</span> has units pressure
+times time squared per volume. Differentiating the first equation and
+substituting for <span class="math inline">\(Q&#39;\)</span> yields
+<span class="math display">\[LC P&#39;&#39;+RC
+P&#39;+P=LU&#39;+RU.\]</span> The derivative of the input is important:
+a pressure equation written with only <span
+class="math inline">\(RU\)</span> on the right is not equivalent to this
+chamber model. For a discontinuous inflow, integrate the original
+coupled equations rather than treating the input derivative as an
+ordinary function. Pressure and outflow remain continuous; the pressure
+derivative jumps by <span class="math inline">\(\Delta U/C\)</span>.</p>
+<h5 id="example-a-constant-inflow-experiment">Example: A constant inflow
+experiment</h5>
+<p>Use normalized hypothetical parameters <span
+class="math inline">\(L=C=1\)</span>, <span
+class="math inline">\(R=2\)</span>, and <span
+class="math inline">\(U=1\)</span> for <span
+class="math inline">\(t\ge0\)</span>. Initially <span
+class="math inline">\(P=Q=0\)</span>. For positive time <span
+class="math inline">\(P&#39;&#39;+2P&#39;+P=2\)</span> with <span
+class="math inline">\(P(0)=0\)</span>, <span
+class="math inline">\(P&#39;(0^+)=1\)</span>. The solution is <span
+class="math inline">\(P=2-(2+t)e^{-t}\)</span>. Then <span
+class="math inline">\(Q=1-P&#39;=1-(1+t)e^{-t}\)</span>. Both approach
+equilibrium, <span class="math inline">\(P=2\)</span> and <span
+class="math inline">\(Q=1\)</span>. At <span
+class="math inline">\(t=1\)</span>, <span
+class="math inline">\(P=2-3/e\)</span> and <span
+class="math inline">\(Q=1-2/e\)</span>. These values provide independent
+benchmarks for numerical implementation.</p>
+<h5 id="guided-practice-a.-1">Guided practice A.</h5>
+<p>Derive the equilibrium for constant inflow <span
+class="math inline">\(U_0\)</span> and general positive <span
+class="math inline">\(R,L,C\)</span>. Determine the critical resistance
+and explain which quantities change when compliance increases.</p>
+<h2 id="respiratory-mechanics-under-periodic-forcing">Respiratory
+mechanics under periodic forcing</h2>
+<p>For a linearized respiratory compartment, let <span
+class="math inline">\(V\)</span> be volume displacement, <span
+class="math inline">\(R\)</span> resistance, <span
+class="math inline">\(I\)</span> inertance and <span
+class="math inline">\(E\)</span> elastance. With pressure forcing <span
+class="math inline">\(p(t)=p_0\cos\omega t\)</span>, <span
+class="math display">\[IV&#39;&#39;+RV&#39;+EV=p_0\cos\omega t.\]</span>
+Seek a steady response <span class="math inline">\(V=A\cos\omega
+t+B\sin\omega t\)</span>. Matching coefficients gives <span
+class="math display">\[(E-I\omega^2)A+R\omega B=p_0,\qquad
+(E-I\omega^2)B-R\omega A=0.\]</span> Therefore the amplitude and phase
+lag are <span
+class="math display">\[M=\frac{p_0}{\sqrt{(E-I\omega^2)^2+(R\omega)^2}},\quad
+\phi=\operatorname{atan2}(R\omega,E-I\omega^2).\]</span> Flow has
+amplitude <span class="math inline">\(\omega M\)</span> and leads volume
+by a quarter cycle. The frequency maximizing volume amplitude satisfies
+<span class="math inline">\(\omega_*^2=E/I-R^2/(2I^2)\)</span> when this
+is positive; otherwise the maximum occurs at zero frequency. This
+follows by differentiating the squared denominator with respect to <span
+class="math inline">\(\omega\)</span>. The peak is not generally at the
+undamped natural frequency.</p>
+<h5 id="example-frequency-and-phase">Example: Frequency and phase</h5>
+<p>For <span class="math inline">\(I=1,R=2,E=5,p_0=3\)</span>, the peak
+occurs at <span class="math inline">\(\sqrt3\)</span>. At <span
+class="math inline">\(\omega=2\)</span>, <span
+class="math inline">\(M=3/\sqrt{17}\)</span> and <span
+class="math inline">\(\phi=\operatorname{atan2}(4,1)\)</span>. The flow
+amplitude is <span class="math inline">\(6/\sqrt{17}\)</span>. A
+measured flow peak and volume peak are therefore not interchangeable.
+This is a mathematical illustration, not a patient-specific respiratory
+model.</p>
+<h5 id="guided-practice-b.-1">Guided practice B.</h5>
+<p>Repeat for <span class="math inline">\(R=4\)</span>. Determine
+whether a positive resonant frequency exists and compare the amplitude
+at <span class="math inline">\(\omega=2\)</span>.</p>
+<h2
+id="rehabilitation-biomechanics-response-to-a-finite-torque">Rehabilitation
+biomechanics: response to a finite torque</h2>
+<p>A linearized joint model <span
+class="math inline">\(J\theta&#39;&#39;+b\theta&#39;+k\theta=\tau(t)\)</span>
+describes small angular displacements about a reference configuration.
+Suppose <span class="math inline">\(J=1,b=2,k=1\)</span>, initially at
+rest. For a unit torque applied for <span class="math inline">\(0\le
+t&lt;T\)</span>, the step response is <span
+class="math inline">\(g(t)=1-(1+t)e^{-t}\)</span> for <span
+class="math inline">\(t\ge0\)</span>, zero otherwise. Superposition
+gives <span class="math inline">\(\theta(t)=g(t)-g(t-T)\)</span>. During
+forcing, <span class="math inline">\(\theta&#39;=te^{-t}&gt;0\)</span>.
+After release, <span
+class="math display">\[\theta&#39;=te^{-t}-(t-T)e^{-(t-T)}.\]</span>
+Setting this to zero gives <span
+class="math inline">\(t_{peak}=T/(1-e^{-T})\)</span>, strictly larger
+than <span class="math inline">\(T\)</span>. A delayed peak therefore
+need not imply delayed activation; it can result from the mechanical
+dynamics alone. For <span class="math inline">\(T=2\)</span>, the peak
+occurs at about <span class="math inline">\(2.313\)</span> time units.
+Mechanical energy <span class="math inline">\(\mathcal
+E=(J\theta&#39;^2+k\theta^2)/2\)</span> satisfies <span
+class="math inline">\(\mathcal
+E&#39;=\tau\theta&#39;-b\theta&#39;^2\)</span>. After release energy
+decreases even while displacement initially continues to increase.</p>
+<figure>
+<img src="assets/unit04/ch04/figures/pass2.png"
+alt="Finite torque response and delayed displacement peak in a normalized joint model." />
+<figcaption aria-hidden="true">Finite torque response and delayed
+displacement peak in a normalized joint model.</figcaption>
+</figure>
+<h5 id="guided-practice-c.-1">Guided practice C.</h5>
+<p>Compute the peak time for <span class="math inline">\(T=1\)</span>
+and explain the limiting peak time as <span
+class="math inline">\(T\to0^+\)</span> using the exponential Taylor
+expansion.</p>
+<h2 id="parameter-recovery-from-free-oscillations">Parameter recovery
+from free oscillations</h2>
+<p>For <span
+class="math inline">\(J\theta&#39;&#39;+b\theta&#39;+k\theta=0\)</span>
+in the underdamped regime, write <span
+class="math inline">\(\theta=e^{-\alpha t}(A\cos\omega_d t+B\sin\omega_d
+t)\)</span> with <span class="math inline">\(\alpha=b/(2J)\)</span> and
+<span class="math inline">\(\omega_d^2=k/J-\alpha^2\)</span>. Successive
+positive maxima are separated by <span
+class="math inline">\(T_d=2\pi/\omega_d\)</span>. Their ratio is <span
+class="math inline">\(e^{\alpha T_d}\)</span>, so the logarithmic
+decrement <span
+class="math inline">\(\delta=\ln(\theta_1/\theta_2)\)</span> gives <span
+class="math inline">\(\alpha=\delta/T_d\)</span>. With known inertia,
+recover <span class="math inline">\(b=2J\alpha\)</span> and <span
+class="math inline">\(k=J(\omega_d^2+\alpha^2)\)</span>.</p>
+<h5 id="example-synthetic-calibration-data">Example: Synthetic
+calibration data</h5>
+<p>Two successive positive peaks have amplitudes 0.12 and 0.06 radians,
+separated by 2 seconds. Then <span
+class="math inline">\(\alpha=\ln2/2\)</span>, <span
+class="math inline">\(\omega_d=\pi\)</span>, and for <span
+class="math inline">\(J=0.5\)</span>, <span
+class="math inline">\(b=\ln2/2\)</span> and <span
+class="math inline">\(k=(\pi^2+(\ln2/2)^2)/2\)</span>. Without known
+inertia, only the ratios <span class="math inline">\(b/J\)</span> and
+<span class="math inline">\(k/J\)</span> are identifiable from free
+motion. Noise, offsets and nonlinear stiffness can invalidate the
+peak-ratio method.</p>
+<h5 id="guided-practice-d.-1">Guided practice D.</h5>
+<p>If the peak ratio is 3 and the period is 4 seconds, estimate <span
+class="math inline">\(b/J\)</span> and <span
+class="math inline">\(k/J\)</span>. Explain why a single peak is
+insufficient.</p>
+<h2
+id="computational-laboratory-pressure-and-flow-verification">Computational
+laboratory: pressure and flow verification</h2>
+<p>Integrate the original coupled chamber equations and compare with the
+exact pressure and flow. Use a fixed step RK4 algorithm in both
+languages, reporting maximum errors at the same grid points. The code
+also generates a finite torque response figure in Python.</p>
+<h3 id="r-implementation">R implementation</h3>
+<pre><code>f &lt;- function(z) c(1-z[2],z[1]-2*z[2])
+for(h in c(.1,.05,.025)) {
+  z &lt;- c(0,0); err &lt;- 0
+  for(i in seq_len(round(5/h))) {
+    a&lt;-f(z); b&lt;-f(z+h*a/2); c&lt;-f(z+h*b/2); d&lt;-f(z+h*c)
+    z&lt;-z+h*(a+2*b+2*c+d)/6; t&lt;-i*h
+    exact&lt;-c(2-(2+t)*exp(-t),1-(1+t)*exp(-t))
+    err&lt;-max(err,abs(z-exact))
+  }; print(c(h,err))
+}</code></pre>
+<h3 id="python-implementation">Python implementation</h3>
+<pre><code>import numpy as np
+import matplotlib.pyplot as plt
+from pathlib import Path
+def f(z):
+    P,Q=z
+    return np.array([1-Q,P-2*Q])
+for h in [.1,.05,.025]:
+    z=np.zeros(2); err=0.
+    for i in range(round(5/h)):
+        a=f(z); b=f(z+h*a/2); c=f(z+h*b/2); d=f(z+h*c)
+        z+=h*(a+2*b+2*c+d)/6
+        t=(i+1)*h
+        exact=np.array([2-(2+t)*np.exp(-t),1-(1+t)*np.exp(-t)])
+        err=max(err,np.max(abs(z-exact)))
+    print(h,err)
+t=np.linspace(0,8,801)
+def g(t):
+    t=np.maximum(t,0); return 1-(1+t)*np.exp(-t)
+plt.plot(t,g(t)-g(t-2),label=&#39;Displacement&#39;)
+plt.axvline(2,color=&#39;gray&#39;,linestyle=&#39;--&#39;,label=&#39;Torque removed&#39;)
+plt.xlabel(&#39;Time&#39;); plt.ylabel(&#39;Normalized displacement&#39;); plt.legend()
+plt.tight_layout(); plt.savefig(Path(__file__).parent/&#39;../figures/pass2.pdf&#39;)</code></pre>
+<h2
+id="extended-project-distinguishing-physiological-and-instrument-dynamics">Extended
+project: distinguishing physiological and instrument dynamics</h2>
+<p>Simulate the compliant chamber for <span
+class="math inline">\(R=1,2,4\)</span>, <span
+class="math inline">\(L=C=1\)</span>, with a unit inflow pulse on <span
+class="math inline">\([0,2]\)</span>. Integrate separately on either
+side of the switch. Pass the pressure through a first-order sensor <span
+class="math inline">\(\tau_s Z&#39;+Z=P\)</span> for <span
+class="math inline">\(\tau_s=0.1,0.5,1\)</span>. Compare true and
+measured peak times, peak magnitudes and integrated pressure. Derive the
+integral identity <span
+class="math inline">\(\int_0^T(P-Z)dt=\tau_s[Z(T)-Z(0)]\)</span>.
+Discuss whether a delayed measured peak can uniquely identify the
+chamber resistance. Report grid refinement, units, assumptions and
+limitations. Use only synthetic data.</p>
+<h2 id="additional-cumulative-review">Additional cumulative review</h2>
+<ol type="1">
+<li><p>Derive the second-order pressure equation from the two chamber
+equations.</p></li>
+<li><p>For <span class="math inline">\(L=2,C=0.5,R=3\)</span>, find the
+characteristic roots and classify damping.</p></li>
+<li><p>For constant <span class="math inline">\(U=2\)</span> and <span
+class="math inline">\(R=3\)</span>, find equilibrium pressure and
+flow.</p></li>
+<li><p>Determine the pressure derivative jump when inflow increases by 2
+and <span class="math inline">\(C=0.5\)</span>.</p></li>
+<li><p>For <span class="math inline">\(I=1,E=4,R=1\)</span>, find the
+frequency maximizing volume amplitude.</p></li>
+<li><p>For the same model and <span
+class="math inline">\(p_0=2\)</span>, compute amplitude and phase at
+<span class="math inline">\(\omega=2\)</span>.</p></li>
+<li><p>For the critical joint model with pulse duration 3, find peak
+time.</p></li>
+<li><p>Prove that energy is nonincreasing after torque removal.</p></li>
+<li><p>Successive peaks are 0.2 and 0.1 radians, separated by one
+second. Find <span class="math inline">\(b/J\)</span> and <span
+class="math inline">\(k/J\)</span>.</p></li>
+<li><p>Explain why fitting a sensor output alone may confound
+physiological and measurement time constants.</p></li>
+</ol>
+<h2
+id="deriving-a-green-function-for-a-second-order-initial-value-problem">Deriving
+a Green function for a second-order initial value problem</h2>
+<p>Consider <span
+class="math inline">\(ay&#39;&#39;+by&#39;+cy=f(t)\)</span> with <span
+class="math inline">\(a&gt;0\)</span> and zero initial data. Let <span
+class="math inline">\(h\)</span> solve the homogeneous equation for
+positive time, with <span class="math inline">\(h(0)=0\)</span> and
+<span class="math inline">\(h&#39;(0)=1/a\)</span>. Define <span
+class="math inline">\(y(t)=\int_0^t h(t-s)f(s)\,ds\)</span>. Leibniz’s
+rule gives <span class="math display">\[\begin{aligned}
+y&#39;&amp;=\int_0^t
+h&#39;(t-s)f(s)\,ds,\\y&#39;&#39;&amp;=h&#39;(0)f(t)+\int_0^t
+h&#39;&#39;(t-s)f(s)\,ds.
+\end{aligned}\]</span> Substitution leaves precisely <span
+class="math inline">\(f(t)\)</span> because the integral of <span
+class="math inline">\(ah&#39;&#39;+bh&#39;+ch\)</span> vanishes. Thus
+convolution is not merely a transform trick: it is a direct construction
+of the forced response. Nonzero initial data are handled by adding a
+homogeneous solution.</p>
+<h3 class="unnumbered"
+id="worked-example-critically-damped-measurement-system">Worked example:
+critically damped measurement system</h3>
+<p>For <span class="math inline">\(y&#39;&#39;+4y&#39;+4y=f(t)\)</span>
+the repeated root is <span class="math inline">\(-2\)</span>, so <span
+class="math inline">\(h(t)=te^{-2t}\)</span>. With constant input <span
+class="math inline">\(f=8\)</span>, <span
+class="math display">\[y(t)=8\int_0^t
+se^{-2s}\,ds=2[1-(1+2t)e^{-2t}].\]</span> The initial slope is zero and
+the limiting value is 2. Differentiation gives <span
+class="math inline">\(y&#39;=8te^{-2t}\)</span>, which is nonnegative.
+The maximum slope occurs when <span
+class="math inline">\(1-2t=0\)</span>, at <span
+class="math inline">\(t=1/2\)</span>. This is distinct from the time of
+maximum output, which is approached only asymptotically.</p>
+<h2 id="frequency-response-from-complex-exponentials">Frequency response
+from complex exponentials</h2>
+<p>For sinusoidal input <span class="math inline">\(f(t)=F\cos(\omega
+t)\)</span>, solve the complex equation with forcing <span
+class="math inline">\(Fe^{i\omega t}\)</span> and take the real part.
+Substituting <span class="math inline">\(Y=He^{i\omega t}\)</span> gives
+<span class="math display">\[H=\frac{F}{c-a\omega^2+ib\omega}.\]</span>
+Multiplying numerator and denominator by the complex conjugate yields
+the amplitude and phase: <span
+class="math display">\[|H|=\frac{F}{\sqrt{(c-a\omega^2)^2+b^2\omega^2}},\quad
+\phi=\operatorname{atan2}(b\omega,c-a\omega^2).\]</span> The physical
+steady response is <span class="math inline">\(|H|\cos(\omega
+t-\phi)\)</span>. Minimizing the squared denominator by differentiating
+with respect to <span class="math inline">\(\omega\)</span> gives a
+positive resonant frequency only if <span
+class="math inline">\(2ac&gt;b^2\)</span>, namely <span
+class="math inline">\(\omega_r=\sqrt{c/a-b^2/(2a^2)}\)</span>. This
+differs from the undamped natural frequency <span
+class="math inline">\(\sqrt{c/a}\)</span> and from the damped free
+oscillation frequency.</p>
+<h3 class="unnumbered"
+id="worked-example-normalized-rehabilitation-oscillator">Worked example:
+normalized rehabilitation oscillator</h3>
+<p>For <span class="math inline">\(a=1,b=2,c=9,F=3\)</span>, the
+resonant frequency is <span class="math inline">\(\sqrt7\)</span>. At
+that frequency the denominator is <span
+class="math inline">\(\sqrt{(9-7)^2+4(7)}=\sqrt{32}\)</span>, so the
+amplitude is <span class="math inline">\(3/\sqrt{32}\)</span>. At zero
+frequency the static displacement is <span
+class="math inline">\(1/3\)</span>. The comparison quantifies dynamic
+amplification in this hypothetical linear model; real joints can exhibit
+nonlinear stiffness and active muscle control.</p>
+<h3 class="unnumbered" id="guided-practice">Guided practice</h3>
+<ol type="1">
+<li><p>Find the impulse response of <span
+class="math inline">\(y&#39;&#39;+6y&#39;+9y=f\)</span>.</p></li>
+<li><p>Find the response to a constant input 9 with zero initial
+data.</p></li>
+<li><p>For <span class="math inline">\(a=2,b=4,c=8\)</span>, determine
+whether a positive resonance exists.</p></li>
+<li><p>Explain why a measured amplitude alone cannot identify all three
+coefficients.</p></li>
+</ol>
+<h2 id="building-a-second-order-model-from-force-balance">Building a
+second-order model from force balance</h2>
+<p>Consider a simplified mechanical test apparatus representing a joint.
+Let <span class="math inline">\(x\)</span> be displacement from its
+unloaded equilibrium. Newton’s law gives <span class="math inline">\(m
+x&#39;&#39;=F(t)-bx&#39;-kx\)</span>. Here <span
+class="math inline">\(m\)</span> is effective mass, <span
+class="math inline">\(b\)</span> is viscous resistance and <span
+class="math inline">\(k\)</span> is stiffness. The signs follow from
+forces opposing displacement and velocity. Dividing by <span
+class="math inline">\(m\)</span> and setting <span
+class="math inline">\(\omega_0=\sqrt{k/m}\)</span> and <span
+class="math inline">\(\zeta=b/(2\sqrt{mk})\)</span> gives <span
+class="math display">\[x&#39;&#39;+2\zeta\omega_0x&#39;+\omega_0^2x=F(t)/m.\]</span>
+With dimensionless time <span
+class="math inline">\(s=\omega_0t\)</span>, displacement scale <span
+class="math inline">\(X\)</span>, and <span
+class="math inline">\(u=x/X\)</span>, the equation becomes <span
+class="math inline">\(u_{ss}+2\zeta u_s+u=F/(kX)\)</span>. The damping
+ratio, rather than the dimensional damping coefficient alone, determines
+the response class.</p>
+<h5 id="example-recovering-physical-parameters">Example: Recovering
+physical parameters</h5>
+<p>For <span class="math inline">\(m=2\)</span>, <span
+class="math inline">\(b=4\)</span>, <span
+class="math inline">\(k=10\)</span>, the natural frequency is <span
+class="math inline">\(\sqrt5\)</span> and the damping ratio is <span
+class="math inline">\(1/\sqrt5\)</span>. The roots are <span
+class="math inline">\(-1\pm2i\)</span>. If <span
+class="math inline">\(x(0)=0.1\)</span> and <span
+class="math inline">\(x&#39;(0)=0\)</span>, write <span
+class="math inline">\(x=e^{-t}(A\cos2t+B\sin2t)\)</span>. The first
+condition gives <span class="math inline">\(A=0.1\)</span>;
+differentiating at zero gives <span
+class="math inline">\(-A+2B=0\)</span>, so <span
+class="math inline">\(B=0.05\)</span>. Both terms are required even
+though the initial velocity is zero.</p>
+<h5 id="guided-practice.">Guided practice.</h5>
+<p>With the same parameters, find the solution for <span
+class="math inline">\(x(0)=0\)</span>, <span
+class="math inline">\(x&#39;(0)=0.2\)</span>. Determine its first
+positive maximum by differentiating the solution.</p>
+<h2 id="step-response-overshoot-and-settling">Step response, overshoot
+and settling</h2>
+<p>For a constant force <span class="math inline">\(F_0\)</span> applied
+at zero, the equilibrium displacement is <span
+class="math inline">\(x_s=F_0/k\)</span>. Subtract this equilibrium and
+solve the homogeneous equation. For an initially resting system with
+<span class="math inline">\(0&lt;\zeta&lt;1\)</span>, write <span
+class="math inline">\(\omega_d=\omega_0\sqrt{1-\zeta^2}\)</span>. Then
+<span
+class="math display">\[x(t)=x_s\left[1-e^{-\zeta\omega_0t}\left(\cos\omega_dt+\frac{\zeta\omega_0}{\omega_d}\sin\omega_dt\right)\right].\]</span>
+Differentiation cancels the cosine terms, giving <span
+class="math inline">\(x&#39;=x_s\omega_0^2e^{-\zeta\omega_0t}\sin(\omega_dt)/\omega_d\)</span>.
+For positive forcing the first maximum is at <span
+class="math inline">\(t_p=\pi/\omega_d\)</span>. Substitution gives the
+fractional overshoot <span
+class="math display">\[M_p=\exp\left(-\frac{\pi\zeta}{\sqrt{1-\zeta^2}}\right).\]</span>
+The envelope of the deviation is bounded by <span
+class="math inline">\(x_s e^{-\zeta\omega_0t}/\sqrt{1-\zeta^2}\)</span>.
+Requiring this envelope to fall below a fraction <span
+class="math inline">\(\eta\)</span> gives a sufficient settling time,
+not necessarily the earliest actual settling time.</p>
+<h5 id="example-instrument-response">Example: Instrument response</h5>
+<p>For <span class="math inline">\(\omega_0=5\)</span>, <span
+class="math inline">\(\zeta=0.4\)</span>, and <span
+class="math inline">\(x_s=1\)</span>, the damped frequency is <span
+class="math inline">\(\sqrt{21}\)</span>, the first peak occurs at <span
+class="math inline">\(0.6856\)</span> time units, and overshoot is
+approximately <span class="math inline">\(25.4\%\)</span>. A sufficient
+time for the error to remain below <span
+class="math inline">\(2\%\)</span> is <span
+class="math inline">\(\log[1/(0.02\sqrt{0.84})]/2\approx2.00\)</span>. A
+measurement device with this response can exaggerate a sudden
+physiological change even when its static calibration is correct.</p>
+<h5 id="common-error.">Common error.</h5>
+<p>The frequency of free damped oscillation is not the forcing frequency
+that maximizes the steady-state response. The former comes from
+characteristic roots; the latter comes from differentiating the
+forced-response amplitude.</p>
+<h5 id="guided-practice.-1">Guided practice.</h5>
+<p>Derive the overshoot for <span
+class="math inline">\(\zeta=0.7\)</span> and compare with <span
+class="math inline">\(\zeta=0.4\)</span>. Explain why the result is
+independent of the static displacement.</p>
+<h2 id="matching-solutions-at-a-change-in-force">Matching solutions at a
+change in force</h2>
+<p>A rectangular force pulse is the difference of two delayed steps. If
+<span class="math inline">\(g(t)\)</span> denotes the zero-state
+response to a unit step and is zero for negative time, linearity gives
+<span class="math inline">\(x(t)=F_0[g(t)-g(t-T)]\)</span>. At <span
+class="math inline">\(T\)</span>, both <span
+class="math inline">\(x\)</span> and <span
+class="math inline">\(x&#39;\)</span> remain continuous because the
+force is bounded. The acceleration may jump. Integrating the force
+balance across a shrinking interval around <span
+class="math inline">\(T\)</span> proves continuity of velocity. An ideal
+impulse instead produces a finite velocity jump equal to impulse divided
+by mass.</p>
+<h5 id="worked-calculation.">Worked calculation.</h5>
+<p>For <span class="math inline">\(x&#39;&#39;+2x&#39;+x=1\)</span>
+during <span class="math inline">\(0&lt;t&lt;1\)</span> and zero
+afterward, the step response is <span
+class="math inline">\(g(t)=1-(1+t)e^{-t}\)</span>. Hence <span
+class="math inline">\(x(1)=1-2/e\)</span>, <span
+class="math inline">\(x&#39;(1)=1/e\)</span>. For <span
+class="math inline">\(s=t-1&gt;0\)</span>, the homogeneous continuation
+is <span class="math inline">\(e^{-s}[(1-2/e)+(1-1/e)s]\)</span>. Verify
+that this equals the difference of delayed step responses. This matching
+procedure generalizes to arbitrary piecewise forcing.</p>
+<h2 id="chapter-summary">Chapter summary</h2>
+<p>A second-order model requires two initial conditions. Characteristic
+roots determine the free response, while forcing determines the
+particular response. Damping dissipates energy; resonance may amplify
+periodic inputs. Transfer functions describe zero-state response, not
+arbitrary initial states. Always verify units, initial conditions,
+solver convergence and the scope of the model before interpreting a
+biomedical simulation.</p>
+<h2 id="review-exercises">Review exercises</h2>
+<ol type="1">
+<li><p>Explain why displacement alone cannot specify the state of a
+mechanical oscillator.</p></li>
+<li><p>Classify <span
+class="math inline">\(y&#39;&#39;+ty&#39;+y=0\)</span> by order,
+linearity and homogeneity.</p></li>
+<li><p>Solve <span class="math inline">\(y&#39;&#39;+4y=0\)</span>,
+<span class="math inline">\(y(0)=2,y&#39;(0)=0\)</span>.</p></li>
+<li><p>Solve <span
+class="math inline">\(y&#39;&#39;+3y&#39;+2y=0\)</span>, <span
+class="math inline">\(y(0)=1,y&#39;(0)=0\)</span>.</p></li>
+<li><p>Solve <span
+class="math inline">\(y&#39;&#39;+4y&#39;+4y=0\)</span>, <span
+class="math inline">\(y(0)=1,y&#39;(0)=0\)</span>.</p></li>
+<li><p>Solve <span
+class="math inline">\(y&#39;&#39;+2y&#39;+5y=0\)</span>, <span
+class="math inline">\(y(0)=1,y&#39;(0)=0\)</span>.</p></li>
+<li><p>For <span class="math inline">\(m=2,k=8\)</span>, find the
+critical damping coefficient.</p></li>
+<li><p>For <span class="math inline">\(m=1,c=2,k=9\)</span>, calculate
+the damping ratio and damped frequency.</p></li>
+<li><p>Find a particular solution of <span
+class="math inline">\(y&#39;&#39;+3y&#39;+2y=6\)</span>.</p></li>
+<li><p>Find a particular solution of <span
+class="math inline">\(y&#39;&#39;+4y=\cos 2t\)</span>.</p></li>
+<li><p>For <span
+class="math inline">\(m=1,c=2,k=4,F_0=1,\omega=2\)</span>, calculate the
+steady amplitude and phase lag.</p></li>
+<li><p>Derive the energy identity for an unforced damped
+oscillator.</p></li>
+<li><p>Find the transform of <span
+class="math inline">\(y&#39;&#39;\)</span> when <span
+class="math inline">\(y(0)=2,y&#39;(0)=3\)</span>.</p></li>
+<li><p>Solve <span
+class="math inline">\(y&#39;&#39;+2y&#39;+y=1\)</span> from rest using
+Laplace transforms.</p></li>
+<li><p>Find the transform of a unit pulse on <span
+class="math inline">\([2,5)\)</span>.</p></li>
+<li><p>A normalized pressure sensor has <span
+class="math inline">\(\omega_n=10,\zeta=0.5\)</span>. Calculate its peak
+time and overshoot.</p></li>
+<li><p>For a passive respiratory model with <span
+class="math inline">\(I=1,R=3,C=0.5\)</span>, find equilibrium volume
+under constant pressure 2.</p></li>
+<li><p>Explain the effect of doubling resistance on equilibrium and
+transient response in the preceding model.</p></li>
+<li><p>A joint model has <span
+class="math inline">\(J=0.5,b=1,\kappa=8\)</span>. Calculate natural
+frequency and damping ratio.</p></li>
+<li><p>For the joint in Exercise 19, calculate initial energy at angle
+0.2 rad and zero velocity.</p></li>
+<li><p>Use the R and Python scripts to compare sensor step responses at
+damping ratios 0.25, 1 and 2. Report maximum values and time to first
+reach 90 percent of equilibrium.</p></li>
+<li><p>Repeat Exercise 21 with half the output spacing. Explain why
+output spacing and internal adaptive solver steps are
+different.</p></li>
+<li><p>Plot the frequency response of the sensor at damping ratios 0.2
+and 0.8. Identify whether a positive-frequency peak exists.</p></li>
+<li><p>For the respiratory example, calculate the time and magnitude of
+maximum flow analytically and compare with the computational
+grid.</p></li>
+<li><p>Simulate the joint example with damping removed. Verify that
+energy is conserved to numerical tolerance.</p></li>
+<li><p>Modify the cardiovascular model to use <span
+class="math inline">\(R=0.5\)</span> instead of 2. Explain the observed
+response using characteristic roots.</p></li>
+<li><p>Derive the response to a pressure pulse of duration 2 in the
+critically damped normalized pressure model.</p></li>
+<li><p>Explain why an instrument overshoot cannot be interpreted
+directly as a physiological pressure peak.</p></li>
+</ol>
+<h2 id="extended-biomedical-modeling-projects">Extended biomedical
+modeling projects</h2>
+<h3 class="unnumbered"
+id="project-1-cardiovascular-pressure-measurement-and-sensor-dynamics">Project
+1: Cardiovascular pressure measurement and sensor dynamics</h3>
+<p>A hypothetical laboratory transducer is described by <span
+class="math inline">\(y&#39;&#39;+2\zeta\omega_n y&#39;+\omega_n^2
+y=\omega_n^2 u(t)\)</span>. Compare <span
+class="math inline">\(\omega_n=8,16\)</span> rad/s and <span
+class="math inline">\(\zeta=0.25,0.7,1,2\)</span>. Use a unit step and a
+periodic test input <span
+class="math inline">\(u(t)=1+0.2\sin(6t)+0.1\sin(12t)\)</span>. Start at
+rest. Derive the step response for underdamping and critical damping.
+Calculate peak time and overshoot where defined. Simulate both inputs in
+R and Python over 10 seconds, compare the last two seconds with the
+analytical steady sinusoidal response, and report amplitude ratios and
+phase lags for each frequency. Repeat with tighter numerical tolerances
+or smaller fixed steps. Discuss which parameter combinations reproduce
+the test signal faithfully and why this cannot establish clinical
+suitability. Submit a report with equations, parameter table, labeled
+figures, numerical checks and both scripts.</p>
+<h3 class="unnumbered"
+id="project-2-respiratory-mechanics-and-transient-flow">Project 2:
+Respiratory mechanics and transient flow</h3>
+<p>Use <span
+class="math inline">\(IV&#39;&#39;+RV&#39;+V/C=P(t)\)</span> with
+normalized <span class="math inline">\(I=1,C=0.5\)</span> and <span
+class="math inline">\(R=0.5,2,3,5\)</span>. Start from rest. Apply a
+unit pressure for two time units and then remove it. Derive the
+constant-input solution for <span class="math inline">\(R=3\)</span>,
+construct the pulse response by superposition, and compare with
+numerical solutions in both languages. Integrate separately on either
+side of the switch to avoid stepping across the discontinuity. Compare
+peak volume, peak absolute flow, and time to return within 5 percent of
+the maximum volume after input removal (report if the horizon is
+insufficient). Use a horizon of 20 time units and refine the grid.
+Discuss the effects of resistance and the limitations of a linear
+passive model. Submit a reproducible report with units, assumptions,
+plots, convergence checks and interpretation.</p>
+<h5 id="assessment.">Assessment.</h5>
+<p>Model and units 20%; mathematical derivation 25%; reproducible R and
+Python computations 25%; interpretation and limitations 25%;
+presentation 5%.</p>
+<h2
+id="biomedical-investigation-pressure-sensor-response-to-a-short-pulse">Biomedical
+investigation: Pressure sensor response to a short pulse</h2>
+<h3 class="unnumbered" id="scientific-context">Scientific context</h3>
+<p>A normalized pressure sensor has inertia and damping. Its response to
+a unit step is modeled by a second-order linear system with natural
+frequency 2 and damping ratio 0.5. This is an instrument model, not a
+clinical pressure estimate.</p>
+<h3 class="unnumbered"
+id="model-formulation-and-analytical-solution">Model formulation and
+analytical solution</h3>
+<p>The equation <span
+class="math inline">\(y\prime\prime+2y\prime+4y=4u\)</span> has
+characteristic roots <span class="math inline">\(-1\pm i\sqrt3\)</span>.
+With zero initial state and unit step, <span
+class="math inline">\(g(t)=1-e^{-t}[\cos(\sqrt3t)+\sin(\sqrt3t)/\sqrt3]\)</span>.
+For a pulse of duration 1, superposition gives <span
+class="math inline">\(y(t)=g(t)-H(t-1)g(t-1)\)</span>. Both displacement
+and velocity remain continuous at the switch, although acceleration
+changes.</p>
+<figure>
+<img src="assets/unit04/biomedical_python.png"
+alt="Computed response for the hypothetical model." />
+<figcaption aria-hidden="true">Computed response for the hypothetical
+model.</figcaption>
+</figure>
+<h3 class="unnumbered"
+id="computational-investigation-in-r">Computational investigation in
+R</h3>
+<p><code>r script</code></p>
+<h3 class="unnumbered"
+id="computational-investigation-in-python">Computational investigation
+in Python</h3>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode python"><code class="sourceCode python"></code></pre></div>
+<h3 class="unnumbered" id="guided-practice-and-interpretation">Guided
+practice and interpretation</h3>
+<p>Derive the step response from the initial conditions; calculate the
+step overshoot; explain why the pulse response can become negative after
+the input ends.</p>
+<h5 id="model-critique.">Model critique.</h5>
+<p>Identify one assumption that would fail in a real experiment, propose
+a measurable quantity to test it, and describe how the governing
+equation would change. Distinguish numerical verification from empirical
+validation.</p>
+<div class="pager"><a href="chapter03.html">← Previous</a><a href="chapter05.html">Next →</a></div></main></div><script>document.querySelectorAll('pre').forEach(p=>{let b=document.createElement('button');b.className='copy';b.textContent='Copy';b.onclick=async()=>{try{await navigator.clipboard.writeText(p.innerText);b.textContent='Copied'}catch(e){b.textContent='Select code to copy'}};p.before(b)})</script></body></html>

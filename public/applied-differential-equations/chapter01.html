@@ -1,0 +1,1898 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Foundations of Differential Equations and Mathematical Modeling | Volume IV</title><link rel="stylesheet" href="styles.css"><script defer src="mathjax/tex-chtml.js"></script></head><body><header><a href="index.html">APPLIED MATHEMATICS USING R AND PYTHON</a> · VOLUME IV · Abraham Ayebo</header><div class="layout"><nav aria-label="Book navigation"><input type="search" placeholder="Find chapter" aria-label="Filter chapter titles" oninput="document.querySelectorAll('nav a').forEach(a=>a.hidden=!a.textContent.toLowerCase().includes(this.value.toLowerCase()))"><a class="" href="index.html">Applied Differential Equations Using R and Python</a><a class="active" href="chapter01.html">1. Foundations of Differential Equations and Mathematical Modeling</a><a class="" href="chapter02.html">2. First-Order Differential Equations and Applications</a><a class="" href="chapter03.html">3. Numerical Methods and Computational Modeling</a><a class="" href="chapter04.html">4. Higher-Order Differential Equations and Applications</a><a class="" href="chapter05.html">5. Systems of Differential Equations and Biological Modeling</a><a class="" href="chapter06.html">6. Nonlinear Dynamics, Stability and Disease Modeling</a><a class="" href="chapter07.html">7. Partial Differential Equations and Biomedical Applications</a><a class="" href="chapter08.html">8. Data-Driven Differential Equations and Integrated Modeling</a><a class="" href="lab.html">Interactive laboratory</a><a class="" href="resources.html">Computational resources</a><a class="" href="appendix-a.html">Getting Started with R for Differential Equations</a><a class="" href="appendix-b.html">Getting Started with Python for Differential Equations</a></nav><main><h1
+id="foundations-of-differential-equations-and-mathematical-modeling">Foundations
+of Differential Equations and Mathematical Modeling</h1>
+<h2 id="why-study-differential-equations">Why study differential
+equations?</h2>
+<p>A laboratory measures the concentration of a tracer in a fluid sample
+at several times. A concentration measurement describes the state of the
+system, but a rate of change describes its evolution. If removal occurs
+at a rate proportional to the amount remaining, the concentration <span
+class="math inline">\(C\)</span> satisfies <span
+class="math inline">\(C&#39;=-kC\)</span>, where <span
+class="math inline">\(k&gt;0\)</span>. The equation connects a
+scientific assumption to a prediction. It does not, by itself, specify
+the initial concentration.</p>
+<h3 class="unnumbered" id="learning-objectives">Learning objectives</h3>
+<p>By the end of this chapter, you should be able to classify
+differential equations, formulate rate models with consistent units,
+verify explicit and implicit solutions, distinguish initial and boundary
+conditions, interpret direction fields and phase lines, apply local
+existence and uniqueness criteria, and compare numerical predictions
+with exact solutions.</p>
+<h3 id="states-trajectories-and-predictions">States, trajectories, and
+predictions</h3>
+<p>A state is a collection of quantities sufficient to describe the
+evolution prescribed by a model. In a scalar population model the state
+may be the population alone. In a mechanical model the position alone is
+generally insufficient: two objects at the same position may have
+different velocities. A trajectory records the state as the independent
+variable changes. The independent variable is often time, but it may
+also be distance, depth, or another continuous coordinate.</p>
+<p>The distinction between a function and an equation for a function is
+fundamental. The formula <span
+class="math inline">\(y(t)=5e^{-2t}\)</span> supplies a value at each
+time. The equation <span class="math inline">\(y&#39;=-2y\)</span>
+supplies a rule for the instantaneous change at each state. A whole
+family of functions may obey that rule. To make a particular prediction
+we need information about the initial state, and we need to know that
+the rule is appropriate for the system.</p>
+<h5 id="example-reading-a-rate-law-before-solving">Example: Reading a
+rate law before solving</h5>
+<p>A laboratory culture is modeled by <span
+class="math inline">\(N&#39;=0.08N\)</span>, with time measured in
+hours. At <span class="math inline">\(N=500\)</span>, the instantaneous
+growth rate is <span class="math inline">\(40\)</span> cells per hour;
+at <span class="math inline">\(N=1000\)</span>, it is <span
+class="math inline">\(80\)</span> cells per hour. The model predicts
+increasing growth rates as the culture grows. It does not assert that
+exactly 40 cells will be added during the next hour: the rate itself
+changes during that hour. A continuous population is an approximation to
+integer counts, useful when the population is sufficiently large.</p>
+<h3 id="the-modeling-cycle">The modeling cycle</h3>
+<ol type="1">
+<li><p>Formulate: identify a scientific question, state variables,
+units, and assumptions.</p></li>
+<li><p>Analyze: classify the equation, determine feasible states, and
+examine signs and equilibria.</p></li>
+<li><p>Solve: obtain an exact expression when possible or choose an
+approximation method.</p></li>
+<li><p>Compute: implement the method and compare numerical results with
+a benchmark.</p></li>
+<li><p>Interpret: translate the result into the language of the original
+problem.</p></li>
+<li><p>Validate: compare predictions with independent observations and
+revise assumptions if necessary.</p></li>
+</ol>
+<h5 id="guided-practice.">Guided practice.</h5>
+<p>A thermometer reads 70 degrees Celsius in a room at 20 degrees.
+Explain why a constant rate of cooling is unlikely to remain plausible
+indefinitely. A constant negative rate eventually predicts temperatures
+below the room temperature; a rate proportional to the temperature
+difference instead decreases in magnitude as equilibrium is
+approached.</p>
+<h2 id="from-rates-of-change-to-mathematical-models">From rates of
+change to mathematical models</h2>
+<p>Let <span class="math inline">\(y(t)\)</span> represent a measurable
+quantity. The derivative <span class="math inline">\(dy/dt\)</span> is
+its instantaneous rate of change. A balance law has the form <span
+class="math display">\[\frac{dy}{dt}=\text{rate in}-\text{rate
+out}.\]</span> The two rates must have the same units as <span
+class="math inline">\(y\)</span> divided by time. A model is an
+idealization, not a universal law. Specify the system boundary,
+variables, parameters, assumptions and time interval before interpreting
+predictions.</p>
+<h5 id="example-a-well-mixed-tank">Example: A well-mixed tank</h5>
+<p>A tank contains 100 L of water. A solution containing 2 g/L of salt
+enters at 3 L/min, and the mixture leaves at the same rate. If <span
+class="math inline">\(A(t)\)</span> is the salt mass in grams, the
+incoming rate is 6 g/min and the outgoing rate is <span
+class="math inline">\(3A/100\)</span> g/min. Hence <span
+class="math display">\[A&#39;=6-0.03A.\]</span> The volume remains
+constant because inflow equals outflow. Perfect mixing is essential to
+the expression for the outgoing concentration. If <span
+class="math inline">\(A(0)=0\)</span>, the initial rate is 6 g/min. At
+<span class="math inline">\(A=200\)</span> g, the net rate is zero.</p>
+<h5 id="example-dimensional-reasoning">Example: Dimensional
+reasoning</h5>
+<p>For <span class="math inline">\(P&#39;=rP(1-P/K)\)</span>, <span
+class="math inline">\(P\)</span> and <span
+class="math inline">\(K\)</span> have units of population, and <span
+class="math inline">\(r\)</span> has units of inverse time. The factor
+<span class="math inline">\(1-P/K\)</span> is dimensionless. If <span
+class="math inline">\(P=K/2\)</span>, then <span
+class="math inline">\(P&#39;=rK/4\)</span>. The equation is plausible
+only over a range in which its assumptions about density dependence are
+appropriate.</p>
+<h5 id="checkpoint.">Checkpoint.</h5>
+<p>If the tank inflow concentration doubles while the flow rates remain
+fixed, write the new balance equation and predict the equilibrium mass.
+The answer is <span class="math inline">\(A&#39;=12-0.03A\)</span>, with
+equilibrium 400 g.</p>
+<h3 id="deriving-a-balance-from-a-finite-interval">Deriving a balance
+from a finite interval</h3>
+<p>Let <span class="math inline">\(A(t)\)</span> denote an amount in a
+system. During a short interval of duration <span
+class="math inline">\(\Delta t\)</span>, suppose the average incoming
+and outgoing rates are <span class="math inline">\(\bar q_{in}\)</span>
+and <span class="math inline">\(\bar q_{out}\)</span>. Conservation
+gives <span class="math display">\[A(t+\Delta t)-A(t)=(\bar q_{in}-\bar
+q_{out})\Delta t.\]</span> Divide by <span class="math inline">\(\Delta
+t\)</span> and take the limit as <span class="math inline">\(\Delta
+t\to0\)</span>. If the rates are continuous, this yields <span
+class="math inline">\(A&#39;=q_{in}-q_{out}\)</span>. This argument
+explains why the rate law is not merely a curve-fitting formula: it
+encodes conservation of the quantity being tracked.</p>
+<h5 id="example-a-changing-volume-tank">Example: A changing-volume
+tank</h5>
+<p>A tank initially holds 100 L and 20 g of salt. Water containing 2 g/L
+enters at 4 L/min, and well-mixed fluid leaves at 2 L/min. The volume is
+<span class="math inline">\(V(t)=100+2t\)</span>. The mass balance is
+<span class="math display">\[A&#39;=8-\frac{2A}{100+2t},\qquad
+A(0)=20.\]</span> The initial derivative is <span
+class="math inline">\(8-40/100=7.6\)</span> g/min. Unlike the
+constant-volume model, the coefficient of <span
+class="math inline">\(A\)</span> depends on time. The model must stop
+when the tank reaches its capacity. If capacity is 160 L, this occurs at
+<span class="math inline">\(t=30\)</span> min.</p>
+<h3 id="parameters-and-dimensionless-variables">Parameters and
+dimensionless variables</h3>
+<p>In the logistic model, set <span class="math inline">\(p=P/K\)</span>
+and <span class="math inline">\(\tau=rt\)</span>. By the chain rule,
+<span class="math inline">\(dP/dt=Kr\,dp/d\tau\)</span>. Substitution
+and cancellation give <span
+class="math display">\[\frac{dp}{d\tau}=p(1-p).\]</span> This
+dimensionless equation describes every positive choice of <span
+class="math inline">\(r\)</span> and <span
+class="math inline">\(K\)</span> after rescaling. The carrying capacity
+sets the population scale and the growth rate sets the time scale.
+Nondimensionalization can reveal which features are universal and which
+depend on physical units.</p>
+<h5 id="guided-practice.-1">Guided practice.</h5>
+<p>In the constant-volume tank example, set <span
+class="math inline">\(a=A/200\)</span> and <span
+class="math inline">\(\tau=0.03t\)</span>. Show that <span
+class="math inline">\(da/d\tau=1-a\)</span>. The normalized equilibrium
+is <span class="math inline">\(a=1\)</span>.</p>
+<h2 id="ordinary-and-partial-differential-equations">Ordinary and
+partial differential equations</h2>
+<h5 id="definition">Definition</h5>
+<p>An ordinary differential equation (ODE) relates an unknown function
+of one independent variable to one or more of its ordinary derivatives.
+A partial differential equation (PDE) relates a function of several
+independent variables to its partial derivatives.</p>
+<p>For example, <span class="math inline">\(m x&#39;&#39;+kx=0\)</span>
+describes an ideal spring displacement as a function of time. The heat
+equation <span class="math inline">\(u_t=\alpha u_{xx}\)</span>
+describes temperature as a function of both position and time. A system
+of ODEs can have several dependent variables while retaining a single
+independent variable.</p>
+<h5 id="example">Example</h5>
+<p>The equations <span class="math inline">\(S&#39;=-\beta
+SI/N\)</span>, <span class="math inline">\(I&#39;=\beta SI/N-\gamma
+I\)</span>, and <span class="math inline">\(R&#39;=\gamma I\)</span>
+form an ODE system in time. Adding them gives <span
+class="math inline">\((S+I+R)&#39;=0\)</span>, a conservation property
+of this closed-population model.</p>
+<h3 id="notation-and-independent-variables">Notation and independent
+variables</h3>
+<p>For a scalar function of time, <span
+class="math inline">\(y&#39;\)</span>, <span class="math inline">\(\dot
+y\)</span>, and <span class="math inline">\(dy/dt\)</span> denote the
+same first derivative. The notation <span
+class="math inline">\(y^{(n)}\)</span> denotes the <span
+class="math inline">\(n\)</span>th derivative, not the <span
+class="math inline">\(n\)</span>th power. For a temperature <span
+class="math inline">\(u(x,t)\)</span>, the partial derivative <span
+class="math inline">\(u_t\)</span> holds position fixed, whereas <span
+class="math inline">\(u_x\)</span> holds time fixed. The mixed
+derivative <span class="math inline">\(u_{xt}\)</span> differentiates
+with respect to both variables.</p>
+<h5 id="example-from-a-higher-order-equation-to-a-system">Example: From
+a higher-order equation to a system</h5>
+<p>Let <span class="math inline">\(x\)</span> denote displacement and
+<span class="math inline">\(v=x&#39;\)</span> denote velocity. The
+equation <span class="math inline">\(mx&#39;&#39;+cx&#39;+kx=0\)</span>,
+with <span class="math inline">\(m&gt;0\)</span>, becomes <span
+class="math display">\[x&#39;=v,\qquad
+v&#39;=-\frac{k}{m}x-\frac{c}{m}v.\]</span> Both equations involve time
+alone as the independent variable. Given a differentiable solution of
+the system, differentiating the first equation and substituting the
+second recovers the original equation. Conversely, every twice
+differentiable solution of the original equation determines a solution
+of the system by setting <span
+class="math inline">\(v=x&#39;\)</span>.</p>
+<h5 id="guided-practice.-2">Guided practice.</h5>
+<p>Classify <span class="math inline">\(u_{tt}=c^2u_{xx}\)</span> and
+<span class="math inline">\(z&#39;&#39;+z=0\)</span>. The former is a
+second-order PDE with independent variables <span
+class="math inline">\(x,t\)</span>; the latter is a second-order ODE.
+The number of dependent variables is not the criterion distinguishing
+ODEs from PDEs.</p>
+<h2 id="order-linearity-and-classification">Order, linearity, and
+classification</h2>
+<h5 id="definition-1">Definition</h5>
+<p>The order of a differential equation is the highest derivative
+appearing in it. An <span class="math inline">\(n\)</span>th-order
+scalar ODE is linear if it can be written as <span
+class="math display">\[a_n(t)y^{(n)}+\cdots+a_1(t)y&#39;+a_0(t)y=g(t),\]</span>
+where the coefficients depend only on the independent variable and <span
+class="math inline">\(a_n\)</span> is nonzero on the interval under
+consideration. It is homogeneous when <span
+class="math inline">\(g=0\)</span>.</p>
+<p>Linearity concerns the unknown function and its derivatives, not the
+independent variable. Thus <span class="math inline">\(y&#39;+t^2y=\sin
+t\)</span> is linear even though its coefficients are nonlinear
+functions of time. The equation <span
+class="math inline">\(y&#39;=y^2\)</span> is nonlinear.</p>
+<h5 id="example-classification">Example: Classification</h5>
+<div class="center">
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Equation</th>
+<th style="text-align: left;">Order</th>
+<th style="text-align: left;">Classification</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><span
+class="math inline">\(y&#39;+3y=t\)</span></td>
+<td style="text-align: left;">1</td>
+<td style="text-align: left;">Linear, nonhomogeneous</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span
+class="math inline">\(y&#39;&#39;+4y=0\)</span></td>
+<td style="text-align: left;">2</td>
+<td style="text-align: left;">Linear, homogeneous</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(y&#39;=\sin
+y\)</span></td>
+<td style="text-align: left;">1</td>
+<td style="text-align: left;">Nonlinear, autonomous</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span
+class="math inline">\(y&#39;&#39;+(y&#39;)^2=0\)</span></td>
+<td style="text-align: left;">2</td>
+<td style="text-align: left;">Nonlinear</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span
+class="math inline">\(u_t=u_{xx}\)</span></td>
+<td style="text-align: left;">2</td>
+<td style="text-align: left;">PDE, linear</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h3 id="normal-form-and-exceptional-points">Normal form and exceptional
+points</h3>
+<p>An equation may be written implicitly as <span
+class="math inline">\(F(t,y,y&#39;)=0\)</span>. If it can be solved for
+<span class="math inline">\(y&#39;\)</span>, it takes the normal form
+<span class="math inline">\(y&#39;=f(t,y)\)</span>. This transformation
+may exclude points or produce several branches. For instance, <span
+class="math inline">\((y&#39;)^2=y\)</span> gives <span
+class="math inline">\(y&#39;=\sqrt y\)</span> or <span
+class="math inline">\(y&#39;=-\sqrt y\)</span> for <span
+class="math inline">\(y\ge0\)</span>. Choosing a branch changes the
+equation being studied.</p>
+<h5 id="example-a-vanishing-leading-coefficient">Example: A vanishing
+leading coefficient</h5>
+<p>The equation <span class="math inline">\(ty&#39;+y=1\)</span> is
+linear, but division by <span class="math inline">\(t\)</span> is valid
+only on intervals avoiding zero. On such intervals <span
+class="math inline">\((ty)&#39;=1\)</span>, so <span
+class="math inline">\(ty=t+C\)</span> and <span
+class="math inline">\(y=1+C/t\)</span>. At zero the original equation
+requires <span class="math inline">\(y(0)=1\)</span>. Only the constant
+member extends continuously through zero. Thus classification and
+regularity of an IVP are separate questions.</p>
+<h3 id="autonomy-and-superposition">Autonomy and superposition</h3>
+<p>An equation is autonomous if the independent variable does not appear
+explicitly in its normal form. The equations <span
+class="math inline">\(y&#39;=y^2\)</span> and <span
+class="math inline">\(y&#39;=-2y\)</span> are autonomous; <span
+class="math inline">\(y&#39;=t-y\)</span> is not. Autonomy and linearity
+are independent properties. For a linear homogeneous equation <span
+class="math inline">\(L[y]=0\)</span>, linearity implies <span
+class="math inline">\(L[ay_1+by_2]=aL[y_1]+bL[y_2]=0\)</span>. For a
+nonhomogeneous equation <span class="math inline">\(L[y]=g\)</span>, the
+difference of two solutions satisfies the homogeneous equation, but
+their sum generally satisfies <span
+class="math inline">\(L[y_1+y_2]=2g\)</span> instead.</p>
+<h5 id="guided-practice.-3">Guided practice.</h5>
+<p>Decide whether <span class="math inline">\(y&#39;+(\sin
+t)y=0\)</span>, <span class="math inline">\(y&#39;=\sin y\)</span>, and
+<span class="math inline">\(y&#39;&#39;+y=3\)</span> are linear and
+autonomous. The first is linear nonautonomous, the second nonlinear
+autonomous, and the third linear autonomous and nonhomogeneous.</p>
+<h2 id="solutions-of-differential-equations">Solutions of differential
+equations</h2>
+<h5 id="definition-2">Definition</h5>
+<p>A classical solution on an interval is a function with the required
+derivatives that satisfies the equation at every point of that
+interval.</p>
+<p>An explicit solution gives <span class="math inline">\(y\)</span>
+directly as a function of <span class="math inline">\(t\)</span>. An
+implicit relation may define one or more solution branches. The domain
+is part of the solution.</p>
+<h5 id="example-verification">Example: Verification</h5>
+<p>For <span class="math inline">\(y&#39;= -2y\)</span>, the family
+<span class="math inline">\(y=Ce^{-2t}\)</span> satisfies the equation
+because differentiation yields <span
+class="math inline">\(-2Ce^{-2t}=-2y\)</span>. The condition <span
+class="math inline">\(y(0)=5\)</span> selects <span
+class="math inline">\(C=5\)</span>.</p>
+<h5 id="example-implicit-branches">Example: Implicit branches</h5>
+<p>The relation <span class="math inline">\(t^2+y^2=4\)</span> yields
+<span class="math inline">\(2t+2yy&#39;=0\)</span>, so <span
+class="math inline">\(y&#39;=-t/y\)</span> where <span
+class="math inline">\(y\ne0\)</span>. Both <span
+class="math inline">\(y=\sqrt{4-t^2}\)</span> and <span
+class="math inline">\(y=-\sqrt{4-t^2}\)</span> solve the equation on
+<span class="math inline">\((-2,2)\)</span>. The endpoints cannot be
+included because the right side is undefined there.</p>
+<h5 id="example-finite-time-blow-up">Example: Finite-time blow-up</h5>
+<p>For <span class="math inline">\(y&#39;=y^2\)</span>, <span
+class="math inline">\(y(0)=1\)</span>, the function <span
+class="math inline">\(y=1/(1-t)\)</span> satisfies the equation on <span
+class="math inline">\((-\infty,1)\)</span>. Although the same expression
+is defined for <span class="math inline">\(t&gt;1\)</span>, that
+disconnected branch is not a continuation of the initial value solution
+through <span class="math inline">\(t=1\)</span>.</p>
+<h3 id="verification-as-a-mathematical-argument">Verification as a
+mathematical argument</h3>
+<p>A complete verification has three components: determine an interval
+on which the candidate has the required derivatives, substitute those
+derivatives into the equation, and check every prescribed condition. A
+graph that looks plausible is not a substitute for these steps.</p>
+<h5 id="example-a-second-order-verification">Example: A second-order
+verification</h5>
+<p>For <span class="math inline">\(y=A\cos(2t)+B\sin(2t)\)</span>,
+differentiation twice gives <span
+class="math inline">\(y&#39;&#39;=-4A\cos(2t)-4B\sin(2t)=-4y\)</span>.
+Thus every member solves <span
+class="math inline">\(y&#39;&#39;+4y=0\)</span> on the real line. If
+<span class="math inline">\(y(0)=3\)</span> and <span
+class="math inline">\(y&#39;(0)=-2\)</span>, then <span
+class="math inline">\(A=3\)</span> and <span
+class="math inline">\(2B=-2\)</span>, so <span
+class="math inline">\(y=3\cos(2t)-\sin(2t)\)</span>.</p>
+<h5 id="example-an-extraneous-candidate">Example: An extraneous
+candidate</h5>
+<p>The relation <span class="math inline">\(y^2=t\)</span> gives <span
+class="math inline">\(y&#39;=1/(2y)\)</span> wherever <span
+class="math inline">\(y\ne0\)</span>. The branch <span
+class="math inline">\(y=\sqrt t\)</span> satisfies the differential
+equation on <span class="math inline">\((0,\infty)\)</span> but cannot
+solve an IVP at <span class="math inline">\(t=0\)</span> in the
+classical sense. The function is continuous at zero, yet its derivative
+there is not finite and the right-hand side is undefined.</p>
+<h3 id="general-particular-and-equilibrium-solutions">General,
+particular, and equilibrium solutions</h3>
+<p>A general solution describes a family of solutions, typically
+involving arbitrary constants on a regular interval. A particular
+solution is a member selected by conditions. An equilibrium is a
+constant solution of an autonomous equation. When solving by division,
+check whether a divided factor can vanish: for <span
+class="math inline">\(y&#39;=y(1-y)\)</span>, division by <span
+class="math inline">\(y(1-y)\)</span> would discard the constant
+solutions <span class="math inline">\(y=0\)</span> and <span
+class="math inline">\(y=1\)</span> unless they are restored
+separately.</p>
+<h5 id="guided-practice.-4">Guided practice.</h5>
+<p>Verify that <span class="math inline">\(y=2/(1+t)\)</span> solves
+<span class="math inline">\(y&#39;=-y^2/2\)</span> with <span
+class="math inline">\(y(0)=2\)</span>. Its derivative is <span
+class="math inline">\(-2/(1+t)^2\)</span>, equal to <span
+class="math inline">\(-y^2/2\)</span>. The maximal interval containing
+zero is <span class="math inline">\((-1,\infty)\)</span>.</p>
+<h2 id="initial-and-boundary-value-problems">Initial and boundary value
+problems</h2>
+<p>An initial value problem (IVP) specifies the state at a single
+independent-variable value. A boundary value problem (BVP) imposes
+conditions at distinct points. For a regular second-order equation, two
+initial conditions usually specify position and velocity. Boundary
+conditions may instead specify position at two endpoints.</p>
+<h5 id="example-1">Example</h5>
+<p>For <span class="math inline">\(y&#39;&#39;=0\)</span>, the general
+solution is <span class="math inline">\(y=a+bt\)</span>. The conditions
+<span class="math inline">\(y(0)=2\)</span>, <span
+class="math inline">\(y&#39;(0)=3\)</span> give <span
+class="math inline">\(y=2+3t\)</span>. The boundary conditions <span
+class="math inline">\(y(0)=2\)</span>, <span
+class="math inline">\(y(4)=10\)</span> instead give <span
+class="math inline">\(y=2+2t\)</span>.</p>
+<h5 id="example-boundary-conditions-need-care">Example: Boundary
+conditions need care</h5>
+<p>For <span class="math inline">\(y&#39;&#39;+y=0\)</span>, <span
+class="math inline">\(y(0)=y(\pi)=0\)</span>, every <span
+class="math inline">\(y=b\sin t\)</span> satisfies both conditions. If
+the second condition is changed to <span
+class="math inline">\(y(\pi)=1\)</span>, no solution exists. Two
+boundary conditions do not guarantee a unique solution.</p>
+<h3 id="why-the-location-of-conditions-matters">Why the location of
+conditions matters</h3>
+<p>An initial value problem describes evolution from a known state. A
+boundary value problem instead constrains the entire trajectory through
+information at different locations. For example, a rod with fixed
+endpoint temperatures is naturally a boundary value problem, while a
+cooling object with a known initial temperature is naturally an initial
+value problem.</p>
+<h5 id="example-a-steady-temperature-profile">Example: A steady
+temperature profile</h5>
+<p>Assume a uniform rod of length 2 m has no internal heat sources and
+is in steady state. Its temperature satisfies <span
+class="math inline">\(T&#39;&#39;=0\)</span>, with <span
+class="math inline">\(T(0)=20\)</span> and <span
+class="math inline">\(T(2)=60\)</span>. Integrating twice gives <span
+class="math inline">\(T(x)=a+bx\)</span>. The first condition gives
+<span class="math inline">\(a=20\)</span>, and the second gives <span
+class="math inline">\(b=20\)</span> degrees per meter. Therefore <span
+class="math inline">\(T(x)=20+20x\)</span> for <span
+class="math inline">\(0\le x\le2\)</span>. The derivative is constant,
+consistent with the assumed steady heat flux in a uniform rod.</p>
+<h5 id="guided-practice.-5">Guided practice.</h5>
+<p>For <span class="math inline">\(y&#39;&#39;+y=0\)</span>, impose
+<span class="math inline">\(y(0)=0\)</span> and <span
+class="math inline">\(y(\pi/2)=2\)</span>. The general family is <span
+class="math inline">\(A\cos t+B\sin t\)</span>; the conditions give
+<span class="math inline">\(A=0\)</span> and <span
+class="math inline">\(B=2\)</span>. Contrast this with the nonunique
+boundary problem at <span class="math inline">\(\pi\)</span> in the
+preceding example.</p>
+<h2 id="direction-fields-and-solution-curves">Direction fields and
+solution curves</h2>
+<p>For <span class="math inline">\(y&#39;=f(t,y)\)</span>, a direction
+field assigns a short line segment of slope <span
+class="math inline">\(f(t,y)\)</span> at each sampled point. A solution
+curve is tangent to the field wherever it is defined. Normalizing the
+segments to equal length makes steep slopes easier to distinguish.</p>
+<h5 id="example-2">Example</h5>
+<p>For <span class="math inline">\(y&#39;=1-y\)</span>, slopes are
+positive below <span class="math inline">\(y=1\)</span>, zero on <span
+class="math inline">\(y=1\)</span>, and negative above it. The family
+<span class="math inline">\(y=1+Ce^{-t}\)</span> approaches the
+equilibrium as time increases.</p>
+<figure>
+<img src="assets/unit01/ch01/figures/direction.png"
+alt="Direction field and solution family for y\prime=1-y." />
+<figcaption aria-hidden="true">Direction field and solution family for
+<span class="math inline">\(y\prime=1-y\)</span>.</figcaption>
+</figure>
+<h5 id="guided-investigation.">Guided investigation.</h5>
+<p>Sketch the curve through <span class="math inline">\((0,2)\)</span>
+before calculating it. Compare it with the curve through <span
+class="math inline">\((0,0)\)</span>. Neither crosses the equilibrium.
+Explain this using the explicit solution and, later, uniqueness.</p>
+<h3 id="constructing-a-direction-field-by-hand">Constructing a direction
+field by hand</h3>
+<p>Choose a rectangular grid of sample points. At each point <span
+class="math inline">\((t_i,y_j)\)</span>, evaluate <span
+class="math inline">\(m=f(t_i,y_j)\)</span> and draw a short segment
+parallel to <span class="math inline">\((1,m)\)</span>. For a segment of
+length <span class="math inline">\(\ell\)</span> in mathematical
+coordinates, its endpoints are <span
+class="math display">\[(t_i,y_j)\pm\frac{\ell}{2\sqrt{1+m^2}}(1,m).\]</span>
+The segment is tangent to a possible solution, not a discrete prediction
+of the next state. Equal physical scales on both axes preserve the
+geometric slope; unequal scales require interpreting the labeled
+coordinates carefully.</p>
+<h5 id="example-a-nonautonomous-field">Example: A nonautonomous
+field</h5>
+<p>For <span class="math inline">\(y&#39;=t-y\)</span>, slopes vanish
+along <span class="math inline">\(y=t\)</span>. Below that line they are
+positive; above it they are negative. The line itself is not a solution
+because its derivative is 1 while the prescribed slope there is zero. In
+fact <span class="math inline">\(y=t-1+Ce^{-t}\)</span> solves the
+equation, as direct differentiation confirms. This distinction between a
+zero-slope locus and an equilibrium is important.</p>
+<h3 id="computational-direction-fields">Computational direction
+fields</h3>
+<p>The following scripts construct the field of <span
+class="math inline">\(y&#39;=t-y\)</span> and overlay three exact
+solutions. The grid is a visualization choice, not the time grid of a
+numerical integrator.</p>
+<pre><code>t &lt;- seq(0, 4, length.out=17)
+y &lt;- seq(-2, 4, length.out=17)
+g &lt;- expand.grid(t=t, y=y)
+m &lt;- g$t-g$y
+d &lt;- sqrt(1+m^2)
+plot(NA, xlim=c(0,4), ylim=c(-2,4), xlab=&#39;t&#39;, ylab=&#39;y&#39;)
+segments(g$t-.08/d,g$y-.08*m/d,
+         g$t+.08/d,g$y+.08*m/d,col=&#39;gray&#39;)
+x &lt;- seq(0,4,length.out=201)
+for (C in c(-1,0,2)) lines(x,x-1+C*exp(-x))
+abline(a=0,b=1,lty=2)
+
+import numpy as np
+import matplotlib.pyplot as plt
+t = np.linspace(0, 4, 17)
+y = np.linspace(-2, 4, 17)
+T, Y = np.meshgrid(t, y)
+M = T-Y
+D = np.sqrt(1+M*M)
+plt.quiver(T,Y,1/D,M/D,angles=&#39;xy&#39;,scale_units=&#39;xy&#39;,scale=5,headwidth=1,headlength=0,headaxislength=0,color=&#39;gray&#39;)
+x = np.linspace(0,4,201)
+for c in [-1,0,2]:
+    plt.plot(x,x-1+c*np.exp(-x),label=f&#39;C={c}&#39;)
+plt.plot(x,x,&#39;k--&#39;,label=&#39;Zero slope&#39;)
+plt.xlabel(&#39;t&#39;); plt.ylabel(&#39;y&#39;); plt.legend(); plt.show()</code></pre>
+<figure>
+<img src="assets/unit01/ch01/figures/field.png"
+alt="Direction field for y&#39;=t-y with exact trajectories and the zero-slope locus." />
+<figcaption aria-hidden="true">Direction field for <span
+class="math inline">\(y&#39;=t-y\)</span> with exact trajectories and
+the zero-slope locus.</figcaption>
+</figure>
+<h5 id="investigation.">Investigation.</h5>
+<p>Change the constants to <span class="math inline">\(-3,0,3\)</span>.
+Compare the curves at <span class="math inline">\(t=0\)</span> and <span
+class="math inline">\(t=4\)</span>. Their vertical differences decay
+exponentially even though the solutions themselves need not converge to
+a constant.</p>
+<h2 id="autonomous-equations-and-phase-lines">Autonomous equations and
+phase lines</h2>
+<p>An autonomous scalar equation has the form <span
+class="math inline">\(y&#39;=f(y)\)</span>. An equilibrium <span
+class="math inline">\(y_*\)</span> satisfies <span
+class="math inline">\(f(y_*)=0\)</span>. On a phase line, arrows point
+toward increasing <span class="math inline">\(y\)</span> when <span
+class="math inline">\(f(y)&gt;0\)</span> and decreasing <span
+class="math inline">\(y\)</span> when <span
+class="math inline">\(f(y)&lt;0\)</span>.</p>
+<h5 id="example-logistic-equilibria">Example: Logistic equilibria</h5>
+<p>For <span class="math inline">\(P&#39;=rP(1-P/K)\)</span> with <span
+class="math inline">\(r,K&gt;0\)</span>, the equilibria are <span
+class="math inline">\(0\)</span> and <span
+class="math inline">\(K\)</span>. On <span
+class="math inline">\((0,K)\)</span> the population increases, while
+above <span class="math inline">\(K\)</span> it decreases. On the
+nonnegative state space, <span class="math inline">\(K\)</span> is
+asymptotically stable and <span class="math inline">\(0\)</span> is
+unstable.</p>
+<figure>
+<img src="assets/unit01/ch01/figures/phase.png"
+alt="Phase line for logistic growth, including the mathematical extension to negative states." />
+<figcaption aria-hidden="true">Phase line for logistic growth, including
+the mathematical extension to negative states.</figcaption>
+</figure>
+<h5 id="theorem-scalar-stability-test">Theorem: Scalar stability
+test</h5>
+<p>Suppose <span class="math inline">\(f\)</span> is continuously
+differentiable near an equilibrium <span
+class="math inline">\(a\)</span>. If <span
+class="math inline">\(f&#39;(a)&lt;0\)</span>, the equilibrium is
+locally asymptotically stable. If <span
+class="math inline">\(f&#39;(a)&gt;0\)</span>, it is unstable.</p>
+<div class="proof">
+<p><em>Proof.</em> If <span
+class="math inline">\(f&#39;(a)&lt;0\)</span>, continuity gives a
+neighborhood where <span class="math inline">\(f\)</span> is strictly
+decreasing. Since <span class="math inline">\(f(a)=0\)</span>, the
+vector field points toward <span class="math inline">\(a\)</span> on
+both sides. Solutions starting sufficiently near <span
+class="math inline">\(a\)</span> remain there by uniqueness and
+monotonicity. Their limit must be <span
+class="math inline">\(a\)</span>: any other limit in the neighborhood
+has nonzero derivative bounded away from zero locally, contradicting
+convergence. If <span class="math inline">\(f&#39;(a)&gt;0\)</span>, the
+signs reverse and nearby nonconstant solutions move away, eventually
+leaving a sufficiently small fixed neighborhood. ◻</p>
+</div>
+<p>The test is inconclusive when <span
+class="math inline">\(f&#39;(a)=0\)</span>. For example, <span
+class="math inline">\(y&#39;=-y^3\)</span> has an attracting equilibrium
+at zero, whereas <span class="math inline">\(y&#39;=y^3\)</span> has a
+repelling equilibrium there.</p>
+<h3 id="a-systematic-phase-line-procedure">A systematic phase-line
+procedure</h3>
+<p>First identify the feasible state space and all zeros of <span
+class="math inline">\(f\)</span>. Next partition the state space at
+those zeros and at any points where <span
+class="math inline">\(f\)</span> is undefined. Evaluate the sign on each
+interval; continuity ensures that a nonzero continuous function cannot
+change sign without passing through zero. Draw arrows accordingly.
+Finally interpret the arrows relative to each equilibrium.</p>
+<h5 id="example-a-threshold-model">Example: A threshold model</h5>
+<p>Consider <span class="math inline">\(y&#39;=y(y-1)(2-y)\)</span> on
+<span class="math inline">\(y\ge0\)</span>. The signs on <span
+class="math inline">\((0,1)\)</span>, <span
+class="math inline">\((1,2)\)</span> and <span
+class="math inline">\((2,\infty)\)</span> are negative, positive and
+negative. Hence 0 and 2 attract nearby feasible states, while 1 repels
+them. The threshold at 1 separates initial states with different
+long-term outcomes. This is a qualitative model, not a calibrated
+population prediction.</p>
+<figure>
+<img src="assets/unit01/ch01/figures/threshold.png"
+alt="Phase line for a threshold model; arrows show the direction of increasing time." />
+<figcaption aria-hidden="true">Phase line for a threshold model; arrows
+show the direction of increasing time.</figcaption>
+</figure>
+<h3 id="stability-versus-attraction">Stability versus attraction</h3>
+<p>An equilibrium is stable if solutions starting sufficiently close
+remain arbitrarily close for all future time. It is locally
+asymptotically stable if it is stable and nearby solutions also converge
+to it. These are different requirements: for <span
+class="math inline">\(y&#39;=0\)</span>, every equilibrium is stable,
+but no equilibrium attracts a distinct initial state.</p>
+<h5 id="example-a-one-sided-attracting-equilibrium">Example: A one-sided
+attracting equilibrium</h5>
+<p>For <span class="math inline">\(y&#39;=(y-1)^2\)</span>, the
+derivative is positive on both sides of 1. Solutions below 1 move toward
+it, while solutions above 1 move away. Thus 1 attracts from the left but
+is not stable on a two-sided neighborhood. A zero derivative of <span
+class="math inline">\(f\)</span> at an equilibrium does not determine
+its stability.</p>
+<h5 id="guided-practice.-6">Guided practice.</h5>
+<p>For <span class="math inline">\(y&#39;=y(3-y)\)</span> on <span
+class="math inline">\(y\ge0\)</span>, locate equilibria and classify
+them. The signs are positive between 0 and 3 and negative above 3. Zero
+is unstable relative to the feasible domain, and 3 is asymptotically
+stable.</p>
+<h2 id="existence-and-uniqueness-of-solutions">Existence and uniqueness
+of solutions</h2>
+<h5 id="theorem-local-existence-and-uniqueness">Theorem: Local existence
+and uniqueness</h5>
+<p>If <span class="math inline">\(f\)</span> and its partial derivative
+<span class="math inline">\(f_y\)</span> are continuous on an open
+rectangle containing <span class="math inline">\((t_0,y_0)\)</span>,
+then the IVP <span class="math inline">\(y&#39;=f(t,y)\)</span>, <span
+class="math inline">\(y(t_0)=y_0\)</span>, has a unique solution on some
+open interval containing <span class="math inline">\(t_0\)</span>.</p>
+<p>The hypotheses are sufficient, not necessary. Continuity of <span
+class="math inline">\(f_y\)</span> gives a local Lipschitz bound in
+<span class="math inline">\(y\)</span> by the mean value theorem. The
+integral formulation <span class="math inline">\(y(t)=y_0+\int_{t_0}^t
+f(s,y(s))\,ds\)</span> then defines a contraction on a sufficiently
+small closed set of continuous functions. This explains the role of the
+smoothness condition; a full proof is beyond the scope of this applied
+chapter.</p>
+<h5 id="example-failure-of-uniqueness">Example: Failure of
+uniqueness</h5>
+<p>For <span class="math inline">\(y&#39;=3|y|^{2/3}\)</span>, <span
+class="math inline">\(y(0)=0\)</span>, both <span
+class="math inline">\(y=0\)</span> and <span
+class="math inline">\(y=t^3\)</span> solve the IVP. For any <span
+class="math inline">\(a\ge0\)</span>, a solution on <span
+class="math inline">\(t\ge0\)</span> is zero until <span
+class="math inline">\(t=a\)</span> and <span
+class="math inline">\((t-a)^3\)</span> afterward. The derivative matches
+at the joining point. Here <span class="math inline">\(f\)</span> is
+continuous but not locally Lipschitz at zero.</p>
+<figure>
+<img src="assets/unit01/ch01/figures/nonunique.png"
+alt="Delayed solutions through the origin illustrate failure of uniqueness." />
+<figcaption aria-hidden="true">Delayed solutions through the origin
+illustrate failure of uniqueness.</figcaption>
+</figure>
+<p>Local existence does not imply global existence, as the finite-time
+blow-up example illustrates. Uniqueness also means two solutions of the
+same regular scalar IVP cannot intersect and then separate within a
+common interval.</p>
+<h5 id="example-checking-hypotheses-on-a-domain">Example: Checking
+hypotheses on a domain</h5>
+<p>For <span class="math inline">\(y&#39;=1/(t-y)\)</span>, both <span
+class="math inline">\(f\)</span> and <span
+class="math inline">\(f_y=1/(t-y)^2\)</span> are continuous away from
+the line <span class="math inline">\(t=y\)</span>. At <span
+class="math inline">\((0,1)\)</span>, a sufficiently small rectangle
+avoids the line and the theorem applies. At <span
+class="math inline">\((1,1)\)</span> the equation is undefined, so no
+classical IVP solution can satisfy the equation there.</p>
+<h5 id="guided-practice.-7">Guided practice.</h5>
+<p>For <span class="math inline">\(y&#39;=\sqrt{|y|}\)</span> at <span
+class="math inline">\((0,0)\)</span>, the right-hand side is continuous
+but not locally Lipschitz. The theorem cannot guarantee uniqueness. This
+is not itself proof of nonuniqueness: exhibit <span
+class="math inline">\(y=0\)</span> and the solution equal to zero for
+<span class="math inline">\(t\le0\)</span> and <span
+class="math inline">\(t^2/4\)</span> for <span
+class="math inline">\(t&gt;0\)</span> to establish it directly.</p>
+<h2
+id="introduction-to-computational-differential-equations">Introduction
+to computational differential equations</h2>
+<p>Numerical methods replace continuous evolution with discrete
+approximations. Integrating <span
+class="math inline">\(y&#39;=f(t,y)\)</span> over a short interval gives
+<span
+class="math display">\[y(t+h)=y(t)+\int_t^{t+h}f(s,y(s))\,ds\approx
+y(t)+hf(t,y(t)).\]</span> This is Euler’s method, <span
+class="math inline">\(y_{n+1}=y_n+hf(t_n,y_n)\)</span>. Chapter 3
+develops its error and stability theory. Here we use it to see how a
+rate law generates a trajectory.</p>
+<h5 id="example-3">Example</h5>
+<p>For <span class="math inline">\(y&#39;=-2y\)</span>, <span
+class="math inline">\(y(0)=5\)</span>, and <span
+class="math inline">\(h=0.1\)</span>, the first two approximations are
+<span class="math inline">\(y_1=4\)</span> and <span
+class="math inline">\(y_2=3.2\)</span>. The exact values are <span
+class="math inline">\(5e^{-0.2}\approx4.09365\)</span> and <span
+class="math inline">\(5e^{-0.4}\approx3.35160\)</span>. The difference
+arises from replacing the changing slope by its initial value on each
+step.</p>
+<h3 id="computational-exploration-in-r">Computational exploration in
+R</h3>
+<pre><code>h &lt;- 0.1
+t &lt;- seq(0, 3, by=h)
+y &lt;- numeric(length(t)); y[1] &lt;- 5
+for (j in seq_len(length(t)-1)) {
+  y[j+1] &lt;- y[j] - 2*h*y[j]
+}
+exact &lt;- 5*exp(-2*t)
+print(max(abs(y-exact)))
+plot(t, exact, type=&#39;l&#39;, xlab=&#39;Time&#39;, ylab=&#39;y&#39;)
+lines(t, y, type=&#39;b&#39;, col=&#39;steelblue&#39;)
+legend(&#39;topright&#39;, c(&#39;Exact&#39;,&#39;Euler&#39;),
+       col=c(&#39;black&#39;,&#39;steelblue&#39;), lty=1)</code></pre>
+<h3 id="computational-exploration-in-python">Computational exploration
+in Python</h3>
+<pre><code>import numpy as np
+import matplotlib.pyplot as plt
+h = 0.1
+t = np.linspace(0, 3, 31)
+y = np.empty(len(t)); y[0] = 5
+for j in range(len(t)-1):
+    y[j+1] = y[j] - 2*h*y[j]
+exact = 5*np.exp(-2*t)
+print(&#39;Maximum error:&#39;, np.max(np.abs(y-exact)))
+plt.plot(t, exact, label=&#39;Exact&#39;)
+plt.plot(t, y, &#39;o--&#39;, label=&#39;Euler&#39;)
+plt.xlabel(&#39;Time&#39;); plt.ylabel(&#39;y&#39;); plt.legend()
+plt.show()</code></pre>
+<figure>
+<img src="assets/unit01/ch01/figures/euler.png"
+alt="Euler approximations compared with the exact exponential decay curve." />
+<figcaption aria-hidden="true">Euler approximations compared with the
+exact exponential decay curve.</figcaption>
+</figure>
+<h5 id="interpretation.">Interpretation.</h5>
+<p>Both implementations use the same recurrence and compare against the
+exact solution at the same times. Reducing the step size should reduce
+the error for this smooth problem. Agreement between two implementations
+is useful but does not by itself establish mathematical correctness.</p>
+<h3 id="a-numerical-error-investigation">A numerical error
+investigation</h3>
+<p>For the test problem <span class="math inline">\(y&#39;=-2y\)</span>,
+Euler’s recurrence simplifies to <span
+class="math inline">\(y_{n+1}=(1-2h)y_n\)</span>. Hence <span
+class="math inline">\(y_n=5(1-2h)^n\)</span> and the exact value at
+<span class="math inline">\(t_n=nh\)</span> is <span
+class="math inline">\(5e^{-2nh}\)</span>. This provides an independent
+benchmark for a computer implementation. At a fixed final time <span
+class="math inline">\(T=nh\)</span>, the numerical value tends to the
+exact value as <span class="math inline">\(h\to0\)</span> because <span
+class="math inline">\((1-2T/n)^n\to e^{-2T}\)</span>.</p>
+<div class="center">
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: right;"><span
+class="math inline">\(h\)</span></th>
+<th style="text-align: right;">Steps to <span
+class="math inline">\(T=1\)</span></th>
+<th style="text-align: right;">Euler value</th>
+<th style="text-align: right;">Absolute error</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">0.2</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">0.388800</td>
+<td style="text-align: right;">0.287876</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">0.1</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">0.536871</td>
+<td style="text-align: right;">0.139806</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">0.05</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">0.607883</td>
+<td style="text-align: right;">0.068793</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The exact value is <span
+class="math inline">\(5e^{-2}\approx0.676676\)</span>. Halving the step
+roughly halves the error here. This is evidence of first-order
+convergence for this example, not a general proof of the order of
+Euler’s method.</p>
+<h3 id="stability-preview">Stability preview</h3>
+<p>The recurrence also explains why step size matters qualitatively. For
+<span class="math inline">\(h=1.1\)</span>, the multiplier is <span
+class="math inline">\(-1.2\)</span>, so the numerical values alternate
+sign and grow in magnitude even though the exact solution remains
+positive and decays. For <span
+class="math inline">\(0&lt;h&lt;1\)</span>, the magnitude of the
+multiplier is less than 1, but for <span
+class="math inline">\(h&gt;0.5\)</span> the numerical values still
+alternate sign. Numerical stability and physical plausibility are
+distinct checks.</p>
+<pre><code>for (n in c(5,10,20,40)) {
+  h &lt;- 1/n
+  y &lt;- 5
+  for (j in seq_len(n)) y &lt;- y+h*(-2*y)
+  print(c(h=h, value=y, error=abs(y-5*exp(-2))))
+}
+
+import numpy as np
+for n in [5,10,20,40]:
+    h=1/n
+    y=5.0
+    for j in range(n):
+        y += h*(-2*y)
+    print(h,y,abs(y-5*np.exp(-2)))</code></pre>
+<h5 id="investigation.-1">Investigation.</h5>
+<p>Run the scripts and compare endpoint errors with the table. Then add
+<span class="math inline">\(h=0.025\)</span>. Compute the ratio of
+successive errors. Explain why reducing the step size costs additional
+function evaluations.</p>
+<h2 id="integrated-modeling-case-study-tracer-elimination">Integrated
+modeling case study: tracer elimination</h2>
+<p>Consider a simulated tracer experiment with initial concentration 100
+mg/L and concentration 50 mg/L after four hours. Assume a single
+well-mixed compartment, no further input, constant volume and
+first-order removal. The model is <span
+class="math inline">\(C&#39;=-kC\)</span>, <span
+class="math inline">\(C(0)=100\)</span>. Separating variables for
+positive concentration gives <span
+class="math inline">\(\log(C/100)=-kt\)</span>. The four-hour
+measurement implies <span class="math inline">\(k=\log 2/4\)</span> per
+hour. Thus <span class="math inline">\(C(t)=100\,2^{-t/4}\)</span>. At
+eight hours the predicted concentration is 25 mg/L. The time to reach 10
+mg/L is <span
+class="math inline">\(4\log(10)/\log(2)\approx13.29\)</span> hours. The
+half-life is four hours, independent of initial concentration under this
+model.</p>
+<figure>
+<img src="assets/unit01/ch01/figures/tracer.png"
+alt="Calibrated tracer model and simulated observations." />
+<figcaption aria-hidden="true">Calibrated tracer model and simulated
+observations.</figcaption>
+</figure>
+<h3 id="validation-and-limitations">Validation and limitations</h3>
+<p>Suppose a separate simulated observation at eight hours is 28 mg/L.
+Its residual (observed minus predicted) is 3 mg/L. One residual cannot
+establish adequacy or inadequacy. Collect repeated observations, assess
+measurement uncertainty, and examine whether residuals show systematic
+patterns. A multi-compartment model or time-varying removal rate may be
+necessary. These numbers are educational simulations, not clinical
+dosing guidance.</p>
+<h3 id="r-implementation">R implementation</h3>
+<pre><code>k &lt;- log(2)/4
+t &lt;- seq(0,16,by=0.1)
+C &lt;- 100*exp(-k*t)
+print(c(k,100*exp(-8*k),log(10)/k))
+plot(t,C,type=&#39;l&#39;,xlab=&#39;Hours&#39;,ylab=&#39;Concentration (mg/L)&#39;)
+points(c(0,4,8),c(100,50,28),pch=19,col=&#39;steelblue&#39;)
+legend(&#39;topright&#39;,c(&#39;Model&#39;,&#39;Simulated data&#39;),
+       lty=c(1,NA),pch=c(NA,19),col=c(&#39;black&#39;,&#39;steelblue&#39;))</code></pre>
+<h3 id="python-implementation">Python implementation</h3>
+<pre><code>import numpy as np
+import matplotlib.pyplot as plt
+k = np.log(2)/4
+t = np.linspace(0, 16, 161)
+C = 100*np.exp(-k*t)
+print(k, 100*np.exp(-8*k), np.log(10)/k)
+plt.plot(t, C, label=&#39;Model&#39;)
+plt.scatter([0,4,8], [100,50,28], label=&#39;Simulated data&#39;)
+plt.xlabel(&#39;Hours&#39;); plt.ylabel(&#39;Concentration (mg/L)&#39;)
+plt.legend(); plt.show()</code></pre>
+<h3 id="a-second-calibration-and-prediction-check">A second calibration
+and prediction check</h3>
+<p>Suppose a second simulated experiment begins at 80 mg/L and records
+60 mg/L after two hours. Under the same first-order assumptions, <span
+class="math inline">\(k=-\log(60/80)/2\approx0.14384\)</span> per hour,
+giving a half-life of approximately 4.82 hours. The earlier experiment
+estimated <span class="math inline">\(k\approx0.17329\)</span> per hour.
+Differences may arise from measurement noise or genuine changes in
+experimental conditions. Without replicate measurements and a
+measurement-error model, the difference cannot establish that the
+underlying removal mechanism changed.</p>
+<h3 id="sensitivity-to-the-estimated-parameter">Sensitivity to the
+estimated parameter</h3>
+<p>For <span class="math inline">\(C(t;k)=C_0e^{-kt}\)</span>,
+differentiating with respect to <span class="math inline">\(k\)</span>
+gives <span class="math inline">\(\partial C/\partial
+k=-tC_0e^{-kt}\)</span>. At <span class="math inline">\(t=8\)</span> in
+the first experiment this equals <span
+class="math inline">\(-200\)</span> in units of concentration per
+inverse hour. A small increase of <span
+class="math inline">\(0.01\)</span> per hour in <span
+class="math inline">\(k\)</span> therefore decreases the predicted
+concentration by approximately 2 mg/L. The exact changed prediction is
+<span class="math inline">\(25e^{-0.08}\approx23.08\)</span> mg/L, close
+to the linear approximation of 23 mg/L.</p>
+<figure>
+<img src="assets/unit01/ch01/figures/sensitivity.png"
+alt="Sensitivity of the simulated tracer prediction to the removal constant. The central curve uses the calibrated value." />
+<figcaption aria-hidden="true">Sensitivity of the simulated tracer
+prediction to the removal constant. The central curve uses the
+calibrated value.</figcaption>
+</figure>
+<h3 id="guided-modeling-project">Guided modeling project</h3>
+<p>Use the simulated observations <span
+class="math inline">\((t,C)=(0,100),(4,50),(8,28),(12,14)\)</span>, with
+hours and mg/L as units. Calibrate using only the first two
+observations. Predict the remaining concentrations and calculate
+residuals. The predictions are 25 and 12.5 mg/L, giving residuals 3 and
+1.5 mg/L. Plot observations and predictions together. Explain why using
+the same observations for calibration and validation would weaken the
+assessment. Propose a replicate sampling design and discuss whether
+measurement uncertainty might explain the residuals. Chapter 8 will
+develop systematic estimation using all calibration observations and
+independent validation data.</p>
+<h2 id="biomedical-balance-laws-from-amount-to-concentration">Biomedical
+balance laws: from amount to concentration</h2>
+<p>A concentration is an amount divided by a volume. In a hypothetical
+well-mixed compartment, let <span class="math inline">\(A\)</span> be
+the amount of a tracer in mg, <span class="math inline">\(V\)</span> the
+volume in L, and <span class="math inline">\(C=A/V\)</span> the
+concentration in mg/L. If the volume is constant, <span
+class="math inline">\(A&#39;=VC&#39;\)</span>. If the volume changes,
+the product rule instead gives <span
+class="math inline">\(A&#39;=VC&#39;+CV&#39;\)</span>. This distinction
+matters in fluid exchange experiments: a declining concentration need
+not imply that material is being removed.</p>
+<h5 id="example-dilution-without-elimination">Example: Dilution without
+elimination</h5>
+<p>A vessel initially contains 100 mg of tracer in 2 L. Tracer-free
+fluid enters at 0.5 L/h with no outflow. The mass is constant, so <span
+class="math inline">\(C(t)=100/(2+0.5t)\)</span>. Differentiation gives
+<span class="math inline">\(C&#39;=-50/(2+0.5t)^2\)</span>. At four
+hours the concentration is 25 mg/L, half its initial value, although no
+tracer has left the vessel. A concentration measurement alone cannot
+distinguish dilution from elimination.</p>
+<h5 id="example-clearance-and-elimination">Example: Clearance and
+elimination</h5>
+<p>Suppose a constant 20 L compartment has clearance <span
+class="math inline">\(CL=4\)</span> L/h. The removal rate is <span
+class="math inline">\(CL\,C\)</span> mg/h, so <span
+class="math inline">\(C&#39;=-(CL/V)C=-0.2C\)</span>. For <span
+class="math inline">\(C(0)=10\)</span> mg/L, the predicted concentration
+at five hours is <span class="math inline">\(10e^{-1}=3.679\)</span>
+mg/L. Clearance and elimination rate constant are not interchangeable:
+the former has units of volume per time, the latter inverse time.</p>
+<h3 id="continuous-input-and-equilibrium">Continuous input and
+equilibrium</h3>
+<p>For a hypothetical tracer entering at constant rate <span
+class="math inline">\(q\)</span>, conservation yields <span
+class="math inline">\(VC&#39;=q-CL\,C\)</span>. The equilibrium is <span
+class="math inline">\(C_*=q/CL\)</span>. Subtracting this equilibrium
+from both sides gives <span
+class="math inline">\((C-C_*)&#39;=-k(C-C_*)\)</span>, where <span
+class="math inline">\(k=CL/V\)</span>. Thus <span
+class="math display">\[C(t)=C_*+(C_0-C_*)e^{-kt}.\]</span> The equation
+predicts approach to equilibrium from either side. Increasing <span
+class="math inline">\(q\)</span> changes the equilibrium but not the
+rate constant; increasing <span class="math inline">\(V\)</span> while
+holding clearance fixed slows the approach. These are model-based
+comparisons, not clinical dosing recommendations.</p>
+<h5 id="example-a-laboratory-infusion-analogue">Example: A laboratory
+infusion analogue</h5>
+<p>Take <span class="math inline">\(q=12\)</span> mg/h, <span
+class="math inline">\(CL=3\)</span> L/h, <span
+class="math inline">\(V=15\)</span> L and <span
+class="math inline">\(C_0=0\)</span>. The equilibrium is 4 mg/L and
+<span class="math inline">\(k=0.2\)</span> per hour. After ten hours,
+<span class="math inline">\(C=4(1-e^{-2})=3.459\)</span> mg/L. To close
+95 percent of the initial gap requires <span
+class="math inline">\(-\log(0.05)/0.2=14.98\)</span> hours. This time is
+independent of the input rate under the assumed linear model.</p>
+<figure>
+<img src="assets/unit01/ch01/figures/infusion.png"
+alt="Approach to equilibrium for three initial concentrations in a hypothetical constant-input experiment." />
+<figcaption aria-hidden="true">Approach to equilibrium for three initial
+concentrations in a hypothetical constant-input experiment.</figcaption>
+</figure>
+<h3 id="a-change-in-experimental-conditions">A change in experimental
+conditions</h3>
+<p>If input stops at time <span class="math inline">\(T\)</span>, the
+amount cannot jump unless an instantaneous removal or addition is
+explicitly modeled. The concentration at the switch is the initial
+condition for the subsequent phase. For <span class="math inline">\(t\ge
+T\)</span>, <span class="math inline">\(C(t)=C(T)e^{-k(t-T)}\)</span>.
+The derivative generally jumps because the input changes abruptly. In a
+computational model, integrate separately on each interval or explicitly
+include the switching time in the time grid.</p>
+<h5 id="guided-practice.-8">Guided practice.</h5>
+<p>In the preceding example, stop input at ten hours. Predict
+concentration at fifteen hours. The answer is <span
+class="math inline">\(4(1-e^{-2})e^{-1}\approx1.272\)</span> mg/L. The
+left derivative at the switch is <span
+class="math inline">\(0.8e^{-2}\)</span> and the right derivative is
+<span class="math inline">\(-0.8(1-e^{-2})\)</span>, both in mg/L/h.</p>
+<h2 id="biological-growth-and-the-limits-of-extrapolation">Biological
+growth and the limits of extrapolation</h2>
+<p>A bacterial culture may initially grow at an approximately constant
+proportional rate. Let <span class="math inline">\(N(t)\)</span> denote
+the number of cells (or a calibrated cell-density proxy). Over a short
+interval, the net increase is approximately <span
+class="math inline">\(rN(t)\Delta t\)</span>. Taking the limit gives
+<span class="math inline">\(N&#39;=rN\)</span>. If <span
+class="math inline">\(r\)</span> is constant, <span
+class="math inline">\(N=N_0e^{rt}\)</span>. This model assumes that the
+net per-capita growth rate does not depend on population size, nutrient
+availability or time.</p>
+<h5 id="example-doubling-time-and-prediction">Example: Doubling time and
+prediction</h5>
+<p>A simulated culture grows from 200 to 400 units in three hours. The
+estimated rate is <span
+class="math inline">\(r=\log(2)/3\approx0.2310\)</span> per hour. The
+predicted count at nine hours is 1600 units. If a separate measurement
+at nine hours is 1100, the residual is <span
+class="math inline">\(-500\)</span>. This discrepancy may reflect
+nutrient limitation, measurement noise, or a changing growth rate. It is
+not evidence for a specific mechanism by itself.</p>
+<h3 id="a-density-dependent-alternative">A density-dependent
+alternative</h3>
+<p>A simple way to represent limited resources is <span
+class="math inline">\(N&#39;=rN(1-N/K)\)</span>, with <span
+class="math inline">\(K&gt;0\)</span>. For <span
+class="math inline">\(0&lt;N&lt;K\)</span>, growth is positive; for
+<span class="math inline">\(N&gt;K\)</span>, growth is negative. The
+equilibria are 0 and <span class="math inline">\(K\)</span>. The
+derivative of the rate function is <span
+class="math inline">\(r(1-2N/K)\)</span>, so for positive <span
+class="math inline">\(r\)</span>, the zero equilibrium is unstable and
+<span class="math inline">\(K\)</span> is locally asymptotically stable.
+The growth rate is maximal at <span class="math inline">\(N=K/2\)</span>
+because the rate function is a concave quadratic. Its maximum is <span
+class="math inline">\(rK/4\)</span>. For <span
+class="math inline">\(N_0&gt;0\)</span>, the exact solution is <span
+class="math display">\[N(t)=\frac{K}{1+(K/N_0-1)e^{-rt}}.\]</span> To
+verify it, write <span class="math inline">\(B=K/N_0-1\)</span> and
+differentiate the reciprocal expression. Substitution gives <span
+class="math inline">\(N&#39;=rKB e^{-rt}/(1+Be^{-rt})^2\)</span>, which
+equals <span class="math inline">\(rN(1-N/K)\)</span>. At <span
+class="math inline">\(t=0\)</span> the denominator is <span
+class="math inline">\(K/N_0\)</span>. Chapter 2 derives this solution
+systematically.</p>
+<figure>
+<img src="assets/unit01/ch01/figures/growth.png"
+alt="Exponential and logistic growth with the same initial count and intrinsic rate. The carrying capacity is a model parameter, not a universal biological constant." />
+<figcaption aria-hidden="true">Exponential and logistic growth with the
+same initial count and intrinsic rate. The carrying capacity is a model
+parameter, not a universal biological constant.</figcaption>
+</figure>
+<h5 id="example-comparing-predictions">Example: Comparing
+predictions</h5>
+<p>Let <span class="math inline">\(N_0=200\)</span>, <span
+class="math inline">\(r=0.3\)</span> per hour and <span
+class="math inline">\(K=2000\)</span>. At ten hours, the exponential
+prediction is <span class="math inline">\(200e^3\approx4017\)</span>,
+while the logistic prediction is <span
+class="math inline">\(2000/(1+9e^{-3})\approx1381\)</span>. The
+difference illustrates why a model calibrated during early growth may
+fail later. Neither curve should be extrapolated beyond the experimental
+conditions without validation.</p>
+<h3 id="using-observations-to-estimate-an-initial-rate">Using
+observations to estimate an initial rate</h3>
+<p>For positive observations <span
+class="math inline">\(N_1,N_2\)</span> at times <span
+class="math inline">\(t_1,t_2\)</span>, the exponential model gives
+<span class="math inline">\(\hat r=\log(N_2/N_1)/(t_2-t_1)\)</span>.
+This is an average logarithmic growth rate over the interval. If
+successive interval estimates decline, the constant-rate assumption
+deserves investigation. Measurement noise also produces variability, so
+declining estimates alone do not prove density dependence.</p>
+<figure>
+<img src="assets/unit01/ch01/figures/rates.png"
+alt="Interval logarithmic growth rates from synthetic culture observations." />
+<figcaption aria-hidden="true">Interval logarithmic growth rates from
+synthetic culture observations.</figcaption>
+</figure>
+<h2 id="temperature-regulation-as-a-relaxation-model">Temperature
+regulation as a relaxation model</h2>
+<p>Newton’s cooling law models the temperature of a passive object in a
+constant environment: <span
+class="math inline">\(T&#39;=-k(T-T_a)\)</span>. The difference <span
+class="math inline">\(T-T_a\)</span> decays exponentially. Living
+organisms actively regulate temperature, so this simple law is more
+appropriate for a laboratory sample than for predicting a patient’s
+temperature. An illustrative extension is <span
+class="math inline">\(T&#39;=s-k(T-T_a)\)</span>, where <span
+class="math inline">\(s\)</span> is a constant effective heat-production
+term measured in degrees per unit time. Its equilibrium is <span
+class="math inline">\(T_a+s/k\)</span>. The constant-source assumption
+cannot represent sweating, shivering or changing metabolism.</p>
+<h5 id="example-cooling-a-laboratory-specimen">Example: Cooling a
+laboratory specimen</h5>
+<p>A sample initially at 37 degrees Celsius is placed in a 20 degree
+environment. At ten minutes its temperature is 30 degrees. Under the
+passive cooling model, <span
+class="math inline">\(k=\log(17/10)/10\approx0.05306\)</span> per
+minute. At twenty minutes the prediction is <span
+class="math inline">\(20+17(10/17)^2\approx25.88\)</span> degrees. The
+time to reach 25 degrees is <span
+class="math inline">\(\log(17/5)/k\approx23.06\)</span> minutes.</p>
+<figure>
+<img src="assets/unit01/ch01/figures/cooling.png"
+alt="Passive cooling of a laboratory specimen under different rate constants." />
+<figcaption aria-hidden="true">Passive cooling of a laboratory specimen
+under different rate constants.</figcaption>
+</figure>
+<h2
+id="computational-laboratory-comparing-biomedical-models">Computational
+laboratory: comparing biomedical models</h2>
+<p>The following scripts implement the exact reference solutions for
+growth, infusion and cooling. They use vectorized operations: a single
+expression evaluates the model at every time in a grid. The time grid
+controls plot resolution, not the accuracy of the analytical formula.
+Students should distinguish this from Euler integration, where the grid
+affects the numerical approximation itself.</p>
+<h3 id="r-implementation-1">R implementation</h3>
+<pre><code>t &lt;- seq(0, 24, by=0.1)
+N0 &lt;- 200; r &lt;- 0.3; K &lt;- 2000
+exp_growth &lt;- N0*exp(r*t)
+logistic &lt;- K/(1+(K/N0-1)*exp(-r*t))
+q &lt;- 12; CL &lt;- 3; V &lt;- 15; T &lt;- 10
+k &lt;- CL/V
+C &lt;- q/CL*(1-exp(-k*pmin(t,T))) * exp(-k*pmax(t-T,0))
+stopifnot(abs(C[101]-4*(1-exp(-2))) &lt; 1e-10)
+stopifnot(abs(C[151]-4*(1-exp(-2))*exp(-1)) &lt; 1e-10)
+png(&#39;infusion_switch.png&#39;, width=900, height=600)
+plot(t,C,type=&#39;l&#39;,xlab=&#39;Time (h)&#39;,ylab=&#39;Concentration (mg/L)&#39;)
+dev.off()
+k_cool &lt;- log(17/10)/10
+print(20+17*exp(-20*k_cool))
+print(logistic[101])</code></pre>
+<h3 id="python-implementation-1">Python implementation</h3>
+<pre><code>import numpy as np
+import matplotlib.pyplot as plt
+
+t = np.linspace(0, 24, 241)
+N0, r, K = 200, .3, 2000
+exp_growth = N0*np.exp(r*t)
+logistic = K/(1+(K/N0-1)*np.exp(-r*t))
+q, CL, V, T = 12, 3, 15, 10
+k = CL/V
+C = q/CL*(1-np.exp(-k*np.minimum(t,T)))
+C *= np.exp(-k*np.maximum(t-T,0))
+assert np.isclose(C[100],4*(1-np.exp(-2)))
+assert np.isclose(C[150],4*(1-np.exp(-2))*np.exp(-1))
+assert np.isclose(logistic[0],N0)
+fig, ax = plt.subplots()
+ax.plot(t, C)
+ax.set(xlabel=&#39;Time (h)&#39;, ylabel=&#39;Concentration (mg/L)&#39;)
+fig.savefig(&#39;infusion_switch.png&#39;, dpi=180)
+plt.close(fig)
+k_cool = np.log(17/10)/10
+print(&#39;Temperature at 20 min:&#39;,20+17*np.exp(-20*k_cool))
+print(&#39;Logistic count at 10 h:&#39;,logistic[100])</code></pre>
+<h3 id="interpretation-and-guided-investigations">Interpretation and
+guided investigations</h3>
+<p>Compare the initial slopes of the growth curves: the exponential
+slope is <span class="math inline">\(rN_0\)</span>, while the logistic
+slope is <span class="math inline">\(rN_0(1-N_0/K)\)</span>. They are
+close when <span class="math inline">\(N_0/K\)</span> is small, but not
+identical. In the infusion experiment, check continuity at the switch
+and calculate the concentration five hours later. In the cooling
+experiment, compare the exact prediction with an Euler approximation
+using one-minute steps. Repeat with half-minute steps and report the
+absolute error at twenty minutes.</p>
+<h5 id="model-audit.">Model audit.</h5>
+<p>For each curve, record the independent variable, state, parameters,
+units, initial condition, domain and assumptions. Identify a measurement
+that could test the model independently of the data used to select
+parameters. A smooth curve is not a substitute for empirical
+evidence.</p>
+<h2 id="variable-volume-washout">Variable-volume washout</h2>
+<p>A laboratory reservoir contains 60 mg of tracer in 3 L. Clean fluid
+enters at 0.6 L/h and mixed fluid leaves at 0.3 L/h. Assume
+instantaneous mixing.</p>
+<h3 class="unnumbered" id="model-formulation">Model formulation</h3>
+<p><span class="math display">\[V=3+0.3t,\quad
+A\prime=-0.3A/V\]</span></p>
+<h3 class="unnumbered" id="worked-analysis">Worked analysis</h3>
+<p>Using <span class="math inline">\(A=VC\)</span>, we obtain <span
+class="math inline">\(VC\prime+0.3C=-0.3C\)</span>, hence <span
+class="math inline">\(C\prime=-0.6C/V\)</span>. Integration gives <span
+class="math inline">\(C=20(3/V)^2\)</span> and <span
+class="math inline">\(A=180/V\)</span>. At 10 h, <span
+class="math inline">\(V=6\)</span>, <span
+class="math inline">\(C=5\)</span> and <span
+class="math inline">\(A=30\)</span>. Half the mass remains but
+concentration is one quarter of its initial value.</p>
+<h5 id="guided-practice-1.">Guided practice 1.</h5>
+<p>Find the time when concentration reaches 10 mg/L. Calculate the
+amount then. Explain why the two half-times differ.</p>
+<h5 id="model-critique.">Model critique.</h5>
+<p>Identify the state and its units, specify the domain on which the
+assumptions are reasonable, and describe an independent measurement that
+would test this mechanism.</p>
+<h2 id="fluid-balance-with-feedback">Fluid balance with feedback</h2>
+<p>A benchtop fluid reservoir has baseline volume 4 L. A controller
+supplies 0.8 L/h and removes fluid at rate <span
+class="math inline">\(0.2V\)</span> L/h.</p>
+<h3 class="unnumbered" id="model-formulation-1">Model formulation</h3>
+<p><span class="math display">\[V\prime=0.8-0.2V,\quad
+V(0)=6\]</span></p>
+<h3 class="unnumbered" id="worked-analysis-1">Worked analysis</h3>
+<p>At equilibrium input equals output, so <span
+class="math inline">\(V_*=4\)</span>. Define <span
+class="math inline">\(z=V-4\)</span>; then <span
+class="math inline">\(z\prime=-0.2z\)</span>. Integrating yields <span
+class="math inline">\(V=4+2e^{-0.2t}\)</span>. The initial net rate is
+<span class="math inline">\(-0.4\)</span> L/h. The derivative of the
+rate function is negative, so perturbations decay.</p>
+<h5 id="guided-practice-2.">Guided practice 2.</h5>
+<p>Find the time at which the excess volume is 0.2 L. Predict the
+trajectory starting at 2 L.</p>
+<h5 id="model-critique.-1">Model critique.</h5>
+<p>Identify the state and its units, specify the domain on which the
+assumptions are reasonable, and describe an independent measurement that
+would test this mechanism.</p>
+<h2 id="a-threshold-in-cell-culture">A threshold in cell culture</h2>
+<p>An illustrative cell population experiences a density-dependent net
+growth rate. At low density, survival is limited by cooperative
+signaling.</p>
+<h3 class="unnumbered" id="model-formulation-2">Model formulation</h3>
+<p><span
+class="math display">\[N\prime=0.4N(1-N/1000)(N/200-1)\]</span></p>
+<h3 class="unnumbered" id="worked-analysis-2">Worked analysis</h3>
+<p>The roots are 0, 200 and 1000. For <span
+class="math inline">\(0&lt;N&lt;200\)</span> the rate is negative;
+between 200 and 1000 it is positive; above 1000 it is negative. Thus 0
+and 1000 attract nearby positive states, while 200 repels. No
+closed-form solution is required to infer these directions. The
+threshold is a hypothetical model parameter, not a measured biological
+constant.</p>
+<h5 id="guided-practice-3.">Guided practice 3.</h5>
+<p>Predict the long-run outcomes for initial counts 150, 250 and 1200.
+Explain why uniqueness prevents crossing an equilibrium.</p>
+<h5 id="model-critique.-2">Model critique.</h5>
+<p>Identify the state and its units, specify the domain on which the
+assumptions are reasonable, and describe an independent measurement that
+would test this mechanism.</p>
+<h2 id="a-nondimensional-tracer-model">A nondimensional tracer
+model</h2>
+<p>A tracer with initial concentration <span
+class="math inline">\(C_0\)</span> is eliminated at rate <span
+class="math inline">\(kC\)</span>. Different experiments have different
+time units and starting concentrations.</p>
+<h3 class="unnumbered" id="model-formulation-3">Model formulation</h3>
+<p><span class="math display">\[C\prime=-kC,\quad u=C/C_0,\quad
+s=kt\]</span></p>
+<h3 class="unnumbered" id="worked-analysis-3">Worked analysis</h3>
+<p>The chain rule gives <span
+class="math inline">\(C\prime=C_0k\,du/ds\)</span>. Cancelling <span
+class="math inline">\(C_0k\)</span> yields <span
+class="math inline">\(du/ds=-u\)</span>, <span
+class="math inline">\(u(0)=1\)</span>. The dimensionless solution <span
+class="math inline">\(u=e^{-s}\)</span> is common to all experiments.
+This collapse is a testable prediction: rescaled observations should
+approximately overlap if proportional elimination is adequate.</p>
+<h5 id="guided-practice-4.">Guided practice 4.</h5>
+<p>Compare experiments with <span class="math inline">\(k=0.1\)</span>
+and <span class="math inline">\(0.4\)</span> per hour at dimensionless
+time 2. Find their physical times.</p>
+<h5 id="model-critique.-3">Model critique.</h5>
+<p>Identify the state and its units, specify the domain on which the
+assumptions are reasonable, and describe an independent measurement that
+would test this mechanism.</p>
+<h2 id="checking-a-candidate-solution">Checking a candidate
+solution</h2>
+<p>A sensor reports a normalized recovery signal <span
+class="math inline">\(y(t)=1-(1+t)e^{-t}\)</span> after a perturbation.
+A researcher proposes the equation <span
+class="math inline">\(y\prime=1-y\)</span>.</p>
+<h3 class="unnumbered" id="model-formulation-4">Model formulation</h3>
+<p><span class="math display">\[y\prime=te^{-t},\qquad
+1-y=(1+t)e^{-t}\]</span></p>
+<h3 class="unnumbered" id="worked-analysis-4">Worked analysis</h3>
+<p>The two expressions differ by <span
+class="math inline">\(e^{-t}\)</span>, so the candidate does not solve
+the proposed equation. It does solve <span
+class="math inline">\(y\prime+y=1-e^{-t}\)</span> with <span
+class="math inline">\(y(0)=0\)</span>. This example separates a visually
+plausible curve from mathematical verification. The residual of the
+differential equation is <span
+class="math inline">\(y\prime-(1-y)=-e^{-t}\)</span>.</p>
+<h5 id="guided-practice-5.">Guided practice 5.</h5>
+<p>Check whether <span class="math inline">\(1-e^{-t}\)</span> solves
+the original equation. Compare initial slopes.</p>
+<h5 id="model-critique.-4">Model critique.</h5>
+<p>Identify the state and its units, specify the domain on which the
+assumptions are reasonable, and describe an independent measurement that
+would test this mechanism.</p>
+<h2 id="identifying-a-rate-from-noisy-observations">Identifying a rate
+from noisy observations</h2>
+<p>A synthetic tracer experiment reports concentrations 12, 8.1 and 5.7
+mg/L at 0, 2 and 4 hours.</p>
+<h3 class="unnumbered" id="model-formulation-5">Model formulation</h3>
+<p><span class="math display">\[\widehat
+k_{ij}=\frac{\ln(C_i/C_j)}{t_j-t_i}\]</span></p>
+<h3 class="unnumbered" id="worked-analysis-5">Worked analysis</h3>
+<p>The interval estimates are <span
+class="math inline">\(\ln(12/8.1)/2\)</span> and <span
+class="math inline">\(\ln(8.1/5.7)/2\)</span>. They differ, so no single
+exact exponential passes through all three points. Using the first and
+last points gives <span class="math inline">\(k=\ln(12/5.7)/4\)</span>
+and a midpoint prediction <span
+class="math inline">\(\sqrt{12(5.7)}\)</span>. The midpoint residual is
+observed minus predicted. A discrepancy could reflect measurement error
+or a misspecified mechanism.</p>
+<h5 id="guided-practice-6.">Guided practice 6.</h5>
+<p>Compute the midpoint residual and explain why fitting two
+observations is not independent validation.</p>
+<h5 id="model-critique.-5">Model critique.</h5>
+<p>Identify the state and its units, specify the domain on which the
+assumptions are reasonable, and describe an independent measurement that
+would test this mechanism.</p>
+<h2 id="extended-computational-laboratory">Extended computational
+laboratory</h2>
+<p>The variable-volume washout example predicts two different fractional
+decay curves. The following programs compare them on a common
+dimensionless vertical scale. At 10 hours the amount is 30 mg and
+concentration is 5 mg/L. The identity <span
+class="math inline">\(A=VC\)</span> checks internal consistency, but
+does not establish that mixing is instantaneous. To test the balance law
+numerically, approximate <span class="math inline">\(A\prime\)</span> by
+centered differences and compare with <span
+class="math inline">\(-0.3C\)</span> at interior grid points. Repeat
+with half the spacing and compare maximum errors.</p>
+<figure>
+<img src="assets/unit01/ch01/figures/washout.png"
+alt="Variable-volume washout: amount and concentration are not interchangeable." />
+<figcaption aria-hidden="true">Variable-volume washout: amount and
+concentration are not interchangeable.</figcaption>
+</figure>
+<h3 id="r-implementation-2">R implementation</h3>
+<pre><code>t &lt;- seq(0, 20, length.out=201)
+V &lt;- 3 + .3*t
+A &lt;- 180/V
+C &lt;- A/V
+stopifnot(all(abs(A-V*C)&lt;1e-10))
+plot(t,A/60,type=&quot;l&quot;,ylim=c(0,1),xlab=&quot;Time (h)&quot;,
+     ylab=&quot;Fraction remaining&quot;)
+lines(t,C/20,lty=2)
+legend(&quot;topright&quot;,c(&quot;Amount&quot;,&quot;Concentration&quot;),lty=1:2)
+print(c(amount=180/6, concentration=180/36))</code></pre>
+<h3 id="python-implementation-2">Python implementation</h3>
+<pre><code>import numpy as np
+import matplotlib.pyplot as plt
+t = np.linspace(0, 20, 201)
+V = 3 + .3*t
+A = 180/V
+C = A/V
+assert np.allclose(A, V*C)
+plt.plot(t, A/60, label=&quot;Amount / initial amount&quot;)
+plt.plot(t, C/20, label=&quot;Concentration / initial concentration&quot;)
+plt.xlabel(&quot;Time (h)&quot;); plt.ylabel(&quot;Fraction remaining&quot;)
+plt.legend(); plt.tight_layout()
+plt.savefig(&quot;washout.pdf&quot;); plt.close()
+print(&quot;At 10 h:&quot;, 180/6, 180/36)</code></pre>
+<h2 id="from-observations-to-a-rate-law">From observations to a rate
+law</h2>
+<p>A laboratory measures a dissolved marker at equally spaced times. A
+constant absolute decrease suggests a constant removal rate; a constant
+fractional decrease suggests proportional removal. Neither pattern alone
+proves a mechanism. Suppose the observations at hours 0, 2 and 4 are 80,
+60 and 45 mg/L. The successive differences are <span
+class="math inline">\(-20\)</span> and <span
+class="math inline">\(-15\)</span>, but both ratios equal <span
+class="math inline">\(0.75\)</span>. Under a proportional model, <span
+class="math display">\[C&#39;=-kC,\qquad C(t)=80e^{-kt},\qquad
+k=-\frac{\log(0.75)}{2}.\]</span> The predicted concentration at hour 6
+is <span class="math inline">\(33.75\)</span> mg/L. A constant-rate
+model calibrated to the first interval instead predicts <span
+class="math inline">\(20\)</span> mg/L at hour 6 and eventually becomes
+negative. Its domain must be restricted or its removal law changed. The
+comparison illustrates how a model’s mathematical structure constrains
+its extrapolation.</p>
+<h5 id="worked-verification.">Worked verification.</h5>
+<p>The derivative of the exponential is <span
+class="math inline">\(-80ke^{-kt}=-kC\)</span>. Its initial value is 80.
+The logarithm uses a dimensionless ratio, and <span
+class="math inline">\(k\)</span> has units of inverse hours. If a new
+observation is 36 mg/L, its residual is <span
+class="math inline">\(2.25\)</span> mg/L. A residual is not a
+measurement of numerical solver error.</p>
+<h3 class="unnumbered" id="guided-practice">Guided practice</h3>
+<ol type="1">
+<li><p>Calibrate both models using 100 and 80 mg/L at hours 0 and 2.
+Predict hour 6.</p></li>
+<li><p>Explain why a negative concentration is a model failure, not
+necessarily an algebra error.</p></li>
+<li><p>If the hour-6 observation is 55, calculate both
+residuals.</p></li>
+</ol>
+<h2 id="conservation-flux-and-measurement-units">Conservation, flux and
+measurement units</h2>
+<p>Consider a perfused laboratory chamber of fixed volume <span
+class="math inline">\(V=4\)</span> L. Inflow and outflow are both <span
+class="math inline">\(Q=0.5\)</span> L/h. Inlet concentration is <span
+class="math inline">\(C_i=12\)</span> mg/L and a local reaction removes
+marker at rate <span class="math inline">\(kA\)</span>, with <span
+class="math inline">\(k=0.1\)</span> per hour. The balance is <span
+class="math display">\[A&#39;=QC_i-QA/V-kA.\]</span> Dividing by the
+constant volume gives <span
+class="math inline">\(C&#39;=1.5-0.225C\)</span>. Each term has units
+mg/(L h). The equilibrium is <span
+class="math inline">\(C_*=1.5/0.225=20/3\)</span> mg/L. The net rate is
+positive below this level and negative above it. Starting at <span
+class="math inline">\(C(0)=2\)</span>, the solution is <span
+class="math display">\[C(t)=\frac{20}{3}-\frac{14}{3}e^{-0.225t}.\]</span>
+This follows by shifting the state to <span
+class="math inline">\(z=C-C_*\)</span>, which satisfies <span
+class="math inline">\(z&#39;=-0.225z\)</span>. The approach to
+equilibrium is exponential even though the original state does not decay
+to zero. The equilibrium is below the inlet concentration because
+reaction competes with transport.</p>
+<h5 id="model-critique.-6">Model critique.</h5>
+<p>Perfect mixing is an assumption, not a consequence of mass
+conservation. A spatial concentration gradient would require a different
+model. A measured outlet concentration may not represent the entire
+chamber.</p>
+<h3 class="unnumbered" id="guided-practice-1">Guided practice</h3>
+<ol type="1">
+<li><p>Find the initial rate and equilibrium if <span
+class="math inline">\(k=0\)</span>.</p></li>
+<li><p>With the original parameters, find the time to halve the distance
+to equilibrium.</p></li>
+<li><p>If inflow stops but outflow continues, explain why the
+fixed-volume equation is no longer appropriate.</p></li>
+</ol>
+<h2 id="phase-lines-and-perturbation-experiments">Phase lines and
+perturbation experiments</h2>
+<p>A normalized cell density <span class="math inline">\(u\)</span>
+obeys <span class="math inline">\(u&#39;=0.6u(1-u)(u-0.2)\)</span>. The
+three equilibria are 0, 0.2 and 1. For <span
+class="math inline">\(0&lt;u&lt;0.2\)</span> the derivative is negative;
+for <span class="math inline">\(0.2&lt;u&lt;1\)</span> it is positive;
+above 1 it is negative. Thus 0 and 1 attract nearby nonnegative states,
+whereas 0.2 repels them. This is a threshold model, not a universal
+biological law. To quantify the initial response near a steady state
+<span class="math inline">\(a\)</span>, write <span
+class="math inline">\(u=a+\varepsilon\)</span>. Taylor expansion gives
+<span
+class="math inline">\(\varepsilon&#39;=f&#39;(a)\varepsilon+O(\varepsilon^2)\)</span>.
+Here <span class="math inline">\(f&#39;(0)=-0.12\)</span>, <span
+class="math inline">\(f&#39;(0.2)=0.096\)</span> and <span
+class="math inline">\(f&#39;(1)=-0.48\)</span>. The local linear
+approximation predicts decay or growth of a small perturbation at these
+rates. The approximation does not determine the entire trajectory far
+from equilibrium.</p>
+<h5 id="worked-experiment.">Worked experiment.</h5>
+<p>At <span class="math inline">\(u=0.21\)</span> the exact rate is
+<span class="math inline">\(0.6(0.21)(0.79)(0.01)=0.0009954\)</span>.
+Linearization predicts <span
+class="math inline">\(0.096(0.01)=0.00096\)</span>. At <span
+class="math inline">\(u=0.19\)</span> the exact rate is negative. A
+small difference in initial density can therefore lead to qualitatively
+different long-term outcomes.</p>
+<h3 class="unnumbered" id="guided-practice-2">Guided practice</h3>
+<ol type="1">
+<li><p>Compute the exact and linearized rates at <span
+class="math inline">\(u=0.99\)</span>.</p></li>
+<li><p>Classify the equilibria if the threshold is changed from 0.2 to
+0.4.</p></li>
+<li><p>Explain why a finite observation window can conceal the eventual
+outcome near a threshold.</p></li>
+</ol>
+<h2 id="existence-uniqueness-and-physical-stopping-times">Existence,
+uniqueness and physical stopping times</h2>
+<p>For <span class="math inline">\(A&#39;=-2\sqrt{A}\)</span> with <span
+class="math inline">\(A(0)=9\)</span>, separation while <span
+class="math inline">\(A&gt;0\)</span> gives <span
+class="math inline">\(\sqrt A=3-t\)</span>. Hence <span
+class="math inline">\(A=(3-t)^2\)</span> until <span
+class="math inline">\(t=3\)</span>. Extending that polynomial beyond 3
+is incorrect: its derivative becomes positive while the original
+right-hand side is nonpositive. The physically meaningful nonnegative
+continuation is <span class="math inline">\(A=0\)</span> after 3. It is
+differentiable at the joining time and satisfies the original equation
+there. The derivative of the right-hand side with respect to <span
+class="math inline">\(A\)</span> is unbounded at zero. The usual local
+Lipschitz sufficient condition for uniqueness does not apply there. This
+does not imply nonuniqueness in every direction: a nonnegative solution
+starting at zero cannot increase under this particular removal law. By
+contrast <span class="math inline">\(y&#39;=2\sqrt y\)</span> with <span
+class="math inline">\(y(0)=0\)</span> admits delayed growth solutions
+<span class="math inline">\(y=0\)</span> until any <span
+class="math inline">\(a\ge0\)</span>, followed by <span
+class="math inline">\((t-a)^2\)</span>. The sign of the rate and the
+domain matter.</p>
+<h3 class="unnumbered" id="guided-practice-3">Guided practice</h3>
+<ol type="1">
+<li><p>Solve the removal problem for <span
+class="math inline">\(A(0)=16\)</span>.</p></li>
+<li><p>Verify the delayed growth solution at its joining time.</p></li>
+<li><p>Explain why failure of a sufficient theorem condition is not
+proof of failure of its conclusion.</p></li>
+</ol>
+<h2 id="computational-verification-laboratory">Computational
+verification laboratory</h2>
+<p>The following investigation compares Euler approximations against the
+analytical solution derived above. All runs use the same final time. The
+maximum error is computed at the grid points, not between them. Record
+the error ratio as the step size is halved; a ratio approaching two is
+consistent with first-order convergence. Nonnegative states are checked
+independently of accuracy. Agreement between languages is not a
+substitute for comparison with the exact solution.</p>
+<h3 id="r-implementation-3">R implementation</h3>
+<pre><code>exact &lt;- function(t) 20/3+(2-20/3)*exp(-.225*t)
+f &lt;- function(y) 1.5-.225*y
+plot(seq(0,10,length.out=201),
+     exact(seq(0,10,length.out=201)), type=&quot;l&quot;,
+     xlab=&quot;Time (h)&quot;, ylab=&quot;Concentration (mg/L)&quot;)
+for (h in c(.5,.25,.125)) {
+  t &lt;- seq(0,10,by=h)
+  y &lt;- numeric(length(t)); y[1] &lt;- 2
+  for (i in seq_len(length(t)-1))
+    y[i+1] &lt;- y[i]+h*f(y[i])
+  print(c(h=h, final=tail(y,1),
+          error=max(abs(y-exact(t)))))
+  stopifnot(all(y&gt;=0))
+  lines(t,y,col=match(h,c(.5,.25,.125))+1)
+}</code></pre>
+<h3 id="python-implementation-3">Python implementation</h3>
+<pre><code>import numpy as np
+import matplotlib.pyplot as plt
+def exact(t):
+    return (20/3)+(2-20/3)*np.exp(-.225*t)
+def f(y):
+    return 1.5-.225*y
+for h in [0.5, 0.25, 0.125]:
+    t = np.linspace(0, 10, round(10/h)+1)
+    y = np.empty(len(t)); y[0] = 2
+    for i in range(len(t)-1):
+        y[i+1] = y[i]+h*f(y[i])
+    err = np.max(np.abs(y-exact(t)))
+    print(h, y[-1], err)
+    plt.plot(t,y,label=f&quot;Euler h={h}&quot;)
+    assert np.all(y &gt;= 0)
+plt.plot(t,exact(t),&#39;k--&#39;,label=&#39;Exact&#39;)
+plt.xlabel(&#39;Time (h)&#39;); plt.ylabel(&#39;Concentration (mg/L)&#39;)
+plt.legend(); plt.tight_layout()
+plt.show()</code></pre>
+<figure>
+<img src="assets/unit01/ch01/figures/pass2_lab.png"
+alt="Chamber balance: exact and Euler solutions." />
+<figcaption aria-hidden="true">Chamber balance: exact and Euler
+solutions.</figcaption>
+</figure>
+<div class="center">
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Step size</th>
+<th style="text-align: right;">Final approximation</th>
+<th style="text-align: right;">Maximum error</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">0.500</td>
+<td style="text-align: right;">6.237749</td>
+<td style="text-align: right;">0.101321</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">0.250</td>
+<td style="text-align: right;">6.206108</td>
+<td style="text-align: right;">0.049436</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">0.125</td>
+<td style="text-align: right;">6.190412</td>
+<td style="text-align: right;">0.024429</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h5 id="guided-investigation.-1">Guided investigation.</h5>
+<p>Add a run with step size 0.0625. Compare the maximum error and
+computational cost. Explain why a positive approximation can still be
+inaccurate.</p>
+<h2 id="additional-cumulative-review-problems">Additional cumulative
+review problems</h2>
+<p>These problems require formulation, calculation and interpretation.
+For each model state the units and verify the initial condition.</p>
+<ol type="1">
+<li><p>A well-mixed chamber contains 2 L of fluid. Clean fluid enters
+and leaves at 0.3 L/h. Initially the tracer concentration is 5 mg/L.
+Formulate the amount and concentration balances, find the half-life, and
+explain the effect of doubling the chamber volume.</p></li>
+<li><p>A well-mixed chamber contains 3 L of fluid. Clean fluid enters
+and leaves at 0.2 L/h. Initially the tracer concentration is 7 mg/L.
+Formulate the amount and concentration balances, find the half-life, and
+explain the effect of doubling the chamber volume.</p></li>
+<li><p>A well-mixed chamber contains 4 L of fluid. Clean fluid enters
+and leaves at 0.5 L/h. Initially the tracer concentration is 6 mg/L.
+Formulate the amount and concentration balances, find the half-life, and
+explain the effect of doubling the chamber volume.</p></li>
+<li><p>A well-mixed chamber contains 5 L of fluid. Clean fluid enters
+and leaves at 0.3 L/h. Initially the tracer concentration is 8 mg/L.
+Formulate the amount and concentration balances, find the half-life, and
+explain the effect of doubling the chamber volume.</p></li>
+<li><p>A well-mixed chamber contains 6 L of fluid. Clean fluid enters
+and leaves at 0.4 L/h. Initially the tracer concentration is 9 mg/L.
+Formulate the amount and concentration balances, find the half-life, and
+explain the effect of doubling the chamber volume.</p></li>
+<li><p>A well-mixed chamber contains 7 L of fluid. Clean fluid enters
+and leaves at 0.2 L/h. Initially the tracer concentration is 10 mg/L.
+Formulate the amount and concentration balances, find the half-life, and
+explain the effect of doubling the chamber volume.</p></li>
+<li><p>A well-mixed chamber contains 8 L of fluid. Clean fluid enters
+and leaves at 0.5 L/h. Initially the tracer concentration is 12 mg/L.
+Formulate the amount and concentration balances, find the half-life, and
+explain the effect of doubling the chamber volume.</p></li>
+<li><p>A well-mixed chamber contains 9 L of fluid. Clean fluid enters
+and leaves at 0.4 L/h. Initially the tracer concentration is 11 mg/L.
+Formulate the amount and concentration balances, find the half-life, and
+explain the effect of doubling the chamber volume.</p></li>
+</ol>
+<h2 id="chapter-summary-and-exercises">Chapter summary and
+exercises</h2>
+<p>A differential equation specifies a relationship between a state and
+its rates of change. Initial conditions select a trajectory when
+uniqueness holds. Direction fields and phase lines reveal qualitative
+behavior without requiring a closed-form solution. Numerical
+approximations require validation against exact solutions, convergence
+studies or other reliable benchmarks. Scientific models require
+validation against observations as well as mathematical
+verification.</p>
+<h3 class="unnumbered" id="conceptual-understanding">Conceptual
+understanding</h3>
+<p><strong>1.</strong> Explain why an ODE system can contain several
+dependent variables.</p>
+<p><strong>2.</strong> Distinguish an IVP from a BVP.</p>
+<p><strong>3.</strong> Explain why continuity alone does not guarantee
+uniqueness.</p>
+<p><strong>4.</strong> Explain why a numerical solution is not a proof
+of existence.</p>
+<p><strong>5.</strong> Explain why units matter in a balance law.</p>
+<h3 class="unnumbered" id="analytical-methods">Analytical methods</h3>
+<p><strong>6.</strong> Classify <span
+class="math inline">\(y&#39;+t^2y=1\)</span>.</p>
+<p><strong>7.</strong> Classify <span
+class="math inline">\(y&#39;&#39;=\sin y\)</span>.</p>
+<p><strong>8.</strong> Classify <span
+class="math inline">\(u_t=2u_{xx}\)</span>.</p>
+<p><strong>9.</strong> Verify <span
+class="math inline">\(y=3e^{-4t}\)</span> solves <span
+class="math inline">\(y&#39;=-4y\)</span>.</p>
+<p><strong>10.</strong> Find the member of <span
+class="math inline">\(y=C e^{2t}\)</span> with <span
+class="math inline">\(y(0)=7\)</span>.</p>
+<p><strong>11.</strong> Verify <span
+class="math inline">\(y=t^2+1\)</span> solves <span
+class="math inline">\(y&#39;=2t\)</span> with <span
+class="math inline">\(y(0)=1\)</span>.</p>
+<p><strong>12.</strong> Find the maximal interval containing zero for
+<span class="math inline">\(y=1/(2-t)\)</span>.</p>
+<p><strong>13.</strong> Solve <span
+class="math inline">\(y&#39;&#39;=0\)</span>, <span
+class="math inline">\(y(0)=3\)</span>, <span
+class="math inline">\(y(2)=9\)</span>.</p>
+<p><strong>14.</strong> Find and classify equilibria of <span
+class="math inline">\(y&#39;=y(2-y)\)</span>.</p>
+<p><strong>15.</strong> Determine whether the local uniqueness theorem
+applies to <span class="math inline">\(y&#39;=t+y^2\)</span> at <span
+class="math inline">\((0,1)\)</span>.</p>
+<h3 class="unnumbered" id="computational-practice">Computational
+practice</h3>
+<p><strong>16.</strong> Use R to calculate two Euler steps for <span
+class="math inline">\(y&#39;=-y\)</span>, <span
+class="math inline">\(y(0)=2\)</span>, <span
+class="math inline">\(h=0.2\)</span>.</p>
+<p><strong>17.</strong> Repeat the preceding calculation in Python.</p>
+<p><strong>18.</strong> Modify the Euler script to use <span
+class="math inline">\(h=0.05\)</span> and compare maximum error.</p>
+<p><strong>19.</strong> Plot the exact solutions <span
+class="math inline">\(y=1+Ce^{-t}\)</span> for <span
+class="math inline">\(C=-2,0,2\)</span> in R.</p>
+<p><strong>20.</strong> Reproduce the preceding plot in Python.</p>
+<h3 class="unnumbered" id="applied-modeling">Applied modeling</h3>
+<p><strong>21.</strong> A 200 L tank receives 4 L/min of solution at 3
+g/L and drains at the same rate. Formulate a salt balance.</p>
+<p><strong>22.</strong> For the preceding tank, find the equilibrium
+mass.</p>
+<p><strong>23.</strong> A tracer concentration halves every 6 hours.
+Find the first-order removal constant.</p>
+<p><strong>24.</strong> A culture has 500 cells and instantaneous
+proportional growth rate 0.1 per hour. Find its initial rate.</p>
+<p><strong>25.</strong> A body at 80 degrees is in a room at 20 degrees.
+Write a cooling model with constant <span
+class="math inline">\(k&gt;0\)</span>.</p>
+<h3 class="unnumbered" id="mathematical-investigation">Mathematical
+investigation</h3>
+<p><strong>26.</strong> Sketch a phase line for <span
+class="math inline">\(y&#39;=-(y-1)^3\)</span>.</p>
+<p><strong>27.</strong> Investigate the direction field of <span
+class="math inline">\(y&#39;=t-y\)</span> and explain where slopes
+vanish.</p>
+<p><strong>28.</strong> Compare Euler predictions at <span
+class="math inline">\(t=1\)</span> for <span
+class="math inline">\(y&#39;=-y\)</span>, <span
+class="math inline">\(y(0)=1\)</span>, with steps 0.5 and 0.25.</p>
+<h3 class="unnumbered" id="advanced-challenges">Advanced challenges</h3>
+<p><strong>29.</strong> Prove that <span
+class="math inline">\(y=0\)</span> and <span
+class="math inline">\(y=t^3\)</span> satisfy <span
+class="math inline">\(y&#39;=3|y|^{2/3}\)</span> through the origin.</p>
+<p><strong>30.</strong> Show that <span
+class="math inline">\(y&#39;=y^2\)</span>, <span
+class="math inline">\(y(0)=1\)</span> cannot have a global classical
+solution.</p>
+<h2 id="end-of-chapter-modeling-projects">End-of-chapter modeling
+projects</h2>
+<h3 id="project-1-growth-of-a-bacterial-culture">Project 1: Growth of a
+bacterial culture</h3>
+<p>A laboratory team collects the following synthetic cell-density
+measurements in arbitrary calibrated units. The goal is to determine
+whether unrestricted exponential growth is adequate over the observation
+period.</p>
+<div class="center">
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Time (h)</th>
+<th style="text-align: right;">0</th>
+<th style="text-align: right;">2</th>
+<th style="text-align: right;">4</th>
+<th style="text-align: right;">6</th>
+<th style="text-align: right;">8</th>
+<th style="text-align: right;">10</th>
+<th style="text-align: right;">12</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">Density</td>
+<td style="text-align: right;">200</td>
+<td style="text-align: right;">340</td>
+<td style="text-align: right;">550</td>
+<td style="text-align: right;">810</td>
+<td style="text-align: right;">1120</td>
+<td style="text-align: right;">1390</td>
+<td style="text-align: right;">1600</td>
+</tr>
+</tbody>
+</table>
+</div>
+<ol type="1">
+<li><p>Define the state, units and assumptions. Derive the exponential
+balance law and estimate <span class="math inline">\(r\)</span> from the
+first two observations.</p></li>
+<li><p>Predict the remaining observations. Compute
+observed-minus-predicted residuals and plot them against time.</p></li>
+<li><p>Compare with a logistic model using <span
+class="math inline">\(K=2000\)</span> and <span
+class="math inline">\(r=0.3\)</span> per hour. Verify the formula by
+differentiation and explain its equilibria.</p></li>
+<li><p>Calculate interval logarithmic growth rates. Explain why the
+exponential model may be inadequate at later times.</p></li>
+<li><p>Vary <span class="math inline">\(K\)</span> between 1800 and 3000
+and <span class="math inline">\(r\)</span> between 0.2 and 0.4. Discuss
+sensitivity without claiming that these ranges are confidence
+intervals.</p></li>
+<li><p>Submit a two-page report, annotated R and Python scripts, a
+prediction table, two figures and a discussion of limitations. Propose
+an independent validation experiment.</p></li>
+</ol>
+<h3 id="project-2-tracer-elimination-and-continuous-input">Project 2:
+Tracer elimination and continuous input</h3>
+<p>A hypothetical laboratory compartment has volume 20 L. Following a
+tracer addition, the measured concentration is 10 mg/L at time zero and
+5 mg/L at four hours. A separate observation at eight hours is 2.8 mg/L.
+All values are simulated and are not clinical data.</p>
+<ol type="1">
+<li><p>Derive the amount and concentration balance equations. Estimate
+<span class="math inline">\(k\)</span>, clearance and half-life from the
+first two measurements.</p></li>
+<li><p>Predict the eight-hour concentration and calculate the residual.
+Explain why this single residual cannot establish model
+validity.</p></li>
+<li><p>In a separate experiment, begin with zero concentration and
+introduce tracer at 12 mg/h for eight hours. Derive the piecewise
+concentration function before and after input stops.</p></li>
+<li><p>Plot the concentration over 24 hours using both R and Python.
+Verify continuity at eight hours and explain the change in
+slope.</p></li>
+<li><p>Investigate the effect of doubling volume while holding clearance
+fixed, and then doubling clearance while holding volume fixed.
+Distinguish changes in equilibrium from changes in time scale.</p></li>
+<li><p>Submit a two-page report, reproducible scripts, parameter table
+and figures. Explain why this idealized experiment cannot be used to
+recommend medication doses.</p></li>
+</ol>
+<h3 class="unnumbered"
+id="assessment-criteria-for-both-projects">Assessment criteria for both
+projects</h3>
+<div class="center">
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Criterion</th>
+<th style="text-align: right;">Points</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Model formulation, assumptions and
+units</td>
+<td style="text-align: right;">20</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Mathematical derivation and
+verification</td>
+<td style="text-align: right;">25</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Reproducible R and Python analysis</td>
+<td style="text-align: right;">25</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Figures, interpretation and
+limitations</td>
+<td style="text-align: right;">25</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Clear presentation</td>
+<td style="text-align: right;">5</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Total</td>
+<td style="text-align: right;">100</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h2
+id="biomedical-investigation-fluid-replacement-and-changing-concentration">Biomedical
+investigation: Fluid replacement and changing concentration</h2>
+<h3 class="unnumbered" id="scientific-context">Scientific context</h3>
+<p>A well-mixed laboratory reservoir receives solute-free fluid at 0.3
+L/h and loses fluid at 0.1 L/h. Initially it contains 2 L and 8 mmol of
+tracer. The model represents dilution in a controlled experiment, not a
+patient fluid prescription.</p>
+<h3 class="unnumbered"
+id="model-formulation-and-analytical-solution">Model formulation and
+analytical solution</h3>
+<p>Volume satisfies <span class="math inline">\(V\prime=0.2\)</span>, so
+<span class="math inline">\(V=2+0.2t\)</span>. Amount satisfies <span
+class="math inline">\(M\prime=-0.1M/V\)</span>. Separating gives <span
+class="math inline">\(\log(M/8)=-\tfrac12\log(V/2)\)</span>, hence <span
+class="math inline">\(M=8(V/2)^{-1/2}\)</span>. Concentration is <span
+class="math inline">\(C=M/V=4(V/2)^{-3/2}\)</span>. The concentration
+falls through both dilution and removal. Differentiating <span
+class="math inline">\(M=VC\)</span> gives <span
+class="math inline">\(VC\prime=M\prime-V\prime C=-0.3C\)</span>.</p>
+<figure>
+<img src="assets/unit01/biomedical_python.png"
+alt="Computed response for the hypothetical model." />
+<figcaption aria-hidden="true">Computed response for the hypothetical
+model.</figcaption>
+</figure>
+<h3 class="unnumbered"
+id="computational-investigation-in-r">Computational investigation in
+R</h3>
+<p><code>r script</code></p>
+<h3 class="unnumbered"
+id="computational-investigation-in-python">Computational investigation
+in Python</h3>
+<div class="sourceCode" id="cb13"><pre
+class="sourceCode python"><code class="sourceCode python"></code></pre></div>
+<h3 class="unnumbered" id="guided-practice-and-interpretation">Guided
+practice and interpretation</h3>
+<p>Find the concentration at 5 h; find the time at which concentration
+reaches 2 mmol/L; explain why concentration and amount have different
+fractional rates.</p>
+<h5 id="model-critique.-7">Model critique.</h5>
+<p>Identify one assumption that would fail in a real experiment, propose
+a measurable quantity to test it, and describe how the governing
+equation would change. Distinguish numerical verification from empirical
+validation.</p>
+<div class="pager"><a href="index.html">← Previous</a><a href="chapter02.html">Next →</a></div></main></div><script>document.querySelectorAll('pre').forEach(p=>{let b=document.createElement('button');b.className='copy';b.textContent='Copy';b.onclick=async()=>{try{await navigator.clipboard.writeText(p.innerText);b.textContent='Copied'}catch(e){b.textContent='Select code to copy'}};p.before(b)})</script></body></html>

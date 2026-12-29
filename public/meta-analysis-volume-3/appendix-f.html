@@ -1,0 +1,108 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Stan Programming for Bayesian Meta-Analysis | Meta-Analysis Made Practical</title><link rel="stylesheet" href="book.css"></head><body><a class="skip" href="#content">Skip to content</a><aside><a class="brand" href="index.html">Meta-Analysis Made Practical<span>Volume III · Bayesian Meta-Analysis</span></a><nav aria-label="Book contents"><section><h2>Start</h2><a href="index.html">Preface</a></section><section><h2>Foundations of Bayesian Statistics</h2><a href="part-1.html">Part introduction</a><a href="chapter-01.html">1. Introduction to Bayesian Thinking</a><a href="chapter-02.html">2. Probability, Conditional Probability and Bayes&#x27; Theorem</a><a href="chapter-03.html">3. Prior, Likelihood and Posterior Distributions</a><a href="chapter-04.html">4. Conjugate Priors and Analytical Bayesian Inference</a><a href="chapter-05.html">5. Credible Intervals, Prediction and Bayesian Decision-Making</a></section><section><h2>Bayesian Meta-Analysis Models</h2><a href="part-2.html">Part introduction</a><a href="chapter-06.html">6. Bayesian Common-Effect Meta-Analysis</a><a href="chapter-07.html">7. Bayesian Random-Effects Meta-Analysis</a><a href="chapter-08.html">8. Hierarchical Models and Partial Pooling</a><a href="chapter-09.html">9. Prior Distributions for Between-Study Heterogeneity</a><a href="chapter-10.html">10. Bayesian Prediction and Generalizability</a></section><section><h2>Bayesian Computation</h2><a href="part-3.html">Part introduction</a><a href="chapter-11.html">11. Numerical Integration and Monte Carlo Methods</a><a href="chapter-12.html">12. Markov Chain Monte Carlo</a><a href="chapter-13.html">13. Gibbs Sampling, Metropolis–Hastings and Hamiltonian Monte Carlo</a><a href="chapter-14.html">14. Convergence Diagnostics and Effective Sample Size</a></section><section><h2>Model Evaluation and Advanced Methods</h2><a href="part-4.html">Part introduction</a><a href="chapter-15.html">15. Prior and Posterior Predictive Checks</a><a href="chapter-16.html">16. Bayesian Model Comparison and Bayes Factors</a><a href="chapter-17.html">17. Prior Sensitivity and Robust Bayesian Inference</a><a href="chapter-18.html">18. Bayesian Meta-Regression and Dependent Effects</a></section><section><h2>Software and Research Applications</h2><a href="part-5.html">Part introduction</a><a href="chapter-19.html">19. Bayesian Meta-Analysis Using R and bayesmeta</a><a href="chapter-20.html">20. Bayesian Hierarchical Modeling Using brms and Stan</a><a href="chapter-21.html">21. Bayesian Meta-Analysis Using JASP</a><a href="chapter-22.html">22. Integrated Research Applications and Reproducible Reporting</a></section><section><h2>Resources</h2><a href="appendix-a.html">Probability Distributions for Bayesian Analysis</a><a href="appendix-b.html">Mathematical Foundations and Matrix Algebra</a><a href="appendix-c.html">Numerical Integration and Computational Algorithms</a><a href="appendix-d.html">Practical Guide to Bayesian Prior Selection</a><a href="appendix-e.html">Bayesian Meta-Analysis with R</a><a href="appendix-f.html" aria-current="page">Stan Programming for Bayesian Meta-Analysis</a><a href="appendix-g.html">Bayesian Meta-Analysis with JASP</a><a href="appendix-h.html">Companion Datasets and Research Projects</a><a href="laboratories.html">Interactive laboratory gallery</a><a href="glossary.html">Glossary</a><a href="subject-index.html">Subject index</a><a href="chapter-reading.html">Chapter reading guide</a><a href="references.html">References</a></section></nav></aside><main id="content"><h1 id="stan-programming-for-bayesian-meta-analysis">Stan Programming
+for Bayesian Meta-Analysis</h1>
+<h2 id="f.1-noncentered-model">F.1 Noncentered model</h2>
+<p>Stan separates data, parameters, transformed parameters, model and
+generated quantities. A noncentered representation uses
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>θ</mi><mi>i</mi></msub><mo>=</mo><mi>μ</mi><mo>+</mo><mi>τ</mi><msub><mi>z</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">\theta_i=\mu+\tau z_i</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>z</mi><mi>i</mi></msub><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">z_i\sim N(0,1)</annotation></semantics></math>.
+It can improve sampling geometry when study effects are weakly
+identified.</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode stan"><code class="sourceCode stan"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">data</span> {</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">int</span>&lt;<span class="kw">lower</span>=<span class="dv">1</span>&gt; K;</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">vector</span>[K] y;</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">vector</span>&lt;<span class="kw">lower</span>=<span class="dv">0</span>&gt;[K] se;</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="kw">parameters</span> {</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  <span class="dt">real</span> mu;</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>  <span class="dt">real</span>&lt;<span class="kw">lower</span>=<span class="dv">0</span>&gt; tau;</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>  <span class="dt">vector</span>[K] z;</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="kw">model</span> {</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>  mu ~ normal(<span class="dv">0</span>,<span class="dv">2</span>);</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>  tau ~ normal(<span class="dv">0</span>,<span class="dv">2</span>);</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>  z ~ std_normal();</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>  y ~ normal(mu + tau*z,se);</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="kw">generated quantities</span> {</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>  <span class="dt">real</span> theta_new = normal_rng(mu,tau);</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<h2 id="f.2-running-and-diagnosing">F.2 Running and diagnosing</h2>
+<p>Use the existing <code>chapter-20.stan</code> and
+<code>chapter-20.R</code> files for the complete clinical example.
+Install CmdStanR using its official installation instructions, then
+install CmdStan and check the C++ toolchain. Run four chains with
+separate initial states. Review divergences, tree depth, rank-normalized
+split R-hat, bulk and tail ESS, and Monte Carlo error. Increasing
+<code>adapt_delta</code> may help numerical integration but does not
+repair a misspecified model.</p>
+<p>For sparse events use <code>chapter-22.stan</code>, which uses
+binomial likelihoods with study-specific baseline logits. Do not apply
+continuity corrections to its count inputs.</p>
+<h2 id="f.3-practice">F.3 Practice</h2>
+<ol type="1">
+<li>Explain why the lower bound on tau produces a half-normal
+prior.</li>
+<li>Explain the role of generated quantities.</li>
+<li>Describe a response to persistent divergent transitions.</li>
+</ol>
+<h2 id="f.4-comparing-marginal-and-latent-models">F.4 Comparing marginal
+and latent models</h2>
+<p>The marginal likelihood for the normal hierarchical model is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>i</mi></msub><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>μ</mi><mo>,</mo><msqrt><mrow><msub><mi>v</mi><mi>i</mi></msub><mo>+</mo><msup><mi>τ</mi><mn>2</mn></msup></mrow></msqrt><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">y_i\sim N(\mu,\sqrt{v_i+\tau^2})</annotation></semantics></math>,
+where Stan’s second normal argument is a standard deviation. The
+existing <code>software-second-marginal.stan</code> implements this
+formulation. Compare it with <code>chapter-20.stan</code> using the same
+dataset and priors. Marginalization reduces the dimension of the sampled
+parameter space; it does not change the marginal posterior for mu and
+tau.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(cmdstanr)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">&quot;bayesmeta-clinical.csv&quot;</span>)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>mod <span class="ot">&lt;-</span> <span class="fu">cmdstan_model</span>(<span class="st">&quot;software-second-marginal.stan&quot;</span>)</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> mod<span class="sc">$</span><span class="fu">sample</span>(<span class="at">data=</span><span class="fu">list</span>(<span class="at">K=</span><span class="fu">nrow</span>(d),<span class="at">y=</span>d<span class="sc">$</span>y,<span class="at">se=</span>d<span class="sc">$</span>se),</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">chains=</span><span class="dv">4</span>, <span class="at">parallel_chains=</span><span class="dv">4</span>, <span class="at">seed=</span><span class="dv">202612</span>,</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">iter_warmup=</span><span class="dv">1000</span>, <span class="at">iter_sampling=</span><span class="dv">2000</span>)</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>fit<span class="sc">$</span><span class="fu">summary</span>(<span class="fu">c</span>(<span class="st">&quot;mu&quot;</span>,<span class="st">&quot;tau&quot;</span>,<span class="st">&quot;meaningful&quot;</span>))</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>fit<span class="sc">$</span><span class="fu">diagnostic_summary</span>()</span></code></pre></div>
+<h2 id="f.5-generated-quantities-and-prediction">F.5 Generated
+quantities and prediction</h2>
+<p>For a future true effect, draw <code>normal_rng(mu,tau)</code> once
+per posterior draw. For a future observed effect, draw again around that
+latent effect using the planned sampling SE. For existing study effects
+under a marginal model, reconstruct the conditional normal posterior
+using the shrinkage formulas in Chapter 8. This avoids confusing
+new-study prediction with inference about observed studies.</p>
+<h2 id="f.6-additional-exercises">F.6 Additional exercises</h2>
+<ol type="1">
+<li>Explain why the marginal model has fewer parameters.</li>
+<li>Explain how to generate a future observed effect with SE 2.</li>
+<li>Why should posterior agreement be evaluated relative to Monte Carlo
+error?</li>
+</ol>
+<h2 id="f.7-simulation-based-calibration-design">F.7 Simulation-based
+calibration design</h2>
+<p>Simulation-based calibration tests an implementation under its own
+generative model. Draw parameters from the prior, simulate study
+estimates, fit the model, and calculate the rank of each simulated
+parameter among posterior draws. With exact independent posterior draws
+and continuous parameters, ranks are discrete uniform on
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>,</mo><mi>…</mi><mo>,</mo><mi>M</mi></mrow><annotation encoding="application/x-tex">0,\ldots,M</annotation></semantics></math>.
+This follows because the generating parameter and the posterior draws
+are exchangeable conditional on the simulated data.</p>
+<p>For 100 posterior draws there are 101 possible ranks. With 1,010
+independent simulated datasets, each rank has expected count 10.
+Individual bin counts fluctuate, so a perfectly flat histogram is not
+expected. Correlated MCMC draws can distort rank behavior; use
+appropriate thinning or calibration methods and inspect convergence
+separately. Calibration under the assumed model does not establish that
+the model fits real data.</p>
+<figure>
+<img src="appendix-teaching-ranks.png"
+alt="Illustrative uniform ranks and a deliberately distorted rank distribution." />
+<figcaption aria-hidden="true">Illustrative uniform ranks and a
+deliberately distorted rank distribution.</figcaption>
+</figure>
+<p><strong>Practice.</strong> Find the expected count for 202 datasets;
+explain why calibration cannot establish external validity; list
+diagnostics to record for each fit.</p>
+<div class="page-nav"><a href="appendix-e.html">← Previous</a><a href="appendix-g.html">Next →</a></div><footer>Abraham Ayebo · Meta-Analysis Made Practical, Volume III · Reader review edition</footer></main></body></html>

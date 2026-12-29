@@ -1,0 +1,434 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Numerical Integration and Monte Carlo Methods | Meta-Analysis Made Practical</title><link rel="stylesheet" href="book.css"></head><body><a class="skip" href="#content">Skip to content</a><aside><a class="brand" href="index.html">Meta-Analysis Made Practical<span>Volume III · Bayesian Meta-Analysis</span></a><nav aria-label="Book contents"><section><h2>Start</h2><a href="index.html">Preface</a></section><section><h2>Foundations of Bayesian Statistics</h2><a href="part-1.html">Part introduction</a><a href="chapter-01.html">1. Introduction to Bayesian Thinking</a><a href="chapter-02.html">2. Probability, Conditional Probability and Bayes&#x27; Theorem</a><a href="chapter-03.html">3. Prior, Likelihood and Posterior Distributions</a><a href="chapter-04.html">4. Conjugate Priors and Analytical Bayesian Inference</a><a href="chapter-05.html">5. Credible Intervals, Prediction and Bayesian Decision-Making</a></section><section><h2>Bayesian Meta-Analysis Models</h2><a href="part-2.html">Part introduction</a><a href="chapter-06.html">6. Bayesian Common-Effect Meta-Analysis</a><a href="chapter-07.html">7. Bayesian Random-Effects Meta-Analysis</a><a href="chapter-08.html">8. Hierarchical Models and Partial Pooling</a><a href="chapter-09.html">9. Prior Distributions for Between-Study Heterogeneity</a><a href="chapter-10.html">10. Bayesian Prediction and Generalizability</a></section><section><h2>Bayesian Computation</h2><a href="part-3.html">Part introduction</a><a href="chapter-11.html" aria-current="page">11. Numerical Integration and Monte Carlo Methods</a><a href="chapter-12.html">12. Markov Chain Monte Carlo</a><a href="chapter-13.html">13. Gibbs Sampling, Metropolis–Hastings and Hamiltonian Monte Carlo</a><a href="chapter-14.html">14. Convergence Diagnostics and Effective Sample Size</a></section><section><h2>Model Evaluation and Advanced Methods</h2><a href="part-4.html">Part introduction</a><a href="chapter-15.html">15. Prior and Posterior Predictive Checks</a><a href="chapter-16.html">16. Bayesian Model Comparison and Bayes Factors</a><a href="chapter-17.html">17. Prior Sensitivity and Robust Bayesian Inference</a><a href="chapter-18.html">18. Bayesian Meta-Regression and Dependent Effects</a></section><section><h2>Software and Research Applications</h2><a href="part-5.html">Part introduction</a><a href="chapter-19.html">19. Bayesian Meta-Analysis Using R and bayesmeta</a><a href="chapter-20.html">20. Bayesian Hierarchical Modeling Using brms and Stan</a><a href="chapter-21.html">21. Bayesian Meta-Analysis Using JASP</a><a href="chapter-22.html">22. Integrated Research Applications and Reproducible Reporting</a></section><section><h2>Resources</h2><a href="appendix-a.html">Probability Distributions for Bayesian Analysis</a><a href="appendix-b.html">Mathematical Foundations and Matrix Algebra</a><a href="appendix-c.html">Numerical Integration and Computational Algorithms</a><a href="appendix-d.html">Practical Guide to Bayesian Prior Selection</a><a href="appendix-e.html">Bayesian Meta-Analysis with R</a><a href="appendix-f.html">Stan Programming for Bayesian Meta-Analysis</a><a href="appendix-g.html">Bayesian Meta-Analysis with JASP</a><a href="appendix-h.html">Companion Datasets and Research Projects</a><a href="laboratories.html">Interactive laboratory gallery</a><a href="glossary.html">Glossary</a><a href="subject-index.html">Subject index</a><a href="chapter-reading.html">Chapter reading guide</a><a href="references.html">References</a></section></nav></aside><main id="content"><h1 id="numerical-integration-and-monte-carlo-methods">Numerical
+Integration and Monte Carlo Methods</h1>
+<h2 id="motivation-and-objectives">11.1 Motivation and objectives</h2>
+<p>A researcher fitting the four-study blood-pressure model encounters a
+posterior for heterogeneity that is not a familiar named distribution.
+How can we compute its mean, credible interval and predictive
+probabilities? This chapter develops deterministic integration and
+random simulation as complementary approaches. Readers will learn to
+normalize a posterior numerically, distinguish discretization from
+simulation error, and assess the reliability of importance sampling. All
+study data are synthetic.</p>
+<h2 id="from-a-posterior-kernel-to-a-probability-distribution">11.2 From
+a posterior kernel to a probability distribution</h2>
+<p>Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐲</mi><mo>∣</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">g(t)=p(\mathbf y\mid t)p(t)</annotation></semantics></math>
+be a nonnegative posterior kernel for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mi>τ</mi></mrow><annotation encoding="application/x-tex">t=\tau</annotation></semantics></math>.
+Its normalizing constant and posterior expectation are</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Z</mi><mo>=</mo><msubsup><mo>∫</mo><mn>0</mn><mi>∞</mi></msubsup><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mspace width="0.167em"></mspace><mi>d</mi><mi>t</mi><mo>,</mo><mspace width="2.0em"></mspace><mi>E</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>h</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>τ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>∣</mo><mi>𝐲</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><mfrac><mrow><msubsup><mo>∫</mo><mn>0</mn><mi>∞</mi></msubsup><mi>h</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mspace width="0.167em"></mspace><mi>d</mi><mi>t</mi></mrow><mi>Z</mi></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">Z=\int_0^\infty g(t)\,dt,\qquad E[h(\tau)\mid\mathbf y]=\frac{\int_0^\infty h(t)g(t)\,dt}{Z}.</annotation></semantics></math></p>
+<p>The constant must be finite and positive. A kernel alone is not a
+density. For the normal-normal model with a proper normal mean prior,
+define
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mi>i</mi></msub><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>v</mi><mi>i</mi></msub><mo>+</mo><msup><mi>t</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup></mrow><annotation encoding="application/x-tex">w_i=(v_i+t^2)^{-1}</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><msubsup><mi>s</mi><mn>0</mn><mrow><mi>−</mi><mn>2</mn></mrow></msubsup><mo>+</mo><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>w</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">A=s_0^{-2}+\sum_i w_i</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>=</mo><msub><mi>m</mi><mn>0</mn></msub><mi>/</mi><msubsup><mi>s</mi><mn>0</mn><mn>2</mn></msubsup><mo>+</mo><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>w</mi><mi>i</mi></msub><msub><mi>y</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">B=m_0/s_0^2+\sum_i w_i y_i</annotation></semantics></math>,
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>=</mo><msubsup><mi>m</mi><mn>0</mn><mn>2</mn></msubsup><mi>/</mi><msubsup><mi>s</mi><mn>0</mn><mn>2</mn></msubsup><mo>+</mo><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>w</mi><mi>i</mi></msub><msubsup><mi>y</mi><mi>i</mi><mn>2</mn></msubsup></mrow><annotation encoding="application/x-tex">C=m_0^2/s_0^2+\sum_i w_i y_i^2</annotation></semantics></math>.
+Completing the square and integrating over the mean yields</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>log</mo><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mo>log</mo><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mfrac displaystyle="false"><mn>1</mn><mn>2</mn></mfrac><mrow><mo stretchy="true" form="prefix">[</mo><munder><mo>∑</mo><mi>i</mi></munder><mo>log</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>v</mi><mi>i</mi></msub><mo>+</mo><msup><mi>t</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mo>log</mo><mi>A</mi><mo>+</mo><mi>C</mi><mo>−</mo><msup><mi>B</mi><mn>2</mn></msup><mi>/</mi><mi>A</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>+</mo><mi>K</mi><mo>,</mo></mrow><annotation encoding="application/x-tex">\log g(t)=\log p(t)-\tfrac12\left[\sum_i\log(v_i+t^2)+\log A+C-B^2/A\right]+K,</annotation></semantics></math></p>
+<p>where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>
+is constant in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>.
+Subtracting the largest log kernel before exponentiating avoids many
+numerical underflow problems. The conditional mean is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>B</mi><mi>/</mi><mi>A</mi></mrow><annotation encoding="application/x-tex">M(t)=B/A</annotation></semantics></math>
+and variance is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>1</mn><mi>/</mi><mi>A</mi></mrow><annotation encoding="application/x-tex">V(t)=1/A</annotation></semantics></math>.</p>
+<h2 id="grid-approximation-and-quadrature">11.3 Grid approximation and
+quadrature</h2>
+<p>Choose an upper bound
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math>
+and equally spaced nodes
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>t</mi><mi>j</mi></msub><mo>=</mo><mi>j</mi><mi>Δ</mi></mrow><annotation encoding="application/x-tex">t_j=j\Delta</annotation></semantics></math>,
+with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Δ</mi><mo>=</mo><mi>T</mi><mi>/</mi><mi>J</mi></mrow><annotation encoding="application/x-tex">\Delta=T/J</annotation></semantics></math>.
+The composite trapezoidal rule approximates an integral by</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mo>∫</mo><mn>0</mn><mi>T</mi></msubsup><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>d</mi><mi>t</mi><mo>≈</mo><mi>Δ</mi><mrow><mo stretchy="true" form="prefix">[</mo><mfrac displaystyle="false"><mn>1</mn><mn>2</mn></mfrac><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mrow><mi>J</mi><mo>−</mo><mn>1</mn></mrow></munderover><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>t</mi><mi>j</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mfrac displaystyle="false"><mn>1</mn><mn>2</mn></mfrac><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>T</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\int_0^T g(t)dt\approx\Delta\left[\tfrac12g(0)+\sum_{j=1}^{J-1}g(t_j)+\tfrac12g(T)\right].</annotation></semantics></math></p>
+<p>Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>a</mi><mi>j</mi></msub><annotation encoding="application/x-tex">a_j</annotation></semantics></math>
+equal one at interior nodes and one-half at endpoints. Normalized
+quadrature weights are
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mi>j</mi></msub><mo>=</mo><msub><mi>a</mi><mi>j</mi></msub><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>t</mi><mi>j</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><msub><mo>∑</mo><mi>l</mi></msub><msub><mi>a</mi><mi>l</mi></msub><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>t</mi><mi>l</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">q_j=a_jg(t_j)/\sum_l a_lg(t_l)</annotation></semantics></math>.
+Then
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>h</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>τ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>∣</mo><mi>𝐲</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>≈</mo><msub><mo>∑</mo><mi>j</mi></msub><msub><mi>q</mi><mi>j</mi></msub><mi>h</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>t</mi><mi>j</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">E[h(\tau)\mid\mathbf y]\approx\sum_j q_jh(t_j)</annotation></semantics></math>.
+These are numerical integration weights, not study weights. A posterior
+CDF can be approximated by cumulative integration and inverted to obtain
+quantiles.</p>
+<p>For a smooth integrand on a finite interval, trapezoidal error is
+typically of order
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>Δ</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\Delta^2</annotation></semantics></math>.
+Tail truncation is a separate error: refining the grid does not recover
+probability beyond
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math>.
+Increase both the upper bound and resolution, comparing results to an
+adaptive quadrature reference. Adaptive quadrature allocates more
+evaluations where the integrand changes rapidly. High-dimensional grids
+become expensive: 100 nodes per dimension require
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>100</mn><mn>5</mn></msup><annotation encoding="application/x-tex">100^5</annotation></semantics></math>
+evaluations in five dimensions.</p>
+<figure>
+<img src="integration-grid.png" style="width:95.0%"
+alt="Grid resolution and the heterogeneity posterior." />
+<figcaption aria-hidden="true">Grid resolution and the heterogeneity
+posterior.</figcaption>
+</figure>
+<h2 id="monte-carlo-integration">11.4 Monte Carlo integration</h2>
+<p>For independent draws
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>X</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>X</mi><mi>N</mi></msub></mrow><annotation encoding="application/x-tex">X_1,\ldots,X_N</annotation></semantics></math>
+from a normalized target distribution, estimate
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>I</mi><mo>=</mo><mi>E</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>h</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>X</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">I=E[h(X)]</annotation></semantics></math>
+by</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>I</mi><mo accent="true">̂</mo></mover><mi>N</mi></msub><mo>=</mo><mfrac><mn>1</mn><mi>N</mi></mfrac><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><mi>h</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>X</mi><mi>j</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mover><mrow><mi>M</mi><mi>C</mi><mi>S</mi><mi>E</mi></mrow><mo accent="true">̂</mo></mover><mo>=</mo><mfrac><msub><mi>s</mi><mi>h</mi></msub><msqrt><mi>N</mi></msqrt></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">\widehat I_N=\frac1N\sum_{j=1}^N h(X_j),\qquad \widehat{MCSE}=\frac{s_h}{\sqrt N}.</annotation></semantics></math></p>
+<p>The law of large numbers gives convergence under integrability; a
+finite variance supports the usual central limit approximation.
+Quadrupling the simulation size approximately halves the Monte Carlo
+standard error (MCSE). MCSE measures computational uncertainty, not
+posterior uncertainty. For a probability, take
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>X</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>𝟏</mn><mrow><mo stretchy="true" form="prefix">(</mo><mi>X</mi><mo>&lt;</mo><mi>c</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">h(X)=\mathbf1(X&lt;c)</annotation></semantics></math>;
+the estimated MCSE is approximately
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msqrt><mrow><mover><mi>p</mi><mo accent="true">̂</mo></mover><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mover><mi>p</mi><mo accent="true">̂</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mi>N</mi></mrow></msqrt><annotation encoding="application/x-tex">\sqrt{\widehat p(1-\widehat p)/N}</annotation></semantics></math>.</p>
+<p>Example: if the posterior probability of meaningful benefit is 0.64,
+10,000 independent posterior draws give an approximate MCSE of 0.0048.
+The posterior probability itself does not become more certain
+scientifically just because more draws are generated.</p>
+<figure>
+<img src="integration-mc.png" style="width:95.0%"
+alt="Monte Carlo error decreases at the square-root rate." />
+<figcaption aria-hidden="true">Monte Carlo error decreases at the
+square-root rate.</figcaption>
+</figure>
+<h2 id="importance-sampling">11.5 Importance sampling</h2>
+<p>Direct posterior draws may be unavailable. Draw instead from a
+proposal density
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">r(t)</annotation></semantics></math>
+that is positive wherever the target kernel is positive. Set
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>u</mi><mi>j</mi></msub><mo>=</mo><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>t</mi><mi>j</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mi>r</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>t</mi><mi>j</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">u_j=g(t_j)/r(t_j)</annotation></semantics></math>
+and normalize
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>w</mi><mo accent="true">̃</mo></mover><mi>j</mi></msub><mo>=</mo><msub><mi>u</mi><mi>j</mi></msub><mi>/</mi><msub><mo>∑</mo><mi>l</mi></msub><msub><mi>u</mi><mi>l</mi></msub></mrow><annotation encoding="application/x-tex">\widetilde w_j=u_j/\sum_l u_l</annotation></semantics></math>.
+The self-normalized importance estimator is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>I</mi><mo accent="true">̂</mo></mover><mo>=</mo><munder><mo>∑</mo><mi>j</mi></munder><msub><mover><mi>w</mi><mo accent="true">̃</mo></mover><mi>j</mi></msub><mi>h</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>t</mi><mi>j</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\widehat I=\sum_j\widetilde w_j h(t_j).</annotation></semantics></math></p>
+<p>This ratio estimator is generally biased at finite sample sizes but
+consistent under suitable integrability conditions. A useful weight
+concentration diagnostic is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mi>S</mi><msub><mi>S</mi><mi>w</mi></msub><mo>=</mo><mn>1</mn><mi>/</mi><msub><mo>∑</mo><mi>j</mi></msub><msubsup><mover><mi>w</mi><mo accent="true">̃</mo></mover><mi>j</mi><mn>2</mn></msubsup></mrow><annotation encoding="application/x-tex">ESS_w=1/\sum_j\widetilde w_j^2</annotation></semantics></math>.
+It is not an exact effective sample size for every estimand and is not
+the autocorrelation-based ESS used for MCMC. A proposal with inadequate
+tail coverage can produce deceptively stable estimates until a rare
+large weight appears. Use multiple seeds, inspect maximum weights, and
+compare against quadrature when possible.</p>
+<p>For the clinical model, the half-normal prior itself is a convenient
+proposal: the importance weights are proportional to the marginal
+likelihood. Conditional normal expectations can be evaluated
+analytically rather than simulating the mean at every draw. This is an
+example of Rao-Blackwellization, which reduces variance relative to
+sampling that conditional quantity when the corresponding moments
+exist.</p>
+<h2 id="worked-clinical-example">11.6 Worked clinical example</h2>
+<p>Use effects (-4, -7, -2, -5), variances (1, 4, 2.25, 4), a normal
+mean prior with mean zero and SD 2, and a half-normal heterogeneity
+prior with scale 2. The target is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>τ</mi><mo>∣</mo><mi>𝐲</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">E[\tau\mid\mathbf y]</annotation></semantics></math>
+and the probability of an overall reduction of at least 3 mmHg. Compute
+the latter using
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>Φ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>3</mn><mo>−</mo><mi>M</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><msqrt><mrow><mi>V</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow></msqrt><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">h(t)=\Phi((-3-M(t))/\sqrt{V(t)})</annotation></semantics></math>.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Method</th>
+<th style="text-align: right;">Mean heterogeneity</th>
+<th style="text-align: right;">Probability of meaningful benefit</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Grid T=4, J=40</td>
+<td style="text-align: right;">1.291164</td>
+<td style="text-align: right;">0.642114</td>
+</tr>
+<tr class="even">
+<td>Grid T=12, J=12</td>
+<td style="text-align: right;">1.313808</td>
+<td style="text-align: right;">0.634565</td>
+</tr>
+<tr class="odd">
+<td>Grid T=12, J=120</td>
+<td style="text-align: right;">1.350710</td>
+<td style="text-align: right;">0.634511</td>
+</tr>
+<tr class="even">
+<td>Grid T=12, J=1200</td>
+<td style="text-align: right;">1.351082</td>
+<td style="text-align: right;">0.634511</td>
+</tr>
+<tr class="odd">
+<td>Grid T=24, J=2400</td>
+<td style="text-align: right;">1.351082</td>
+<td style="text-align: right;">0.634511</td>
+</tr>
+<tr class="even">
+<td>Adaptive quadrature</td>
+<td style="text-align: right;">1.351086</td>
+<td style="text-align: right;">0.634511</td>
+</tr>
+<tr class="odd">
+<td>Importance N=10000</td>
+<td style="text-align: right;">1.354553</td>
+<td style="text-align: right;">0.634249</td>
+</tr>
+</tbody>
+</table>
+<p>The importance-weight diagnostic is 9553 out of 10,000 draws (Python
+seed 202611). The coarse or truncated grid illustrates why both
+resolution and tail coverage matter. The adaptive quadrature reference
+is a numerical benchmark, not an exact symbolic answer.</p>
+<h2 id="reproducible-computation-in-r">11.7 Reproducible computation in
+R</h2>
+<p>The companion script implements the same posterior kernel,
+trapezoidal integration, adaptive integration and importance sampling
+using base R. Run it from the book source directory. The R random number
+generator differs from Python’s, so simulated results need not agree
+digit for digit. Deterministic results should agree within numerical
+tolerance.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="st">&quot;chapter-11.R&quot;</span>)</span></code></pre></div>
+<p>In JASP, Bayesian meta-analysis output can be compared with the
+deterministic benchmark only when the model, effect scale and priors
+match. The numerical algorithms in this chapter are taught through R
+rather than assuming JASP exposes controls for custom quadrature or
+importance sampling.</p>
+<h2 id="interactive-laboratory">11.8 Interactive laboratory</h2>
+<p>Open <a href="integration-lab.html">Numerical integration
+laboratory</a>. Change the grid upper bound and number of intervals,
+then compare posterior estimates with the reference. Next change the
+independent Monte Carlo sample size and observe the estimated
+probability and MCSE. Repeat with different seeds. Explain why a small
+MCSE cannot detect a truncated grid or a misspecified statistical
+model.</p>
+<h2 id="common-mistakes-and-summary">11.9 Common mistakes and
+summary</h2>
+<p>Do not average conditional quantiles to obtain mixture quantiles. Do
+not confuse a quadrature node with a posterior draw, or a posterior SD
+with MCSE. Normalize weights on the log scale when necessary. A dense
+grid on a narrow interval can be inaccurate; a large importance sample
+can still be dominated by a few weights. Numerical checks complement,
+but cannot replace, model checking.</p>
+<h2 id="exercises">Exercises</h2>
+<ol type="1">
+<li>Normalize the kernel
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mi>e</mi><mrow><mi>−</mi><mn>2</mn><mi>t</mi></mrow></msup></mrow><annotation encoding="application/x-tex">g(t)=e^{-2t}</annotation></semantics></math>
+on the positive half-line.</li>
+<li>Derive its posterior mean by integration.</li>
+<li>Explain why trapezoidal endpoint weights are halved.</li>
+<li>Compute the trapezoidal approximation of the integral of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>t</mi><mn>2</mn></msup><annotation encoding="application/x-tex">t^2</annotation></semantics></math>
+from zero to one with two intervals.</li>
+<li>Distinguish grid truncation and discretization error.</li>
+<li>Calculate the MCSE for 2,500 independent Bernoulli draws with
+probability 0.8.</li>
+<li>How many draws are needed to halve that MCSE?</li>
+<li>Calculate the weight ESS for normalized weights (0.7, 0.1, 0.1,
+0.1).</li>
+<li>Explain why a uniform proposal on [0,4] is inappropriate for an
+untruncated half-normal posterior.</li>
+<li>Reproduce the clinical grid results and compare the two finest
+grids.</li>
+<li>Explain how conditional normal probabilities reduce simulation
+noise.</li>
+<li>Design a reproducibility report documenting the grid, proposal,
+seed, sample size and error checks.</li>
+</ol>
+<h2 id="suggested-readings">Suggested readings</h2>
+<ul>
+<li>Gelman et al., <em>Bayesian Data Analysis</em>, third edition.</li>
+<li>Robert and Casella, <em>Monte Carlo Statistical Methods</em>, second
+edition.</li>
+<li>Röver, Bayesian random-effects meta-analysis using the bayesmeta R
+package, <em>Journal of Statistical Software</em> (2020).</li>
+</ul>
+<h2 id="workshop-checking-numerical-accuracy">11.11 Workshop: checking
+numerical accuracy</h2>
+<p>A finite integration interval can omit posterior mass. Refining a
+grid while keeping its upper bound fixed does not address that error.
+Consider the half-normal density with scale 2 as a known test problem.
+Its exact mean is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><msqrt><mrow><mn>2</mn><mi>/</mi><mi>π</mi></mrow></msqrt><mo>=</mo><mn>1.59577</mn></mrow><annotation encoding="application/x-tex">2\sqrt{2/\pi}=1.59577</annotation></semantics></math>.
+For each upper bound
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math>,
+compute the ratio of trapezoidal integrals of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">t g(t)</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">g(t)</annotation></semantics></math>.
+The denominator is essential: the truncated density must be
+normalized.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>E</mi><mo accent="true">̂</mo></mover><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mrow><munder><mo>∑</mo><mi>j</mi></munder><msub><mi>c</mi><mi>j</mi></msub><msub><mi>t</mi><mi>j</mi></msub><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>t</mi><mi>j</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><munder><mo>∑</mo><mi>j</mi></munder><msub><mi>c</mi><mi>j</mi></msub><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>t</mi><mi>j</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac><mo>,</mo></mrow><annotation encoding="application/x-tex">\widehat E(t)=\frac{\sum_j c_j t_j g(t_j)}{\sum_j c_j g(t_j)},</annotation></semantics></math></p>
+<p>where endpoint weights are one half and interior weights are one.
+First vary the upper bound, then the spacing. Compare both against the
+analytical answer. In a real posterior the exact answer may be unknown;
+agreement between independent algorithms is useful evidence, not
+proof.</p>
+<figure>
+<img src="compute-truncation.png"
+alt="Truncation error for a half-normal mean" />
+<figcaption aria-hidden="true">Truncation error for a half-normal
+mean</figcaption>
+</figure>
+<p>For importance sampling, draw
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mi>j</mi></msub><annotation encoding="application/x-tex">t_j</annotation></semantics></math>
+from proposal
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>,
+and normalize weights
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mi>j</mi></msub><mo>=</mo><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>t</mi><mi>j</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mi>q</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>t</mi><mi>j</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">w_j=g(t_j)/q(t_j)</annotation></semantics></math>.
+The estimate is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∑</mo><msub><mi>w</mi><mi>j</mi></msub><mi>h</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>t</mi><mi>j</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mo>∑</mo><msub><mi>w</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">\sum w_j h(t_j)/\sum w_j</annotation></semantics></math>.
+The weight ESS is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><mo>∑</mo><msub><mi>w</mi><mi>j</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mi>/</mi><mo>∑</mo><msubsup><mi>w</mi><mi>j</mi><mn>2</mn></msubsup></mrow><annotation encoding="application/x-tex">(\sum w_j)^2/\sum w_j^2</annotation></semantics></math>.
+It is a weight-concentration diagnostic, not an autocorrelation ESS or a
+guarantee of finite variance. A proposal must cover the target support
+and should not have excessively light tails.</p>
+<p><strong>Exercises.</strong> (1) Explain why grid refinement cannot
+recover omitted tail mass. (2) Compute weight ESS for weights 1, 1, 1,
+7. (3) Explain why log-kernel stabilization does not fix truncation.</p>
+<h2 id="research-workshop-conditional-monte-carlo">11.12 Research
+workshop: conditional Monte Carlo</h2>
+<p>The clinical model supplies a particularly useful variance reduction
+technique. Suppose the quantity of interest is the probability of an
+average blood-pressure reduction of at least 3 mmHg. Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>I</mi><mo>=</mo><mn>1</mn><mo stretchy="false" form="prefix">{</mo><mi>μ</mi><mo>≤</mo><mi>−</mi><mn>3</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">I=1\{\mu\leq-3\}</annotation></semantics></math>.
+Given a draw of heterogeneity
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>,
+the conditional probability is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>Φ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mrow><mi>−</mi><mn>3</mn><mo>−</mo><mi>M</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><msqrt><mrow><mi>V</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow></msqrt></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">h(t)=\Phi\left(\frac{-3-M(t)}{\sqrt{V(t)}}\right).</annotation></semantics></math></p>
+<p>The law of iterated expectation gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>I</mi><mo>∣</mo><mi>y</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><mi>E</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>h</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>τ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>∣</mo><mi>y</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">E[I\mid y]=E[h(\tau)\mid y]</annotation></semantics></math>.
+Instead of drawing both heterogeneity and the mean, we can draw
+heterogeneity alone and average the conditional probabilities. This is a
+form of Rao–Blackwellization. The law of total variance gives</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>I</mi><mo>∣</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>E</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>h</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>τ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>h</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>τ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow><mo>∣</mo><mi>y</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>+</mo><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>h</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>τ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>∣</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\operatorname{Var}(I\mid y)=E[h(\tau)(1-h(\tau))\mid y]+\operatorname{Var}(h(\tau)\mid y).</annotation></semantics></math></p>
+<p>Thus, for independent draws, conditional averaging cannot increase
+variance. For correlated draws the comparison also depends on
+autocovariances. This distinction matters when applying the technique to
+MCMC rather than independent numerical sampling.</p>
+<figure>
+<img src="computation-second-rb.png"
+alt="Repeated estimates using 200 independent experiments of 2,000 grid draws each. The vertical line is the quadrature benchmark." />
+<figcaption aria-hidden="true">Repeated estimates using 200 independent
+experiments of 2,000 grid draws each. The vertical line is the
+quadrature benchmark.</figcaption>
+</figure>
+<p>The supplied Python script uses the four clinical effects and a
+half-normal heterogeneity prior of scale 2. The grid extends to 24 with
+spacing .001. It compares direct indicator averages with conditional
+probability averages using the same heterogeneity draws. The quadrature
+benchmark is approximately .6345. A grid approximation is not an exact
+continuous posterior sampler; refine the grid and extend its domain
+before relying on results.</p>
+<h3 id="practice">Practice</h3>
+<ol type="1">
+<li>If a conditional probability is .8, calculate the conditional
+variance of the indicator.</li>
+<li>Explain why averaging conditional probabilities preserves the
+estimand.</li>
+<li>For 2,000 independent Bernoulli draws with probability .6345,
+calculate the theoretical MCSE.</li>
+</ol>
+<h2 id="extended-lesson-choosing-an-importance-proposal">11.13 Extended
+lesson: choosing an importance proposal</h2>
+<p>A proposal that is easy to sample is not necessarily suitable for
+estimating a posterior expectation. Consider a normalized target
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">p(x)=N(0,1)</annotation></semantics></math>
+and proposal
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><msup><mi>s</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">q(x)=N(0,s^2)</annotation></semantics></math>.
+The weight is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>s</mi><mo>exp</mo><mrow><mo stretchy="true" form="prefix">[</mo><mi>−</mi><mfrac><msup><mi>x</mi><mn>2</mn></msup><mn>2</mn></mfrac><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msup><mi>s</mi><mrow><mi>−</mi><mn>2</mn></mrow></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">w(x)=s\exp\left[-\frac{x^2}{2}(1-s^{-2})\right].</annotation></semantics></math></p>
+<p>Since both densities integrate to one,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>E</mi><mi>q</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>w</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">E_q(w)=1</annotation></semantics></math>.
+To examine weight stability, integrate the squared weight against the
+proposal:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>E</mi><mi>q</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>w</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mo>∫</mo><mfrac><mrow><mi>p</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mrow><mrow><mi>q</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac><mi>d</mi><mi>x</mi><mo>=</mo><mfrac><msup><mi>s</mi><mn>2</mn></msup><msqrt><mrow><mn>2</mn><msup><mi>s</mi><mn>2</mn></msup><mo>−</mo><mn>1</mn></mrow></msqrt></mfrac><mo>,</mo><mspace width="2.0em"></mspace><msup><mi>s</mi><mn>2</mn></msup><mo>&gt;</mo><mn>1</mn><mi>/</mi><mn>2</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">E_q(w^2)=\int \frac{p(x)^2}{q(x)}dx=\frac{s^2}{\sqrt{2s^2-1}},\qquad s^2&gt;1/2.</annotation></semantics></math></p>
+<p>The last equality follows by integrating a Gaussian kernel with
+quadratic coefficient
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mn>1</mn><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><msup><mi>s</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">1-1/(2s^2)</annotation></semantics></math>.
+At or below the boundary the integral diverges, even though the proposal
+covers the entire real line. Thus support coverage alone is
+insufficient. For independent proposal draws with finite second moment,
+the empirical weight ESS divided by sample size converges to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><msub><mi>E</mi><mi>q</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>w</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">1/E_q(w^2)</annotation></semantics></math>.</p>
+<figure>
+<img src="extended-is.png"
+alt="The theoretical weight ESS fraction for normal proposals." />
+<figcaption aria-hidden="true">The theoretical weight ESS fraction for
+normal proposals.</figcaption>
+</figure>
+<p>For
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">s=1</annotation></semantics></math>,
+all weights are one. For
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">s=2</annotation></semantics></math>,
+the limiting fraction is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mn>7</mn></msqrt><mi>/</mi><mn>4</mn><mo>≈</mo><mn>.6614</mn></mrow><annotation encoding="application/x-tex">\sqrt7/4\approx .6614</annotation></semantics></math>.
+For
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>.5</mn></mrow><annotation encoding="application/x-tex">s=.5</annotation></semantics></math>,
+the second moment is infinite. A finite run may nevertheless report an
+apparently reassuring weight ESS because the rare extreme weights have
+not yet appeared. This example isolates the proposal issue; in a real
+meta-analysis the target normalizing constant is unknown and
+self-normalized weights are used. Weight ESS does not directly quantify
+the error of every posterior estimand.</p>
+<h3 id="research-checkpoint">Research checkpoint</h3>
+<ol type="1">
+<li>Derive the second moment by completing the Gaussian integral.</li>
+<li>Compute the limiting weight ESS fraction at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>1.5</mn></mrow><annotation encoding="application/x-tex">s=1.5</annotation></semantics></math>.</li>
+<li>Explain why an observed finite weight ESS cannot establish finite
+theoretical variance.</li>
+</ol>
+<h2 id="teaching-module-integrating-on-a-logarithmic-scale">11.14
+Teaching module: integrating on a logarithmic scale</h2>
+<p>A positive heterogeneity parameter may have a posterior concentrated
+close to zero. A uniform grid on its original scale can miss this
+concentration, while a logarithmic grid spreads the small values apart.
+Changing the integration variable, however, changes the measure as well
+as the evaluation points.</p>
+<p>Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mo>log</mo><mi>τ</mi></mrow><annotation encoding="application/x-tex">z=\log\tau</annotation></semantics></math>.
+Then
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mi>τ</mi><mo>=</mo><msup><mi>e</mi><mi>z</mi></msup><mi>d</mi><mi>z</mi></mrow><annotation encoding="application/x-tex">d\tau=e^z dz</annotation></semantics></math>.
+If
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math>
+is an unnormalized posterior kernel, the posterior expectation of a
+function
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math>
+becomes</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>τ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>∣</mo><mi>y</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><mfrac><mrow><mo>∫</mo><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>e</mi><mi>z</mi></msup><mo stretchy="true" form="postfix">)</mo></mrow><mi>h</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>e</mi><mi>z</mi></msup><mo stretchy="true" form="postfix">)</mo></mrow><msup><mi>e</mi><mi>z</mi></msup><mspace width="0.167em"></mspace><mi>d</mi><mi>z</mi></mrow><mrow><mo>∫</mo><mi>h</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>e</mi><mi>z</mi></msup><mo stretchy="true" form="postfix">)</mo></mrow><msup><mi>e</mi><mi>z</mi></msup><mspace width="0.167em"></mspace><mi>d</mi><mi>z</mi></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">E[g(\tau)\mid y]=\frac{\int g(e^z)h(e^z)e^z\,dz}{\int h(e^z)e^z\,dz}.</annotation></semantics></math></p>
+<p>The factor
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>e</mi><mi>z</mi></msup><annotation encoding="application/x-tex">e^z</annotation></semantics></math>
+is essential. Omitting it gives excessive weight to small heterogeneity
+values. On a finite grid, compute log weights
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>ℓ</mo><mi>j</mi></msub><mo>=</mo><mo>log</mo><mi>h</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>e</mi><msub><mi>z</mi><mi>j</mi></msub></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><msub><mi>z</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">\ell_j=\log h(e^{z_j})+z_j</annotation></semantics></math>
+and subtract their maximum before exponentiating. This prevents
+numerical underflow without changing normalized weights.</p>
+<h3 id="worked-example-a-known-reference-distribution">Worked example: a
+known reference distribution</h3>
+<p>Use an exponential density with rate 2 as a test target. Its exact
+mean is 0.5 and its variance is 0.25. Integrate over
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>∈</mo><mrow><mo stretchy="true" form="prefix">[</mo><mi>−</mi><mn>15</mn><mo>,</mo><mn>4</mn><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">z\in[-15,4]</annotation></semantics></math>
+with successively finer grids. Compare the estimated mean with 0.5.
+Repeat without the Jacobian. The incorrect result depends strongly on
+the lower integration bound because the resulting kernel is not
+integrable over the full log scale.</p>
+<figure>
+<img src="teaching-compute-11.png"
+alt="Correct and incorrect integration weights on the log scale." />
+<figcaption aria-hidden="true">Correct and incorrect integration weights
+on the log scale.</figcaption>
+</figure>
+<h3 id="guided-exercises">Guided exercises</h3>
+<ol type="1">
+<li>Derive the Jacobian for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mo>log</mo><mi>τ</mi></mrow><annotation encoding="application/x-tex">z=\log\tau</annotation></semantics></math>.</li>
+<li>Explain why subtracting the maximum log weight does not alter
+normalized weights.</li>
+<li>Repeat the experiment with rate 4 and predict the exact mean before
+computing it.</li>
+</ol>
+<div class="page-nav"><a href="part-3.html">← Previous</a><a href="chapter-12.html">Next →</a></div><footer>Abraham Ayebo · Meta-Analysis Made Practical, Volume III · Reader review edition</footer></main></body></html>

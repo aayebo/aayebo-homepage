@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>R quick start | Meta-Analysis Made Practical</title><link rel="stylesheet" href="book.css"></head><body>
+<a class="skip" href="#content">Skip to content</a>
+<aside><a class="brand" href="index.html">Meta-Analysis Made Practical<span>Volume I · Effect Sizes</span></a><nav aria-label="Book contents"><section><h2>Start</h2><a href="index.html">Preface</a></section><section><h2>Foundations</h2><a href="chapter-01.html">1. Why Effect Sizes Matter</a><a href="chapter-02.html">2. Foundations of Effect Sizes</a><a href="chapter-03.html">3. Understanding Outcomes and Study Designs</a></section><section><h2>Binary and survival outcomes</h2><a href="chapter-04.html">4. Binary Outcomes: Risk, Odds, and Contingency Tables</a><a href="chapter-05.html">5. Relative Risk: Measuring Comparative Risk</a><a href="chapter-06.html">6. The Odds Ratio: Understanding One of the Most Misunderstood Effect Sizes</a><a href="chapter-07.html">7. Absolute Measures of Effect: Quantifying Clinical Impact</a><a href="chapter-08.html">8. Hazard Ratios and Survival Outcomes</a></section><section><h2>Continuous and association outcomes</h2><a href="chapter-09.html">9. Mean Difference</a><a href="chapter-10.html">10. Standardized Mean Difference</a><a href="chapter-11.html">11. Paired and Repeated-Measures Effects</a><a href="chapter-12.html">12. Correlation and Fisher&#x27;s Transformation</a><a href="chapter-13.html">13. Regression-Based Effect Sizes</a></section><section><h2>Computation and synthesis</h2><a href="chapter-14.html">14. Selecting the Appropriate Effect Size</a><a href="chapter-15.html">15. Computing Effect Sizes from Published Studies</a><a href="chapter-16.html">16. Transformations of Effect Sizes</a><a href="chapter-17.html">17. Sampling Variance, Standard Errors, and Confidence Intervals</a><a href="chapter-18.html">18. Missing Information and Complex Study Designs</a><a href="chapter-19.html">19. Inverse-Variance Weighting and Pooling</a></section><section><h2>Interpretation and applications</h2><a href="chapter-20.html">20. Interpreting and Reporting Effect Sizes</a><a href="chapter-21.html">21. Common Misconceptions and Errors</a><a href="chapter-22.html">22. Comprehensive Research Case Studies</a></section><section><h2>Resources</h2><a href="laboratories.html">Interactive laboratory directory</a><a href="appendix-a.html">Effect-size formula reference</a><a href="appendix-b.html">Statistical foundations</a><a href="appendix-c.html">Selecting an effect size</a><a href="appendix-d.html" aria-current="page">R quick start</a><a href="appendix-e.html">JASP quick start</a><a href="appendix-f.html">Extraction and audit templates</a><a href="appendix-g.html">Companion data and laboratories</a><a href="appendix-h.html">Glossary</a><a href="references.html">References</a><a href="subject-index.html">Subject index</a><a href="notation-index.html">Mathematical notation index</a></section></nav></aside>
+<main id="content"><h1 id="r-quick-start">R quick start</h1>
+<p>Install R and optionally an editor. In an R session, install metafor
+once using <code>install.packages("metafor")</code>. Set the working
+directory to the book source folder. Inspect the dataset before fitting
+a model.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(metafor)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">yi=</span><span class="fu">c</span>(<span class="sc">-</span>.<span class="dv">2</span>,<span class="sc">-</span>.<span class="dv">6</span>,.<span class="dv">1</span>), <span class="at">sei=</span><span class="fu">c</span>(.<span class="dv">1</span>,.<span class="dv">3</span>,.<span class="dv">2</span>))</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>d<span class="sc">$</span>vi <span class="ot">&lt;-</span> d<span class="sc">$</span>sei<span class="sc">^</span><span class="dv">2</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">all</span>(<span class="fu">is.finite</span>(d<span class="sc">$</span>yi)), <span class="fu">all</span>(d<span class="sc">$</span>vi<span class="sc">&gt;</span><span class="dv">0</span>))</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>m <span class="ot">&lt;-</span> <span class="fu">rma</span>(yi, vi, <span class="at">data=</span>d, <span class="at">method=</span><span class="st">&quot;FE&quot;</span>)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(m)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="fu">forest</span>(m, <span class="at">atransf=</span>exp, <span class="at">refline=</span><span class="dv">0</span>)</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="fu">sessionInfo</span>()</span></code></pre></div>
+<p>The example assumes independent log risk ratios. Save the script and
+original data. Record package versions and compare output against hand
+calculations. The scripts in the chapter folders use the same principle;
+execution testing remains pending.</p>
+<h2 id="first-reproducible-project">First reproducible project</h2>
+<p>Create a project folder containing raw data, analysis scripts and
+outputs. Keep original CSV files unchanged. Use relative paths and
+record package versions. Run the following script from the source
+folder.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">&quot;reference-example.csv&quot;</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="sc">!</span><span class="fu">anyDuplicated</span>(x<span class="sc">$</span>study), <span class="fu">all</span>(x<span class="sc">$</span>sei <span class="sc">&gt;</span> <span class="dv">0</span>))</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>x<span class="sc">$</span>vi <span class="ot">&lt;-</span> x<span class="sc">$</span>sei<span class="sc">^</span><span class="dv">2</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>x<span class="sc">$</span>w <span class="ot">&lt;-</span> <span class="dv">1</span><span class="sc">/</span>x<span class="sc">$</span>vi</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>mu <span class="ot">&lt;-</span> <span class="fu">weighted.mean</span>(x<span class="sc">$</span>yi, x<span class="sc">$</span>w)</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>se <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(<span class="dv">1</span><span class="sc">/</span><span class="fu">sum</span>(x<span class="sc">$</span>w))</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">exp</span>(<span class="fu">c</span>(mu, mu<span class="fl">-1.96</span><span class="sc">*</span>se, mu<span class="fl">+1.96</span><span class="sc">*</span>se)))</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="fu">write.csv</span>(x, <span class="st">&quot;reference-analysis-output.csv&quot;</span>, <span class="at">row.names=</span><span class="cn">FALSE</span>)</span></code></pre></div>
+<p>Expected log-scale pooled estimate: −0.17755; SE approximately
+0.08571. Compare the hand calculation with
+<code>metafor::rma(yi, vi, data=x, method="FE")</code>. In metafor the
+FE label is used here for the common-effect calculation.</p>
+<h2 id="troubleshooting">Troubleshooting</h2>
+<p>If a column is missing, inspect <code>names(x)</code> and
+<code>str(x)</code>. If a variance is nonpositive, return to the
+extraction sheet rather than replacing it with an arbitrary value. If a
+package cannot be loaded, check installation and library paths. Save
+<code>sessionInfo()</code> with the output. For a leave-one-out check,
+repeat the calculation after removing each row; do not remove studies
+simply because they change the conclusion.</p>
+<h2 id="verify-the-prepared-synthesis-benchmarks">Verify the prepared
+synthesis benchmarks</h2>
+<p>The <a href="verify-reference-results.R">base R verification
+script</a> compares all prepared input files with the <a
+href="jasp-reference-results.csv">reference results table</a>. Extract
+the full ebook or reader-source folder and run
+<code>source("verify-reference-results.R")</code> from that folder; no
+packages are required for this check. This is a separately supplied
+check of the common-effect calculations, not a substitute for executing
+the chapter scripts and reviewing their output.</p>
+<div class="page-nav"><a href="appendix-c.html">← Previous</a><a href="appendix-e.html">Next →</a></div><footer>Abraham Ayebo · Meta-Analysis Made Practical, Volume I · Reader review edition</footer></main></body></html>

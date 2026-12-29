@@ -1,0 +1,398 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hierarchical Models and Partial Pooling | Meta-Analysis Made Practical</title><link rel="stylesheet" href="book.css"></head><body><a class="skip" href="#content">Skip to content</a><aside><a class="brand" href="index.html">Meta-Analysis Made Practical<span>Volume III · Bayesian Meta-Analysis</span></a><nav aria-label="Book contents"><section><h2>Start</h2><a href="index.html">Preface</a></section><section><h2>Foundations of Bayesian Statistics</h2><a href="part-1.html">Part introduction</a><a href="chapter-01.html">1. Introduction to Bayesian Thinking</a><a href="chapter-02.html">2. Probability, Conditional Probability and Bayes&#x27; Theorem</a><a href="chapter-03.html">3. Prior, Likelihood and Posterior Distributions</a><a href="chapter-04.html">4. Conjugate Priors and Analytical Bayesian Inference</a><a href="chapter-05.html">5. Credible Intervals, Prediction and Bayesian Decision-Making</a></section><section><h2>Bayesian Meta-Analysis Models</h2><a href="part-2.html">Part introduction</a><a href="chapter-06.html">6. Bayesian Common-Effect Meta-Analysis</a><a href="chapter-07.html">7. Bayesian Random-Effects Meta-Analysis</a><a href="chapter-08.html" aria-current="page">8. Hierarchical Models and Partial Pooling</a><a href="chapter-09.html">9. Prior Distributions for Between-Study Heterogeneity</a><a href="chapter-10.html">10. Bayesian Prediction and Generalizability</a></section><section><h2>Bayesian Computation</h2><a href="part-3.html">Part introduction</a><a href="chapter-11.html">11. Numerical Integration and Monte Carlo Methods</a><a href="chapter-12.html">12. Markov Chain Monte Carlo</a><a href="chapter-13.html">13. Gibbs Sampling, Metropolis–Hastings and Hamiltonian Monte Carlo</a><a href="chapter-14.html">14. Convergence Diagnostics and Effective Sample Size</a></section><section><h2>Model Evaluation and Advanced Methods</h2><a href="part-4.html">Part introduction</a><a href="chapter-15.html">15. Prior and Posterior Predictive Checks</a><a href="chapter-16.html">16. Bayesian Model Comparison and Bayes Factors</a><a href="chapter-17.html">17. Prior Sensitivity and Robust Bayesian Inference</a><a href="chapter-18.html">18. Bayesian Meta-Regression and Dependent Effects</a></section><section><h2>Software and Research Applications</h2><a href="part-5.html">Part introduction</a><a href="chapter-19.html">19. Bayesian Meta-Analysis Using R and bayesmeta</a><a href="chapter-20.html">20. Bayesian Hierarchical Modeling Using brms and Stan</a><a href="chapter-21.html">21. Bayesian Meta-Analysis Using JASP</a><a href="chapter-22.html">22. Integrated Research Applications and Reproducible Reporting</a></section><section><h2>Resources</h2><a href="appendix-a.html">Probability Distributions for Bayesian Analysis</a><a href="appendix-b.html">Mathematical Foundations and Matrix Algebra</a><a href="appendix-c.html">Numerical Integration and Computational Algorithms</a><a href="appendix-d.html">Practical Guide to Bayesian Prior Selection</a><a href="appendix-e.html">Bayesian Meta-Analysis with R</a><a href="appendix-f.html">Stan Programming for Bayesian Meta-Analysis</a><a href="appendix-g.html">Bayesian Meta-Analysis with JASP</a><a href="appendix-h.html">Companion Datasets and Research Projects</a><a href="laboratories.html">Interactive laboratory gallery</a><a href="glossary.html">Glossary</a><a href="subject-index.html">Subject index</a><a href="chapter-reading.html">Chapter reading guide</a><a href="references.html">References</a></section></nav></aside><main id="content"><h1 id="hierarchical-models-and-partial-pooling">Hierarchical Models and
+Partial Pooling</h1>
+<h2 id="motivation-and-objectives">8.1 Motivation and objectives</h2>
+<p>Four hospitals report different effects of a blood-pressure
+intervention. Should each hospital be analyzed in isolation, or should
+all hospitals share a single estimate? Neither extreme necessarily
+reflects the scientific question. This chapter explains exchangeability,
+derives conditional shrinkage, integrates uncertainty in the
+hyperparameters, and distinguishes estimation of an existing study from
+prediction for a new one. All data are synthetic.</p>
+<h2 id="three-pooling-strategies">8.2 Three pooling strategies</h2>
+<p>No pooling treats each true effect as unrelated to the others. With
+independent diffuse priors, estimates approach the observed effects and
+their uncertainty approaches the sampling uncertainty. Complete pooling
+assumes all true effects are identical; every study receives the same
+posterior distribution. Partial pooling assumes distinct but
+exchangeable effects conditional on common hyperparameters. The data
+inform the degree of pooling through the heterogeneity posterior.</p>
+<p>Exchangeability means that, conditional on the modeled information,
+permuting study labels does not change the joint distribution. It does
+not mean that studies are identical or that biased studies become
+unbiased. Known differences in intervention or population may require
+covariates, separate analyses, or exclusion based on prespecified
+eligibility criteria.</p>
+<h2 id="deriving-the-shrinkage-factor">8.3 Deriving the shrinkage
+factor</h2>
+<p>Use the model from Chapter 7:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Y</mi><mi>i</mi></msub><mo>∣</mo><msub><mi>θ</mi><mi>i</mi></msub><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>θ</mi><mi>i</mi></msub><mo>,</mo><msub><mi>v</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>θ</mi><mi>i</mi></msub><mo>∣</mo><mi>μ</mi><mo>,</mo><mi>τ</mi><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>μ</mi><mo>,</mo><msup><mi>τ</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">Y_i\mid\theta_i\sim N(\theta_i,v_i),\qquad \theta_i\mid\mu,\tau\sim N(\mu,\tau^2).</annotation></semantics></math></p>
+<p>For fixed
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\tau&gt;0</annotation></semantics></math>,
+multiplying the normal kernels gives</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>θ</mi><mi>i</mi></msub><mo>∣</mo><mi>μ</mi><mo>,</mo><mi>τ</mi><mo>,</mo><msub><mi>y</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>∝</mo><mo>exp</mo><mrow><mo stretchy="true" form="prefix">[</mo><mi>−</mi><mfrac><mn>1</mn><mn>2</mn></mfrac><mrow><mo stretchy="true" form="prefix">{</mo><mfrac><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub><mi>θ</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><msub><mi>v</mi><mi>i</mi></msub></mfrac><mo>+</mo><mfrac><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>θ</mi><mi>i</mi></msub><mo>−</mo><mi>μ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><msup><mi>τ</mi><mn>2</mn></msup></mfrac><mo stretchy="true" form="postfix">}</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">p(\theta_i\mid\mu,\tau,y_i)\propto\exp\left[-\frac12\left\{\frac{(y_i-\theta_i)^2}{v_i}+\frac{(\theta_i-\mu)^2}{\tau^2}\right\}\right].</annotation></semantics></math></p>
+<p>Completing the square gives variance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mi>i</mi></msub><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><msubsup><mi>v</mi><mi>i</mi><mrow><mi>−</mi><mn>1</mn></mrow></msubsup><mo>+</mo><msup><mi>τ</mi><mrow><mi>−</mi><mn>2</mn></mrow></msup><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup></mrow><annotation encoding="application/x-tex">c_i=(v_i^{-1}+\tau^{-2})^{-1}</annotation></semantics></math>
+and mean
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mi>i</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mi>/</mi><msub><mi>v</mi><mi>i</mi></msub><mo>+</mo><mi>μ</mi><mi>/</mi><msup><mi>τ</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">c_i(y_i/v_i+\mu/\tau^2)</annotation></semantics></math>.
+Define</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>B</mi><mi>i</mi></msub><mo>=</mo><mfrac><msup><mi>τ</mi><mn>2</mn></msup><mrow><msub><mi>v</mi><mi>i</mi></msub><mo>+</mo><msup><mi>τ</mi><mn>2</mn></msup></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">B_i=\frac{\tau^2}{v_i+\tau^2}.</annotation></semantics></math></p>
+<p>Then the conditional mean is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>B</mi><mi>i</mi></msub><msub><mi>y</mi><mi>i</mi></msub><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mi>B</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>μ</mi></mrow><annotation encoding="application/x-tex">B_i y_i+(1-B_i)\mu</annotation></semantics></math>
+and variance is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>B</mi><mi>i</mi></msub><msub><mi>v</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">B_i v_i</annotation></semantics></math>.
+The coefficient
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>B</mi><mi>i</mi></msub><annotation encoding="application/x-tex">B_i</annotation></semantics></math>
+is the weight on the observed effect, not the weight on the overall
+mean. As
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mo>→</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\tau\to0</annotation></semantics></math>,
+the conditional effect collapses to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math>;
+as
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mo>→</mo><mi>∞</mi></mrow><annotation encoding="application/x-tex">\tau\to\infty</annotation></semantics></math>,
+the conditional distribution approaches
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>,</mo><msub><mi>v</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">N(y_i,v_i)</annotation></semantics></math>
+for fixed
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math>.
+Large sampling variances imply greater shrinkage at fixed
+heterogeneity.</p>
+<figure>
+<img src="pooling-weights.png" style="width:85.0%"
+alt="Weight on observed effect as heterogeneity increases." />
+<figcaption aria-hidden="true">Weight on observed effect as
+heterogeneity increases.</figcaption>
+</figure>
+<h2 id="fully-bayesian-study-specific-inference">8.4 Fully Bayesian
+study-specific inference</h2>
+<p>From Chapter 7,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>∣</mo><mi>τ</mi><mo>,</mo><mi>𝐲</mi><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>M</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>τ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mi>V</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>τ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\mu\mid\tau,\mathbf y\sim N(M(\tau),V(\tau))</annotation></semantics></math>.
+Integrating this normal distribution gives</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>θ</mi><mi>i</mi></msub><mo>∣</mo><mi>τ</mi><mo>,</mo><mi>𝐲</mi><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>h</mi><mi>i</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>τ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><msub><mi>c</mi><mi>i</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>τ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mi>B</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mi>V</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>τ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo></mrow><annotation encoding="application/x-tex">\theta_i\mid\tau,\mathbf y\sim N(h_i(\tau),c_i(\tau)+(1-B_i)^2V(\tau)),</annotation></semantics></math></p>
+<p>where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>h</mi><mi>i</mi></msub><mo>=</mo><msub><mi>B</mi><mi>i</mi></msub><msub><mi>y</mi><mi>i</mi></msub><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mi>B</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>M</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>τ</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">h_i=B_i y_i+(1-B_i)M(\tau)</annotation></semantics></math>.
+The marginal posterior is a mixture over
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>τ</mi><mo>∣</mo><mi>𝐲</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">p(\tau\mid\mathbf y)</annotation></semantics></math>.
+Its mean is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>E</mi><mi>τ</mi></msub><mrow><mo stretchy="true" form="prefix">[</mo><msub><mi>h</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">E_\tau[h_i]</annotation></semantics></math>
+and its variance is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>E</mi><mi>τ</mi></msub><mrow><mo stretchy="true" form="prefix">[</mo><msub><mi>c</mi><mi>i</mi></msub><mo>+</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mi>B</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mi>V</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>+</mo><msub><mo>Var</mo><mi>τ</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>h</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">E_\tau[c_i+(1-B_i)^2V]+\operatorname{Var}_\tau(h_i).</annotation></semantics></math></p>
+<p>This is the law of total variance. Plugging posterior mean
+hyperparameters into the conditional formula generally does not
+reproduce the marginal posterior. Equal-tailed intervals can be obtained
+by integrating the conditional normal CDF and solving for the 0.025 and
+0.975 quantiles. The shared hyperparameters also induce posterior
+dependence between study effects.</p>
+<h2 id="clinical-example">8.5 Clinical example</h2>
+<p>Use the four blood-pressure studies from Chapter 7, with independent
+priors
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><msup><mn>2</mn><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\mu\sim N(0,2^2)</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mo>∼</mo><mo>HalfNormal</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\tau\sim\operatorname{HalfNormal}(2)</annotation></semantics></math>.
+Negative values favor intervention. Numerical quadrature on 0 to 16 mmHg
+with step 0.001 gives the following results.</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 22%" />
+<col style="width: 22%" />
+<col style="width: 16%" />
+<col style="width: 22%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Study</th>
+<th style="text-align: right;">Observed</th>
+<th style="text-align: right;">Posterior mean</th>
+<th>95% credible interval</th>
+<th style="text-align: right;">Mean data weight</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A</td>
+<td style="text-align: right;">-4</td>
+<td style="text-align: right;">-3.732</td>
+<td>(-5.417, -2.105)</td>
+<td style="text-align: right;">0.514</td>
+</tr>
+<tr class="even">
+<td>B</td>
+<td style="text-align: right;">-7</td>
+<td style="text-align: right;">-4.439</td>
+<td>(-7.751, -2.095)</td>
+<td style="text-align: right;">0.294</td>
+</tr>
+<tr class="odd">
+<td>C</td>
+<td style="text-align: right;">-2</td>
+<td style="text-align: right;">-2.865</td>
+<td>(-4.925, -0.264)</td>
+<td style="text-align: right;">0.384</td>
+</tr>
+<tr class="even">
+<td>D</td>
+<td style="text-align: right;">-5</td>
+<td style="text-align: right;">-3.851</td>
+<td>(-6.595, -1.450)</td>
+<td style="text-align: right;">0.294</td>
+</tr>
+</tbody>
+</table>
+<figure>
+<img src="pooling-forest.png" style="width:95.0%"
+alt="Observed and partially pooled effects. Individual observed intervals are normal confidence intervals; posterior intervals are equal-tailed credible intervals." />
+<figcaption aria-hidden="true">Observed and partially pooled effects.
+Individual observed intervals are normal confidence intervals; posterior
+intervals are equal-tailed credible intervals.</figcaption>
+</figure>
+<p>Study B has a relatively extreme observed effect and large sampling
+variance, so it borrows substantial information from the other studies.
+The posterior estimates need not lie between the observed effect and a
+single fixed overall estimate because the overall mean and shrinkage
+weights vary jointly with heterogeneity.</p>
+<h2 id="education-and-multilevel-extensions">8.6 Education and
+multilevel extensions</h2>
+<p>Imagine six schools with standardized achievement effects. A school
+with effect 0.8 and SE 0.4 has conditional mean 0.4 when
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>=</mo><mn>0.3</mn></mrow><annotation encoding="application/x-tex">\mu=0.3</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mo>=</mo><mn>0.2</mn></mrow><annotation encoding="application/x-tex">\tau=0.2</annotation></semantics></math>.
+A school with the same effect and SE 0.1 has conditional mean 0.7. These
+are conditional calculations, not full posterior estimates. If several
+outcomes come from each school, a further outcome level and a sampling
+covariance matrix may be required. A simple extension is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>θ</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mi>μ</mi><mo>+</mo><msub><mi>u</mi><mi>i</mi></msub><mo>+</mo><msub><mi>b</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></mrow><annotation encoding="application/x-tex">\theta_{ij}=\mu+u_i+b_{ij}</annotation></semantics></math>
+with independent normal study and outcome deviations, but the sampling
+errors can still be correlated. Treating all outcomes as independent
+studies can exaggerate precision.</p>
+<h2 id="existing-versus-new-studies">8.7 Existing versus new
+studies</h2>
+<p>For an existing study the posterior uses its observed estimate. For a
+new exchangeable study with no observed outcome,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>θ</mi><mo>*</mo></msub><mo>∣</mo><mi>τ</mi><mo>,</mo><mi>𝐲</mi><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>M</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>τ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mi>V</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>τ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><msup><mi>τ</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\theta_*\mid\tau,\mathbf y\sim N(M(\tau),V(\tau)+\tau^2)</annotation></semantics></math>.
+Prediction requires integration over heterogeneity. A new observed
+estimate adds its sampling variance. Shrinkage is not a guarantee of
+accuracy for a nonexchangeable study.</p>
+<h2 id="implementation-in-r-and-jasp">8.8 Implementation in R and
+JASP</h2>
+<p>The companion R script computes the marginal posterior using a
+normalized grid and trapezoidal integration. Run it from the project
+directory. Compare its output with the CSV. In JASP, inspect the
+installed Bayesian meta-analysis module and its supported prior families
+and study-level outputs. If marginal study-specific posteriors are not
+exposed, use R for this calculation rather than substituting pooled
+intervals. Record the software version and prior parameterization.</p>
+<h2 id="interactive-laboratory">8.9 Interactive laboratory</h2>
+<p>Open <a href="pooling-lab.html">the partial pooling laboratory</a>.
+Vary heterogeneity and the conditional overall mean. Compare the
+observed and shrunken estimates. The laboratory conditions on fixed
+hyperparameters; the forest plot above integrates their uncertainty.</p>
+<h2 id="common-mistakes-and-summary">8.10 Common mistakes and
+summary</h2>
+<p>Do not confuse the data weight with the shrinkage toward the mean. Do
+not treat posterior study effects as independent, or use shrinkage to
+repair systematic bias. Partial pooling balances individual evidence
+with information shared across exchangeable studies; full Bayesian
+inference propagates hyperparameter uncertainty.</p>
+<h2 id="applied-mathematical-workshop">Applied mathematical
+workshop</h2>
+<h3 id="workshop-reliability-shrinkage-and-unequal-precision">Workshop:
+reliability, shrinkage and unequal precision</h3>
+<p>For a known overall mean and heterogeneity, the posterior study
+estimate is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>B</mi><mi>i</mi></msub><msub><mi>y</mi><mi>i</mi></msub><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mi>B</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>μ</mi></mrow><annotation encoding="application/x-tex">B_i y_i+(1-B_i)\mu</annotation></semantics></math>,
+where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>B</mi><mi>i</mi></msub><mo>=</mo><msup><mi>τ</mi><mn>2</mn></msup><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>v</mi><mi>i</mi></msub><mo>+</mo><msup><mi>τ</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">B_i=\tau^2/(v_i+\tau^2)</annotation></semantics></math>.
+The weight is a reliability ratio. For a hypothetical educational study
+with observed effect 0.8, overall mean 0.3, and heterogeneity 0.2, an SE
+of 0.4 gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>=</mo><mn>0.2</mn></mrow><annotation encoding="application/x-tex">B=0.2</annotation></semantics></math>
+and posterior mean 0.4. An SE of 0.1 gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>=</mo><mn>0.8</mn></mrow><annotation encoding="application/x-tex">B=0.8</annotation></semantics></math>
+and mean 0.7. The less precise estimate borrows more information.</p>
+<figure>
+<img src="model-shrinkage.png"
+alt="Reliability curves for three sampling standard errors." />
+<figcaption aria-hidden="true">Reliability curves for three sampling
+standard errors.</figcaption>
+</figure>
+<p>When the overall mean is uncertain, conditional on heterogeneity the
+study posterior variance becomes
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>B</mi><mi>i</mi></msub><msub><mi>v</mi><mi>i</mi></msub><mo>+</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mi>B</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mi>V</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>τ</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">B_i v_i+(1-B_i)^2 V(\tau)</annotation></semantics></math>.
+The second term reflects uncertainty in the shared mean. Integrating
+over heterogeneity introduces additional uncertainty through variation
+in the conditional means. Shrinkage is not a correction for bias, nor is
+it a reason to ignore differences in study populations.</p>
+<p><strong>Workshop exercises</strong></p>
+<ol type="1">
+<li>Compute the reliability and posterior mean for SE 0.2 in the
+educational example.</li>
+<li>Show that the reliability is one half when the sampling SE equals
+heterogeneity.</li>
+<li>Explain why study-specific posterior estimates are statistically
+dependent after integrating over the shared mean.</li>
+</ol>
+<h2 id="exercises">Exercises</h2>
+<ol type="1">
+<li>Explain the three pooling strategies in your own words.</li>
+<li>Derive the conditional posterior variance by completing the
+square.</li>
+<li>Calculate the data weight for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">v=4</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\tau=1</annotation></semantics></math>.</li>
+<li>For
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mi>−</mi><mn>7</mn></mrow><annotation encoding="application/x-tex">y=-7</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>=</mo><mi>−</mi><mn>3</mn></mrow><annotation encoding="application/x-tex">\mu=-3</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">v=4</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\tau=1</annotation></semantics></math>,
+calculate the conditional mean.</li>
+<li>Repeat Exercise 4 with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">v=1</annotation></semantics></math>
+and explain the difference.</li>
+<li>Explain the limits as heterogeneity tends to zero or infinity.</li>
+<li>Derive the conditional variance after integrating over
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math>.</li>
+<li>Explain why the marginal posterior is not generally normal.</li>
+<li>Distinguish an existing study posterior from a new study
+prediction.</li>
+<li>Describe an example where exchangeability is questionable.</li>
+<li>Explain why shared controls require additional modeling.</li>
+<li>Use the laboratory to compare studies A and B at heterogeneity 0.5
+and 3.</li>
+</ol>
+<h2
+id="second-pass-research-workshop-comparing-two-latent-study-effects">8.
+Second-pass research workshop: comparing two latent study effects</h2>
+<p>A hospital administrator asks whether the intervention effect in
+study A is less favorable than in study B. Comparing two marginal
+credible intervals is not the correct analysis. The two latent effects
+share hyperparameters and are therefore posterior dependent.</p>
+<p>Conditional on
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>
+and the data, let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>b</mi><mi>i</mi></msub><mo>=</mo><msup><mi>τ</mi><mn>2</mn></msup><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>v</mi><mi>i</mi></msub><mo>+</mo><msup><mi>τ</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">b_i=\tau^2/(v_i+\tau^2)</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>h</mi><mi>i</mi></msub><mo>=</mo><msub><mi>b</mi><mi>i</mi></msub><msub><mi>y</mi><mi>i</mi></msub><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mi>b</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>M</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>τ</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">h_i=b_i y_i+(1-b_i)M(\tau)</annotation></semantics></math>.
+The conditional covariance between distinct latent effects is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Cov</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>θ</mi><mi>i</mi></msub><mo>,</mo><msub><mi>θ</mi><mi>j</mi></msub><mo>∣</mo><mi>τ</mi><mo>,</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mi>b</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mi>b</mi><mi>j</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>V</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>τ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\operatorname{Cov}(\theta_i,\theta_j\mid\tau,y)=(1-b_i)(1-b_j)V(\tau).</annotation></semantics></math></p>
+<p>This follows from conditional independence given
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>,</mo><mi>τ</mi></mrow><annotation encoding="application/x-tex">\mu,\tau</annotation></semantics></math>
+and the law of total covariance. Consequently, the contrast
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo>=</mo><msub><mi>θ</mi><mi>A</mi></msub><mo>−</mo><msub><mi>θ</mi><mi>B</mi></msub></mrow><annotation encoding="application/x-tex">D=\theta_A-\theta_B</annotation></semantics></math>
+has conditional mean
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>h</mi><mi>A</mi></msub><mo>−</mo><msub><mi>h</mi><mi>B</mi></msub></mrow><annotation encoding="application/x-tex">h_A-h_B</annotation></semantics></math>
+and variance</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>b</mi><mi>A</mi></msub><msub><mi>v</mi><mi>A</mi></msub><mo>+</mo><msub><mi>b</mi><mi>B</mi></msub><msub><mi>v</mi><mi>B</mi></msub><mo>+</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>b</mi><mi>B</mi></msub><mo>−</mo><msub><mi>b</mi><mi>A</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mi>V</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>τ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">b_Av_A+b_Bv_B+(b_B-b_A)^2V(\tau).</annotation></semantics></math></p>
+<figure>
+<img src="models-second-contrast.png"
+alt="Conditional contrast between latent effects in studies A and B." />
+<figcaption aria-hidden="true">Conditional contrast between latent
+effects in studies A and B.</figcaption>
+</figure>
+<p>Integrating the conditional normal contrast over the heterogeneity
+posterior yields a mean contrast of 0.707 mmHg and probability
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>D</mi><mo>&gt;</mo><mn>0</mn><mo>∣</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0.668</mn></mrow><annotation encoding="application/x-tex">P(D&gt;0\mid y)=0.668</annotation></semantics></math>.
+Positive differences mean that A has a less favorable effect than B.
+These results are not evidence of a causal hospital-level moderator; the
+trials may differ in other ways.</p>
+<h3 id="workshop-exercises">Workshop exercises</h3>
+<ol type="1">
+<li>Derive the covariance formula using conditional expectations.</li>
+<li>Explain why the contrast approaches zero as heterogeneity approaches
+zero.</li>
+<li>Interpret the posterior probability 0.668 without claiming a causal
+difference.</li>
+</ol>
+<h2 id="extended-lesson-the-joint-posterior-of-study-effects">Extended
+lesson: the joint posterior of study effects</h2>
+<p>Separate forest-plot intervals do not describe the joint uncertainty
+of latent effects. Conditional on heterogeneity, let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐛</mi><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>B</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>B</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">\mathbf b=(B_1,\ldots,B_k)^T</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐚</mi><mo>=</mo><mn>𝟏</mn><mo>−</mo><mi>𝐛</mi></mrow><annotation encoding="application/x-tex">\mathbf a=\mathbf 1-\mathbf b</annotation></semantics></math>.
+Integrating the common mean gives</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝛉</mi><mo>∣</mo><mi>τ</mi><mo>,</mo><mi>𝐲</mi><mo>∼</mo><msub><mi>N</mi><mi>k</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐡</mi><mo>,</mo><mi>𝐂</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo></mrow><annotation encoding="application/x-tex">\boldsymbol\theta\mid\tau,\mathbf y\sim N_k(\mathbf h,\mathbf C),</annotation></semantics></math>
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐂</mi><mo>=</mo><mo>diag</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>B</mi><mi>i</mi></msub><msub><mi>v</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mi>V</mi><mi>𝐚</mi><msup><mi>𝐚</mi><mi>T</mi></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">\mathbf C=\operatorname{diag}(B_i v_i)+V\mathbf a\mathbf a^T.</annotation></semantics></math></p>
+<p>The first term represents residual study-specific uncertainty. The
+second is a rank-one contribution from uncertainty in the shared mean.
+For any contrast vector
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐥</mi><annotation encoding="application/x-tex">\mathbf l</annotation></semantics></math>,
+conditional variance is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>𝐥</mi><mi>T</mi></msup><mi>𝐂</mi><mi>𝐥</mi></mrow><annotation encoding="application/x-tex">\mathbf l^T\mathbf C\mathbf l</annotation></semantics></math>.
+Marginalizing heterogeneity yields</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Cov</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝛉</mi><mo>∣</mo><mi>𝐲</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐂</mi><mo>∣</mo><mi>𝐲</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mo>Cov</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐡</mi><mo>∣</mo><mi>𝐲</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\operatorname{Cov}(\boldsymbol\theta\mid\mathbf y)=E(\mathbf C\mid\mathbf y)+\operatorname{Cov}(\mathbf h\mid\mathbf y).</annotation></semantics></math></p>
+<p>The second matrix is essential: changing heterogeneity changes the
+amount of shrinkage, potentially moving different study estimates in
+opposite directions. In the clinical example the marginal correlation
+between B and C is approximately -0.021, despite their nonnegative
+conditional covariance at every fixed heterogeneity value. The marginal
+correlation between A and B is 0.256. This is a numerical illustration,
+not a universal sign rule.</p>
+<figure>
+<img src="extended-correlation.png" style="width:75.0%"
+alt="Marginal posterior correlation matrix of latent effects." />
+<figcaption aria-hidden="true">Marginal posterior correlation matrix of
+latent effects.</figcaption>
+</figure>
+<p>For a contrast between two studies, subtract twice their covariance
+from the sum of their variances. For a weighted average, use the full
+quadratic form. Neither calculation can generally be reconstructed from
+marginal credible intervals alone.</p>
+<h3 id="research-checkpoints">Research checkpoints</h3>
+<ol type="1">
+<li>Derive the rank-one covariance contribution using total
+covariance.</li>
+<li>Explain why conditional and marginal correlations can have different
+signs.</li>
+<li>Write the contrast vector for the average of A and B minus C.</li>
+</ol>
+<h2
+id="comprehensive-teaching-module-comparing-latent-study-effects">Comprehensive
+teaching module: comparing latent study effects</h2>
+<p>Partial pooling is not merely a method for making individual
+estimates less extreme. It creates a joint posterior distribution in
+which comparisons must account for shared uncertainty. For two studies A
+and B, conditional on heterogeneity and the data, let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>B</mi><mi>i</mi></msub><mo>=</mo><msup><mi>τ</mi><mn>2</mn></msup><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>v</mi><mi>i</mi></msub><mo>+</mo><msup><mi>τ</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">B_i=\tau^2/(v_i+\tau^2)</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mi>i</mi></msub><mo>=</mo><mn>1</mn><mo>−</mo><msub><mi>B</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">a_i=1-B_i</annotation></semantics></math>.
+The conditional mean of their difference is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>h</mi><mi>A</mi></msub><mo>−</mo><msub><mi>h</mi><mi>B</mi></msub></mrow><annotation encoding="application/x-tex">h_A-h_B</annotation></semantics></math>,
+and its variance is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>S</mi><mi>D</mi><mn>2</mn></msubsup><mo>=</mo><msub><mi>B</mi><mi>A</mi></msub><msub><mi>v</mi><mi>A</mi></msub><mo>+</mo><msub><mi>B</mi><mi>B</mi></msub><msub><mi>v</mi><mi>B</mi></msub><mo>+</mo><mi>V</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>a</mi><mi>A</mi></msub><mo>−</mo><msub><mi>a</mi><mi>B</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">S_D^2=B_Av_A+B_Bv_B+V(a_A-a_B)^2.</annotation></semantics></math></p>
+<p>The last term arises because both latent effects depend on the same
+uncertain population mean. Adding their marginal variances without
+subtracting twice their covariance would generally be incorrect. At zero
+heterogeneity the two latent effects coincide; for positive
+heterogeneity the conditional contrast has a normal distribution.
+Integrating over the posterior of heterogeneity produces a mixture, not
+necessarily a normal distribution.</p>
+<p>For the clinical data, numerical integration gives mean contrast
+0.7068, SD 1.4614, and probability that A exceeds B of 0.6680. A larger
+effect here means a less negative blood-pressure change. This is a
+comparison of latent effects in two existing studies, not a causal
+comparison of clinics.</p>
+<figure>
+<img src="teaching-model-08.png"
+alt="Conditional contrast moments across heterogeneity values." />
+<figcaption aria-hidden="true">Conditional contrast moments across
+heterogeneity values.</figcaption>
+</figure>
+<h3 id="guided-exercises">Guided exercises</h3>
+<ol type="1">
+<li>Show that the shared mean term disappears when the sampling
+variances are equal.</li>
+<li>Describe the contrast distribution as heterogeneity tends to
+zero.</li>
+<li>Explain why comparing two separately reported credible intervals is
+not a substitute for the posterior contrast.</li>
+</ol>
+<h2 id="suggested-readings">Suggested readings</h2>
+<p>Gelman et al., <em>Bayesian Data Analysis</em>, third edition (2013);
+Higgins, Thompson and Spiegelhalter, “A re-evaluation of random-effects
+meta-analysis” (2009); Röver, “Bayesian random-effects meta-analysis
+using the bayesmeta R package” (2020). Bibliographic details to be
+verified in the editorial phase.</p>
+<div class="page-nav"><a href="chapter-07.html">← Previous</a><a href="chapter-09.html">Next →</a></div><footer>Abraham Ayebo · Meta-Analysis Made Practical, Volume III · Reader review edition</footer></main></body></html>

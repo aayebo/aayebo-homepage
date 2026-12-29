@@ -1,0 +1,89 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>R and JASP Computational Reference | Meta-Analysis Made Practical</title><link rel="stylesheet" href="book.css"></head><body><a class="skip" href="#content">Skip to content</a><aside><a class="brand" href="index.html">Meta-Analysis Made Practical<span>Volume II · Fixed and Random Effects</span></a><nav aria-label="Book contents"><section><h2>Start</h2><a href="index.html">Preface</a></section><section><h2>Preparing evidence</h2><a href="chapter-01.html">1. From Individual Studies to Evidence Synthesis</a><a href="chapter-02.html">2. Systematic Review Questions, Protocols and Eligibility</a><a href="chapter-03.html">3. Searching, Screening and Risk of Bias</a><a href="chapter-04.html">4. Data Extraction and Harmonization</a></section><section><h2>Common-effect synthesis</h2><a href="chapter-05.html">5. Inverse-Variance Pooling and Its Mathematical Derivation</a><a href="chapter-06.html">6. Common-Effect versus Fixed-Effects Estimands</a><a href="chapter-07.html">7. Confidence Intervals and Statistical Inference</a></section><section><h2>Random effects and heterogeneity</h2><a href="chapter-08.html">8. Random-Effects Models and Hierarchical Intuition</a><a href="chapter-09.html">9. Estimating Between-Study Variance</a><a href="chapter-10.html">10. Random-Effects Inference: Wald and Hartung–Knapp Approaches</a><a href="chapter-11.html">11. Prediction Intervals and Generalizability</a><a href="chapter-12.html">12. Cochran&#x27;s Q, I-squared and Heterogeneity Interpretation</a></section><section><h2>Extensions and dependencies</h2><a href="chapter-13.html">13. Rare Events and Sparse Binary Data</a><a href="chapter-14.html">14. Subgroup Analysis and Tests of Interaction</a><a href="chapter-15.html">15. Meta-Regression and Ecological Bias</a><a href="chapter-16.html">16. Multilevel and Multivariate Meta-Analysis</a><a href="chapter-17.html">17. Robust Variance Estimation and Dependent Effects</a></section><section><h2>Reporting and assessment</h2><a href="chapter-18.html">18. Forest Plots and Transparent Reporting</a><a href="chapter-19.html">19. Small-Study Effects and Publication Bias</a><a href="chapter-20.html">20. Sensitivity, Influence and Specification Analysis</a><a href="chapter-21.html">21. Certainty of Evidence and Clinical Interpretation</a></section><section><h2>Software and integrated studies</h2><a href="chapter-22.html">22. Reproducible Meta-Analysis with R</a><a href="chapter-23.html">23. Meta-Analysis with JASP</a><a href="chapter-24.html">Chapter 24 — Individual Participant Data and Integrated Research Case Studies</a></section><section><h2>Capstones and resources</h2><a href="clinical-capstone.html">Clinical capstone: Exercise and systolic blood pressure</a><a href="education-capstone.html">Education capstone: Active learning and achievement</a><a href="public-health-capstone.html">Public health capstone: Prevention, sparse events and absolute benefit</a><a href="activity-gallery.html">Interactive activity gallery</a><a href="appendix-a.html">Mathematical and Statistical Foundations</a><a href="appendix-b.html">Matrix Algebra for Meta-Analysis</a><a href="appendix-c.html">Probability Distributions and Statistical Tables</a><a href="appendix-d.html">Meta-Analysis Formula Reference</a><a href="appendix-e.html">Statistical Decision Trees and Model Selection</a><a href="appendix-f.html" aria-current="page">R and JASP Computational Reference</a><a href="appendix-g.html">Research Protocols, Reporting and Reproducibility Templates</a><a href="appendix-h.html">Companion Datasets and Data Dictionaries</a><a href="research-report.html">Reproducible meta-analysis: teaching report</a><a href="references.html">References</a></section></nav></aside><main id="content"><h1 id="r-and-jasp-computational-reference">R and JASP Computational
+Reference</h1>
+<h2 id="f.1-r-from-validated-data-to-synthesis">F.1 R: from validated
+data to synthesis</h2>
+<p>Run from the book project directory. Install packages separately if
+needed. The following is an independent-effect example, not a
+dependent-effect workflow.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(metafor)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">&quot;pooling-data.csv&quot;</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="sc">!</span><span class="fu">anyDuplicated</span>(d<span class="sc">$</span>study),</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>          <span class="fu">all</span>(<span class="fu">is.finite</span>(d<span class="sc">$</span>yi)), <span class="fu">all</span>(<span class="fu">is.finite</span>(d<span class="sc">$</span>vi)), <span class="fu">all</span>(d<span class="sc">$</span>vi <span class="sc">&gt;</span> <span class="dv">0</span>),</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>          <span class="fu">all</span>(<span class="fu">abs</span>(d<span class="sc">$</span>sei<span class="sc">^</span><span class="dv">2</span><span class="sc">-</span>d<span class="sc">$</span>vi)<span class="sc">&lt;</span><span class="fl">1e-8</span>))</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>ce <span class="ot">&lt;-</span> <span class="fu">rma</span>(yi,vi,<span class="at">data=</span>d,<span class="at">method=</span><span class="st">&quot;FE&quot;</span>)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>re <span class="ot">&lt;-</span> <span class="fu">rma</span>(yi,vi,<span class="at">data=</span>d,<span class="at">method=</span><span class="st">&quot;REML&quot;</span>)</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>hk <span class="ot">&lt;-</span> <span class="fu">rma</span>(yi,vi,<span class="at">data=</span>d,<span class="at">method=</span><span class="st">&quot;REML&quot;</span>,<span class="at">test=</span><span class="st">&quot;knha&quot;</span>)</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(ce); <span class="fu">print</span>(re); <span class="fu">print</span>(hk)</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="fu">forest</span>(re,<span class="at">slab=</span>d<span class="sc">$</span>study)</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="fu">predict</span>(re)</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="fu">leave1out</span>(re)</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="fu">sessionInfo</span>()</span></code></pre></div>
+<p>For dependent effects use a supplied covariance matrix with
+<code>rma.mv</code> and consider <code>clubSandwich::coef_test</code>
+with CR2 and Satterthwaite inference. Check alignment between data rows
+and covariance rows. For log ratios, transform estimates and interval
+endpoints with <code>exp</code>; do not exponentiate standard
+errors.</p>
+<h2 id="f.2-jasp-equivalent-workflow">F.2 JASP: equivalent workflow</h2>
+<p>Open <code>jasp-clinical.csv</code> and inspect column types. In the
+available meta-analysis module, select the generic effect estimate and
+its standard error (or variance if explicitly requested by that
+version). Set the effect direction and model, then choose the
+heterogeneity estimator and interval method if supported. Export the
+settings and results. Compare with <code>r-reference-results.csv</code>
+after matching estimands and settings. Do not assume all R methods are
+available in JASP.</p>
+<h2 id="f.3-troubleshooting">F.3 Troubleshooting</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Diagnostic</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Different weights</td>
+<td>Check SE versus variance and heterogeneity</td>
+</tr>
+<tr class="even">
+<td>Reversed sign</td>
+<td>Check treatment-control order</td>
+</tr>
+<tr class="odd">
+<td>Different interval</td>
+<td>Check Wald versus HK and confidence level</td>
+</tr>
+<tr class="even">
+<td>Different study count</td>
+<td>Check filters, missingness and duplicate IDs</td>
+</tr>
+<tr class="odd">
+<td>Singular covariance</td>
+<td>Check row order, eigenvalues and redundancy</td>
+</tr>
+</tbody>
+</table>
+<p>The R code and JASP workflow are teaching references; execution in
+the installed versions remains necessary before publication.</p>
+<h2 id="f.4-independent-numerical-verification">F.4 Independent
+numerical verification</h2>
+<p>The companion <code>appendix-validation.R</code> reconstructs the
+four-study common-effect benchmark, checks the educational IPD structure
+and validates a covariance matrix. It uses base R only. Run from the
+project directory before specialized software analysis.</p>
+<p>For JASP, record the installed version, module, effect column,
+uncertainty column and its interpretation, model, heterogeneity
+estimator, interval method, confidence level and any excluded rows.
+Export the result and compare unrounded values where possible. If the
+interface lacks a required method, report that limitation rather than
+substituting an apparently similar option.</p>
+<h2 id="f.5-reproducibility-versus-numerical-agreement">F.5
+Reproducibility versus numerical agreement</h2>
+<p>A tolerance of 1e-8 is suitable for deterministic calculations on
+identical full-precision inputs, but not necessarily for independently
+optimized likelihoods. Compare optimization convergence, parameter
+boundaries and objective values. For rounded output, use a tolerance
+consistent with the displayed decimal places. A matching pooled estimate
+does not guarantee matching standard errors or inferential methods.</p>
+<div class="page-nav"><a href="appendix-e.html">← Previous</a><a href="appendix-g.html">Next →</a></div><footer>Abraham Ayebo · Meta-Analysis Made Practical, Volume II · Reader review edition</footer></main></body></html>

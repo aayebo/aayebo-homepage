@@ -1,0 +1,427 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gibbs Sampling, Metropolis–Hastings and Hamiltonian Monte Carlo | Meta-Analysis Made Practical</title><link rel="stylesheet" href="book.css"></head><body><a class="skip" href="#content">Skip to content</a><aside><a class="brand" href="index.html">Meta-Analysis Made Practical<span>Volume III · Bayesian Meta-Analysis</span></a><nav aria-label="Book contents"><section><h2>Start</h2><a href="index.html">Preface</a></section><section><h2>Foundations of Bayesian Statistics</h2><a href="part-1.html">Part introduction</a><a href="chapter-01.html">1. Introduction to Bayesian Thinking</a><a href="chapter-02.html">2. Probability, Conditional Probability and Bayes&#x27; Theorem</a><a href="chapter-03.html">3. Prior, Likelihood and Posterior Distributions</a><a href="chapter-04.html">4. Conjugate Priors and Analytical Bayesian Inference</a><a href="chapter-05.html">5. Credible Intervals, Prediction and Bayesian Decision-Making</a></section><section><h2>Bayesian Meta-Analysis Models</h2><a href="part-2.html">Part introduction</a><a href="chapter-06.html">6. Bayesian Common-Effect Meta-Analysis</a><a href="chapter-07.html">7. Bayesian Random-Effects Meta-Analysis</a><a href="chapter-08.html">8. Hierarchical Models and Partial Pooling</a><a href="chapter-09.html">9. Prior Distributions for Between-Study Heterogeneity</a><a href="chapter-10.html">10. Bayesian Prediction and Generalizability</a></section><section><h2>Bayesian Computation</h2><a href="part-3.html">Part introduction</a><a href="chapter-11.html">11. Numerical Integration and Monte Carlo Methods</a><a href="chapter-12.html">12. Markov Chain Monte Carlo</a><a href="chapter-13.html" aria-current="page">13. Gibbs Sampling, Metropolis–Hastings and Hamiltonian Monte Carlo</a><a href="chapter-14.html">14. Convergence Diagnostics and Effective Sample Size</a></section><section><h2>Model Evaluation and Advanced Methods</h2><a href="part-4.html">Part introduction</a><a href="chapter-15.html">15. Prior and Posterior Predictive Checks</a><a href="chapter-16.html">16. Bayesian Model Comparison and Bayes Factors</a><a href="chapter-17.html">17. Prior Sensitivity and Robust Bayesian Inference</a><a href="chapter-18.html">18. Bayesian Meta-Regression and Dependent Effects</a></section><section><h2>Software and Research Applications</h2><a href="part-5.html">Part introduction</a><a href="chapter-19.html">19. Bayesian Meta-Analysis Using R and bayesmeta</a><a href="chapter-20.html">20. Bayesian Hierarchical Modeling Using brms and Stan</a><a href="chapter-21.html">21. Bayesian Meta-Analysis Using JASP</a><a href="chapter-22.html">22. Integrated Research Applications and Reproducible Reporting</a></section><section><h2>Resources</h2><a href="appendix-a.html">Probability Distributions for Bayesian Analysis</a><a href="appendix-b.html">Mathematical Foundations and Matrix Algebra</a><a href="appendix-c.html">Numerical Integration and Computational Algorithms</a><a href="appendix-d.html">Practical Guide to Bayesian Prior Selection</a><a href="appendix-e.html">Bayesian Meta-Analysis with R</a><a href="appendix-f.html">Stan Programming for Bayesian Meta-Analysis</a><a href="appendix-g.html">Bayesian Meta-Analysis with JASP</a><a href="appendix-h.html">Companion Datasets and Research Projects</a><a href="laboratories.html">Interactive laboratory gallery</a><a href="glossary.html">Glossary</a><a href="subject-index.html">Subject index</a><a href="chapter-reading.html">Chapter reading guide</a><a href="references.html">References</a></section></nav></aside><main id="content"><h1
+id="gibbs-sampling-metropolishastings-and-hamiltonian-monte-carlo">Gibbs
+Sampling, Metropolis–Hastings and Hamiltonian Monte Carlo</h1>
+<h2 id="motivation-and-learning-objectives">13.1 Motivation and learning
+objectives</h2>
+<p>A posterior sampler must explore both the center and tails of a
+distribution. In hierarchical meta-analysis, the overall effect and
+heterogeneity can be strongly dependent. This chapter explains how three
+algorithms construct valid transitions, how to implement them, and why
+computational efficiency must be assessed separately from statistical
+uncertainty. Readers will derive full conditionals, use asymmetric
+proposal corrections, implement leapfrog integration, and distinguish
+centered from noncentered models.</p>
+<h2 id="gibbs-sampling">13.2 Gibbs sampling</h2>
+<p>For the normal-normal hierarchical model, write
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>i</mi></msub><mo>∣</mo><msub><mi>θ</mi><mi>i</mi></msub><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>θ</mi><mi>i</mi></msub><mo>,</mo><msub><mi>v</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">y_i\mid\theta_i\sim N(\theta_i,v_i)</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>θ</mi><mi>i</mi></msub><mo>∣</mo><mi>μ</mi><mo>,</mo><mi>τ</mi><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>μ</mi><mo>,</mo><msup><mi>τ</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\theta_i\mid\mu,\tau\sim N(\mu,\tau^2)</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>m</mi><mn>0</mn></msub><mo>,</mo><msubsup><mi>s</mi><mn>0</mn><mn>2</mn></msubsup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\mu\sim N(m_0,s_0^2)</annotation></semantics></math>.
+A Gibbs sweep draws each parameter from its full conditional given the
+latest values of all other parameters. For positive
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>θ</mi><mi>i</mi></msub><mo>∣</mo><mi>⋯</mi><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>c</mi><mi>i</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mi>/</mi><msub><mi>v</mi><mi>i</mi></msub><mo>+</mo><mi>μ</mi><mi>/</mi><msup><mi>τ</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><msub><mi>c</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="1.0em"></mspace><msub><mi>c</mi><mi>i</mi></msub><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mi>/</mi><msub><mi>v</mi><mi>i</mi></msub><mo>+</mo><mn>1</mn><mi>/</mi><msup><mi>τ</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">\theta_i\mid\cdots\sim N\left(c_i(y_i/v_i+\mu/\tau^2),c_i\right),\quad c_i=(1/v_i+1/\tau^2)^{-1}.</annotation></semantics></math></p>
+<p>Similarly,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>∣</mo><mi>𝛉</mi><mo>,</mo><mi>τ</mi><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>b</mi><mo>,</mo><msup><mi>A</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\mu\mid\boldsymbol\theta,\tau\sim N(b,A^{-1})</annotation></semantics></math>,
+where</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><msubsup><mi>s</mi><mn>0</mn><mrow><mi>−</mi><mn>2</mn></mrow></msubsup><mo>+</mo><mi>k</mi><mi>/</mi><msup><mi>τ</mi><mn>2</mn></msup><mo>,</mo><mspace width="2.0em"></mspace><mi>b</mi><mo>=</mo><msup><mi>A</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>m</mi><mn>0</mn></msub><mi>/</mi><msubsup><mi>s</mi><mn>0</mn><mn>2</mn></msubsup><mo>+</mo><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>θ</mi><mi>i</mi></msub><mi>/</mi><msup><mi>τ</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">A=s_0^{-2}+k/\tau^2,\qquad b=A^{-1}(m_0/s_0^2+\sum_i\theta_i/\tau^2).</annotation></semantics></math></p>
+<p>If
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>τ</mi><mn>2</mn></msup><mo>∼</mo><mi>I</mi><mi>G</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mo>,</mo><msub><mi>b</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\tau^2\sim IG(a,b_0)</annotation></semantics></math>
+with density proportional to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>x</mi><mrow><mi>−</mi><mi>a</mi><mo>−</mo><mn>1</mn></mrow></msup><mo>exp</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><msub><mi>b</mi><mn>0</mn></msub><mi>/</mi><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">x^{-a-1}\exp(-b_0/x)</annotation></semantics></math>,
+its full conditional is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>I</mi><mi>G</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mo>+</mo><mi>k</mi><mi>/</mi><mn>2</mn><mo>,</mo><msub><mi>b</mi><mn>0</mn></msub><mo>+</mo><msub><mo>∑</mo><mi>i</mi></msub><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>θ</mi><mi>i</mi></msub><mo>−</mo><mi>μ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mi>/</mi><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">IG(a+k/2,b_0+\sum_i(\theta_i-\mu)^2/2)</annotation></semantics></math>.
+This is a mathematical illustration, not a recommendation to replace the
+half-normal prior. Under a half-normal prior the variance conditional is
+not inverse-gamma; use a suitable alternative transition. Each exact
+conditional update preserves the joint posterior by integration over the
+old coordinate. Their composition also preserves it, though a systematic
+sweep need not be reversible.</p>
+<h2 id="metropolishastings">13.3 Metropolis–Hastings</h2>
+<p>Given current state
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>,
+propose
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mi>′</mi><mo>∼</mo><mi>q</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mi>′</mi><mo>∣</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">x&#39;\sim q(x&#39;\mid x)</annotation></semantics></math>
+and accept with probability</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>=</mo><mo>min</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mfrac><mrow><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mi>′</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>q</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>∣</mo><mi>x</mi><mi>′</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>q</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mi>′</mi><mo>∣</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\alpha=\min\left(1,\frac{g(x&#39;)q(x\mid x&#39;)}{g(x)q(x&#39;\mid x)}\right).</annotation></semantics></math></p>
+<p>The accepted flow is the minimum of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>q</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mi>′</mi><mo>∣</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">g(x)q(x&#39;\mid x)</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mi>′</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>q</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>∣</mo><mi>x</mi><mi>′</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">g(x&#39;)q(x\mid x&#39;)</annotation></semantics></math>,
+proving detailed balance. For a symmetric proposal the proposal terms
+cancel. For an asymmetric proposal they generally do not. If the
+proposal is rejected, record the old state again. Dropping repeats
+distorts the posterior.</p>
+<p>For example, suppose
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mi>′</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0.6</mn></mrow><annotation encoding="application/x-tex">g(x&#39;)/g(x)=0.6</annotation></semantics></math>
+and the reverse-to-forward proposal ratio is 2. The acceptance
+probability is 1, not 0.6. For positive heterogeneity use
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mo>log</mo><mi>τ</mi></mrow><annotation encoding="application/x-tex">z=\log\tau</annotation></semantics></math>;
+the transformed log target includes
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mi>z</mi></mrow><annotation encoding="application/x-tex">+z</annotation></semantics></math>.</p>
+<h2 id="hamiltonian-monte-carlo">13.4 Hamiltonian Monte Carlo</h2>
+<p>HMC introduces an auxiliary momentum
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mi>M</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">r\sim N(0,M)</annotation></semantics></math>,
+with positive definite mass matrix
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>.
+Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>U</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>−</mi><mo>log</mo><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">U(q)=-\log g(q)</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mi>r</mi><mi>T</mi></msup><msup><mi>M</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>r</mi><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">K(r)=r^TM^{-1}r/2</annotation></semantics></math>.
+The Hamiltonian is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo>=</mo><mi>U</mi><mo>+</mo><mi>K</mi></mrow><annotation encoding="application/x-tex">H=U+K</annotation></semantics></math>.
+Its dynamics satisfy</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>q</mi><mo accent="true">̇</mo></mover><mo>=</mo><msup><mi>M</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>r</mi><mo>,</mo><mspace width="2.0em"></mspace><mover><mi>r</mi><mo accent="true">̇</mo></mover><mo>=</mo><mi>−</mi><mi>∇</mi><mi>U</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\dot q=M^{-1}r,\qquad \dot r=-\nabla U(q).</annotation></semantics></math></p>
+<p>A leapfrog step of size
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ϵ</mi><annotation encoding="application/x-tex">\epsilon</annotation></semantics></math>
+consists of</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mrow><mn>1</mn><mi>/</mi><mn>2</mn></mrow></msub><mo>=</mo><mi>r</mi><mo>−</mo><mfrac displaystyle="false"><mi>ϵ</mi><mn>2</mn></mfrac><mi>∇</mi><mi>U</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo></mrow><annotation encoding="application/x-tex">r_{1/2}=r-\tfrac\epsilon2\nabla U(q),</annotation></semantics></math>
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mi>′</mi><mo>=</mo><mi>q</mi><mo>+</mo><mi>ϵ</mi><msup><mi>M</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><msub><mi>r</mi><mrow><mn>1</mn><mi>/</mi><mn>2</mn></mrow></msub><mo>,</mo></mrow><annotation encoding="application/x-tex">q&#39;=q+\epsilon M^{-1}r_{1/2},</annotation></semantics></math>
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mi>′</mi><mo>=</mo><msub><mi>r</mi><mrow><mn>1</mn><mi>/</mi><mn>2</mn></mrow></msub><mo>−</mo><mfrac displaystyle="false"><mi>ϵ</mi><mn>2</mn></mfrac><mi>∇</mi><mi>U</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mi>′</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">r&#39;=r_{1/2}-\tfrac\epsilon2\nabla U(q&#39;).</annotation></semantics></math></p>
+<p>Repeat for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math>
+steps, reverse momentum and accept with probability
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>min</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mo>exp</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>H</mi><mrow><mi>o</mi><mi>l</mi><mi>d</mi></mrow></msub><mo>−</mo><msub><mi>H</mi><mrow><mi>n</mi><mi>e</mi><mi>w</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\min(1,\exp(H_{old}-H_{new}))</annotation></semantics></math>.
+Leapfrog is reversible (with momentum reversal) and volume preserving;
+the correction accounts for numerical energy error. Momentum is
+refreshed for each trajectory. The No-U-Turn Sampler (NUTS) uses a
+specially constructed trajectory expansion and selection scheme to avoid
+choosing a fixed trajectory length. Simply stopping an arbitrary HMC
+trajectory when it turns is not a valid substitute.</p>
+<h2 id="clinical-application-three-samplers-one-posterior">13.5 Clinical
+application: three samplers, one posterior</h2>
+<p>Use the four synthetic studies with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>4</mn><mo>,</mo><mi>−</mi><mn>7</mn><mo>,</mo><mi>−</mi><mn>2</mn><mo>,</mo><mi>−</mi><mn>5</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">y=(-4,-7,-2,-5)</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>4</mn><mo>,</mo><mn>2.25</mn><mo>,</mo><mn>4</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">v=(1,4,2.25,4)</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>4</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\mu\sim N(0,4)</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mo>∼</mo><mi>H</mi><mi>a</mi><mi>l</mi><mi>f</mi><mi>N</mi><mi>o</mi><mi>r</mi><mi>m</mi><mi>a</mi><mi>l</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\tau\sim HalfNormal(2)</annotation></semantics></math>.
+Marginalize study effects and let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mo>log</mo><mi>τ</mi></mrow><annotation encoding="application/x-tex">z=\log\tau</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mi>i</mi></msub><mo>=</mo><msub><mi>v</mi><mi>i</mi></msub><mo>+</mo><msup><mi>e</mi><mrow><mn>2</mn><mi>z</mi></mrow></msup></mrow><annotation encoding="application/x-tex">d_i=v_i+e^{2z}</annotation></semantics></math>.
+Up to a constant,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>ℓ</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>μ</mi><mo>,</mo><mi>z</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>−</mi><mfrac displaystyle="false"><mn>1</mn><mn>2</mn></mfrac><munder><mo>∑</mo><mi>i</mi></munder><mrow><mo stretchy="true" form="prefix">[</mo><mo>log</mo><msub><mi>d</mi><mi>i</mi></msub><mo>+</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mi>μ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mi>/</mi><msub><mi>d</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">]</mo></mrow><mo>−</mo><msup><mi>μ</mi><mn>2</mn></msup><mi>/</mi><mn>8</mn><mo>−</mo><msup><mi>e</mi><mrow><mn>2</mn><mi>z</mi></mrow></msup><mi>/</mi><mn>8</mn><mo>+</mo><mi>z</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">\ell(\mu,z)=-\tfrac12\sum_i[\log d_i+(y_i-\mu)^2/d_i]-\mu^2/8-e^{2z}/8+z.</annotation></semantics></math></p>
+<p>The gradient is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>∂</mi><mi>μ</mi></msub><mo>ℓ</mo><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mi>μ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><msub><mi>d</mi><mi>i</mi></msub><mo>−</mo><mi>μ</mi><mi>/</mi><mn>4</mn><mo>,</mo></mrow><annotation encoding="application/x-tex">\partial_\mu\ell=\sum_i(y_i-\mu)/d_i-\mu/4,</annotation></semantics></math>
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>∂</mi><mi>z</mi></msub><mo>ℓ</mo><mo>=</mo><mn>1</mn><mo>−</mo><msup><mi>e</mi><mrow><mn>2</mn><mi>z</mi></mrow></msup><mi>/</mi><mn>4</mn><mo>+</mo><msup><mi>e</mi><mrow><mn>2</mn><mi>z</mi></mrow></msup><munder><mo>∑</mo><mi>i</mi></munder><mrow><mo stretchy="true" form="prefix">[</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mi>μ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mi>/</mi><msubsup><mi>d</mi><mi>i</mi><mn>2</mn></msubsup><mo>−</mo><mn>1</mn><mi>/</mi><msub><mi>d</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\partial_z\ell=1-e^{2z}/4+e^{2z}\sum_i[(y_i-\mu)^2/d_i^2-1/d_i].</annotation></semantics></math></p>
+<p>The conditional of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math>
+given
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>
+is normal with variance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mi>/</mi><mn>4</mn><mo>+</mo><msub><mo>∑</mo><mi>i</mi></msub><mn>1</mn><mi>/</mi><msub><mi>d</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup></mrow><annotation encoding="application/x-tex">V=(1/4+\sum_i1/d_i)^{-1}</annotation></semantics></math>
+and mean
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>y</mi><mi>i</mi></msub><mi>/</mi><msub><mi>d</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">V\sum_i y_i/d_i</annotation></semantics></math>.
+This permits a Metropolis-within-Gibbs sampler: draw the mean exactly,
+then update log heterogeneity by Metropolis. Compare with a joint random
+walk and HMC using identity mass, step size 0.12 and 10 leapfrog steps.
+Each run uses 2,000 discarded iterations and 10,000 retained draws,
+initialized at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>3</mn><mo>,</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(-3,0)</annotation></semantics></math>.</p>
+<table>
+<colgroup>
+<col style="width: 15%" />
+<col style="width: 21%" />
+<col style="width: 21%" />
+<col style="width: 21%" />
+<col style="width: 21%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Method</th>
+<th style="text-align: right;">Acceptance</th>
+<th style="text-align: right;">Mean effect</th>
+<th style="text-align: right;">Mean heterogeneity</th>
+<th style="text-align: right;">P(benefit ≥ 3)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Joint Metropolis</td>
+<td style="text-align: right;">0.536</td>
+<td style="text-align: right;">-3.227</td>
+<td style="text-align: right;">1.314</td>
+<td style="text-align: right;">0.624</td>
+</tr>
+<tr class="even">
+<td>Within Gibbs</td>
+<td style="text-align: right;">0.682</td>
+<td style="text-align: right;">-3.229</td>
+<td style="text-align: right;">1.347</td>
+<td style="text-align: right;">0.634</td>
+</tr>
+<tr class="odd">
+<td>HMC</td>
+<td style="text-align: right;">0.998</td>
+<td style="text-align: right;">-3.235</td>
+<td style="text-align: right;">1.373</td>
+<td style="text-align: right;">0.631</td>
+</tr>
+<tr class="even">
+<td>Quadrature benchmark</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">-3.244</td>
+<td style="text-align: right;">1.351</td>
+<td style="text-align: right;">0.635</td>
+</tr>
+</tbody>
+</table>
+<p>The within-Gibbs acceptance rate refers only to its Metropolis
+update. HMC acceptance near one does not establish efficiency; gradient
+evaluations have a cost and short trajectories may mix poorly. These
+single-chain teaching runs do not establish convergence or rank the
+methods.</p>
+<figure>
+<img src="sampler-traces.png" style="width:95.0%"
+alt="First 400 retained heterogeneity draws from each algorithm." />
+<figcaption aria-hidden="true">First 400 retained heterogeneity draws
+from each algorithm.</figcaption>
+</figure>
+<figure>
+<img src="sampler-density.png" style="width:95.0%"
+alt="Empirical heterogeneity distributions, shown on a common finite plotting range." />
+<figcaption aria-hidden="true">Empirical heterogeneity distributions,
+shown on a common finite plotting range.</figcaption>
+</figure>
+<h2 id="centered-and-noncentered-parameterizations">13.6 Centered and
+noncentered parameterizations</h2>
+<p>In the centered model
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>θ</mi><mi>i</mi></msub><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>μ</mi><mo>,</mo><msup><mi>τ</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\theta_i\sim N(\mu,\tau^2)</annotation></semantics></math>;
+in the noncentered model
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>η</mi><mi>i</mi></msub><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\eta_i\sim N(0,1)</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>θ</mi><mi>i</mi></msub><mo>=</mo><mi>μ</mi><mo>+</mo><mi>τ</mi><msub><mi>η</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">\theta_i=\mu+\tau\eta_i</annotation></semantics></math>.
+Both imply the same prior on study effects. When heterogeneity is near
+zero, the centered model constrains all study effects to a narrow
+region, creating funnel geometry. Noncentering often helps when
+individual studies are weakly informative; centering may be preferable
+with highly informative observations. Neither guarantees good sampling.
+Marginalizing the study effects, as in the example, is another option
+when analytically available.</p>
+<h2 id="r-and-stan-implementation">13.7 R and Stan implementation</h2>
+<p>The companion <a href="chapter-13.R">R script</a> implements the
+joint random walk and Metropolis-within-Gibbs algorithms. The <a
+href="chapter-13.stan">Stan model</a> uses the noncentered formulation.
+With cmdstanr installed and configured, compile using
+<code>cmdstan_model("chapter-13.stan")</code>, then call
+<code>sample(data=list(K=4,y=c(-4,-7,-2,-5),se=c(1,2,1.5,2)), chains=4, seed=202613)</code>.
+Examine diagnostics before interpreting summaries. The Stan and R
+examples are supplied for execution in the reader’s environment. JASP
+may offer Bayesian meta-analysis through a dedicated module; do not
+assume it exposes these sampler controls or implements the identical
+model.</p>
+<h2 id="interactive-laboratory">13.8 Interactive laboratory</h2>
+<p>Open the <a href="sampler-lab.html">leapfrog laboratory</a>. It uses
+a standard normal target with unit mass, starting position 2 and
+momentum 0.5. Change step size and trajectory length and compare energy
+error and acceptance probability. Explain why a trajectory can move far
+while maintaining high acceptance. This is a one-dimensional
+deterministic illustration, not a full posterior simulation.</p>
+<h2 id="exercises">13.9 Exercises</h2>
+<ol type="1">
+<li>Derive the study-effect full conditional by completing the
+square.</li>
+<li>Derive the overall mean conditional in the centered model.</li>
+<li>With
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mn>2</mn><mo>,</mo><msub><mi>b</mi><mn>0</mn></msub><mo>=</mo><mn>1</mn><mo>,</mo><mi>k</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">a=2,b_0=1,k=4</annotation></semantics></math>
+and squared deviations summing to 6, find the inverse-gamma conditional
+parameters.</li>
+<li>Compute MH acceptance when the target ratio is 0.4 and proposal
+ratio is 0.5.</li>
+<li>Explain why rejected states must be retained.</li>
+<li>Derive the log-transform Jacobian for heterogeneity.</li>
+<li>For
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>U</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mi>q</mi><mn>2</mn></msup><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">U(q)=q^2/2</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>2</mn><mo>,</mo><mi>r</mi><mo>=</mo><mn>0.5</mn><mo>,</mo><mi>ϵ</mi><mo>=</mo><mn>0.2</mn></mrow><annotation encoding="application/x-tex">q=2,r=0.5,\epsilon=0.2</annotation></semantics></math>,
+compute one leapfrog step.</li>
+<li>Compute its Hamiltonian change and acceptance probability.</li>
+<li>Explain why the three clinical acceptance rates are not directly
+comparable measures of efficiency.</li>
+<li>Derive the gradient with respect to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math>
+in the collapsed model.</li>
+<li>Explain the centered funnel and how noncentering changes it.</li>
+<li>Propose a diagnostic plan using multiple chains and a numerical
+benchmark.</li>
+</ol>
+<h2 id="summary-and-suggested-reading">13.10 Summary and suggested
+reading</h2>
+<p>Gibbs sampling exploits tractable conditionals; MH corrects proposals
+through an acceptance ratio; HMC uses gradients to explore continuous
+targets. Valid transitions are necessary but not sufficient for reliable
+finite-run inference. Chapter 14 develops convergence diagnostics.
+Suggested readings (bibliographic verification pending): Metropolis et
+al. (1953), Hastings (1970), Gelfand and Smith (1990), Neal (2011),
+Hoffman and Gelman (2014), and the Stan reference manual.</p>
+<h2 id="workshop-energy-conservation-and-step-size">13.11 Workshop:
+energy conservation and step size</h2>
+<p>For a standard normal target and unit mass, the Hamiltonian is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo>,</mo><mi>p</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>q</mi><mn>2</mn></msup><mo>+</mo><msup><mi>p</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">H(q,p)=(q^2+p^2)/2</annotation></semantics></math>.
+The leapfrog integrator alternates half momentum steps and full position
+steps:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mrow><mn>1</mn><mi>/</mi><mn>2</mn></mrow></msub><mo>=</mo><msub><mi>p</mi><mn>0</mn></msub><mo>−</mo><mi>ϵ</mi><msub><mi>q</mi><mn>0</mn></msub><mi>/</mi><mn>2</mn><mo>,</mo><mspace width="1.0em"></mspace><msub><mi>q</mi><mn>1</mn></msub><mo>=</mo><msub><mi>q</mi><mn>0</mn></msub><mo>+</mo><mi>ϵ</mi><msub><mi>p</mi><mrow><mn>1</mn><mi>/</mi><mn>2</mn></mrow></msub><mo>,</mo><mspace width="1.0em"></mspace><msub><mi>p</mi><mn>1</mn></msub><mo>=</mo><msub><mi>p</mi><mrow><mn>1</mn><mi>/</mi><mn>2</mn></mrow></msub><mo>−</mo><mi>ϵ</mi><msub><mi>q</mi><mn>1</mn></msub><mi>/</mi><mn>2</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">p_{1/2}=p_0-\epsilon q_0/2,\quad q_1=q_0+\epsilon p_{1/2},\quad p_1=p_{1/2}-\epsilon q_1/2.</annotation></semantics></math></p>
+<p>Starting at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mn>0</mn></msub><mo>=</mo><mn>2</mn><mo>,</mo><msub><mi>p</mi><mn>0</mn></msub><mo>=</mo><mn>.5</mn></mrow><annotation encoding="application/x-tex">q_0=2,p_0=.5</annotation></semantics></math>
+gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>H</mi><mn>0</mn></msub><mo>=</mo><mn>2.125</mn></mrow><annotation encoding="application/x-tex">H_0=2.125</annotation></semantics></math>.
+With step size .1, the next state is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>2.04</mn><mo>,</mo><mn>.298</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(2.04,.298)</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>H</mi><mn>1</mn></msub><mo>=</mo><mn>2.125202</mn></mrow><annotation encoding="application/x-tex">H_1=2.125202</annotation></semantics></math>.
+With step size 1, it is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>1.5</mn><mo>,</mo><mi>−</mi><mn>1.25</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(1.5,-1.25)</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>H</mi><mn>1</mn></msub><mo>=</mo><mn>1.90625</mn></mrow><annotation encoding="application/x-tex">H_1=1.90625</annotation></semantics></math>.
+The Metropolis correction accepts with probability
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>min</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mo>exp</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>H</mi><mn>0</mn></msub><mo>−</mo><msub><mi>H</mi><mn>1</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\min(1,\exp(H_0-H_1))</annotation></semantics></math>.
+Negative energy error therefore does not imply rejection. Large errors
+in either direction indicate poor numerical integration; acceptance
+alone cannot diagnose geometry.</p>
+<figure>
+<img src="compute-energy.png"
+alt="Energy error over leapfrog trajectories" />
+<figcaption aria-hidden="true">Energy error over leapfrog
+trajectories</figcaption>
+</figure>
+<p>Real hierarchical posteriors are not quadratic and may have strongly
+varying curvature. Noncentering can improve geometry when study effects
+are weakly identified. Adaptation during warmup tunes the sampler;
+retained draws should follow the intended stationary transition
+mechanism.</p>
+<p><strong>Exercises.</strong> (1) Compute one leapfrog step from
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>1</mn><mo>,</mo><mi>p</mi><mo>=</mo><mn>0</mn><mo>,</mo><mi>ϵ</mi><mo>=</mo><mn>.5</mn></mrow><annotation encoding="application/x-tex">q=1,p=0,\epsilon=.5</annotation></semantics></math>.
+(2) Compute its energy change and acceptance probability. (3) Explain
+why an acceptance rate near one need not imply efficient sampling.</p>
+<h2 id="research-workshop-stability-of-hamiltonian-trajectories">13.12
+Research workshop: stability of Hamiltonian trajectories</h2>
+<p>For a standard normal target and unit mass, the leapfrog update is
+linear. Substituting the half-step momentum into the position and final
+momentum equations gives</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>q</mi><mn>1</mn></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>p</mi><mn>1</mn></msub></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn><mo>−</mo><msup><mi>ϵ</mi><mn>2</mn></msup><mi>/</mi><mn>2</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>ϵ</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mi>ϵ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msup><mi>ϵ</mi><mn>2</mn></msup><mi>/</mi><mn>4</mn><mo stretchy="true" form="postfix">)</mo></mrow></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn><mo>−</mo><msup><mi>ϵ</mi><mn>2</mn></msup><mi>/</mi><mn>2</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>q</mi><mn>0</mn></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>p</mi><mn>0</mn></msub></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\begin{pmatrix}q_1\\p_1\end{pmatrix}=\begin{pmatrix}1-\epsilon^2/2&amp;\epsilon\\-\epsilon(1-\epsilon^2/4)&amp;1-\epsilon^2/2\end{pmatrix}\begin{pmatrix}q_0\\p_0\end{pmatrix}.</annotation></semantics></math></p>
+<p>The determinant is one, demonstrating area preservation for this
+example. The trace is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>−</mo><msup><mi>ϵ</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">2-\epsilon^2</annotation></semantics></math>.
+For
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>&lt;</mo><mi>ϵ</mi><mo>&lt;</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">0&lt;\epsilon&lt;2</annotation></semantics></math>,
+the eigenvalues are complex conjugates of modulus one; for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ϵ</mi><mo>&gt;</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\epsilon&gt;2</annotation></semantics></math>,
+one eigenvalue has modulus greater than one. At the boundary, repeated
+updates can be unstable. This is a stability condition for this
+quadratic target only, not a universal step-size recommendation.</p>
+<figure>
+<img src="computation-second-stability.png"
+alt="Energy trajectories starting at position 1 and momentum 0. The unstable step size 2.1 causes rapidly growing energy." />
+<figcaption aria-hidden="true">Energy trajectories starting at position
+1 and momentum 0. The unstable step size 2.1 causes rapidly growing
+energy.</figcaption>
+</figure>
+<p>For a normal target with standard deviation
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>,
+the corresponding condition is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ϵ</mi><mo>&lt;</mo><mn>2</mn><mi>s</mi></mrow><annotation encoding="application/x-tex">\epsilon&lt;2s</annotation></semantics></math>
+under unit mass. Hierarchical posteriors can have very different local
+curvatures. A step size adequate in one region may fail in another.
+Noncentering, scaling and scientifically defensible priors can improve
+geometry. A Metropolis correction preserves the target under suitable
+conditions, but cannot make unstable trajectories efficient.</p>
+<h3 id="practice">Practice</h3>
+<ol type="1">
+<li>Compute the determinant of the leapfrog matrix at step size 1.</li>
+<li>Determine the stability bound for a normal target with SD .2 and
+unit mass.</li>
+<li>Explain why simply increasing the number of leapfrog steps does not
+fix instability.</li>
+</ol>
+<h2 id="extended-lesson-posterior-dependence-and-gibbs-efficiency">13.13
+Extended lesson: posterior dependence and Gibbs efficiency</h2>
+<p>Consider a bivariate normal posterior with zero means, unit marginal
+variances and correlation
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>.
+Completing the square in the joint density yields</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>∣</mo><mi>Y</mi><mo>=</mo><mi>y</mi><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mi>y</mi><mo>,</mo><mn>1</mn><mo>−</mo><msup><mi>r</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mi>Y</mi><mo>∣</mo><mi>X</mi><mo>=</mo><mi>x</mi><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mi>x</mi><mo>,</mo><mn>1</mn><mo>−</mo><msup><mi>r</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">X\mid Y=y\sim N(ry,1-r^2),\qquad Y\mid X=x\sim N(rx,1-r^2).</annotation></semantics></math></p>
+<p>A systematic Gibbs sweep first samples
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>X</mi><mi>t</mi></msub><mo>=</mo><mi>r</mi><msub><mi>Y</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>+</mo><msqrt><mrow><mn>1</mn><mo>−</mo><msup><mi>r</mi><mn>2</mn></msup></mrow></msqrt><msub><mi>e</mi><mi>t</mi></msub></mrow><annotation encoding="application/x-tex">X_t=rY_{t-1}+\sqrt{1-r^2}e_t</annotation></semantics></math>,
+then
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Y</mi><mi>t</mi></msub><mo>=</mo><mi>r</mi><msub><mi>X</mi><mi>t</mi></msub><mo>+</mo><msqrt><mrow><mn>1</mn><mo>−</mo><msup><mi>r</mi><mn>2</mn></msup></mrow></msqrt><msub><mi>f</mi><mi>t</mi></msub></mrow><annotation encoding="application/x-tex">Y_t=rX_t+\sqrt{1-r^2}f_t</annotation></semantics></math>,
+where the innovations are independent standard normals. Substitution
+gives</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Y</mi><mi>t</mi></msub><mo>=</mo><msup><mi>r</mi><mn>2</mn></msup><msub><mi>Y</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>+</mo><msqrt><mrow><mn>1</mn><mo>−</mo><msup><mi>r</mi><mn>2</mn></msup></mrow></msqrt><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><msub><mi>e</mi><mi>t</mi></msub><mo>+</mo><msub><mi>f</mi><mi>t</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">Y_t=r^2Y_{t-1}+\sqrt{1-r^2}(re_t+f_t).</annotation></semantics></math></p>
+<p>The innovation variance is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msup><mi>r</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><msup><mi>r</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>1</mn><mo>−</mo><msup><mi>r</mi><mn>4</mn></msup></mrow><annotation encoding="application/x-tex">(1-r^2)(1+r^2)=1-r^4</annotation></semantics></math>,
+so the stationary variance is one. The lag-one autocorrelation is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>r</mi><mn>2</mn></msup><annotation encoding="application/x-tex">r^2</annotation></semantics></math>,
+and the asymptotic mean ESS fraction is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msup><mi>r</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><msup><mi>r</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">(1-r^2)/(1+r^2)</annotation></semantics></math>.</p>
+<figure>
+<img src="extended-gibbs.png"
+alt="Gibbs efficiency declines as posterior correlation increases." />
+<figcaption aria-hidden="true">Gibbs efficiency declines as posterior
+correlation increases.</figcaption>
+</figure>
+<p>At
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>.9</mn></mrow><annotation encoding="application/x-tex">r=.9</annotation></semantics></math>,
+the fraction is about .105; at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>.99</mn></mrow><annotation encoding="application/x-tex">r=.99</annotation></semantics></math>,
+it is about .01005. This shows how a mathematically correct sampler can
+be inefficient. A joint update that samples directly from this known
+bivariate normal would produce independent draws. Real hierarchical
+posteriors are rarely this simple, but blocking and reparameterization
+can reduce dependence. Neither guarantees improvement for every model.
+Compare diagnostics for the quantities that matter scientifically.</p>
+<h3 id="research-checkpoint">Research checkpoint</h3>
+<ol type="1">
+<li>Derive the conditional normal distributions by completing the
+square.</li>
+<li>Calculate the ESS fraction at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>.8</mn></mrow><annotation encoding="application/x-tex">r=.8</annotation></semantics></math>.</li>
+<li>Explain why negative target correlation can also slow systematic
+Gibbs sampling.</li>
+</ol>
+<h2
+id="teaching-module-asymmetric-proposals-and-the-hastings-correction">13.14
+Teaching module: asymmetric proposals and the Hastings correction</h2>
+<p>A proposal need not be symmetric. Suppose the target is exponential
+with rate 1 and the proposal is independent of the current state,
+exponential with rate 2. The proposal favors small values more strongly
+than the target.</p>
+<p>For current state
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
+and candidate
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>,
+the acceptance probability is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>z</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mo>min</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mfrac><mrow><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>z</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>q</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>q</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>z</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mo>min</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><msup><mi>e</mi><mrow><mi>z</mi><mo>−</mo><mi>x</mi></mrow></msup><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\alpha(x,z)=\min\left(1,\frac{p(z)q(x)}{p(x)q(z)}\right)=\min(1,e^{z-x}).</annotation></semantics></math></p>
+<p>A candidate larger than the current value is always accepted,
+compensating for its relative rarity under the proposal. For a smaller
+candidate, the acceptance probability is less than one. In
+implementation, compare
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>log</mo><mi>U</mi></mrow><annotation encoding="application/x-tex">\log U</annotation></semantics></math>
+with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>min</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mi>z</mi><mo>−</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\min(0,z-x)</annotation></semantics></math>
+rather than exponentiating a potentially large value.</p>
+<h3 id="worked-simulation">Worked simulation</h3>
+<p>Run 60,000 transitions, discard the first 5,000, and compare the
+sample mean and empirical distribution with the exact target. Repeat
+with the incorrect acceptance rule
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>min</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><msup><mi>e</mi><mrow><mi>x</mi><mo>−</mo><mi>z</mi></mrow></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\min(1,e^{x-z})</annotation></semantics></math>,
+which omits the proposal ratio. The incorrect chain is reversible with
+respect to a density proportional to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>q</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">p(x)q(x)</annotation></semantics></math>,
+an exponential density with rate 3. Its mean is therefore 1/3 rather
+than 1. A smooth histogram alone does not establish correctness.</p>
+<figure>
+<img src="teaching-compute-13.png"
+alt="Correct and incorrect independence Metropolis samplers." />
+<figcaption aria-hidden="true">Correct and incorrect independence
+Metropolis samplers.</figcaption>
+</figure>
+<h3 id="guided-exercises">Guided exercises</h3>
+<ol type="1">
+<li>Derive the acceptance probability for a proposal with exponential
+rate
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>.</li>
+<li>What happens when
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">b=1</annotation></semantics></math>?</li>
+<li>Explain why a high acceptance rate cannot establish that the
+implemented target is correct.</li>
+</ol>
+<div class="page-nav"><a href="chapter-12.html">← Previous</a><a href="chapter-14.html">Next →</a></div><footer>Abraham Ayebo · Meta-Analysis Made Practical, Volume III · Reader review edition</footer></main></body></html>

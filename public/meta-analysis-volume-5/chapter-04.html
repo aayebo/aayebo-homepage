@@ -1,0 +1,1701 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Chapter 4. Latent Variables and Confirmatory Factor Analysis | Meta-Analysis Made Practical</title><link rel="stylesheet" href="book.css"></head><body><a class="skip" href="#content">Skip to content</a><aside><a class="brand" href="index.html">Meta-Analysis Made Practical<span>Volume V · Meta-Analytic Structural Equation Modeling</span></a><nav aria-label="Book contents"><section><h2>Start</h2><a href="index.html">Preface</a><a href="contents.html">Table of contents</a><a href="copyright.html">Publication information</a><a href="notation.html">Notation and abbreviations</a><a href="acknowledgments.html">Acknowledgments</a><a href="series.html">About the series</a></section><section><h2>Foundations of Structural Equation Modeling</h2><a href="part-1.html">Part introduction</a><a href="chapter-01.html">1. From Meta-Analysis to Structural Equation Modeling</a><a href="chapter-02.html">2. Correlation, Covariance and Matrix Algebra</a><a href="chapter-03.html">3. Path Analysis and Recursive Structural Models</a><a href="chapter-04.html" aria-current="page">4. Latent Variables and Confirmatory Factor Analysis</a><a href="chapter-05.html">5. Identification, Estimation and Model Fit</a></section><section><h2>Synthesizing Correlation and Covariance Matrices</h2><a href="part-2.html">Part introduction</a><a href="chapter-06.html">6. Systematic Review and Data Extraction for MASEM</a><a href="chapter-07.html">7. Correlation Effect Sizes and Sampling Distributions</a><a href="chapter-08.html">8. Dependence Among Correlations</a><a href="chapter-09.html">9. Common-Effect Multivariate Meta-Analysis</a><a href="chapter-10.html">10. Random-Effects Multivariate Meta-Analysis and Missing Matrices</a></section><section><h2>Two-Stage and One-Stage MASEM</h2><a href="part-3.html">Part introduction</a><a href="chapter-11.html">11. Two-Stage MASEM: Stage 1, Common-Effect Synthesis</a><a href="chapter-12.html">12. Two-Stage MASEM: Stage 1, Random-Effects Synthesis</a><a href="chapter-13.html">13. Two-Stage MASEM: Stage 2, Structural Model Fitting</a><a href="chapter-14.html">14. One-Stage Meta-Analytic Structural Equation Modeling</a><a href="chapter-15.html">15. Comparing MASEM Estimators and Model Specifications</a></section><section><h2>Advanced Models and Robustness</h2><a href="part-4.html">Part introduction</a><a href="chapter-16.html">16. Meta-Analytic Mediation and Indirect Effects</a><a href="chapter-17.html">17. Moderation and Subgroup MASEM</a><a href="chapter-18.html">18. Meta-Analytic Factor Analysis and Measurement Invariance</a><a href="chapter-19.html">19. Multilevel Evidence, Overlapping Samples and Complex Dependence</a><a href="chapter-20.html">20. Model Diagnostics, Bias and Sensitivity Analysis</a></section><section><h2>Research Workflows and Reproducible Capstones</h2><a href="part-5.html">Part introduction</a><a href="chapter-21.html">21. Bayesian MASEM and Prior Sensitivity</a><a href="chapter-22.html">22. Educational Research Capstone: Motivation and Achievement</a><a href="chapter-23.html">23. Health and Behavioral Sciences Capstone: Psychosocial Pathways</a><a href="chapter-24.html">24. Reporting, Reproducibility and Independent Research Projects</a></section><section><h2>Appendices</h2><a href="appendix-a.html">A. Matrix Algebra and Probability Reference</a><a href="appendix-b.html">B. SEM Notation, Identification and Fit</a><a href="appendix-c.html">C. Correlation Extraction and Harmonization Templates</a><a href="appendix-d.html">D. R, lavaan, OpenMx and metaSEM Setup</a><a href="appendix-e.html">E. Sampling Covariance and Simulation Reference</a><a href="appendix-f.html">F. TSSEM and One-Stage Modeling Workflow Recipes</a><a href="appendix-g.html">Appendix G: Bayesian and Sensitivity-Analysis Reference</a><a href="appendix-h.html">H. Reproducibility, Glossary and Reporting Checklist</a></section><section><h2>Resources</h2><a href="laboratories.html">Laboratory and resource directory</a><a href="glossary.html">Glossary</a><a href="references.html">Consolidated references</a><a href="subject-index.html">Subject index</a><a href="about-author.html">About the author</a></section></nav></aside><main id="content"><h1
+id="chapter-4.-latent-variables-and-confirmatory-factor-analysis">Chapter
+4. Latent Variables and Confirmatory Factor Analysis</h1>
+<h2 id="a-motivating-question">A motivating question</h2>
+<p>In the earlier chapters we treated learning self-efficacy,
+engagement, and achievement as observed variables. Studies often report
+correlations among scores bearing these names, but the scores themselves
+may be aggregates of questionnaire responses, performance measures, or
+observations. Two students with identical composite scores need not have
+identical experiences. A questionnaire may capture both the intended
+construct and aspects of the wording, testing context, or response
+style. Can we model the underlying construct separately from the
+variation unique to each measurement?</p>
+<p>Suppose a researcher collects six continuous indicators, three
+intended to measure self-efficacy and three intended to measure
+engagement. A one-factor explanation suggests that all six have a single
+common source. A two-factor explanation proposes distinguishable but
+potentially related sources. Confirmatory factor analysis (CFA)
+translates these scientific alternatives into different restrictions on
+the observed covariance matrix. We can compare the matrices to determine
+whether the proposed measurement structure is compatible with our data.
+We cannot, from covariance fit alone, determine the real psychological
+meaning of a factor.</p>
+<p>This chapter uses a deliberately separate synthetic dataset of 600
+individuals. The six item names are fictional labels, not real
+questionnaire items or validated instruments. The data-generating
+mechanism is specified so that the mathematics and statistical
+estimation can be reproduced. The 12 pilot study matrices from Chapters
+1–3 contain only composite-level correlations and do not contain these
+six item-level measurements. The two resources must not be combined as
+though they describe the same participants.</p>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>After completing this chapter, readers should be able to:</p>
+<ol type="1">
+<li>Distinguish an observed indicator, a latent construct, a factor
+loading, and an indicator-specific residual.</li>
+<li>Derive the measurement-model covariance matrix and interpret
+within-factor and between-factor covariances.</li>
+<li>Explain the different roles of a latent scale constraint,
+statistical identification, and substantive construct validity.</li>
+<li>Recover loadings in a three-indicator model and derive tetrad
+constraints for larger models.</li>
+<li>Compare one-factor, two-orthogonal-factor, and two-correlated-factor
+covariance models.</li>
+<li>Calculate standardized loadings, communalities, and model-based
+composite reliability.</li>
+<li>Fit a CFA in R using raw observations and an equivalent sample
+covariance input.</li>
+<li>Recognize inadmissible solutions, measurement noninvariance, and
+limitations of score-level MASEM.</li>
+<li>Investigate model sensitivity with an interactive six-indicator
+laboratory.</li>
+</ol>
+<h2 id="from-measured-scores-to-latent-constructs">4.1 From measured
+scores to latent constructs</h2>
+<p>A measured score is an observable numerical quantity. A latent
+variable is a variable that is not directly observed in the dataset but
+is represented by a model for the measured indicators. For example, a
+person’s self-efficacy may be conceptualized as a tendency to believe
+that they can succeed at a learning task. The tendency is not directly
+measured; we observe responses or behaviors that may contain information
+about it. A construct is a theoretical concept, whereas a latent
+variable is a mathematical representation of that concept. The two
+should not be treated as interchangeable simply because a model uses a
+suggestive label.</p>
+<p>Consider one latent factor
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>η</mi><annotation encoding="application/x-tex">\eta</annotation></semantics></math>
+and three continuous centered indicators
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Y</mi><mn>1</mn></msub><mo>,</mo><msub><mi>Y</mi><mn>2</mn></msub><mo>,</mo><msub><mi>Y</mi><mn>3</mn></msub></mrow><annotation encoding="application/x-tex">Y_1,Y_2,Y_3</annotation></semantics></math>.
+A reflective measurement model specifies</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Y</mi><mi>i</mi></msub><mo>=</mo><msub><mi>λ</mi><mi>i</mi></msub><mi>η</mi><mo>+</mo><msub><mi>ε</mi><mi>i</mi></msub><mo>,</mo><mspace width="2.0em"></mspace><mi>i</mi><mo>=</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>3</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
+Y_i=\lambda_i\eta+\varepsilon_i,\qquad i=1,2,3.
+</annotation></semantics></math></p>
+<p>The loading
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>λ</mi><mi>i</mi></msub><annotation encoding="application/x-tex">\lambda_i</annotation></semantics></math>
+gives the expected linear change in the indicator per unit change in the
+factor under a conditional-mean interpretation. In a covariance model we
+require the factor and residual to be uncorrelated; interpreting the
+equation as a conditional mean additionally requires
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>ε</mi><mi>i</mi></msub><mo>∣</mo><mi>η</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">E(\varepsilon_i\mid\eta)=0</annotation></semantics></math>.
+A large loading indicates strong association with the common-factor
+component on a specified scale. The residual
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ε</mi><mi>i</mi></msub><annotation encoding="application/x-tex">\varepsilon_i</annotation></semantics></math>
+is variation specific to the indicator in this model. It may include
+random measurement error, stable specific variation, or omitted common
+causes. It should not automatically be interpreted as pure random
+noise.</p>
+<p>Assume
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>η</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>ε</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">E(\eta)=E(\varepsilon_i)=0</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>η</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>ϕ</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\operatorname{Var}(\eta)=\phi&gt;0</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>ε</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mi>θ</mi><mi>i</mi></msub><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\operatorname{Var}(\varepsilon_i)=\theta_i&gt;0</annotation></semantics></math>,
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Cov</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>η</mi><mo>,</mo><msub><mi>ε</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\operatorname{Cov}(\eta,\varepsilon_i)=0</annotation></semantics></math>.
+We initially suppose that the three residuals are mutually uncorrelated.
+The model describes the covariance structure across persons. It does not
+require that one actually observe or estimate each person’s factor
+score.</p>
+<p>The measurement arrows point from the factor to its indicators in
+this reflective model. By contrast, a formative or composite
+representation builds a variable from weighted indicators (for example,
+an index of material resources). The interpretation and identification
+conditions differ. If components define a score rather than reflect a
+common source, it may be scientifically inappropriate to require them to
+covary strongly. CFA for reflective models does not answer every
+measurement problem.</p>
+<h3 id="exploratory-and-confirmatory-approaches">Exploratory and
+confirmatory approaches</h3>
+<p>Exploratory factor analysis (EFA) typically starts with a less
+restrictive loading structure and seeks a low-dimensional
+representation, often using rotations to clarify the interpretation of
+factors. CFA usually starts from a theoretically specified set of
+loading patterns, fixing selected loadings to zero or imposing
+constraints. The distinction concerns how the model is specified and
+evaluated, not whether the analyst has used a particular software
+function. Exploratory information may be valuable during instrument
+development; the resulting model should be assessed on independent data
+where feasible. Simply selecting a structure after inspecting the same
+data and calling the result confirmatory overstates the evidential
+strength.</p>
+<p>Principal component analysis (PCA) is different again. A component is
+a weighted linear combination of observed variables, defined to explain
+observed variance subject to mathematical constraints. In a
+common-factor model, the observed covariance matrix is partitioned into
+shared and unique components. PCA does not, by itself, estimate a model
+with explicit indicator residual variances. Neither approach is
+universally superior: the appropriate choice depends on whether the goal
+is dimension reduction or a statistical measurement model.</p>
+<h3 id="introducing-a-second-factor">Introducing a second factor</h3>
+<p>We use self-efficacy (SE) and engagement (EN) as hypothetical
+continuous latent factors. The six indicators are named SE1, SE2, SE3,
+EN1, EN2, and EN3. Each of the first three is constrained to load only
+on SE; each of the last three only on EN. The two factors will be
+allowed to covary. We begin with uncorrelated indicator residuals.
+Figure 4.1 shows the generating model, whose factor variances and
+observed indicator variances are all one. These parameters describe an
+instructional design, not findings from an actual study.</p>
+<figure>
+<img src="ch04-measurement-model.png" style="width:100.0%"
+alt="Figure 4.1. Correlated two-factor measurement model. Each arrow from a factor to an indicator has its own loading. Residual variances are shown below each indicator, and the double-headed arrow denotes the latent correlation. Unit factor variances are imposed." />
+<figcaption aria-hidden="true">Figure 4.1. Correlated two-factor
+measurement model. Each arrow from a factor to an indicator has its own
+loading. Residual variances are shown below each indicator, and the
+double-headed arrow denotes the latent correlation. Unit factor
+variances are imposed.</figcaption>
+</figure>
+<h2 id="deriving-the-measurement-covariance-matrix">4.2 Deriving the
+measurement covariance matrix</h2>
+<p>For a single indicator, expand the variance of the linear measurement
+equation:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right"><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>Y</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>λ</mi><mi>i</mi></msub><mi>η</mi><mo>+</mo><msub><mi>ε</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><msubsup><mi>λ</mi><mi>i</mi><mn>2</mn></msubsup><mi>ϕ</mi><mo>+</mo><mn>2</mn><msub><mi>λ</mi><mi>i</mi></msub><mo>Cov</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>η</mi><mo>,</mo><msub><mi>ε</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><msub><mi>θ</mi><mi>i</mi></msub></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><msubsup><mi>λ</mi><mi>i</mi><mn>2</mn></msubsup><mi>ϕ</mi><mo>+</mo><msub><mi>θ</mi><mi>i</mi></msub><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+\operatorname{Var}(Y_i)
+&amp;=\operatorname{Var}(\lambda_i\eta+\varepsilon_i)\\
+&amp;=\lambda_i^2\phi+2\lambda_i
+\operatorname{Cov}(\eta,\varepsilon_i)+\theta_i\\
+&amp;=\lambda_i^2\phi+\theta_i.
+\end{aligned}
+</annotation></semantics></math></p>
+<p>For distinct indicators
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right"><mo>Cov</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>Y</mi><mi>i</mi></msub><mo>,</mo><msub><mi>Y</mi><mi>j</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><mo>Cov</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>λ</mi><mi>i</mi></msub><mi>η</mi><mo>+</mo><msub><mi>ε</mi><mi>i</mi></msub><mo>,</mo><msub><mi>λ</mi><mi>j</mi></msub><mi>η</mi><mo>+</mo><msub><mi>ε</mi><mi>j</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><msub><mi>λ</mi><mi>i</mi></msub><msub><mi>λ</mi><mi>j</mi></msub><mi>ϕ</mi><mo>+</mo><msub><mi>λ</mi><mi>i</mi></msub><mo>Cov</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>η</mi><mo>,</mo><msub><mi>ε</mi><mi>j</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><msub><mi>λ</mi><mi>j</mi></msub><mo>Cov</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>ε</mi><mi>i</mi></msub><mo>,</mo><mi>η</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mo>Cov</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>ε</mi><mi>i</mi></msub><mo>,</mo><msub><mi>ε</mi><mi>j</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><msub><mi>λ</mi><mi>i</mi></msub><msub><mi>λ</mi><mi>j</mi></msub><mi>ϕ</mi><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+\operatorname{Cov}(Y_i,Y_j)
+&amp;=\operatorname{Cov}(\lambda_i\eta+\varepsilon_i,
+\lambda_j\eta+\varepsilon_j)\\
+&amp;=\lambda_i\lambda_j\phi+
+\lambda_i\operatorname{Cov}(\eta,\varepsilon_j)
++\lambda_j\operatorname{Cov}(\varepsilon_i,\eta)
++\operatorname{Cov}(\varepsilon_i,\varepsilon_j)\\
+&amp;=\lambda_i\lambda_j\phi.
+\end{aligned}
+</annotation></semantics></math></p>
+<p>The last line assumes uncorrelated residuals. If the two residuals
+covary, add their covariance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>θ</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">\theta_{ij}</annotation></semantics></math>
+to the expression. This is one reason why an observed correlation need
+not be explained exclusively by a common factor.</p>
+<p>Generalize to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>
+indicators and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>
+factors. Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐲</mi><annotation encoding="application/x-tex">\mathbf{y}</annotation></semantics></math>
+be the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>×</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">p\times1</annotation></semantics></math>
+observed vector,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝛈</mi><annotation encoding="application/x-tex">\boldsymbol\eta</annotation></semantics></math>
+the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>×</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">q\times1</annotation></semantics></math>
+latent vector,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Λ</mi><annotation encoding="application/x-tex">\Lambda</annotation></semantics></math>
+the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>×</mo><mi>q</mi></mrow><annotation encoding="application/x-tex">p\times q</annotation></semantics></math>
+loading matrix, and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝛆</mi><annotation encoding="application/x-tex">\boldsymbol\varepsilon</annotation></semantics></math>
+the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>×</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">p\times1</annotation></semantics></math>
+vector of indicator residuals. Include an intercept vector
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝛎</mi><annotation encoding="application/x-tex">\boldsymbol\nu</annotation></semantics></math>:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐲</mi><mo>=</mo><mi>𝛎</mi><mo>+</mo><mi>Λ</mi><mi>𝛈</mi><mo>+</mo><mi>𝛆</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\mathbf y=\boldsymbol\nu+\Lambda\boldsymbol\eta+
+\boldsymbol\varepsilon.
+</annotation></semantics></math></p>
+<p>Define
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Φ</mi><mo>=</mo><mo>Cov</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝛈</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\Phi=\operatorname{Cov}(\boldsymbol\eta)</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Θ</mi><mo>=</mo><mo>Cov</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝛆</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\Theta=\operatorname{Cov}(\boldsymbol\varepsilon)</annotation></semantics></math>.
+With the factors uncorrelated with all residuals, the covariance implied
+by the parameter vector
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ϑ</mi><annotation encoding="application/x-tex">\vartheta</annotation></semantics></math>
+is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>Σ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>ϑ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>Λ</mi><mi>Φ</mi><msup><mi>Λ</mi><mi>T</mi></msup><mo>+</mo><mi>Θ</mi><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{\Sigma(\vartheta)=\Lambda\Phi\Lambda^T+\Theta.}
+</annotation></semantics></math></p>
+<p>To see the result, subtract
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐲</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">E(\mathbf y)</annotation></semantics></math>
+and take the expectation of the outer product. The factor-by-factor
+covariance term is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Λ</mi><mi>E</mi><mrow><mo stretchy="true" form="prefix">[</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝛈</mi><mo>−</mo><mi>E</mi><mi>𝛈</mi><mo stretchy="true" form="postfix">)</mo></mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝛈</mi><mo>−</mo><mi>E</mi><mi>𝛈</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>T</mi></msup><mo stretchy="true" form="postfix">]</mo></mrow><msup><mi>Λ</mi><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">\Lambda E[(\boldsymbol\eta-E\boldsymbol\eta)(\boldsymbol\eta-E\boldsymbol\eta)^T]\Lambda^T</annotation></semantics></math>.
+Both cross terms vanish under the specified zero cross-covariance
+assumption. The residual-by-residual term equals
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Θ</mi><annotation encoding="application/x-tex">\Theta</annotation></semantics></math>.
+The intercept vector influences means but not the covariance matrix.
+With
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝛂</mi><mo>=</mo><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝛈</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\boldsymbol\alpha=E(\boldsymbol\eta)</annotation></semantics></math>,
+the mean structure is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐲</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>𝛎</mi><mo>+</mo><mi>Λ</mi><mi>𝛂</mi></mrow><annotation encoding="application/x-tex">E(\mathbf y)=\boldsymbol\nu+\Lambda\boldsymbol\alpha</annotation></semantics></math>.
+In cross-group comparisons, this expression will become central.</p>
+<p>The matrix dimensions are informative:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Λ</mi><mi>Φ</mi><msup><mi>Λ</mi><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">\Lambda\Phi\Lambda^T</annotation></semantics></math>
+is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>×</mo><mi>p</mi></mrow><annotation encoding="application/x-tex">p\times p</annotation></semantics></math>,
+as is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Θ</mi><annotation encoding="application/x-tex">\Theta</annotation></semantics></math>.
+The two addends represent common-factor covariance and unique
+covariance. The former has rank at most
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>,
+which can be strictly less than the number of indicators. If
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Φ</mi><annotation encoding="application/x-tex">\Phi</annotation></semantics></math>
+is positive semidefinite and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Θ</mi><annotation encoding="application/x-tex">\Theta</annotation></semantics></math>
+positive definite, then
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Σ</mi><annotation encoding="application/x-tex">\Sigma</annotation></semantics></math>
+is positive definite. Explicitly, for any nonzero
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐯</mi><annotation encoding="application/x-tex">\mathbf v</annotation></semantics></math>,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>𝐯</mi><mi>T</mi></msup><mi>Σ</mi><mi>𝐯</mi><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>Λ</mi><mi>T</mi></msup><mi>𝐯</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>T</mi></msup><mi>Φ</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>Λ</mi><mi>T</mi></msup><mi>𝐯</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><msup><mi>𝐯</mi><mi>T</mi></msup><mi>Θ</mi><mi>𝐯</mi><mo>&gt;</mo><mn>0</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\mathbf v^T\Sigma\mathbf v=(\Lambda^T\mathbf v)^T
+\Phi(\Lambda^T\mathbf v)+\mathbf v^T\Theta\mathbf v&gt;0.
+</annotation></semantics></math></p>
+<p>Thus a model can generate a legitimate full-rank observed covariance
+even when the common component has low rank. A legitimate observed
+covariance is not sufficient to show that each model parameter is
+scientifically admissible; negative unique variances, for example, are
+problematic even if the final predicted matrix remains positive
+definite.</p>
+<h3 id="worked-example-4.1-three-indicators-and-one-factor">Worked
+Example 4.1 — Three indicators and one factor</h3>
+<p>Set
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ϕ</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\phi=1</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.8</mn><mo>,</mo><mn>0.7</mn><mo>,</mo><mn>0.6</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">\lambda=(0.8,0.7,0.6)^T</annotation></semantics></math>,
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Θ</mi><mo>=</mo><mo>diag</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.36</mn><mo>,</mo><mn>0.51</mn><mo>,</mo><mn>0.64</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\Theta=\operatorname{diag}(0.36,0.51,0.64)</annotation></semantics></math>.
+The implied covariance is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right"><mi>Σ</mi></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>.8</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>.7</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>.6</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>.8</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>.7</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>.6</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>.36</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>.51</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>.64</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>.56</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>.48</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>.56</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>.42</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>.48</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>.42</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+\Sigma&amp;=
+\begin{pmatrix}.8\\.7\\.6\end{pmatrix}
+\begin{pmatrix}.8&amp;.7&amp;.6\end{pmatrix}
++
+\begin{pmatrix}.36&amp;0&amp;0\\0&amp;.51&amp;0\\0&amp;0&amp;.64\end{pmatrix}\\
+&amp;=\begin{pmatrix}
+1&amp;.56&amp;.48\\
+.56&amp;1&amp;.42\\
+.48&amp;.42&amp;1
+\end{pmatrix}.
+\end{aligned}
+</annotation></semantics></math></p>
+<p>All observed variances are one; hence this covariance is also a
+correlation matrix. The first indicator has common-factor variance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>0.8</mn><mn>2</mn></msup><mo>=</mo><mn>0.64</mn></mrow><annotation encoding="application/x-tex">0.8^2=0.64</annotation></semantics></math>
+and unique variance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.36</mn><annotation encoding="application/x-tex">0.36</annotation></semantics></math>.
+The covariance between indicators 2 and 3 is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.7</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.6</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0.42</mn></mrow><annotation encoding="application/x-tex">0.7(0.6)=0.42</annotation></semantics></math>.
+The same factor produces both covariances in a mathematically coherent
+way. Readers should compare this to the path-induced covariance
+calculation in Chapter 3: in the simple common-factor model, the common
+covariance is a product of two paths from an unobserved shared
+source.</p>
+<p>We can quantify how measurement error attenuates associations in the
+simple model. If two standardized indicators have loadings
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.7</mn><annotation encoding="application/x-tex">0.7</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.6</mn><annotation encoding="application/x-tex">0.6</annotation></semantics></math>
+on different standardized factors with correlation
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.45</mn><annotation encoding="application/x-tex">0.45</annotation></semantics></math>,
+their implied correlation is only
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.7</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.45</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.6</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0.189</mn></mrow><annotation encoding="application/x-tex">0.7(0.45)(0.6)=0.189</annotation></semantics></math>.
+This result depends on the absence of cross-loadings and correlated
+residuals. It is a property of the model, not a general instruction to
+divide all observed correlations by estimated reliabilities.</p>
+<h2 id="scaling-and-identifying-a-latent-factor">4.3 Scaling and
+identifying a latent factor</h2>
+<h3 id="why-a-scale-constraint-is-necessary">Why a scale constraint is
+necessary</h3>
+<p>In the measurement equation
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Y</mi><mi>i</mi></msub><mo>=</mo><msub><mi>λ</mi><mi>i</mi></msub><mi>η</mi><mo>+</mo><msub><mi>ε</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">Y_i=\lambda_i\eta+\varepsilon_i</annotation></semantics></math>,
+multiply the latent variable by any nonzero constant
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>
+and divide all its loadings by that constant. Define
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>η</mi><mo>*</mo></msup><mo>=</mo><mi>c</mi><mi>η</mi></mrow><annotation encoding="application/x-tex">\eta^*=c\eta</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>λ</mi><mi>i</mi><mo>*</mo></msubsup><mo>=</mo><msub><mi>λ</mi><mi>i</mi></msub><mi>/</mi><mi>c</mi></mrow><annotation encoding="application/x-tex">\lambda_i^*=\lambda_i/c</annotation></semantics></math>.
+Then
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>λ</mi><mi>i</mi><mo>*</mo></msubsup><msup><mi>η</mi><mo>*</mo></msup><mo>=</mo><msub><mi>λ</mi><mi>i</mi></msub><mi>η</mi></mrow><annotation encoding="application/x-tex">\lambda_i^*\eta^*=\lambda_i\eta</annotation></semantics></math>,
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>ϕ</mi><mo>*</mo></msup><mo>=</mo><msup><mi>c</mi><mn>2</mn></msup><mi>ϕ</mi></mrow><annotation encoding="application/x-tex">\phi^*=c^2\phi</annotation></semantics></math>.
+The implied covariance remains unchanged because</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>λ</mi><mi>i</mi><mo>*</mo></msubsup><msubsup><mi>λ</mi><mi>j</mi><mo>*</mo></msubsup><msup><mi>ϕ</mi><mo>*</mo></msup><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>λ</mi><mi>i</mi></msub><mi>/</mi><mi>c</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>λ</mi><mi>j</mi></msub><mi>/</mi><mi>c</mi><mo stretchy="true" form="postfix">)</mo></mrow><msup><mi>c</mi><mn>2</mn></msup><mi>ϕ</mi><mo>=</mo><msub><mi>λ</mi><mi>i</mi></msub><msub><mi>λ</mi><mi>j</mi></msub><mi>ϕ</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\lambda_i^*\lambda_j^*\phi^*
+=(\lambda_i/c)(\lambda_j/c)c^2\phi
+=\lambda_i\lambda_j\phi.
+</annotation></semantics></math></p>
+<p>The measurements do not identify the unit of an unobserved factor. We
+need to define the scale. Common approaches include:</p>
+<ul>
+<li><strong>Unit variance scaling:</strong> fix the latent variance to
+one and estimate every designated loading. The factor is measured in its
+own standard-deviation units.</li>
+<li><strong>Marker indicator scaling:</strong> fix one nonzero loading
+per factor to one and estimate the factor variance. The marker defines
+the unit of the factor.</li>
+<li><strong>Effects coding:</strong> impose a suitable constraint on the
+average loading, allowing the factor scale to be related to the set of
+indicators, rather than a single marker.</li>
+</ul>
+<p>The first two are developed explicitly here. When all relevant
+parameters are transformed consistently, they are alternative
+parameterizations of the same covariance model, not two competing
+explanations. A factor can also have its sign reversed with a matching
+reversal of its loadings. Researchers conventionally orient factors
+using construct-relevant indicator directions, rather than interpreting
+an arbitrary numerical sign as a discovery.</p>
+<p>In Worked Example 4.1 let the first marker loading be one. Choose
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>=</mo><mn>0.8</mn></mrow><annotation encoding="application/x-tex">c=0.8</annotation></semantics></math>.
+Then the marker-scale loadings are
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>,</mo><mn>0.875</mn><mo>,</mo><mn>0.75</mn></mrow><annotation encoding="application/x-tex">1,0.875,0.75</annotation></semantics></math>,
+and the factor variance is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.64</mn><annotation encoding="application/x-tex">0.64</annotation></semantics></math>.
+For indicators 1 and 2,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.875</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.64</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0.56</mn></mrow><annotation encoding="application/x-tex">1(0.875)(0.64)=0.56</annotation></semantics></math>,
+exactly the covariance obtained under unit variance scaling. The three
+residual variances and the predicted matrix are unchanged. The
+common-factor variance in indicator 3 remains
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>0.75</mn><mn>2</mn></msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.64</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0.36</mn></mrow><annotation encoding="application/x-tex">0.75^2(0.64)=0.36</annotation></semantics></math>.
+A loading of one under marker scaling is an identifying convention, not
+a claim of a perfectly reliable measure.</p>
+<p>More generally, for an invertible diagonal rescaling matrix
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math>,
+use
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>𝛈</mi><mo>*</mo></msup><mo>=</mo><mi>D</mi><mi>𝛈</mi></mrow><annotation encoding="application/x-tex">\boldsymbol\eta^*=D\boldsymbol\eta</annotation></semantics></math>.
+Then
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>Λ</mi><mo>*</mo></msup><mo>=</mo><mi>Λ</mi><msup><mi>D</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup></mrow><annotation encoding="application/x-tex">\Lambda^*=\Lambda D^{-1}</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>Φ</mi><mo>*</mo></msup><mo>=</mo><mi>D</mi><mi>Φ</mi><msup><mi>D</mi><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">\Phi^*=D\Phi D^T</annotation></semantics></math>.
+Substitution proves invariance of the predicted covariance. If a
+structural relation between two latent factors is estimated, its
+unstandardized coefficient also changes with their units. Comparisons
+across studies must therefore be expressed on a defensible common
+scale.</p>
+<h3 id="parameter-counting-and-identification">Parameter counting and
+identification</h3>
+<p>A covariance matrix of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>
+observed variables has
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>p</mi><mo>+</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">p(p+1)/2</annotation></semantics></math>
+distinct entries. Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>
+denote the number of free parameters that affect these entries. The
+nominal covariance-only degrees of freedom are</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mi>f</mi><mo>=</mo><mfrac><mrow><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>p</mi><mo>+</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mn>2</mn></mfrac><mo>−</mo><mi>k</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+df=\frac{p(p+1)}{2}-k.
+</annotation></semantics></math></p>
+<p>Suppose the one-factor model has
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>
+free loadings,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>
+free indicator variances, fixed factor variance, and no correlated
+residuals. Then
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>2</mn><mi>p</mi></mrow><annotation encoding="application/x-tex">k=2p</annotation></semantics></math>,
+so
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mi>f</mi><mo>=</mo><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>p</mi><mo>−</mo><mn>3</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">df=p(p-3)/2</annotation></semantics></math>.
+For three indicators, six moments and six parameters give zero degrees
+of freedom. For four indicators, ten moments and eight parameters give
+two degrees of freedom. For two indicators, three moments and four
+parameters indicate underidentification unless additional independent
+information or constraints are supplied. Multiple-factor structures can
+sometimes identify factors with two indicators through relationships to
+other factors, but this is not automatic and requires model-specific
+analysis.</p>
+<p>Counting provides an order condition, not a sufficient proof of local
+or global identification. An identified model has parameters recoverable
+from its implied observable quantities up to stated conventions.
+Locally, consider the map from the free parameters to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>vech</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>Σ</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\operatorname{vech}(\Sigma)</annotation></semantics></math>,
+the vector formed from one triangle of the covariance matrix. Its
+derivative has
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>p</mi><mo>+</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">p(p+1)/2</annotation></semantics></math>
+rows and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>
+columns:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>ϑ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mrow><mi>∂</mi><mo>vech</mo><mo stretchy="false" form="prefix">{</mo><mi>Σ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>ϑ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="false" form="postfix">}</mo></mrow><mrow><mi>∂</mi><msup><mi>ϑ</mi><mi>T</mi></msup></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+J(\vartheta)=\frac{\partial\operatorname{vech}
+\{\Sigma(\vartheta)\}}{\partial\vartheta^T}.
+</annotation></semantics></math></p>
+<p>Full column rank at a regular interior point supports local
+identification there. A rank deficiency can arise even with nonnegative
+nominal degrees of freedom: examples include redundant restrictions,
+vanishing informative loadings, or special parameter values at which two
+model components become indistinguishable. A nearly rank-deficient
+Jacobian can lead to unstable estimates and large standard errors.
+Global identification requires that no other admissible parameter vector
+produces the same observable moments, except permitted sign or scale
+conventions. A numerical rank check is useful but cannot establish
+global identification.</p>
+<h3 id="recover-the-loadings-algebraically">Recover the loadings
+algebraically</h3>
+<p>For the three-indicator one-factor model with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ϕ</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\phi=1</annotation></semantics></math>
+and diagonal
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Θ</mi><annotation encoding="application/x-tex">\Theta</annotation></semantics></math>,
+denote the three off-diagonal covariances by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mn>12</mn></msub><mo>,</mo><msub><mi>s</mi><mn>13</mn></msub><mo>,</mo><msub><mi>s</mi><mn>23</mn></msub></mrow><annotation encoding="application/x-tex">s_{12},s_{13},s_{23}</annotation></semantics></math>.
+At the population level and away from zero denominators,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mn>12</mn></msub><mo>=</mo><msub><mi>λ</mi><mn>1</mn></msub><msub><mi>λ</mi><mn>2</mn></msub><mo>,</mo><mspace width="1.0em"></mspace><msub><mi>s</mi><mn>13</mn></msub><mo>=</mo><msub><mi>λ</mi><mn>1</mn></msub><msub><mi>λ</mi><mn>3</mn></msub><mo>,</mo><mspace width="1.0em"></mspace><msub><mi>s</mi><mn>23</mn></msub><mo>=</mo><msub><mi>λ</mi><mn>2</mn></msub><msub><mi>λ</mi><mn>3</mn></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+s_{12}=\lambda_1\lambda_2,\quad
+s_{13}=\lambda_1\lambda_3,\quad
+s_{23}=\lambda_2\lambda_3.
+</annotation></semantics></math></p>
+<p>Multiplying the first two equations and dividing by the third
+gives</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>λ</mi><mn>1</mn><mn>2</mn></msubsup><mo>=</mo><mfrac><mrow><msub><mi>s</mi><mn>12</mn></msub><msub><mi>s</mi><mn>13</mn></msub></mrow><msub><mi>s</mi><mn>23</mn></msub></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\lambda_1^2=\frac{s_{12}s_{13}}{s_{23}}.
+</annotation></semantics></math></p>
+<p>Choosing an orientation for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>λ</mi><mn>1</mn></msub><annotation encoding="application/x-tex">\lambda_1</annotation></semantics></math>
+yields
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>λ</mi><mn>2</mn></msub><mo>=</mo><msub><mi>s</mi><mn>12</mn></msub><mi>/</mi><msub><mi>λ</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">\lambda_2=s_{12}/\lambda_1</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>λ</mi><mn>3</mn></msub><mo>=</mo><msub><mi>s</mi><mn>13</mn></msub><mi>/</mi><msub><mi>λ</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">\lambda_3=s_{13}/\lambda_1</annotation></semantics></math>.
+The implied diagonal gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>θ</mi><mi>i</mi></msub><mo>=</mo><msub><mi>s</mi><mrow><mi>i</mi><mi>i</mi></mrow></msub><mo>−</mo><msubsup><mi>λ</mi><mi>i</mi><mn>2</mn></msubsup></mrow><annotation encoding="application/x-tex">\theta_i=s_{ii}-\lambda_i^2</annotation></semantics></math>.
+The formula is conditional on the model; it does not prove that every
+valid observed covariance matrix yields admissible measurement
+parameters.</p>
+<p>Returning to the example,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>λ</mi><mn>1</mn></msub><mo>=</mo><msqrt><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>.56</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>.48</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>.42</mn></mrow></msqrt><mo>=</mo><mn>.8</mn></mrow><annotation encoding="application/x-tex">\lambda_1=\sqrt{(.56)(.48)/.42}=.8</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>λ</mi><mn>2</mn></msub><mo>=</mo><mn>.56</mn><mi>/</mi><mn>.8</mn><mo>=</mo><mn>.7</mn></mrow><annotation encoding="application/x-tex">\lambda_2=.56/.8=.7</annotation></semantics></math>,
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>λ</mi><mn>3</mn></msub><mo>=</mo><mn>.48</mn><mi>/</mi><mn>.8</mn><mo>=</mo><mn>.6</mn></mrow><annotation encoding="application/x-tex">\lambda_3=.48/.8=.6</annotation></semantics></math>.
+The resulting uniquenesses are positive. The sign convention takes the
+first loading as positive. If a denominator is near zero the formula is
+unstable; if the ratio under the square root is negative there is no
+real solution for this expression. If a uniqueness is negative the exact
+algebraic solution is inadmissible even though the input sample matrix
+may itself be valid.</p>
+<p>Consider a standardized three-indicator matrix with correlations
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>.80</mn><mo>,</mo><mn>.80</mn><mo>,</mo><mn>.30</mn></mrow><annotation encoding="application/x-tex">.80,.80,.30</annotation></semantics></math>
+in positions 12, 13, and 23. Its determinant is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>+</mo><mn>2</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>.8</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>.8</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>.3</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><msup><mn>.8</mn><mn>2</mn></msup><mo>−</mo><msup><mn>.8</mn><mn>2</mn></msup><mo>−</mo><msup><mn>.3</mn><mn>2</mn></msup><mo>=</mo><mn>.014</mn><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">1+2(.8)(.8)(.3)-.8^2-.8^2-.3^2=.014&gt;0</annotation></semantics></math>,
+and the first two leading principal minors are positive. Yet
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>λ</mi><mn>1</mn><mn>2</mn></msubsup><mo>=</mo><mn>.64</mn><mi>/</mi><mn>.30</mn><mo>≈</mo><mn>2.133</mn></mrow><annotation encoding="application/x-tex">\lambda_1^2=.64/.30\approx2.133</annotation></semantics></math>.
+This gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>θ</mi><mn>1</mn></msub><mo>≈</mo><mi>−</mi><mn>1.133</mn></mrow><annotation encoding="application/x-tex">\theta_1\approx-1.133</annotation></semantics></math>.
+The three-indicator factor model cannot reproduce this matrix with the
+assumed diagonal, nonnegative uniquenesses. This kind of negative
+estimated uniqueness is often called a Heywood case. A constraint can
+keep estimates within an admissible region, but it changes the fitted
+solution and may place it on a boundary where ordinary asymptotic
+inference is unreliable. One should investigate the data, model and
+estimation rather than silently setting a negative residual to zero.</p>
+<h3 id="tetrads-and-testable-restrictions">Tetrads and testable
+restrictions</h3>
+<p>With at least four indicators, a one-factor model with uncorrelated
+residuals imposes restrictions involving distinct off-diagonal entries.
+In the one-factor model,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right"><msub><mi>σ</mi><mn>12</mn></msub><msub><mi>σ</mi><mn>34</mn></msub></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><msub><mi>λ</mi><mn>1</mn></msub><msub><mi>λ</mi><mn>2</mn></msub><msub><mi>λ</mi><mn>3</mn></msub><msub><mi>λ</mi><mn>4</mn></msub><msup><mi>ϕ</mi><mn>2</mn></msup><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"><msub><mi>σ</mi><mn>13</mn></msub><msub><mi>σ</mi><mn>24</mn></msub></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><msub><mi>λ</mi><mn>1</mn></msub><msub><mi>λ</mi><mn>3</mn></msub><msub><mi>λ</mi><mn>2</mn></msub><msub><mi>λ</mi><mn>4</mn></msub><msup><mi>ϕ</mi><mn>2</mn></msup><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+\sigma_{12}\sigma_{34}
+&amp;=\lambda_1\lambda_2\lambda_3\lambda_4\phi^2,\\
+\sigma_{13}\sigma_{24}
+&amp;=\lambda_1\lambda_3\lambda_2\lambda_4\phi^2.
+\end{aligned}
+</annotation></semantics></math></p>
+<p>The difference, a tetrad, is zero:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mn>12</mn></msub><msub><mi>σ</mi><mn>34</mn></msub><mo>−</mo><msub><mi>σ</mi><mn>13</mn></msub><msub><mi>σ</mi><mn>24</mn></msub><mo>=</mo><mn>0</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\sigma_{12}\sigma_{34}-\sigma_{13}\sigma_{24}=0.
+</annotation></semantics></math></p>
+<p>Likewise
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mn>12</mn></msub><msub><mi>σ</mi><mn>34</mn></msub><mo>−</mo><msub><mi>σ</mi><mn>14</mn></msub><msub><mi>σ</mi><mn>23</mn></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\sigma_{12}\sigma_{34}-\sigma_{14}\sigma_{23}=0</annotation></semantics></math>.
+There are two independent restrictions among the three products for four
+indicators in the regular generic setting. Sample tetrads may differ
+from zero because of sampling variation. Inspecting them is a
+diagnostic; a formal statistical test must use their joint sampling
+covariance. It is not valid to regard the component correlations as
+independent merely because they correspond to different variable
+pairs.</p>
+<h2 id="correlated-factors-and-alternative-measurement-structures">4.4
+Correlated factors and alternative measurement structures</h2>
+<p>Let the factor variances be one and let the covariance between SE and
+EN be
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ρ</mi><annotation encoding="application/x-tex">\rho</annotation></semantics></math>.
+In the six-indicator simple structure of Figure 4.1,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Λ</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>λ</mi><mn>1</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>λ</mi><mn>2</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>λ</mi><mn>3</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>λ</mi><mn>4</mn></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>λ</mi><mn>5</mn></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>λ</mi><mn>6</mn></msub></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="1.0em"></mspace><mi>Φ</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>ρ</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>ρ</mi></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\Lambda=
+\begin{pmatrix}
+\lambda_1&amp;0\\\lambda_2&amp;0\\\lambda_3&amp;0\\
+0&amp;\lambda_4\\0&amp;\lambda_5\\0&amp;\lambda_6
+\end{pmatrix},\quad
+\Phi=\begin{pmatrix}1&amp;\rho\\\rho&amp;1\end{pmatrix}.
+</annotation></semantics></math></p>
+<p>The within-factor covariances are products of the appropriate
+loadings, and cross-factor covariances are
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>λ</mi><mi>i</mi></msub><msub><mi>λ</mi><mi>j</mi></msub><mi>ρ</mi></mrow><annotation encoding="application/x-tex">\lambda_i\lambda_j\rho</annotation></semantics></math>.
+In matrix blocks, write
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Λ</mi><mn>1</mn></msub><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>λ</mi><mn>1</mn></msub><mo>,</mo><msub><mi>λ</mi><mn>2</mn></msub><mo>,</mo><msub><mi>λ</mi><mn>3</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">\Lambda_1=(\lambda_1,\lambda_2,\lambda_3)^T</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Λ</mi><mn>2</mn></msub><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>λ</mi><mn>4</mn></msub><mo>,</mo><msub><mi>λ</mi><mn>5</mn></msub><mo>,</mo><msub><mi>λ</mi><mn>6</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">\Lambda_2=(\lambda_4,\lambda_5,\lambda_6)^T</annotation></semantics></math>.
+Then</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Σ</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>Λ</mi><mn>1</mn></msub><msubsup><mi>Λ</mi><mn>1</mn><mi>T</mi></msubsup><mo>+</mo><msub><mi>Θ</mi><mn>1</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><mi>ρ</mi><msub><mi>Λ</mi><mn>1</mn></msub><msubsup><mi>Λ</mi><mn>2</mn><mi>T</mi></msubsup></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>ρ</mi><msub><mi>Λ</mi><mn>2</mn></msub><msubsup><mi>Λ</mi><mn>1</mn><mi>T</mi></msubsup></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>Λ</mi><mn>2</mn></msub><msubsup><mi>Λ</mi><mn>2</mn><mi>T</mi></msubsup><mo>+</mo><msub><mi>Θ</mi><mn>2</mn></msub></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\Sigma=
+\begin{pmatrix}
+\Lambda_1\Lambda_1^T+\Theta_1 &amp;
+\rho\Lambda_1\Lambda_2^T\\
+\rho\Lambda_2\Lambda_1^T &amp;
+\Lambda_2\Lambda_2^T+\Theta_2
+\end{pmatrix}.
+</annotation></semantics></math></p>
+<p>The pattern of the cross-factor block is low rank, and it carries
+information concerning the latent relation. For nonzero loadings,
+cross-factor indicators may recover the same latent correlation at the
+population level. In sample data the ratios will differ, which is why we
+fit the full matrix jointly rather than reporting an arbitrary
+ratio.</p>
+<h3 id="worked-example-4.2-the-six-indicator-population-matrix">Worked
+Example 4.2 — The six-indicator population matrix</h3>
+<p>Use
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>λ</mi><mn>1</mn></msub><mo>=</mo><mn>.8</mn><mo>,</mo><msub><mi>λ</mi><mn>2</mn></msub><mo>=</mo><mn>.7</mn><mo>,</mo><msub><mi>λ</mi><mn>3</mn></msub><mo>=</mo><mn>.6</mn></mrow><annotation encoding="application/x-tex">\lambda_1=.8,\lambda_2=.7,\lambda_3=.6</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>λ</mi><mn>4</mn></msub><mo>=</mo><mn>.85</mn><mo>,</mo><msub><mi>λ</mi><mn>5</mn></msub><mo>=</mo><mn>.75</mn><mo>,</mo><msub><mi>λ</mi><mn>6</mn></msub><mo>=</mo><mn>.65</mn></mrow><annotation encoding="application/x-tex">\lambda_4=.85,\lambda_5=.75,\lambda_6=.65</annotation></semantics></math>,
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ρ</mi><mo>=</mo><mn>.45</mn></mrow><annotation encoding="application/x-tex">\rho=.45</annotation></semantics></math>.
+The standardized model sets
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>θ</mi><mi>i</mi></msub><mo>=</mo><mn>1</mn><mo>−</mo><msubsup><mi>λ</mi><mi>i</mi><mn>2</mn></msubsup></mrow><annotation encoding="application/x-tex">\theta_i=1-\lambda_i^2</annotation></semantics></math>.
+For EN1,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>θ</mi><mn>4</mn></msub><mo>=</mo><mn>1</mn><mo>−</mo><msup><mn>.85</mn><mn>2</mn></msup><mo>=</mo><mn>.2775</mn></mrow><annotation encoding="application/x-tex">\theta_4=1-.85^2=.2775</annotation></semantics></math>.
+SE1 and EN1 have correlation
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>.8</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>.85</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>.45</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>.306</mn></mrow><annotation encoding="application/x-tex">.8(.85)(.45)=.306</annotation></semantics></math>,
+while EN1 and EN2 have correlation
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>.85</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>.75</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>.6375</mn></mrow><annotation encoding="application/x-tex">.85(.75)=.6375</annotation></semantics></math>.
+The implied matrix, rounded to four decimals, is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>.5600</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>.4800</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>.3060</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>.2700</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>.2340</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>.5600</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>.4200</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>.2678</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>.2363</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>.2048</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>.4800</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>.4200</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>.2295</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>.2025</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>.1755</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>.3060</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>.2678</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>.2295</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>.6375</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>.5525</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>.2700</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>.2363</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>.2025</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>.6375</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>.4875</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>.2340</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>.2048</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>.1755</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>.5525</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>.4875</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\begin{pmatrix}
+1&amp;.5600&amp;.4800&amp;.3060&amp;.2700&amp;.2340\\
+.5600&amp;1&amp;.4200&amp;.2678&amp;.2363&amp;.2048\\
+.4800&amp;.4200&amp;1&amp;.2295&amp;.2025&amp;.1755\\
+.3060&amp;.2678&amp;.2295&amp;1&amp;.6375&amp;.5525\\
+.2700&amp;.2363&amp;.2025&amp;.6375&amp;1&amp;.4875\\
+.2340&amp;.2048&amp;.1755&amp;.5525&amp;.4875&amp;1
+\end{pmatrix}.
+</annotation></semantics></math></p>
+<p>The unrounded matrix is in <a
+href="chapter-04-population-correlation.csv">chapter-04-population-correlation.csv</a>.
+Recover the SE loadings from its within-factor block as in Section 4.3,
+and recover the EN loadings by the same argument. In the model,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ρ</mi><mo>=</mo><mn>.306</mn><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>.8</mn><mo>×</mo><mn>.85</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>.45</mn></mrow><annotation encoding="application/x-tex">\rho=.306/(.8\times.85)=.45</annotation></semantics></math>.
+Another ratio,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>.1755</mn><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>.6</mn><mo>×</mo><mn>.65</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">.1755/(.6\times.65)</annotation></semantics></math>,
+gives the same result. This consistency across pairs is an observable
+implication of the specified structure.</p>
+<p>A one-factor model using all six indicators imposes tetrads that
+generally fail for this matrix. For indices 1,2,4,5,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mn>12</mn></msub><msub><mi>σ</mi><mn>45</mn></msub><mo>−</mo><msub><mi>σ</mi><mn>14</mn></msub><msub><mi>σ</mi><mn>25</mn></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>.56</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>.6375</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>.306</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>.23625</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>.2847075</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\sigma_{12}\sigma_{45}-\sigma_{14}\sigma_{25}
+=(.56)(.6375)-(.306)(.23625)=.2847075.
+</annotation></semantics></math></p>
+<p>Equivalently the tetrad equals
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>λ</mi><mn>1</mn></msub><msub><mi>λ</mi><mn>2</mn></msub><msub><mi>λ</mi><mn>4</mn></msub><msub><mi>λ</mi><mn>5</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msup><mi>ρ</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\lambda_1\lambda_2\lambda_4\lambda_5(1-\rho^2)</annotation></semantics></math>,
+nonzero when these loadings are nonzero and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">|</mo><mi>ρ</mi><mo stretchy="true" form="postfix">|</mo></mrow><mo>&lt;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">|\rho|&lt;1</annotation></semantics></math>.
+This is a useful distinction between the theoretical one-factor and
+correlated two-factor explanations.</p>
+<h3 id="alternative-specifications">Alternative specifications</h3>
+<p>A one-factor model has six loadings and six residual variances:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>12</mn></mrow><annotation encoding="application/x-tex">k=12</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mi>f</mi><mo>=</mo><mn>9</mn></mrow><annotation encoding="application/x-tex">df=9</annotation></semantics></math>.
+A two-orthogonal-factor model fixes
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ρ</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\rho=0</annotation></semantics></math>
+while retaining the same six loadings and six residual variances, so it
+also has
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mi>f</mi><mo>=</mo><mn>9</mn></mrow><annotation encoding="application/x-tex">df=9</annotation></semantics></math>.
+If each indicator is linked only to its designated factor, the
+cross-factor block must vanish under orthogonality. The correlated
+two-factor model estimates the additional covariance, giving
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>13</mn></mrow><annotation encoding="application/x-tex">k=13</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mi>f</mi><mo>=</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">df=8</annotation></semantics></math>.
+These counts treat observed variances as sample moments to be modeled,
+not fixed unit-variance constraints in the estimation.</p>
+<p>The orthogonal model is a nested restriction of the correlated model
+at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ρ</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\rho=0</annotation></semantics></math>,
+an interior value of the allowed correlation interval. Its likelihood
+can be compared against the latter using a regular one-degree-of-freedom
+likelihood ratio test under normal-theory conditions. The one-factor
+model is not a regular interior restriction of this two-factor
+parameterization: the limiting
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ρ</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\rho=1</annotation></semantics></math>
+(or
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">-1</annotation></semantics></math>
+with reorientation) gives a singular latent covariance. Consequently a
+naive chi-square difference test with one degree of freedom is not
+justified for treating the ordinary one-factor fit as such a boundary
+restriction. We can report each model’s fit and residuals and consider
+theory, out-of-sample support and appropriate model comparisons without
+claiming that this boundary issue has disappeared.</p>
+<h3 id="cross-loadings-and-correlated-uniquenesses">Cross-loadings and
+correlated uniquenesses</h3>
+<p>An indicator might measure more than one construct. In a two-factor
+model with row
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>λ</mi><mi>i</mi></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>a</mi><mi>i</mi></msub><mo>,</mo><msub><mi>b</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\lambda_i=(a_i,b_i)</annotation></semantics></math>,
+its common variance becomes
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>a</mi><mi>i</mi><mn>2</mn></msubsup><mo>+</mo><msubsup><mi>b</mi><mi>i</mi><mn>2</mn></msubsup><mo>+</mo><mn>2</mn><msub><mi>a</mi><mi>i</mi></msub><msub><mi>b</mi><mi>i</mi></msub><mi>ρ</mi></mrow><annotation encoding="application/x-tex">a_i^2+b_i^2+2a_ib_i\rho</annotation></semantics></math>.
+Its relationship with another indicator loading on both factors includes
+the analogous cross terms. This cannot be summarized as the square of a
+single standardized loading. Adding cross-loadings changes the
+measurement theory and may affect the latent correlations.</p>
+<p>A residual covariance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>θ</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">\theta_{ij}</annotation></semantics></math>
+can represent a theoretically justified shared measurement feature such
+as highly similar wording. Adding it makes the predicted covariance
+between items include an extra term. This can improve fit, but a model
+requiring many unexplained correlated residuals may not provide a useful
+interpretation of the intended factors. A modification index is an
+approximate assessment of the change in fit if one currently constrained
+parameter were freed. It is a diagnostic, not an authorization to modify
+a model indiscriminately. Post hoc searches increase the chance of
+overfitting and should be identified as exploratory. If a revised
+instrument is intended for substantive research, check it on a new
+sample or use preplanned validation.</p>
+<h2 id="fitting-the-covariance-structure">4.5 Fitting the covariance
+structure</h2>
+<p>Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>
+be the ordinary sample covariance using divisor
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n-1</annotation></semantics></math>.
+For the normal-theory comparison used here, define
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mi>n</mi></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>S</mi><mi>/</mi><mi>n</mi></mrow><annotation encoding="application/x-tex">S_n=(n-1)S/n</annotation></semantics></math>.
+Under independent multivariate normal observations with an unrestricted
+mean handled separately, the covariance part of the negative twice
+log-likelihood (apart from constants) is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo stretchy="false" form="prefix">{</mo><mo>log</mo><mrow><mo stretchy="true" form="prefix">|</mo><mi>Σ</mi><mo stretchy="true" form="postfix">|</mo></mrow><mo>+</mo><mo>tr</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>S</mi><mi>n</mi></msub><msup><mi>Σ</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="false" form="postfix">}</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
+n\{\log|\Sigma|+\operatorname{tr}(S_n\Sigma^{-1})\}.
+</annotation></semantics></math></p>
+<p>The saturated model yields
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>Σ</mi><mo accent="true">̂</mo></mover><mrow><mi>s</mi><mi>a</mi><mi>t</mi></mrow></msub><mo>=</mo><msub><mi>S</mi><mi>n</mi></msub></mrow><annotation encoding="application/x-tex">\widehat\Sigma_{sat}=S_n</annotation></semantics></math>
+when
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>S</mi><mi>n</mi></msub><annotation encoding="application/x-tex">S_n</annotation></semantics></math>
+is positive definite. Subtracting its value from the expression for the
+model gives the discrepancy used in maximum likelihood covariance
+fitting:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>F</mi><mrow><mi>M</mi><mi>L</mi></mrow></msub><mo>=</mo><mo>log</mo><mrow><mo stretchy="true" form="prefix">|</mo><mi>Σ</mi><mo stretchy="true" form="postfix">|</mo></mrow><mo>+</mo><mo>tr</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>S</mi><mi>n</mi></msub><msup><mi>Σ</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mo>log</mo><mrow><mo stretchy="true" form="prefix">|</mo><msub><mi>S</mi><mi>n</mi></msub><mo stretchy="true" form="postfix">|</mo></mrow><mo>−</mo><mi>p</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+F_{ML}=\log|\Sigma|+\operatorname{tr}
+(S_n\Sigma^{-1})-\log|S_n|-p.
+</annotation></semantics></math></p>
+<p>Minimize over the free loadings, uniquenesses and (where estimated)
+latent correlation. The product
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><msub><mi>F</mi><mrow><mi>M</mi><mi>L</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mover><mi>ϑ</mi><mo accent="true">̂</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">nF_{ML}(\widehat\vartheta)</annotation></semantics></math>
+is the conventional normal-theory likelihood ratio statistic comparing
+the fitted model to the unrestricted covariance. Under a correctly
+specified identified model, regular interior parameters, independent
+multivariate normal observations, and usual large-sample conditions,
+this statistic approximately follows a chi-square distribution with the
+covariance degrees of freedom. A different convention using the Wishart
+likelihood and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n-1</annotation></semantics></math>
+can lead to slightly different values; report the chosen convention
+consistently.</p>
+<p>The discrepancy is zero when the model reproduces the sample
+covariance exactly. It is nonnegative for positive-definite
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>S</mi><mi>n</mi></msub><annotation encoding="application/x-tex">S_n</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Σ</mi><annotation encoding="application/x-tex">\Sigma</annotation></semantics></math>.
+To see why, define
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><msup><mi>Σ</mi><mrow><mi>−</mi><mn>1</mn><mi>/</mi><mn>2</mn></mrow></msup><msub><mi>S</mi><mi>n</mi></msub><msup><mi>Σ</mi><mrow><mi>−</mi><mn>1</mn><mi>/</mi><mn>2</mn></mrow></msup></mrow><annotation encoding="application/x-tex">A=\Sigma^{-1/2}S_n\Sigma^{-1/2}</annotation></semantics></math>
+with positive eigenvalues
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>d</mi><mi>p</mi></msub></mrow><annotation encoding="application/x-tex">d_1,\ldots,d_p</annotation></semantics></math>.
+Since
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>log</mo><mrow><mo stretchy="true" form="prefix">|</mo><msub><mi>S</mi><mi>n</mi></msub><mo stretchy="true" form="postfix">|</mo></mrow><mo>−</mo><mo>log</mo><mrow><mo stretchy="true" form="prefix">|</mo><mi>Σ</mi><mo stretchy="true" form="postfix">|</mo></mrow><mo>=</mo><mo>log</mo><mrow><mo stretchy="true" form="prefix">|</mo><mi>A</mi><mo stretchy="true" form="postfix">|</mo></mrow></mrow><annotation encoding="application/x-tex">\log|S_n|-\log|\Sigma|=\log|A|</annotation></semantics></math>,
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>tr</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>S</mi><mi>n</mi></msub><msup><mi>Σ</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mo>tr</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>A</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\operatorname{tr}(S_n\Sigma^{-1})=\operatorname{tr}(A)</annotation></semantics></math>,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>F</mi><mrow><mi>M</mi><mi>L</mi></mrow></msub><mo>=</mo><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>p</mi></munderover><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>d</mi><mi>j</mi></msub><mo>−</mo><mo>log</mo><msub><mi>d</mi><mi>j</mi></msub><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>≥</mo><mn>0</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
+F_{ML}=\sum_{j=1}^p(d_j-\log d_j-1)\geq0.
+</annotation></semantics></math></p>
+<p>Each term is nonnegative by the inequality
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>log</mo><mi>d</mi><mo>≤</mo><mi>d</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\log d\leq d-1</annotation></semantics></math>.
+Equality holds when all
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mi>j</mi></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">d_j=1</annotation></semantics></math>,
+or
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mi>n</mi></msub><mo>=</mo><mi>Σ</mi></mrow><annotation encoding="application/x-tex">S_n=\Sigma</annotation></semantics></math>.
+This derivation also suggests why ill-conditioned matrices cause
+difficulty: extremes in eigenvalues of the standardized discrepancy may
+have substantial influence.</p>
+<h3 id="computation-and-constraints">Computation and constraints</h3>
+<p>In practice an iterative optimizer estimates the numerical minimum.
+We should inspect convergence, gradient size, the Hessian or information
+matrix, fit, and admissibility. A convergence message alone does not
+show the scientific model is acceptable. For the independent teaching
+benchmark, uniquenesses are represented as
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>θ</mi><mi>i</mi></msub><mo>=</mo><mo>exp</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>γ</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\theta_i=\exp(\gamma_i)</annotation></semantics></math>,
+ensuring positivity; the latent correlation is represented as
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ρ</mi><mo>=</mo><mo>tanh</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>z</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\rho=\tanh(z)</annotation></semantics></math>,
+ensuring
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">|</mo><mi>ρ</mi><mo stretchy="true" form="postfix">|</mo></mrow><mo>&lt;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">|\rho|&lt;1</annotation></semantics></math>.
+Loadings are allowed to vary in sign. These transformations apply to the
+simple models here; more general correlated residual matrices require
+joint positive-definite parameterizations. The independent routine uses
+multiple starting values and checks the numerical gradient and Jacobian
+rank. It does not replace a fully developed SEM inference package.</p>
+<p>For readers with matrix calculus experience, the derivative of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>F</mi><mrow><mi>M</mi><mi>L</mi></mrow></msub><annotation encoding="application/x-tex">F_{ML}</annotation></semantics></math>
+with respect to the symmetric covariance argument is represented by</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><mo>=</mo><msup><mi>Σ</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mo>−</mo><msup><mi>Σ</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><msub><mi>S</mi><mi>n</mi></msub><msup><mi>Σ</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+G=\Sigma^{-1}-\Sigma^{-1}S_n\Sigma^{-1}.
+</annotation></semantics></math></p>
+<p>Indeed
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>log</mo><mrow><mo stretchy="true" form="prefix">|</mo><mi>Σ</mi><mo stretchy="true" form="postfix">|</mo></mrow><mo>=</mo><mo>tr</mo><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>Σ</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>d</mi><mi>Σ</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">d\log|\Sigma|=\operatorname{tr}(\Sigma^{-1}d\Sigma)</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><msup><mi>Σ</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mo>=</mo><mi>−</mi><msup><mi>Σ</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>d</mi><mi>Σ</mi><msup><mi>Σ</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup></mrow><annotation encoding="application/x-tex">d\Sigma^{-1}=-\Sigma^{-1}d\Sigma\Sigma^{-1}</annotation></semantics></math>.
+Substitution yields
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><msub><mi>F</mi><mrow><mi>M</mi><mi>L</mi></mrow></msub><mo>=</mo><mo>tr</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>G</mi><mspace width="0.167em"></mspace><mi>d</mi><mi>Σ</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">dF_{ML}=\operatorname{tr}(G\,d\Sigma)</annotation></semantics></math>.
+For a loading perturbation with symmetric
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Φ</mi><annotation encoding="application/x-tex">\Phi</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mi>Σ</mi><mo>=</mo><mi>d</mi><mi>Λ</mi><mi>Φ</mi><msup><mi>Λ</mi><mi>T</mi></msup><mo>+</mo><mi>Λ</mi><mi>Φ</mi><mi>d</mi><msup><mi>Λ</mi><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">d\Sigma=d\Lambda\Phi\Lambda^T+\Lambda\Phi d\Lambda^T</annotation></semantics></math>,
+so the gradient with respect to the full loading matrix is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>G</mi><mi>Λ</mi><mi>Φ</mi></mrow><annotation encoding="application/x-tex">2G\Lambda\Phi</annotation></semantics></math>.
+Only the designated free entries are used in the numerical score. For a
+diagonal uniqueness the derivative with respect to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>γ</mi><mi>i</mi></msub><annotation encoding="application/x-tex">\gamma_i</annotation></semantics></math>
+is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>G</mi><mrow><mi>i</mi><mi>i</mi></mrow></msub><msub><mi>θ</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">G_{ii}\theta_i</annotation></semantics></math>.
+A two-factor correlation contributes
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><msubsup><mi>λ</mi><mrow><mi>S</mi><mi>E</mi></mrow><mi>T</mi></msubsup><mi>G</mi><msub><mi>λ</mi><mrow><mi>E</mi><mi>N</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msup><mi>ρ</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">2\lambda_{SE}^TG\lambda_{EN}(1-\rho^2)</annotation></semantics></math>,
+where each loading column is padded with zeros for indicators not linked
+to that factor. These derivatives are used in the independent reference
+script and checked against finite differences.</p>
+<p>The aim is not to turn all readers into numerical optimization
+specialists. Rather, the derivation connects the measurement hypothesis
+to the quantities minimized by statistical software. Chapter 5 takes
+estimation and fit diagnostics further, including uncertainty and
+alternative discrepancies.</p>
+<h2 id="a-synthetic-two-factor-dataset">4.6 A synthetic two-factor
+dataset</h2>
+<p>The 600 independent rows in <a
+href="chapter-04-person-demo.csv">chapter-04-person-demo.csv</a> were
+generated with the population model from Worked Example 4.2. Two
+standard normal factors have correlation .45. Mutually independent
+normal residuals with variances
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><msubsup><mi>λ</mi><mi>i</mi><mn>2</mn></msubsup></mrow><annotation encoding="application/x-tex">1-\lambda_i^2</annotation></semantics></math>
+are independent of these factors. The observed measurements are
+unrounded continuous numbers. Only the six observed columns are included
+in the public data; latent draws are not needed to estimate the model.
+The population values are known because this is a simulation, unlike
+genuine CFA. Do not describe the results as empirical evidence for
+self-efficacy or engagement.</p>
+<p>The sample correlation matrix has the following entries, shown to
+three decimals:</p>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: right;">SE1</th>
+<th style="text-align: right;">SE2</th>
+<th style="text-align: right;">SE3</th>
+<th style="text-align: right;">EN1</th>
+<th style="text-align: right;">EN2</th>
+<th style="text-align: right;">EN3</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">SE1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">.507</td>
+<td style="text-align: right;">.495</td>
+<td style="text-align: right;">.310</td>
+<td style="text-align: right;">.296</td>
+<td style="text-align: right;">.258</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">SE2</td>
+<td style="text-align: right;">.507</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">.447</td>
+<td style="text-align: right;">.272</td>
+<td style="text-align: right;">.248</td>
+<td style="text-align: right;">.212</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">SE3</td>
+<td style="text-align: right;">.495</td>
+<td style="text-align: right;">.447</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">.237</td>
+<td style="text-align: right;">.230</td>
+<td style="text-align: right;">.177</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">EN1</td>
+<td style="text-align: right;">.310</td>
+<td style="text-align: right;">.272</td>
+<td style="text-align: right;">.237</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">.634</td>
+<td style="text-align: right;">.536</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">EN2</td>
+<td style="text-align: right;">.296</td>
+<td style="text-align: right;">.248</td>
+<td style="text-align: right;">.230</td>
+<td style="text-align: right;">.634</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">.474</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">EN3</td>
+<td style="text-align: right;">.258</td>
+<td style="text-align: right;">.212</td>
+<td style="text-align: right;">.177</td>
+<td style="text-align: right;">.536</td>
+<td style="text-align: right;">.474</td>
+<td style="text-align: right;">1</td>
+</tr>
+</tbody>
+</table>
+<p>Notice that the within-block correlations are generally larger than
+the cross-block correlations. If the factors are related, we expect
+positive cross-block associations, and their magnitude will also depend
+on indicator loadings. A raw correlation table provides intuition but is
+not a fit test; estimating the model requires joint consideration of all
+covariance entries.</p>
+<p>The software fits the unstandardized sample covariance rather than
+the rounded correlation matrix. Both the independently computed <a
+href="chapter-04-sample-covariance.csv">sample covariance</a> and <a
+href="chapter-04-sample-correlation.csv">sample correlation</a> are
+supplied on full numerical precision. Normal-theory ML scales the sample
+covariance by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>599</mn><mi>/</mi><mn>600</mn></mrow><annotation encoding="application/x-tex">599/600</annotation></semantics></math>.
+The resulting loadings have the original indicator units per one latent
+standard deviation; the observed variances need not be exactly one at
+the sample level.</p>
+<h3 id="worked-example-4.3-estimate-and-compare-three-models">Worked
+Example 4.3 — Estimate and compare three models</h3>
+<p>Fit the one-factor model, the two-orthogonal-factor model, and the
+two-correlated-factor model with unit factor variances. The independent
+Python optimization produced the following benchmarks. Reported
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>
+values for the first two models are very small; the values in the more
+detailed CSV are not rounded to zero.</p>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Model</th>
+<th style="text-align: right;">Free</th>
+<th style="text-align: right;">df</th>
+<th
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><msub><mi>F</mi><mrow><mi>M</mi><mi>L</mi></mrow></msub></mrow><annotation encoding="application/x-tex">nF_{ML}</annotation></semantics></math></th>
+<th
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">One factor</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">262.644</td>
+<td
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>&lt;</mo><mn>.001</mn></mrow><annotation encoding="application/x-tex">&lt;.001</annotation></semantics></math></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Two orthogonal</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">93.686</td>
+<td
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>&lt;</mo><mn>.001</mn></mrow><annotation encoding="application/x-tex">&lt;.001</annotation></semantics></math></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Two correlated</td>
+<td style="text-align: right;">13</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">2.455</td>
+<td style="text-align: right;">.964</td>
+</tr>
+</tbody>
+</table>
+<p>The correlated model estimates
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>ρ</mi><mo accent="true">̂</mo></mover><mo>=</mo><mn>.482603</mn></mrow><annotation encoding="application/x-tex">\widehat\rho=.482603</annotation></semantics></math>,
+reasonably close to the generating value .45. The difference between the
+orthogonal and correlated fits equals 91.231 on one degree of freedom, a
+very large value under the stated regular likelihood ratio assumptions.
+This rejects the zero-covariance constraint at conventional levels for
+this simulated sample. Do not interpret the test as experimental
+evidence that one construct causes the other.</p>
+<p>The absolute fit of the correlated model is compatible with its
+restrictions. The high
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>
+value does not prove that the data came from this model; power, sample
+variability, equivalent covariance structures, and other assumptions
+affect interpretation. In a genuine study, the theoretical meaning of
+factors and the quality of the indicators must be assessed separately.
+The one-factor model’s fit statistic is large relative to its degrees of
+freedom; we compare the patterns descriptively rather than using a naive
+regular likelihood ratio test against the singular two-factor
+boundary.</p>
+<p>The estimates for the correlated model follow;
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>λ</mi><mi>s</mi></msub><annotation encoding="application/x-tex">\lambda_s</annotation></semantics></math>
+is the standardized loading and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>h</mi><mn>2</mn></msup><mo>=</mo><msubsup><mi>λ</mi><mi>s</mi><mn>2</mn></msubsup></mrow><annotation encoding="application/x-tex">h^2=\lambda_s^2</annotation></semantics></math>
+in this simple structure.</p>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Indicator</th>
+<th
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>λ</mi><mo accent="true">̂</mo></mover><annotation encoding="application/x-tex">\widehat\lambda</annotation></semantics></math></th>
+<th
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>θ</mi><mo accent="true">̂</mo></mover><annotation encoding="application/x-tex">\widehat\theta</annotation></semantics></math></th>
+<th
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>λ</mi><mi>s</mi></msub><annotation encoding="application/x-tex">\lambda_s</annotation></semantics></math></th>
+<th
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>h</mi><mn>2</mn></msup><annotation encoding="application/x-tex">h^2</annotation></semantics></math></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">SE1</td>
+<td style="text-align: right;">.742</td>
+<td style="text-align: right;">.399</td>
+<td style="text-align: right;">.761</td>
+<td style="text-align: right;">.580</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">SE2</td>
+<td style="text-align: right;">.657</td>
+<td style="text-align: right;">.518</td>
+<td style="text-align: right;">.675</td>
+<td style="text-align: right;">.455</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">SE3</td>
+<td style="text-align: right;">.640</td>
+<td style="text-align: right;">.562</td>
+<td style="text-align: right;">.649</td>
+<td style="text-align: right;">.422</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">EN1</td>
+<td style="text-align: right;">.828</td>
+<td style="text-align: right;">.290</td>
+<td style="text-align: right;">.838</td>
+<td style="text-align: right;">.703</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">EN2</td>
+<td style="text-align: right;">.757</td>
+<td style="text-align: right;">.432</td>
+<td style="text-align: right;">.755</td>
+<td style="text-align: right;">.570</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">EN3</td>
+<td style="text-align: right;">.633</td>
+<td style="text-align: right;">.588</td>
+<td style="text-align: right;">.636</td>
+<td style="text-align: right;">.405</td>
+</tr>
+</tbody>
+</table>
+<p>The loading of EN1, for example, does not imply that a one-unit
+change in a real engagement score will cause a .828-unit change in an
+observed outcome. Instead it describes a linear factor-to-indicator
+association on the chosen measurement scale. The unique variance
+estimate .290 is not directly a percentage; standardize it by dividing
+by the implied observed variance. All estimated unique variances are
+positive and the estimated latent correlation is strictly within the
+allowable interval. The <a
+href="chapter-04-parameter-estimates.csv">parameter estimates</a> and <a
+href="chapter-04-fit-summary.csv">fit summary</a> provide the full
+values; the three implied covariance and residual arrays are also
+available in the source directory.</p>
+<h3 id="residuals-reveal-what-the-model-misses">Residuals reveal what
+the model misses</h3>
+<p>Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>Σ</mi><mo accent="true">̂</mo></mover><annotation encoding="application/x-tex">\widehat\Sigma</annotation></semantics></math>
+denote a fitted covariance. Examine
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mi>n</mi></msub><mo>−</mo><mover><mi>Σ</mi><mo accent="true">̂</mo></mover></mrow><annotation encoding="application/x-tex">S_n-\widehat\Sigma</annotation></semantics></math>,
+and, to make entries comparable across different indicator units, scale
+by the observed standard deviations:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>e</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mfrac><mrow><msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>S</mi><mi>n</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>−</mo><msub><mover><mi>σ</mi><mo accent="true">̂</mo></mover><mrow><mi>i</mi><mi>j</mi></mrow></msub></mrow><msqrt><mrow><msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>S</mi><mi>n</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>i</mi><mi>i</mi></mrow></msub><msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>S</mi><mi>n</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>j</mi><mi>j</mi></mrow></msub></mrow></msqrt></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+e_{ij}=\frac{(S_n)_{ij}-\widehat\sigma_{ij}}
+{\sqrt{(S_n)_{ii}(S_n)_{jj}}}.
+</annotation></semantics></math></p>
+<p>These are descriptive standardized covariance discrepancies, not
+residual z-statistics. A positive entry means that the model
+underpredicts the observed covariance relative to the units used. A
+negative entry means overprediction. For a single numerical summary here
+we calculate the root mean square of these entries over the lower
+triangle including the diagonal. This definition is explicitly reported
+as RMS of scaled covariance residuals; it should not be confused with a
+particular SEM package’s SRMR implementation.</p>
+<figure>
+<img src="ch04-model-residuals.png" style="width:100.0%"
+alt="Figure 4.2. Scaled covariance residuals for the three models, plotted on the same color scale. A positive value denotes underprediction by the model. The one-factor model misses the within- versus cross-factor pattern; the orthogonal model leaves positive cross-factor discrepancies; the correlated model has much smaller residuals." />
+<figcaption aria-hidden="true">Figure 4.2. Scaled covariance residuals
+for the three models, plotted on the same color scale. A positive value
+denotes underprediction by the model. The one-factor model misses the
+within- versus cross-factor pattern; the orthogonal model leaves
+positive cross-factor discrepancies; the correlated model has much
+smaller residuals.</figcaption>
+</figure>
+<p>The residual RMS is .1202 for the one-factor model, .1649 for the
+two-orthogonal-factor model, and .0107 for the two-correlated model. The
+orthogonal model has smaller ML discrepancy than the one-factor model
+despite a larger RMS in this particular descriptive metric. This is not
+contradictory: normal-theory ML weights patterns of covariance
+discrepancies through matrix determinants and inverses, not an
+unweighted average of entrywise squared residuals. Comparing several
+diagnostic summaries clarifies the model’s behavior.</p>
+<p>The largest absolute scaled covariance residual for the correlated
+fit is about .0262 (SE3 and EN1). The unmodeled sample patterns are much
+smaller than those for the other models. A researcher would examine
+whether particular residuals correspond to substantive measurement
+concerns rather than revising a model merely because certain values are
+numerically larger than others.</p>
+<h2 id="standardized-loadings-and-reliability">4.7 Standardized loadings
+and reliability</h2>
+<p>A raw loading depends on the units of both the factor and its
+indicator. For an indicator with one designated factor and no
+cross-loading, define
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>σ</mi><mi>i</mi><mn>2</mn></msubsup><mo>=</mo><msubsup><mi>λ</mi><mi>i</mi><mn>2</mn></msubsup><mi>ϕ</mi><mo>+</mo><msub><mi>θ</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">\sigma_i^2=\lambda_i^2\phi+\theta_i</annotation></semantics></math>.
+The standardized loading is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>λ</mi><mrow><mi>s</mi><mo>,</mo><mi>i</mi></mrow></msub><mo>=</mo><mfrac><mrow><msub><mi>λ</mi><mi>i</mi></msub><msqrt><mi>ϕ</mi></msqrt></mrow><msub><mi>σ</mi><mi>i</mi></msub></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\lambda_{s,i}=\frac{\lambda_i\sqrt\phi}{\sigma_i}.
+</annotation></semantics></math></p>
+<p>Then the common-factor share of its implied variance is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>h</mi><mi>i</mi><mn>2</mn></msubsup><mo>=</mo><msubsup><mi>λ</mi><mi>i</mi><mn>2</mn></msubsup><mi>ϕ</mi><mi>/</mi><msubsup><mi>σ</mi><mi>i</mi><mn>2</mn></msubsup><mo>=</mo><msubsup><mi>λ</mi><mrow><mi>s</mi><mo>,</mo><mi>i</mi></mrow><mn>2</mn></msubsup></mrow><annotation encoding="application/x-tex">h_i^2=\lambda_i^2\phi/\sigma_i^2=\lambda_{s,i}^2</annotation></semantics></math>,
+and the unique share is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>θ</mi><mi>i</mi></msub><mi>/</mi><msubsup><mi>σ</mi><mi>i</mi><mn>2</mn></msubsup><mo>=</mo><mn>1</mn><mo>−</mo><msubsup><mi>h</mi><mi>i</mi><mn>2</mn></msubsup></mrow><annotation encoding="application/x-tex">\theta_i/\sigma_i^2=1-h_i^2</annotation></semantics></math>.
+This gives a unitless measure for comparing indicator-level common
+variation, conditional on the specified model. Under the fitted
+correlated model the raw EN1 estimate is .827832; its implied variance
+is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>.827832</mn><mn>2</mn></msup><mo>+</mo><mn>.289596</mn><mo>≈</mo><mn>.9749</mn></mrow><annotation encoding="application/x-tex">.827832^2+.289596\approx.9749</annotation></semantics></math>.
+The standardized loading is about .838420 and its common-factor share is
+.70295. This is not a proportion of individuals measured accurately. It
+is a model-specific partition of variance.</p>
+<p>For a composite
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>=</mo><msup><mi>𝐰</mi><mi>T</mi></msup><mi>𝐲</mi></mrow><annotation encoding="application/x-tex">C=\mathbf w^T\mathbf y</annotation></semantics></math>
+with prespecified weights, its total variance is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>𝐰</mi><mi>T</mi></msup><mi>Σ</mi><mi>𝐰</mi></mrow><annotation encoding="application/x-tex">\mathbf w^T\Sigma\mathbf w</annotation></semantics></math>.
+The common-factor portion has variance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>𝐰</mi><mi>T</mi></msup><mi>Λ</mi><mi>Φ</mi><msup><mi>Λ</mi><mi>T</mi></msup><mi>𝐰</mi></mrow><annotation encoding="application/x-tex">\mathbf w^T\Lambda\Phi\Lambda^T\mathbf w</annotation></semantics></math>;
+the unique portion has variance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>𝐰</mi><mi>T</mi></msup><mi>Θ</mi><mi>𝐰</mi></mrow><annotation encoding="application/x-tex">\mathbf w^T\Theta\mathbf w</annotation></semantics></math>.
+Under a measurement interpretation in which the modeled common portion
+is the signal of interest and the unique portion is unwanted variance,
+their ratio defines a model-based reliability:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ω</mi><mi>𝐰</mi></msub><mo>=</mo><mfrac><mrow><msup><mi>𝐰</mi><mi>T</mi></msup><mi>Λ</mi><mi>Φ</mi><msup><mi>Λ</mi><mi>T</mi></msup><mi>𝐰</mi></mrow><mrow><msup><mi>𝐰</mi><mi>T</mi></msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>Λ</mi><mi>Φ</mi><msup><mi>Λ</mi><mi>T</mi></msup><mo>+</mo><mi>Θ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>𝐰</mi></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\omega_{\mathbf w}=
+\frac{\mathbf w^T\Lambda\Phi\Lambda^T\mathbf w}
+{\mathbf w^T(\Lambda\Phi\Lambda^T+\Theta)\mathbf w}.
+</annotation></semantics></math></p>
+<p>Different choices of the signal component lead to different
+reliability estimands in multidimensional measurement models. This
+chapter estimates a separate single-factor, unit-weighted raw score for
+the three indicators of each construct. For that case, let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mi>i</mi></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">w_i=1</annotation></semantics></math>
+and use diagonal
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Θ</mi><annotation encoding="application/x-tex">\Theta</annotation></semantics></math>:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ω</mi><mrow><mi>s</mi><mi>u</mi><mi>m</mi></mrow></msub><mo>=</mo><mfrac><mrow><mi>ϕ</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>λ</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mrow><mrow><mi>ϕ</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>λ</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo>+</mo><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>θ</mi><mi>i</mi></msub></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\omega_{sum}=
+\frac{\phi(\sum_i\lambda_i)^2}
+{\phi(\sum_i\lambda_i)^2+\sum_i\theta_i}.
+</annotation></semantics></math></p>
+<p>The formula follows from
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>λ</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>η</mi><mo>+</mo><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>ε</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">C=(\sum_i\lambda_i)\eta+\sum_i\varepsilon_i</annotation></semantics></math>,
+and depends on the assumed residual covariance structure. If residual
+terms covary, the denominator includes
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><msub><mo>∑</mo><mrow><mi>i</mi><mo>&lt;</mo><mi>j</mi></mrow></msub><msub><mi>θ</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></mrow><annotation encoding="application/x-tex">2\sum_{i&lt;j}\theta_{ij}</annotation></semantics></math>
+under the same choice of signal. For an average rather than a sum, both
+numerator and denominator are multiplied by the square of the common
+scaling factor, leaving the reliability unchanged. If different item
+weights or standardized scores are used, the coefficient generally
+changes.</p>
+<h3 id="worked-example-4.4-compute-reliability-of-the-se-sum">Worked
+Example 4.4 — Compute reliability of the SE sum</h3>
+<p>For the SE model from Example 4.1, the sum of the loadings is 2.1.
+Under unit factor variance, common score variance is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2.1</mn><mn>2</mn></msup><mo>=</mo><mn>4.41</mn></mrow><annotation encoding="application/x-tex">2.1^2=4.41</annotation></semantics></math>.
+Unique score variance is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>.36</mn><mo>+</mo><mn>.51</mn><mo>+</mo><mn>.64</mn><mo>=</mo><mn>1.51</mn></mrow><annotation encoding="application/x-tex">.36+.51+.64=1.51</annotation></semantics></math>.
+Thus</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ω</mi><mrow><mi>s</mi><mi>u</mi><mi>m</mi></mrow></msub><mo>=</mo><mfrac><mn>4.41</mn><mrow><mn>4.41</mn><mo>+</mo><mn>1.51</mn></mrow></mfrac><mo>=</mo><mn>.744932</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\omega_{sum}=\frac{4.41}{4.41+1.51}=.744932.
+</annotation></semantics></math></p>
+<p>Under the marker parameterization, the sum of loadings becomes 2.625
+and the factor variance becomes .64; the common variance remains
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>.64</mn><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>2.625</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo>=</mo><mn>4.41</mn></mrow><annotation encoding="application/x-tex">.64(2.625)^2=4.41</annotation></semantics></math>.
+Reliability is invariant to the equivalent change of scale. This is an
+important check. In the EN block the analogous common variance is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2.25</mn><mn>2</mn></msup><mo>=</mo><mn>5.0625</mn></mrow><annotation encoding="application/x-tex">2.25^2=5.0625</annotation></semantics></math>,
+the unique variance is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1.2925</mn><annotation encoding="application/x-tex">1.2925</annotation></semantics></math>,
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ω</mi><mrow><mi>s</mi><mi>u</mi><mi>m</mi></mrow></msub><mo>=</mo><mn>5.0625</mn><mi>/</mi><mn>6.355</mn><mo>=</mo><mn>.796617</mn></mrow><annotation encoding="application/x-tex">\omega_{sum}=5.0625/6.355=.796617</annotation></semantics></math>.</p>
+<p>Cronbach’s alpha for a covariance matrix
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>
+of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>
+items is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>=</mo><mfrac><mi>k</mi><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></mfrac><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mfrac><mrow><mo>tr</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>S</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><msup><mn>𝟏</mn><mi>T</mi></msup><mi>S</mi><mn>𝟏</mn></mrow></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\alpha=\frac{k}{k-1}\left(1-
+\frac{\operatorname{tr}(S)}{\mathbf 1^TS\mathbf 1}\right).
+</annotation></semantics></math></p>
+<p>The denominator is variance of the unit-weighted sum, not merely the
+sum of item variances. In the Example 4.1 population, the trace equals 3
+and the sum variance equals 5.92. Consequently
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>=</mo><mn>1.5</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mn>3</mn><mi>/</mi><mn>5.92</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>.739865</mn></mrow><annotation encoding="application/x-tex">\alpha=1.5(1-3/5.92)=.739865</annotation></semantics></math>.
+The two model-based numbers are close here because the loadings are not
+extremely disparate. They need not coincide in general. Alpha can be
+interpreted as reliability under appropriate assumptions such as
+essential tau-equivalence and uncorrelated errors; it does not establish
+dimensionality or absence of measurement error. Comparing alpha
+calculated on standardized items to omega estimated for an
+unstandardized composite compares different target scores; one must
+specify the score and scale.</p>
+<p>For the simulated sample, the model-based raw-sum estimates and
+ordinary raw-sample alphas are:</p>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Score</th>
+<th style="text-align: right;">Population
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ω</mi><annotation encoding="application/x-tex">\omega</annotation></semantics></math></th>
+<th style="text-align: right;">Fitted
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ω</mi><annotation encoding="application/x-tex">\omega</annotation></semantics></math></th>
+<th style="text-align: right;">Sample
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">SE sum</td>
+<td style="text-align: right;">.7449</td>
+<td style="text-align: right;">.7377</td>
+<td style="text-align: right;">.7371</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">EN sum</td>
+<td style="text-align: right;">.7966</td>
+<td style="text-align: right;">.7897</td>
+<td style="text-align: right;">.7844</td>
+</tr>
+</tbody>
+</table>
+<p>These values were calculated from the specified covariance
+structures; see the <a href="chapter-04-reliability.csv">reliability
+CSV</a>. Sampling uncertainty in the fitted reliabilities should not be
+ignored. In empirical applications, a standard error or confidence
+interval can be obtained using a delta method with the estimated joint
+parameter covariance, or an appropriate bootstrap of persons when
+independent person-level observations are available. Bootstrapping the
+six entries in a published correlation matrix as though they were
+independent cases is not a valid replacement.</p>
+<figure>
+<img src="ch04-reliability.png" style="width:100.0%"
+alt="Figure 4.3. Left: standardized common and unique variance shares for each item under the fitted two-factor model. Right: fitted omega and sample alpha for the two separate raw unit-weighted composites. The coefficients are descriptive estimates from synthetic data." />
+<figcaption aria-hidden="true">Figure 4.3. Left: standardized common and
+unique variance shares for each item under the fitted two-factor model.
+Right: fitted omega and sample alpha for the two separate raw
+unit-weighted composites. The coefficients are descriptive estimates
+from synthetic data.</figcaption>
+</figure>
+<h3 id="reliability-is-not-validity">Reliability is not validity</h3>
+<p>A highly reliable score can consistently measure an unintended
+construct. Construct validity concerns the interpretation and use of a
+measure and requires multiple kinds of evidence, including content,
+response processes, and relationships with other variables. Convergent
+evidence concerns relationships among measures thought to represent a
+related construct; discriminant evidence concerns distinguishability
+from theoretically distinct constructs. An estimated latent correlation
+substantially below one can be informative for distinguishing factors,
+but no universal cutoff proves validity. A confidence interval,
+competing measurement structures, data quality, and theoretical content
+deserve consideration. The six fictional indicators here are not an
+actual validated measure despite the excellent fit of their generating
+model.</p>
+<h2 id="implications-for-measurement-comparability-and-masem">4.8
+Implications for measurement comparability and MASEM</h2>
+<p>Prior to any cross-study synthesis, ask what was measured, in what
+population, on what scale, and with what instrument. A latent variable
+called engagement in one study may not be directly comparable to a
+variable with the same label in another study. Different instruments may
+assess behavioral participation, emotional interest, or cognitive
+investment. Changes in item wording, response category thresholds,
+administration procedures, age groups or languages may alter the
+measurement model.</p>
+<p>Measurement invariance concerns whether the measurement model has
+comparable parameters across groups or occasions. In a common continuous
+multi-group CFA framework, distinguish the following nested conceptual
+levels:</p>
+<ul>
+<li><strong>Configural invariance:</strong> a shared pattern of intended
+factors and indicators. Numerical loadings, intercepts and residual
+variances can differ.</li>
+<li><strong>Metric invariance:</strong> equality constraints on
+designated factor loadings on a consistently defined scale. This
+supports comparison of relations involving the factors under further
+model assumptions.</li>
+<li><strong>Scalar invariance:</strong> equality of designated indicator
+intercepts in addition to loading constraints. This is relevant to
+latent mean comparisons, with appropriate group identification.</li>
+<li><strong>Strict invariance:</strong> further equality of indicator
+residual variances.</li>
+</ul>
+<p>These descriptions assume corresponding indicators and suitable
+scaling, mean identification, and an appropriate treatment of the
+observed variables. In ordinal CFA, thresholds replace or supplement the
+role of continuous intercepts, and identification details depend on
+parameterization, number of categories, and estimator. Partial
+invariance can be investigated when justified but does not eliminate the
+need to assess what the retained common indicators mean. Equality of all
+sample correlation matrices is not required to establish equality of the
+measurement model; latent variances, covariances and sampling error may
+differ even when loadings are invariant.</p>
+<p>Suppose both groups have metric invariance but different latent
+covariances. The same
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Λ</mi><annotation encoding="application/x-tex">\Lambda</annotation></semantics></math>
+can be paired with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>Φ</mi><mn>1</mn></msub><annotation encoding="application/x-tex">\Phi_1</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>Φ</mi><mn>2</mn></msub><annotation encoding="application/x-tex">\Phi_2</annotation></semantics></math>,
+resulting in different observed covariance matrices. Conversely even if
+distinct groups have similar observed correlation matrices, different
+underlying parameter combinations may generate them. Published
+correlations standardized within each group do not in general contain
+the raw indicator scale or the mean information needed to assess scalar
+invariance. Meta-analytic structural equation modeling often works with
+correlation matrices, so we must explicitly document the limits of what
+those matrices identify.</p>
+<h3 id="what-is-possible-with-a-score-level-matrix">What is possible
+with a score-level matrix?</h3>
+<p>The E01–E12 matrices contain three observed composite scores per
+study. They do not report relations among separate questionnaire items.
+Given only one observed indicator for each construct, a measurement
+model with a freely estimated loading and free error variance for each
+indicator is generally underidentified without additional restrictions,
+external information, or design features. One cannot create missing item
+correlations from the name of a scale. Treating a composite score as
+observed in a SEM is defensible when that is the estimand and its
+measurement limitations are stated. Treating it as a perfectly measured
+latent construct is a stronger assumption.</p>
+<p>A single-indicator error correction sometimes fixes a loading to one
+and the error variance to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><msup><mi>s</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">(1-r)s^2</annotation></semantics></math>,
+where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>s</mi><mn>2</mn></msup><annotation encoding="application/x-tex">s^2</annotation></semantics></math>
+is the score variance and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>
+is an external reliability estimate appropriate to that score and
+population. Under the specified classical decomposition, the latent
+variance is then
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><msup><mi>s</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">rs^2</annotation></semantics></math>.
+For example, if standardized scores X and Y have reliabilities .70 and
+.80, and their measurement errors are mutually uncorrelated and
+uncorrelated with the latent scores, an observed correlation .42 implies
+a latent correlation estimate
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>.42</mn><mi>/</mi><msqrt><mrow><mn>.70</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>.80</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow></msqrt><mo>≈</mo><mn>.56125</mn></mrow><annotation encoding="application/x-tex">.42/\sqrt{.70(.80)}\approx.56125</annotation></semantics></math>.
+This calculation requires reliable external estimates and a common
+measurement interpretation, and it introduces uncertainty and
+potentially inadmissible corrected correlation matrices. Reliability
+estimates cannot simply be assumed universal. Corrections may need joint
+uncertainty propagation and sensitivity analysis; do not substitute
+corrected values without documenting assumptions.</p>
+<p>If studies genuinely report comparable item-level correlations, a
+synthesis of the corresponding observed correlation vectors can support
+fitting a common measurement structure at a later stage. But the latent
+quantities derived from a pooled matrix need not be averages of the
+study-specific latent parameters. The mapping is nonlinear, and
+item-level incommensurability, missing data, joint sampling covariance
+and study heterogeneity must be handled explicitly. The forthcoming
+chapters develop just such multi-study methods. This chapter equips us
+to specify the measurement layer before adding a structural layer
+between factors.</p>
+<h2 id="practical-implementation-using-r-and-lavaan">4.9 Practical
+implementation using R and lavaan</h2>
+<p>Use the companion <a href="chapter-04.R">chapter-04.R</a> for a
+complete sequential workflow. The examples assume six continuous
+indicators, complete cases, and conventional ML. R and lavaan were not
+installed in the preparation environment; the numerical outputs were
+independently reproduced in Python, so the displayed values provide
+checkpoints for executing the code locally rather than a transcript of
+an R execution.</p>
+<h3 id="step-1.-prepare-the-data-and-inspect-the-matrix">Step 1. Prepare
+the data and inspect the matrix</h3>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">&quot;chapter-04-person-demo.csv&quot;</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>vars <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;SE1&quot;</span>, <span class="st">&quot;SE2&quot;</span>, <span class="st">&quot;SE3&quot;</span>,</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;EN1&quot;</span>, <span class="st">&quot;EN2&quot;</span>, <span class="st">&quot;EN3&quot;</span>)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> d[vars]</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">nrow</span>(d) <span class="sc">==</span> <span class="dv">600</span>, <span class="fu">all</span>(<span class="fu">complete.cases</span>(d)))</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>S <span class="ot">&lt;-</span> <span class="fu">cov</span>(d)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>R <span class="ot">&lt;-</span> <span class="fu">cor</span>(d)</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(R, <span class="dv">3</span>)</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="fu">eigen</span>(S, <span class="at">symmetric =</span> <span class="cn">TRUE</span>)<span class="sc">$</span>values</span></code></pre></div>
+<p>The matrix should be positive definite. Do not round a covariance
+matrix before fitting; rounding alters the statistics and can compromise
+matrix validity. If data come from a genuine survey, inspect
+missingness, item distributions, reverse scoring, and clustering before
+choosing the estimator. Here no item has to be reverse-scored. The
+continuous normal simulation simplifies comparison of conventional ML
+results.</p>
+<h3 id="step-2.-write-the-model-syntax">Step 2. Write the model
+syntax</h3>
+<p>The operator <code>=~</code> links a latent measurement factor to its
+indicators. The operator <code>~~</code> represents a covariance (or
+variance for repeated variable names). The marker-loadings default and
+the unit-variance approach are alternative conventions; explicitly set
+<code>std.lv=TRUE</code> to match the independent benchmark.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(lavaan)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>one <span class="ot">&lt;-</span> <span class="st">&#39;</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="st">  GENERAL =~ SE1 + SE2 + SE3 + EN1 + EN2 + EN3</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="st">&#39;</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>two <span class="ot">&lt;-</span> <span class="st">&#39;</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="st">  SE =~ SE1 + SE2 + SE3</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="st">  EN =~ EN1 + EN2 + EN3</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="st">  SE ~~ EN</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="st">&#39;</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>orthogonal <span class="ot">&lt;-</span> <span class="st">&#39;</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a><span class="st">  SE =~ SE1 + SE2 + SE3</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a><span class="st">  EN =~ EN1 + EN2 + EN3</span></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a><span class="st">  SE ~~ 0*EN</span></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a><span class="st">&#39;</span></span></code></pre></div>
+<p>The factor covariance in the second model is free; in the third it is
+fixed to zero. The residuals are uncorrelated by default for this
+specification unless explicitly freed. The model uses no intercept
+differences or group constraints and estimates only covariance
+structure.</p>
+<h3 id="step-3.-fit-and-inspect-the-models">Step 3. Fit and inspect the
+models</h3>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>fit1 <span class="ot">&lt;-</span> <span class="fu">cfa</span>(one, <span class="at">data =</span> d,</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>            <span class="at">std.lv =</span> <span class="cn">TRUE</span>, <span class="at">estimator =</span> <span class="st">&quot;ML&quot;</span>,</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>            <span class="at">meanstructure =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>fit0 <span class="ot">&lt;-</span> <span class="fu">cfa</span>(orthogonal, <span class="at">data =</span> d,</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>            <span class="at">std.lv =</span> <span class="cn">TRUE</span>, <span class="at">estimator =</span> <span class="st">&quot;ML&quot;</span>,</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>            <span class="at">meanstructure =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>fit2 <span class="ot">&lt;-</span> <span class="fu">cfa</span>(two, <span class="at">data =</span> d,</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>            <span class="at">std.lv =</span> <span class="cn">TRUE</span>, <span class="at">estimator =</span> <span class="st">&quot;ML&quot;</span>,</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>            <span class="at">meanstructure =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(fit2, <span class="at">fit.measures =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>        <span class="at">standardized =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a><span class="fu">parameterEstimates</span>(fit2, <span class="at">standardized =</span> <span class="cn">TRUE</span>)</span></code></pre></div>
+<p>Because factor variances equal one, the covariance SE ~~ EN is the
+latent correlation. The <code>std.all</code> column scales both
+indicator and factor quantities. Do not interpret a loading of one in a
+marker-variable fit as evidence of complete common variance. Compare the
+output to the estimate table in Section 4.6, allowing for numerical
+tolerances and possible factor-sign orientation. Check package warning
+messages and parameter admissibility explicitly:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">lavInspect</span>(fit2, <span class="st">&quot;converged&quot;</span>)</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="fu">lavInspect</span>(fit2, <span class="st">&quot;post.check&quot;</span>)</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="fu">lavInspect</span>(fit2, <span class="st">&quot;cov.lv&quot;</span>)</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="fu">lavInspect</span>(fit2, <span class="st">&quot;theta&quot;</span>)</span></code></pre></div>
+<p>The first two checks are not substitutes for actual scientific model
+assessment. Look at the residual variances and the eigenvalues of the
+latent covariance matrix. In difficult data settings these diagnostics
+may reveal that a solution is unsuitable. Standard errors and intervals
+are requested in the parameter summary; inspect their magnitude, and be
+cautious when a factor correlation is very near one or a residual
+variance near zero.</p>
+<h3 id="step-4.-compare-fit-and-residuals">Step 4. Compare fit and
+residuals</h3>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>metrics <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;chisq&quot;</span>, <span class="st">&quot;df&quot;</span>, <span class="st">&quot;pvalue&quot;</span>,</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>             <span class="st">&quot;cfi&quot;</span>, <span class="st">&quot;tli&quot;</span>, <span class="st">&quot;rmsea&quot;</span>, <span class="st">&quot;srmr&quot;</span>)</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="fu">rbind</span>(<span class="at">one       =</span> <span class="fu">fitMeasures</span>(fit1, metrics),</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>      <span class="at">orthogonal =</span> <span class="fu">fitMeasures</span>(fit0, metrics),</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>      <span class="at">correlated =</span> <span class="fu">fitMeasures</span>(fit2, metrics))</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="fu">lavTestLRT</span>(fit0, fit2)</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>Sn <span class="ot">&lt;-</span> S <span class="sc">*</span> (<span class="fu">nrow</span>(d) <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">/</span> <span class="fu">nrow</span>(d)</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>Sigma <span class="ot">&lt;-</span> <span class="fu">fitted</span>(fit2)<span class="sc">$</span>cov</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>E <span class="ot">&lt;-</span> (Sn <span class="sc">-</span> Sigma) <span class="sc">/</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>     <span class="fu">outer</span>(<span class="fu">sqrt</span>(<span class="fu">diag</span>(Sn)), <span class="fu">sqrt</span>(<span class="fu">diag</span>(Sn)))</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(E, <span class="dv">3</span>)</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a><span class="fu">sqrt</span>(<span class="fu">mean</span>(E[<span class="fu">lower.tri</span>(E, <span class="at">diag =</span> <span class="cn">TRUE</span>)]<span class="sc">^</span><span class="dv">2</span>))</span></code></pre></div>
+<p>The nested comparison should give approximately 91.231 on one degree
+of freedom under normal ML if the fits converge to the same admissible
+solutions. Its assumptions concern nesting and regularity, not the size
+of the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>
+value. Do not use <code>lavTestLRT(fit1,fit2)</code> as an ordinary
+one-degree-of-freedom test of the one-factor hypothesis for the reasons
+in Section 4.4. The RMS of the scaled covariance residuals should be
+near .0107 for the correlated model; the package SRMR may use different
+standardization. Additional indices such as CFI, TLI, and RMSEA
+summarize discrepancy in different ways and are addressed in Chapter 5.
+Do not choose a model solely because its index crosses a conventional
+threshold.</p>
+<h3 id="step-5.-fit-using-sample-covariance-and-marker-scaling">Step 5.
+Fit using sample covariance and marker scaling</h3>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>fit_cov <span class="ot">&lt;-</span> <span class="fu">cfa</span>(two, <span class="at">sample.cov =</span> S,</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>               <span class="at">sample.nobs =</span> <span class="fu">nrow</span>(d),</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>               <span class="at">sample.cov.rescale =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>               <span class="at">std.lv =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>               <span class="at">estimator =</span> <span class="st">&quot;ML&quot;</span>,</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>               <span class="at">meanstructure =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">max</span>(<span class="fu">abs</span>(<span class="fu">fitted</span>(fit_cov)<span class="sc">$</span>cov <span class="sc">-</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>                  <span class="fu">fitted</span>(fit2)<span class="sc">$</span>cov)) <span class="sc">&lt;</span> <span class="fl">1e-4</span>)</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>fit_marker <span class="ot">&lt;-</span> <span class="fu">cfa</span>(two, <span class="at">data =</span> d,</span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>                  <span class="at">std.lv =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>                  <span class="at">estimator =</span> <span class="st">&quot;ML&quot;</span>,</span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>                  <span class="at">meanstructure =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a><span class="fu">parameterEstimates</span>(fit_marker, <span class="at">standardized=</span><span class="cn">TRUE</span>)</span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a><span class="fu">max</span>(<span class="fu">abs</span>(<span class="fu">fitted</span>(fit_marker)<span class="sc">$</span>cov <span class="sc">-</span> <span class="fu">fitted</span>(fit2)<span class="sc">$</span>cov))</span></code></pre></div>
+<p>Here <code>sample.cov</code> is an ordinary
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n-1</annotation></semantics></math>
+covariance. Conventional normal ML converts to the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>-divisor
+matrix, so we set the rescaling option explicitly. If the available
+matrix already uses the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
+divisor, the rescaling option must instead be false. A correlation
+matrix can be used as a covariance of standardized observations under
+appropriate summary-data conditions, but the resulting unstandardized
+loadings are not the original item-scale loadings. The population matrix
+provided in this chapter is not a sample covariance of 600 individuals;
+assigning it that sample size would be a distinct hypothetical
+calculation.</p>
+<p>The marker model should reproduce the same predicted covariance as
+the unit-factor-variance model even though the raw loadings and factor
+covariance matrix change. Compute the standardized loadings and extract
+the marker-scale latent covariance with
+<code>lavInspect(fit_marker, "cov.lv")</code>. Apply
+<code>cov2cor()</code> to that matrix to obtain the latent correlation.
+This makes the scale invariance apparent. Examine these results using
+the same sign orientations.</p>
+<h3 id="step-6.-compute-reliability-from-fitted-matrices">Step 6.
+Compute reliability from fitted matrices</h3>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>est <span class="ot">&lt;-</span> <span class="fu">lavInspect</span>(fit2, <span class="st">&quot;est&quot;</span>)</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>L <span class="ot">&lt;-</span> est<span class="sc">$</span>lambda</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>Phi <span class="ot">&lt;-</span> <span class="fu">lavInspect</span>(fit2, <span class="st">&quot;cov.lv&quot;</span>)</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>Theta <span class="ot">&lt;-</span> <span class="fu">lavInspect</span>(fit2, <span class="st">&quot;theta&quot;</span>)</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>common <span class="ot">&lt;-</span> L <span class="sc">%*%</span> Phi <span class="sc">%*%</span> <span class="fu">t</span>(L)</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>omega <span class="ot">&lt;-</span> <span class="cf">function</span>(idx) {</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">sum</span>(common[idx, idx]) <span class="sc">/</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sum</span>((common <span class="sc">+</span> Theta)[idx, idx])</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>alpha <span class="ot">&lt;-</span> <span class="cf">function</span>(idx) {</span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>  A <span class="ot">&lt;-</span> S[idx, idx]</span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>  k <span class="ot">&lt;-</span> <span class="fu">length</span>(idx)</span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>  k<span class="sc">/</span>(k<span class="dv">-1</span>) <span class="sc">*</span> (<span class="dv">1</span><span class="sc">-</span><span class="fu">sum</span>(<span class="fu">diag</span>(A))<span class="sc">/</span><span class="fu">sum</span>(A))</span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">SE_omega =</span> <span class="fu">omega</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>), <span class="at">EN_omega =</span> <span class="fu">omega</span>(<span class="dv">4</span><span class="sc">:</span><span class="dv">6</span>),</span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>  <span class="at">SE_alpha =</span> <span class="fu">alpha</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>), <span class="at">EN_alpha =</span> <span class="fu">alpha</span>(<span class="dv">4</span><span class="sc">:</span><span class="dv">6</span>))</span></code></pre></div>
+<p>The function computes the common variance contribution to a raw
+weighted-by-one sum; the block restriction is essential to our
+interpretation. An omega computed on an overall six-item sum would
+represent a different composite, with common variation contributed by
+both factors. In an empirical study a bootstrap for reliability would
+refit the CFA across resamples and keep track of nonconvergent or
+inadmissible fits. If observations are clustered, the resampling design
+would need to preserve the clustering.</p>
+<h3 id="other-software-and-estimators">Other software and
+estimators</h3>
+<p>Continuous indicators are used to illustrate the covariance
+mathematics. If responses are ordinal categories, ordinal CFA commonly
+models thresholds and associations among underlying response variables
+and may use robust weighted least squares estimators. In lavaan, the
+<code>ordered</code> argument with item names is used for ordinal
+outcomes; different estimators and scaled test statistics require their
+own comparisons. A Pearson covariance of ordinal response codes may be
+inappropriate if the intended model concerns the underlying responses.
+Do not use a normal-theory test mechanically after changing the
+estimator. Data with nonnormal continuous indicators, clustered
+observations or missingness may require robust estimation, multilevel
+models or a defensible missing-data procedure. Details are introduced
+where needed later in the book.</p>
+<p>A useful reproducibility record includes the input variables and
+their ordering, transformations, estimator, scale-setting conventions,
+model syntax, sample size, missing-data treatment, software/package
+versions, convergence diagnostics, and a table of the estimates. Save
+the results from the actual software execution along with the synthetic
+benchmark, rather than replacing the independent reference output.</p>
+<h2 id="interactive-laboratory-and-synthesis">4.10 Interactive
+laboratory and synthesis</h2>
+<p>Open the <a href="chapter-04-lab.html">factor loading and residual
+variance simulator</a>. The lab uses the six-indicator simple structure
+in Figure 4.1. It permits changes to each standardized loading and the
+latent correlation. Residual variances are calculated as
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><msubsup><mi>λ</mi><mi>i</mi><mn>2</mn></msubsup></mrow><annotation encoding="application/x-tex">1-\lambda_i^2</annotation></semantics></math>
+in order to preserve a unit observed variance for every indicator,
+assuming uncorrelated residuals. The tool displays a predicted
+correlation matrix, uniquenesses, two unit-weighted composite
+reliabilities on the standardized indicator scale, and residuals
+relative to the simulated sample correlation matrix. It is an algebraic
+simulator, not a CFA optimizer. Its current model parameters are not
+automatically fitted to the data.</p>
+<p><strong>Investigation A.</strong> Restore the population preset.
+Recompute SE1–SE2, SE1–EN1 and EN1–EN2 by hand. Confirm the two
+composite reliability values. Compare the predicted entries with the
+reference sample correlations. The discrepancies arise from sampling in
+this simulation, since the data were drawn from the stated model.</p>
+<p><strong>Investigation B.</strong> Set the factor correlation to zero
+without changing any loading. Inspect the cross-block matrix. Explain
+why changing the correlation leaves the within-factor entries and both
+separate composite reliabilities unchanged.</p>
+<p><strong>Investigation C.</strong> Increase the standardized loading
+of SE3 from .60 to .90 while retaining the other population values.
+Predict its unique variance and relationships with SE1 and EN1. Examine
+how the reliability of the SE sum changes. Explain why a researcher
+cannot improve an empirical instrument merely by changing a numerical
+parameter in a simulator.</p>
+<p><strong>Investigation D.</strong> Load the one-factor limit (set the
+factor correlation to one with population loadings). Compare the implied
+cross-block correlations and risk status. The latent covariance is
+singular at this boundary, though the observed covariance can remain
+positive definite when all indicator residual variances are positive. It
+is algebraically equivalent to a common source in this same-orientation
+simple structure; it is not an interior two-factor solution.</p>
+<p><strong>Investigation E.</strong> Set SE1’s loading to 1.10 using the
+incompatible preset. Its residual variance becomes negative. Inspect the
+candidate predicted correlation entries and validity warning. A negative
+uniqueness invalidates the specified factor model even if an observed
+covariance happens to remain positive definite. Return it to an
+admissible loading and explain why removing the negative sign from the
+computed uniqueness would no longer keep all observed variances equal to
+one.</p>
+<p><strong>Investigation F.</strong> Apply the orientation-reversal
+preset (reverse all EN loadings and the latent correlation together).
+Check that the predicted observed matrix does not change from the
+population preset. The factor sign is conventional; flipping one loading
+without adjusting the others does not represent the same transformation.
+The ratio of common to total variation for each separate composite is
+unchanged in this case because the sum of the EN loadings is
+squared.</p>
+<h3 id="chapter-summary">Chapter summary</h3>
+<p>A CFA defines observable covariance restrictions through a loading
+matrix, a latent covariance matrix and a residual covariance matrix. The
+resulting prediction,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Σ</mi><mo>=</mo><mi>Λ</mi><mi>Φ</mi><msup><mi>Λ</mi><mi>T</mi></msup><mo>+</mo><mi>Θ</mi></mrow><annotation encoding="application/x-tex">\Sigma=\Lambda\Phi\Lambda^T+\Theta</annotation></semantics></math>,
+connects measurement hypotheses with data. Factor scaling and sign
+orientation are necessary conventions, distinct from model
+identification and construct validity. Multiple indicators permit the
+direct investigation of the measurement structure, and additional
+indicators often generate testable restrictions. Estimation must be
+accompanied by checks of admissibility, uncertainty, and covariance
+discrepancies. The two-factor teaching example illustrates how
+covariance fit can distinguish plausible measurement structures without
+establishing real construct validity or causal effects. Reliability
+estimates should correspond to the composite and measurement assumptions
+in use.</p>
+<p>The measurement layer will become part of structural models
+containing relations among latent constructs. The next chapter studies
+estimation, identification and model fit in a broader SEM context.
+Later, the book develops the sampling covariance of correlation matrices
+and techniques for fitting structural and measurement hypotheses to
+multi-study evidence.</p>
+<h2 id="exercises">Exercises</h2>
+<ol type="1">
+<li><p><strong>Conceptual foundations.</strong> Distinguish a construct
+from a latent variable, an observed item and a composite score. Explain
+why three strongly correlated survey items need not establish construct
+validity. Compare a reflective measurement model with a defined
+composite.</p></li>
+<li><p><strong>Covariance derivation.</strong> Starting from
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐲</mi><mo>=</mo><mi>Λ</mi><mi>𝛈</mi><mo>+</mo><mi>𝛆</mi></mrow><annotation encoding="application/x-tex">\mathbf y=\Lambda\boldsymbol\eta+\boldsymbol\varepsilon</annotation></semantics></math>
+with centered variables and independent covariance components, derive
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Σ</mi><mo>=</mo><mi>Λ</mi><mi>Φ</mi><msup><mi>Λ</mi><mi>T</mi></msup><mo>+</mo><mi>Θ</mi></mrow><annotation encoding="application/x-tex">\Sigma=\Lambda\Phi\Lambda^T+\Theta</annotation></semantics></math>.
+Show explicitly how the formula changes if
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Cov</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝛈</mi><mo>,</mo><mi>𝛆</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>K</mi></mrow><annotation encoding="application/x-tex">\operatorname{Cov}(\boldsymbol\eta,\boldsymbol\varepsilon)=K</annotation></semantics></math>
+is nonzero.</p></li>
+<li><p><strong>Three indicators.</strong> Given standardized loadings
+.9, .7 and .5 for one factor with variance one and uncorrelated
+residuals, construct the implied correlation matrix and its
+uniquenesses. Compute the common-factor proportion of variance for each
+item.</p></li>
+<li><p><strong>Scale transformation.</strong> In Exercise 3, change to
+marker scaling with the first loading equal to one. Calculate the
+transformed factor variance and loadings. Verify the covariance of items
+2 and 3 on both scales.</p></li>
+<li><p><strong>Identification by algebra.</strong> The correlations for
+a standardized three-indicator model are
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mn>12</mn></msub><mo>=</mo><mn>.48</mn></mrow><annotation encoding="application/x-tex">r_{12}=.48</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mn>13</mn></msub><mo>=</mo><mn>.40</mn></mrow><annotation encoding="application/x-tex">r_{13}=.40</annotation></semantics></math>,
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mn>23</mn></msub><mo>=</mo><mn>.30</mn></mrow><annotation encoding="application/x-tex">r_{23}=.30</annotation></semantics></math>.
+Recover the positive loadings and residual variances, or explain why
+they cannot be recovered. State the scale and residual
+assumptions.</p></li>
+<li><p><strong>Admissibility.</strong> For a three-indicator matrix with
+off-diagonal correlations .80, .80, .30, prove it is positive definite
+using leading principal minors. Show the resulting exact one-factor
+solution contains a Heywood case. Explain why positive definiteness of
+input is insufficient for a valid fitted measurement model.</p></li>
+<li><p><strong>Tetrads.</strong> For the population matrix in Example
+4.2, compute
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mn>12</mn></msub><msub><mi>σ</mi><mn>45</mn></msub><mo>−</mo><msub><mi>σ</mi><mn>14</mn></msub><msub><mi>σ</mi><mn>25</mn></msub></mrow><annotation encoding="application/x-tex">\sigma_{12}\sigma_{45}-\sigma_{14}\sigma_{25}</annotation></semantics></math>
+and explain why the one-factor model’s restriction fails. Would the
+tetrad necessarily be exactly zero in a finite sample generated from a
+one-factor model?</p></li>
+<li><p><strong>Degrees of freedom.</strong> Count the moments, free
+parameters and nominal degrees of freedom for a four-indicator
+one-factor model and for six-indicator one-factor, two-orthogonal-factor
+and two-correlated-factor models. Explain why adding a covariance
+between two item residuals usually reduces df by one, but does not
+automatically preserve identification.</p></li>
+<li><p><strong>Reliability.</strong> For Exercise 3, compute population
+omega of the unit-weighted sum and population alpha. Explain their
+dependence on the assumptions and why neither proves that the score
+measures the intended construct.</p></li>
+<li><p><strong>Two-factor covariance.</strong> Restore the population
+model in the interactive lab. Change only
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ρ</mi><annotation encoding="application/x-tex">\rho</annotation></semantics></math>
+to .70. Calculate SE2–EN2, SE1–EN3, SE2–SE3 and the two composite
+reliabilities. Then reverse the EN loadings and latent correlation
+simultaneously. Explain the resulting matrix.</p></li>
+<li><p><strong>R reproduction.</strong> Fit all three models to the 600
+simulated rows, compare the fit statistics and standardized loadings
+with the reference tables, and reproduce the orthogonal restriction
+test. Fit the correlated model with marker scaling and covariance input.
+Explain why the one-factor model is not tested against the two-factor
+model by a simple regular one-degree-of-freedom likelihood ratio
+test.</p></li>
+<li><p><strong>Measurement comparability.</strong> Two studies report
+only three composite-score correlations among constructs with the same
+labels but different questionnaires. Explain why item-level CFA and
+scalar invariance cannot be established from those summaries. Describe a
+defensible alternative analysis or additional data required. Explain the
+conditions for correcting a correlation for measurement error and how
+uncertainty could be explored.</p></li>
+</ol>
+<h3 id="applied-mini-project">Applied mini-project</h3>
+<p>Using the provided six-indicator dataset, write an analysis report
+comparing the three CFA structures. State the research question and the
+hypothetical constructs, present the specified diagrams, and calculate
+selected population covariance entries by hand. Report the sample data
+checks and scale conventions, and show the fitted parameter estimates
+and covariance residuals. Present the three fit statistics with
+appropriate qualifications, and use the regular nested comparison only
+where justified. Calculate and interpret model-based reliability for
+both raw unit-weighted scores; contrast it with sample alpha.
+Investigate at least two perturbations in the interactive simulator and
+explain their effects on the predicted matrices. Finish with a section
+discussing construct validity and the types of additional item-level
+information needed for a cross-study measurement synthesis. Keep the
+synthetic example explicitly distinguished from actual educational
+research. The private instructor guide contains solutions and a
+suggested rubric.</p>
+<h2 id="references">References</h2>
+<p>Bollen, K. A. (1989). <em>Structural equations with latent
+variables</em>. Wiley. <a
+href="https://doi.org/10.1002/9781118619179">doi:10.1002/9781118619179</a></p>
+<p>Jöreskog, K. G. (1969). A general approach to confirmatory maximum
+likelihood factor analysis. <em>Psychometrika, 34</em>(2), 183–202. <a
+href="https://doi.org/10.1007/BF02289343">doi:10.1007/BF02289343</a></p>
+<p>Meredith, W. (1993). Measurement invariance, factor analysis and
+factorial invariance. <em>Psychometrika, 58</em>(4), 525–543. <a
+href="https://doi.org/10.1007/BF02294825">doi:10.1007/BF02294825</a></p>
+<p>Raykov, T. (1997). Estimation of composite reliability for congeneric
+measures. <em>Applied Psychological Measurement, 21</em>(2), 173–184. <a
+href="https://doi.org/10.1177/01466216970212006">doi:10.1177/01466216970212006</a></p>
+<p>Rosseel, Y. (2012). lavaan: An R package for structural equation
+modeling. <em>Journal of Statistical Software, 48</em>(2), 1–36. <a
+href="https://doi.org/10.18637/jss.v048.i02">doi:10.18637/jss.v048.i02</a></p>
+<p>lavaan project. (n.d.). Official package tutorials: <a
+href="https://lavaan.ugent.be/tutorial/cfa.html">A CFA example</a>; <a
+href="https://lavaan.ugent.be/tutorial/cov.html">Covariance matrix
+input</a>.</p>
+<div class="page-nav"><a href="chapter-03.html">← Previous</a><a href="chapter-05.html">Next →</a></div><footer>Abraham Ayebo · Meta-Analysis Made Practical, Volume V · Reader review edition</footer></main></body></html>

@@ -1,0 +1,887 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Binary, Continuous and Survival Outcomes | Meta-Analysis Made Practical</title><link rel="stylesheet" href="book.css"></head><body><a class="skip" href="#content">Skip to content</a><aside><a class="brand" href="index.html">Meta-Analysis Made Practical<span>Volume IV · Network Meta-Analysis</span></a><nav aria-label="Book contents"><section><h2>Start</h2><a href="index.html">Preface</a><a href="contents.html">Table of contents</a><a href="copyright.html">Publication information</a></section><section><h2>Foundations and Assumptions</h2><a href="part-1.html">Part introduction</a><a href="chapter-01.html">1. Introduction to Network Meta-Analysis</a><a href="chapter-02.html">2. From Pairwise Meta-Analysis to Networks of Evidence</a><a href="chapter-03.html">3. Network Geometry and Graphical Representation</a><a href="chapter-04.html">4. Direct, Indirect and Mixed Treatment Comparisons</a><a href="chapter-05.html">5. Transitivity, Consistency and Exchangeability</a></section><section><h2>Statistical Models</h2><a href="part-2.html">Part introduction</a><a href="chapter-06.html">6. Mathematical Foundations of Network Models</a><a href="chapter-07.html">7. Common-Effect Network Meta-Analysis</a><a href="chapter-08.html">8. Random-Effects Network Meta-Analysis</a><a href="chapter-09.html">9. Between-Study Heterogeneity and Prediction</a><a href="chapter-10.html">10. Multi-Arm Trials, Correlated Contrasts and Complex Designs</a><a href="chapter-11.html" aria-current="page">11. Binary, Continuous and Survival Outcomes</a></section><section><h2>Model Evaluation and Interpretation</h2><a href="part-3.html">Part introduction</a><a href="chapter-12.html">12. Global Assessment of Inconsistency</a><a href="chapter-13.html">13. Local Inconsistency and Node-Splitting</a><a href="chapter-14.html">14. Treatment Ranking and Its Uncertainty</a><a href="chapter-15.html">15. Network Meta-Regression and Effect Modification</a><a href="chapter-16.html">16. Small-Study Effects, Reporting Bias and Sensitivity Analysis</a><a href="chapter-17.html">17. Certainty of Evidence, Clinical Relevance and Decision-Making</a></section><section><h2>Computational Workflows</h2><a href="part-4.html">Part introduction</a><a href="chapter-18.html">18. Frequentist Network Meta-Analysis in R</a><a href="chapter-19.html">19. Bayesian Network Meta-Analysis</a><a href="chapter-20.html">20. Bayesian Computation, Diagnostics and Reproducible Workflows</a></section><section><h2>Applied Research and Reporting</h2><a href="part-5.html">Part introduction</a><a href="chapter-21.html">21. Planning, Reporting and Presenting a Network Meta-Analysis</a><a href="chapter-22.html">22. Integrated Clinical, Educational and Public Health Capstones</a></section><section><h2>Appendices</h2><a href="appendix-a.html">A. Graph Theory and Matrix Algebra</a><a href="appendix-b.html">B. Effect Sizes, Transformations and Covariance</a><a href="appendix-c.html">C. Software Setup and Reproducible Analysis</a><a href="appendix-d.html">D. Data Dictionaries and Extraction Templates</a><a href="appendix-e.html">E. Worked Numerical Reference Tables</a><a href="appendix-f.html">F. Reporting, Appraisal and Reproducibility Checklist</a><a href="appendix-g.html">G. Interactive Laboratory Guide</a><a href="appendix-h.html">H. Supplementary Exercises and Applied Projects</a></section><section><h2>Resources</h2><a href="laboratories.html">Interactive laboratory directory</a><a href="references.html">Consolidated references</a><a href="glossary.html">Glossary</a><a href="subject-index.html">Subject index</a><a href="about-author.html">About the author</a></section></nav></aside><main id="content"><h1 id="binary-continuous-and-survival-outcomes">11. Binary, Continuous and
+Survival Outcomes</h1>
+<h2 id="a-motivating-question">A motivating question</h2>
+<p>A researcher comparing smoking-cessation interventions reports the
+odds of successful cessation. Another comparing teaching methods reports
+differences in achievement scores. A third comparing therapies reports
+the hazard of a disease event over time. Each review may have a
+connected treatment network, but the outcome measurement and the effect
+measure cannot be interchanged. An odds ratio of 0.70, a mean difference
+of -0.70 and a hazard ratio of 0.70 answer different questions.</p>
+<p>This chapter connects the mathematical NMA framework developed in
+Chapters 6–10 to three outcome families. We derive effect estimates and
+their sampling variances, compare outcome-appropriate models, and
+distinguish a relative effect from a prediction of an absolute outcome.
+The existing clinical, education and cessation datasets are synthetic.
+The new survival dataset consists entirely of hypothetical reported log
+hazard ratios and standard errors constructed for teaching; it is not
+reconstructed patient-level survival data or clinical evidence.</p>
+<h2 id="learning-objectives">Learning objectives</h2>
+<ol type="1">
+<li>Match a scientific research question to an outcome definition,
+effect scale and model.</li>
+<li>Derive sampling variances for risk differences, log risk ratios and
+log odds ratios, including shared-arm covariance.</li>
+<li>Compare a correlated normal approximation with an arm-level binomial
+logistic network model.</li>
+<li>Explain when mean differences and standardized mean differences are
+appropriate and why their denominators matter.</li>
+<li>Extract a log hazard ratio and approximate SE from a reported
+interval and synthesize a connected network of time-to-event
+contrasts.</li>
+<li>Distinguish proportional hazards, absolute event probabilities,
+restricted mean survival time, and nonproportional hazards.</li>
+<li>Identify pitfalls in the handling of sparse binary data, differently
+measured continuous outcomes and censored survival data.</li>
+</ol>
+<h2 id="effect-measures-and-the-common-modeling-structure">11.1 Effect
+measures and the common modeling structure</h2>
+<p>The first decision is scientific, not computational. Define the
+intervention, comparator, population, endpoint, assessment time, and the
+estimand before choosing the model. An outcome such as pain may be
+measured as a continuous score, classified as improvement or no
+improvement, or analyzed as time to relief. The choice changes the
+question. A binary conversion of a continuous scale may discard
+information; time until an event conveys timing and censoring
+information that a simple event count does not capture.</p>
+<p>For a network with reference treatment A, let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mrow><mi>j</mi><mi>A</mi></mrow></msub><annotation encoding="application/x-tex">d_{jA}</annotation></semantics></math>
+denote the basic relative effect on an appropriate additive analysis
+scale. On that scale,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mrow><mi>j</mi><mi>k</mi></mrow></msub><mo>=</mo><msub><mi>d</mi><mrow><mi>j</mi><mi>A</mi></mrow></msub><mo>−</mo><msub><mi>d</mi><mrow><mi>k</mi><mi>A</mi></mrow></msub><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>d</mi><mrow><mi>A</mi><mi>A</mi></mrow></msub><mo>=</mo><mn>0</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">d_{jk}=d_{jA}-d_{kA},\qquad d_{AA}=0.</annotation></semantics></math></p>
+<p>The identity is a consistency assumption about a specified estimand,
+not a guarantee that the observed studies satisfy it. For ratios, the
+additive scale is usually the natural logarithm, so
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mrow><mi>j</mi><mi>k</mi></mrow></msub><mo>=</mo><msub><mi>R</mi><mrow><mi>j</mi><mi>A</mi></mrow></msub><mi>/</mi><msub><mi>R</mi><mrow><mi>k</mi><mi>A</mi></mrow></msub></mrow><annotation encoding="application/x-tex">R_{jk}=R_{jA}/R_{kA}</annotation></semantics></math>
+when the consistency relationship holds. For a difference measure, the
+null is zero; for an exponentiated ratio it is one. The direction
+depends on the endpoint: positive mean achievement changes may be
+favorable while positive changes in an adverse clinical endpoint may not
+be.</p>
+<table>
+<colgroup>
+<col style="width: 30%" />
+<col style="width: 30%" />
+<col style="width: 40%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Outcome</th>
+<th>Analysis scale</th>
+<th style="text-align: right;">Null on reporting scale</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Binary</td>
+<td>risk difference, log RR, log OR</td>
+<td style="text-align: right;">0 or 1</td>
+</tr>
+<tr class="even">
+<td>Continuous</td>
+<td>mean difference, standardized mean difference</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td>Time to event</td>
+<td>log HR or difference in restricted mean time</td>
+<td style="text-align: right;">1 or 0</td>
+</tr>
+</tbody>
+</table>
+<p>One way to express common-effect models with different likelihoods
+is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>μ</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mi>α</mi><mi>i</mi></msub><mo>+</mo><msub><mi>d</mi><mrow><mi>j</mi><mi>A</mi></mrow></msub><mo>,</mo></mrow><annotation encoding="application/x-tex">g(\mu_{ij})=\alpha_i+d_{jA},</annotation></semantics></math></p>
+<p>where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math>
+is a link function,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>α</mi><mi>i</mi></msub><annotation encoding="application/x-tex">\alpha_i</annotation></semantics></math>
+is a study-specific baseline, and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>μ</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">\mu_{ij}</annotation></semantics></math>
+is an arm-level expected response. When A is absent in study
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>,
+the baseline is a nuisance intercept in the global reference
+parameterization; it need not be directly observed. Subtracting two
+linear predictors within the same study eliminates
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>α</mi><mi>i</mi></msub><annotation encoding="application/x-tex">\alpha_i</annotation></semantics></math>.
+A normal identity-link model may be useful for continuous means, whereas
+a binomial logit model represents log odds ratios. A log link for binary
+probabilities requires probabilities in the interval from zero to one.
+For survival data, a proportional hazards model represents a
+treatment-specific log hazard ratio relative to a study-specific
+baseline hazard function rather than a scalar probability.</p>
+<p>The outcome-specific likelihood, heterogeneity model and covariance
+structure must agree. The same numerical value of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>
+has different meaning in mmHg, achievement units, log odds ratios and
+log hazard ratios. We cannot pool all such effects into a single
+homogeneous network simply because they are dimensionless or have been
+converted to logarithms.</p>
+<h2 id="binary-outcomes-three-scientific-targets">11.2 Binary outcomes:
+three scientific targets</h2>
+<p>Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>e</mi><mn>1</mn></msub><annotation encoding="application/x-tex">e_1</annotation></semantics></math>
+be events among
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mn>1</mn></msub><annotation encoding="application/x-tex">n_1</annotation></semantics></math>
+participants in the intervention arm and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>e</mi><mn>0</mn></msub><annotation encoding="application/x-tex">e_0</annotation></semantics></math>
+events among
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mn>0</mn></msub><annotation encoding="application/x-tex">n_0</annotation></semantics></math>
+participants in the comparator. The observed risks are
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>p</mi><mo accent="true">̂</mo></mover><mn>1</mn></msub><mo>=</mo><msub><mi>e</mi><mn>1</mn></msub><mi>/</mi><msub><mi>n</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">\widehat p_1=e_1/n_1</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>p</mi><mo accent="true">̂</mo></mover><mn>0</mn></msub><mo>=</mo><msub><mi>e</mi><mn>0</mn></msub><mi>/</mi><msub><mi>n</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">\widehat p_0=e_0/n_0</annotation></semantics></math>.
+Three commonly used effects are</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mi>D</mi><mo>=</mo><msub><mover><mi>p</mi><mo accent="true">̂</mo></mover><mn>1</mn></msub><mo>−</mo><msub><mover><mi>p</mi><mo accent="true">̂</mo></mover><mn>0</mn></msub><mo>,</mo></mrow><annotation encoding="application/x-tex">RD=\widehat p_1-\widehat p_0,</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mi>R</mi><mo>=</mo><mfrac><msub><mover><mi>p</mi><mo accent="true">̂</mo></mover><mn>1</mn></msub><msub><mover><mi>p</mi><mo accent="true">̂</mo></mover><mn>0</mn></msub></mfrac><mo>,</mo><mspace width="2.0em"></mspace><mi>O</mi><mi>R</mi><mo>=</mo><mfrac><mrow><msub><mover><mi>p</mi><mo accent="true">̂</mo></mover><mn>1</mn></msub><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mover><mi>p</mi><mo accent="true">̂</mo></mover><mn>1</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><msub><mover><mi>p</mi><mo accent="true">̂</mo></mover><mn>0</mn></msub><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mover><mi>p</mi><mo accent="true">̂</mo></mover><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">RR=\frac{\widehat p_1}{\widehat p_0},\qquad
+OR=\frac{\widehat p_1/(1-\widehat p_1)}{\widehat p_0/(1-\widehat p_0)}.</annotation></semantics></math></p>
+<p>The absolute effect RD is measured in probability units (multiply by
+100 for percentage points). The RR compares probabilities; the OR
+compares odds. For example, if risks are 0.20 and 0.10, the risk
+difference is 0.10, the risk ratio is 2, and the odds ratio is 2.25. The
+odds ratio is not a doubling of the probability. When both event
+probabilities are small, odds and risks are close, but this
+approximation deteriorates for common outcomes.</p>
+<h3 id="sampling-variance-on-the-analysis-scale">Sampling variance on
+the analysis scale</h3>
+<p>For an independent binomial arm,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>p</mi><mo accent="true">̂</mo></mover><annotation encoding="application/x-tex">\widehat p</annotation></semantics></math>
+has approximate sampling variance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mi>n</mi></mrow><annotation encoding="application/x-tex">p(1-p)/n</annotation></semantics></math>;
+substituting the sample proportion gives an estimated variance. For an
+arbitrary smooth transformation
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math>,
+Taylor expansion near the true probability gives</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><mover><mi>p</mi><mo accent="true">̂</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mo>≈</mo><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>p</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mi>g</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>p</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mover><mi>p</mi><mo accent="true">̂</mo></mover><mo>−</mo><mi>p</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo></mrow><annotation encoding="application/x-tex">g(\widehat p)\approx g(p)+g&#39;(p)(\widehat p-p),</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Var</mo><mrow><mo stretchy="true" form="prefix">[</mo><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><mover><mi>p</mi><mo accent="true">̂</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow><mo>≈</mo><msup><mrow><mo stretchy="true" form="prefix">[</mo><mi>g</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>p</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow><mn>2</mn></msup><mfrac><mrow><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mi>n</mi></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">\operatorname{Var}[g(\widehat p)]\approx[g&#39;(p)]^2\frac{p(1-p)}{n}.</annotation></semantics></math></p>
+<p>Using the identity link, log and logit respectively, the estimated
+arm-level variances are</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mrow><mi>R</mi><mi>D</mi></mrow></msub><mo>=</mo><mfrac><mrow><mover><mi>p</mi><mo accent="true">̂</mo></mover><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mover><mi>p</mi><mo accent="true">̂</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mi>n</mi></mfrac><mo>,</mo></mrow><annotation encoding="application/x-tex">v_{RD}=\frac{\widehat p(1-\widehat p)}{n},</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mrow><mo>log</mo><mi>R</mi><mi>R</mi></mrow></msub><mo>=</mo><mfrac><mrow><mn>1</mn><mo>−</mo><mover><mi>p</mi><mo accent="true">̂</mo></mover></mrow><mrow><mi>n</mi><mover><mi>p</mi><mo accent="true">̂</mo></mover></mrow></mfrac><mo>=</mo><mfrac><mn>1</mn><mi>e</mi></mfrac><mo>−</mo><mfrac><mn>1</mn><mi>n</mi></mfrac><mo>,</mo></mrow><annotation encoding="application/x-tex">v_{\log RR}=\frac{1-\widehat p}{n\widehat p}=\frac1e-\frac1n,</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mrow><mo>log</mo><mi>O</mi><mi>R</mi></mrow></msub><mo>=</mo><mfrac><mn>1</mn><mrow><mi>n</mi><mover><mi>p</mi><mo accent="true">̂</mo></mover><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mover><mi>p</mi><mo accent="true">̂</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac><mo>=</mo><mfrac><mn>1</mn><mi>e</mi></mfrac><mo>+</mo><mfrac><mn>1</mn><mrow><mi>n</mi><mo>−</mo><mi>e</mi></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">v_{\log OR}=\frac1{n\widehat p(1-\widehat p)}=\frac1e+\frac1{n-e}.</annotation></semantics></math></p>
+<p>For independent intervention and comparator arms, subtract their
+transformed estimates and add their variances. For a multi-arm trial
+with two common-baseline contrasts, the baseline arm variance appears in
+the off-diagonal element, exactly as in Chapter 10. More generally,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>=</mo><mi>C</mi><mo>diag</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>v</mi><mi>j</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><msup><mi>C</mi><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">S=C\operatorname{diag}(v_j)C^T</annotation></semantics></math>.
+The log and logit formulas are large-sample delta-method approximations
+and require interior probabilities. They are not suitable unmodified for
+data with zero cells.</p>
+<h3 id="worked-example-smoking-cessation">Worked example: smoking
+cessation</h3>
+<p>The synthetic ce10 trial compares usual care (13 successes of 109
+participants) with NRT (30 successes of 147 participants) and counseling
+(14 of 93). Consider NRT versus usual care. The observed risks are
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>30</mn><mi>/</mi><mn>147</mn><mo>=</mo><mn>0.2041</mn></mrow><annotation encoding="application/x-tex">30/147=0.2041</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>13</mn><mi>/</mi><mn>109</mn><mo>=</mo><mn>0.1193</mn></mrow><annotation encoding="application/x-tex">13/109=0.1193</annotation></semantics></math>.
+The estimated risk difference is 0.0848, or about 8.48 percentage
+points. The RR is 1.7111, and the OR is 1.8935.</p>
+<p>For the log RR, the estimate is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>log</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1.7111</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0.5372</mn></mrow><annotation encoding="application/x-tex">\log(1.7111)=0.5372</annotation></semantics></math>,
+with variance</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mn>1</mn><mn>30</mn></mfrac><mo>−</mo><mfrac><mn>1</mn><mn>147</mn></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mn>1</mn><mn>13</mn></mfrac><mo>−</mo><mfrac><mn>1</mn><mn>109</mn></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\left(\frac1{30}-\frac1{147}\right)+\left(\frac1{13}-\frac1{109}\right).</annotation></semantics></math></p>
+<p>The SE is 0.3070. For the log OR, the estimate is 0.6384 and the SE
+is 0.3595. Use
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>θ</mi><mo accent="true">̂</mo></mover><mo>±</mo><mn>1.96</mn><mi>S</mi><mi>E</mi></mrow><annotation encoding="application/x-tex">\widehat\theta\pm1.96SE</annotation></semantics></math>
+on the analysis scale, exponentiating the two endpoints for a ratio. The
+results below are normal approximate intervals for the
+<strong>within-trial</strong> NRT versus usual-care contrast, not
+network estimates.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Measure</th>
+<th style="text-align: right;">Estimate</th>
+<th style="text-align: right;">Approximate 95% interval</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>RD</td>
+<td style="text-align: right;">0.0848</td>
+<td style="text-align: right;">-0.0043 to 0.1740</td>
+</tr>
+<tr class="even">
+<td>RR</td>
+<td style="text-align: right;">1.7111</td>
+<td style="text-align: right;">0.9374 to 3.1235</td>
+</tr>
+<tr class="odd">
+<td>OR</td>
+<td style="text-align: right;">1.8935</td>
+<td style="text-align: right;">0.9360 to 3.8304</td>
+</tr>
+</tbody>
+</table>
+<p>The intervals communicate considerable uncertainty and each includes
+its own null. The measures answer different questions and do not need to
+have identical p-values or interval behavior.</p>
+<p>If this two-arm contrast is entered alongside counseling versus usual
+care in a network, the two are correlated. For log RR, their covariance
+is the usual-care arm variance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>13</mn><mo>−</mo><mn>1</mn><mi>/</mi><mn>109</mn><mo>=</mo><mn>0.06775</mn></mrow><annotation encoding="application/x-tex">1/13-1/109=0.06775</annotation></semantics></math>.
+For log OR, it is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>13</mn><mo>+</mo><mn>1</mn><mi>/</mi><mn>96</mn><mo>=</mo><mn>0.08734</mn></mrow><annotation encoding="application/x-tex">1/13+1/96=0.08734</annotation></semantics></math>.
+One must not copy the log-odds covariance into the risk-ratio analysis,
+nor treat the two contrasts as independent.</p>
+<h2 id="binary-network-models-contrast-and-likelihood-formulations">11.3
+Binary network models: contrast and likelihood formulations</h2>
+<p>The normal-approximation NMA takes the estimated contrasts
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>y</mi><mi>i</mi></msub><annotation encoding="application/x-tex">y_i</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>S</mi><mi>i</mi></msub><annotation encoding="application/x-tex">S_i</annotation></semantics></math>
+as input. Under a common-effect model,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>i</mi></msub><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>X</mi><mi>i</mi></msub><mi>β</mi><mo>,</mo><msub><mi>S</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo></mrow><annotation encoding="application/x-tex">y_i\sim N(X_i\beta,S_i),</annotation></semantics></math></p>
+<p>and the GLS fit follows from Chapters 6 and 7. For an explicitly
+stipulated common pairwise heterogeneity variance, add
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>τ</mi><mn>2</mn></msup><msub><mi>H</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">\tau^2H_i</annotation></semantics></math>
+as in Chapter 8. When the data are sparse or probabilities approach zero
+or one, the normal approximation to transformed contrasts may be
+poor.</p>
+<p>A direct likelihood alternative uses observed binary counts:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>E</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>∼</mo><mo>Binomial</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>n</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>,</mo><msub><mi>p</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo></mrow><annotation encoding="application/x-tex">E_{ij}\sim\operatorname{Binomial}(n_{ij},p_{ij}),</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>logit</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>p</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mi>α</mi><mi>i</mi></msub><mo>+</mo><msub><mi>d</mi><mrow><mi>j</mi><mi>A</mi></mrow></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">\operatorname{logit}(p_{ij})=\alpha_i+d_{jA}.</annotation></semantics></math></p>
+<p>Under independent randomized parallel arms conditional on the
+parameters, each arm contributes its binomial probability once. Study
+intercepts respect the trial comparisons. The common-effect structure
+assumes the same true log OR for a given comparison across eligible
+studies, conditional on these intercepts. For a study with no global
+reference arm, the within-study comparison still depends on the
+difference between the corresponding treatment coefficients.</p>
+<p>Write the full linear predictor as
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>η</mi><mo>=</mo><mi>X</mi><mi>b</mi></mrow><annotation encoding="application/x-tex">\eta=Xb</annotation></semantics></math>,
+with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>
+containing both study intercepts and the nonreference treatment
+coefficients. Up to a constant independent of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>,
+the log likelihood is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>ℓ</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>b</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><munder><mo>∑</mo><mrow><mi>i</mi><mi>j</mi></mrow></munder><mo stretchy="false" form="prefix">{</mo><msub><mi>e</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><msub><mi>η</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>−</mo><msub><mi>n</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>log</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><msup><mi>e</mi><msub><mi>η</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="false" form="postfix">}</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">\ell(b)=\sum_{ij}\{e_{ij}\eta_{ij}-n_{ij}\log(1+e^{\eta_{ij}})\}.</annotation></semantics></math></p>
+<p>With
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><msup><mo>logit</mo><mrow><mi>−</mi><mn>1</mn></mrow></msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>X</mi><mi>b</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">p=\operatorname{logit}^{-1}(Xb)</annotation></semantics></math>,
+the score and observed information are</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>U</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>b</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mi>X</mi><mi>T</mi></msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>e</mi><mo>−</mo><mi>n</mi><mi>p</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mi>I</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>b</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mi>X</mi><mi>T</mi></msup><mi>W</mi><mi>X</mi><mo>,</mo></mrow><annotation encoding="application/x-tex">U(b)=X^T(e-np),\qquad I(b)=X^TWX,</annotation></semantics></math></p>
+<p>where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi><mo>=</mo><mo>diag</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>n</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><msub><mi>p</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mi>p</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">W=\operatorname{diag}(n_{ij}p_{ij}(1-p_{ij}))</annotation></semantics></math>.
+Newton-Raphson updates
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>
+by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>I</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>b</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>U</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>b</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">I(b)^{-1}U(b)</annotation></semantics></math>;
+the estimated inverse information provides the large-sample coefficient
+covariance. Unlike delta-method GLS, these weights depend on
+model-fitted probabilities. This is a frequentist common-effect binomial
+likelihood fit with study-specific intercepts, not an unconditional
+comparison of aggregated rates. Random effects require a different
+hierarchical likelihood and appropriate integration or Bayesian
+computation; they cannot be added to the fitted coefficient variance
+after the fact.</p>
+<p>The Python and R scripts compare common-effect analyses using the
+original cessation data (no zero cells). For Combined intervention
+versus usual care:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Analysis</th>
+<th style="text-align: right;">Reported effect</th>
+<th style="text-align: right;">Approximate 95% interval</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>GLS log OR</td>
+<td style="text-align: right;">OR 4.3765</td>
+<td style="text-align: right;">2.4704 to 7.7533</td>
+</tr>
+<tr class="even">
+<td>Binomial logistic ML</td>
+<td style="text-align: right;">OR 4.4567</td>
+<td style="text-align: right;">2.5416 to 7.8150</td>
+</tr>
+<tr class="odd">
+<td>GLS log RR</td>
+<td style="text-align: right;">RR 3.0568</td>
+<td style="text-align: right;">1.9281 to 4.8462</td>
+</tr>
+<tr class="even">
+<td>GLS risk difference</td>
+<td style="text-align: right;">RD 0.2628</td>
+<td style="text-align: right;">0.1783 to 0.3473</td>
+</tr>
+</tbody>
+</table>
+<p>The normal log-odds and binomial likelihood fits estimate similar log
+ORs in this dataset; the difference reflects approximations and
+different weighting. The log RR and RD models are distinct targets that
+assume consistency and common effects on their own scales. The four rows
+should not be interpreted as four replications of the same analysis, nor
+should the most favorable result be selectively chosen. The RD model can
+imply impossible probabilities and the log RR model can imply risks
+above one when extrapolated. Logistic models constrain individual fitted
+probabilities, but a conditional common OR need not equal a marginal OR
+averaged over populations (noncollapsibility). Comparability of
+covariate adjustment, populations and estimands remains important.</p>
+<figure>
+<img src="outcomes-11-binary-network.png" style="width:96.0%"
+alt="Common-effect binary network results, fitted separately on the log OR and log RR scales, relative to usual care. Each panel has its own logarithmic axis and a null ratio of one." />
+<figcaption aria-hidden="true">Common-effect binary network results,
+fitted separately on the log OR and log RR scales, relative to usual
+care. Each panel has its own logarithmic axis and a null ratio of
+one.</figcaption>
+</figure>
+<p>There are 24 arm records, 11 study intercepts and five treatment
+coefficients, leaving eight residual degrees of freedom in the
+corresponding full-rank normal arm regression. The residual Q of the
+normal log-odds approximation is 12.2399; the logistic fit’s binomial
+residual deviance is 12.5359 with nominal eight residual df. These are
+model-fit summaries of different likelihoods, not a direct
+likelihood-ratio test against one another. The small network and
+estimated variances warrant caution in using their reference
+distributions, and neither statistic by itself identifies heterogeneity
+versus inconsistency.</p>
+<h2 id="sparse-events-and-zero-cells">11.4 Sparse events and zero
+cells</h2>
+<p>Suppose a two-arm trial has zero events among 50 intervention
+participants and three events among 50 comparator participants. The raw
+RR is zero and the log RR is undefined; the log OR is likewise not
+finite. Adding 0.5 to all four cells yields a finite estimate, but also
+changes risk estimates and can have disproportionate influence in sparse
+or unbalanced studies. Here the corrected odds ratio is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mn>0.5</mn><mi>/</mi><mn>50.5</mn></mrow><mrow><mn>3.5</mn><mi>/</mi><mn>47.5</mn></mrow></mfrac><mo>≈</mo><mn>0.1344</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">\frac{0.5/50.5}{3.5/47.5}\approx0.1344.</annotation></semantics></math></p>
+<p>This result depends on the correction; it is not a measurement
+supplied by the trial. A study with no events in either arm provides
+information about the event frequency but may provide little or no
+information about a relative odds ratio under a model with an
+unconstrained study baseline. Excluding such studies without discussion
+can change which evidence contributes to an estimand; including them
+with an automatic correction can introduce artificial relative-effect
+information. The appropriate strategy depends on the likelihood, effect
+measure, study design and scientific target.</p>
+<p>Binomial likelihood methods can accommodate zero observed events
+without evaluating log-odds transformations of the observed count, but
+do not guarantee a finite or stable treatment estimate. Complete or
+quasi-separation may make maximum likelihood estimates diverge; sparse
+network connectivity may create additional identifiability problems.
+Penalized or Bayesian models require explicit assumptions and checks.
+Exact or conditional approaches can be considered where appropriate. The
+chapter’s simple binomial implementation is deliberately limited to the
+supplied nonzero-cell dataset and does not claim to be a general
+sparse-event fitting engine.</p>
+<p>A defensible workflow reports event counts, number of zero-event
+studies, treatment and study connectivity, the chosen likelihood or
+correction, and sensitivity of conclusions to plausible alternatives.
+With multi-arm trials, applying pair-specific corrections to the same
+shared arm can produce mutually incompatible contrasts. Methods handling
+arm counts jointly or preserving a clearly defined consistent contrast
+construction are preferable.</p>
+<h2 id="from-relative-effects-to-absolute-probabilities">11.5 From
+relative effects to absolute probabilities</h2>
+<p>A pooled OR does not specify an absolute event risk until a relevant
+comparator risk is chosen. Rearranging the definition,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mn>1</mn></msub><mo>=</mo><mfrac><mrow><mi>O</mi><mi>R</mi><mspace width="0.167em"></mspace><msub><mi>p</mi><mn>0</mn></msub></mrow><mrow><mn>1</mn><mo>−</mo><msub><mi>p</mi><mn>0</mn></msub><mo>+</mo><mi>O</mi><mi>R</mi><mspace width="0.167em"></mspace><msub><mi>p</mi><mn>0</mn></msub></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">p_1=\frac{OR\,p_0}{1-p_0+OR\,p_0}.</annotation></semantics></math></p>
+<p>For a fixed OR of 2, a comparator risk of 10% implies
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mn>1</mn></msub><mo>=</mo><mn>18.18</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">p_1=18.18\%</annotation></semantics></math>,
+whereas a comparator risk of 50% implies
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mn>1</mn></msub><mo>=</mo><mn>66.67</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">p_1=66.67\%</annotation></semantics></math>.
+The implied RRs are 1.818 and 1.333 respectively. A fixed OR may
+therefore imply different risk ratios and risk differences across
+settings. A common RR, conversely, implies
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mn>1</mn></msub><mo>=</mo><mi>R</mi><mi>R</mi><mspace width="0.167em"></mspace><msub><mi>p</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">p_1=RR\,p_0</annotation></semantics></math>
+and this must not exceed one. A common RD implies
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mn>1</mn></msub><mo>=</mo><msub><mi>p</mi><mn>0</mn></msub><mo>+</mo><mi>R</mi><mi>D</mi></mrow><annotation encoding="application/x-tex">p_1=p_0+RD</annotation></semantics></math>,
+which must also remain in the feasible probability interval.</p>
+<figure>
+<img src="outcomes-11-risk-translation.png" style="width:96.0%"
+alt="Absolute probability and risk difference implied by an assumed OR of two across comparator event probabilities. The dashed line is the no-effect probability relationship." />
+<figcaption aria-hidden="true">Absolute probability and risk difference
+implied by an assumed OR of two across comparator event probabilities.
+The dashed line is the no-effect probability relationship.</figcaption>
+</figure>
+<p>Choosing a comparator risk requires clinical or contextual
+justification from a target population; the tree of relative network
+effects does not supply that population’s event risk automatically. If a
+baseline risk estimate is itself uncertain, translating only the
+relative-effect confidence limits understates uncertainty from the
+baseline estimate. Correlation between baseline and relative-effect
+estimates may also matter. The logistic OR from a covariate-adjusted
+model cannot simply be assumed to represent a marginal target risk
+without an appropriate standardization approach.</p>
+<p>The risk difference can be transformed to a number needed to treat
+when the endpoint direction, time horizon, comparator and population are
+well defined. For a favorable outcome with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mi>D</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">RD&gt;0</annotation></semantics></math>,
+the reciprocal
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mi>R</mi><mi>D</mi></mrow><annotation encoding="application/x-tex">1/RD</annotation></semantics></math>
+expresses an expected number treated per additional favorable event. It
+is not a guarantee for a particular group; if the uncertainty interval
+crosses zero, reciprocal intervals cross a discontinuity and require
+careful communication. The interactive laboratory illustrates absolute
+effects without prescribing treatment choices.</p>
+<h2 id="continuous-outcomes-mean-differences">11.6 Continuous outcomes:
+mean differences</h2>
+<p>When studies report the same measurement construct in compatible
+units and at comparable times, a mean difference is attractive because
+it is interpretable in the original measurement units. For independent
+arms,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mi>D</mi><mo>=</mo><msub><mover><mi>y</mi><mo accent="true">‾</mo></mover><mn>1</mn></msub><mo>−</mo><msub><mover><mi>y</mi><mo accent="true">‾</mo></mover><mn>0</mn></msub><mo>,</mo><mspace width="2.0em"></mspace><mover><mo>Var</mo><mo accent="true">̂</mo></mover><mrow><mo stretchy="true" form="prefix">(</mo><mi>M</mi><mi>D</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><msubsup><mi>s</mi><mn>1</mn><mn>2</mn></msubsup><msub><mi>n</mi><mn>1</mn></msub></mfrac><mo>+</mo><mfrac><msubsup><mi>s</mi><mn>0</mn><mn>2</mn></msubsup><msub><mi>n</mi><mn>0</mn></msub></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">MD=\bar y_1-\bar y_0,\qquad
+\widehat{\operatorname{Var}}(MD)=\frac{s_1^2}{n_1}+\frac{s_0^2}{n_0}.</annotation></semantics></math></p>
+<p>For multi-arm trials, use the shared-arm covariance derived in
+Chapter 10. If one study reports changes from baseline and another
+reports final scores, their estimates may address compatible treatment
+effects under suitable conditions, but their sampling variances differ.
+The SD of within-person change is not generally the SD of final scores.
+If baseline and final scores have SDs
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mi>B</mi></msub><annotation encoding="application/x-tex">s_B</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mi>F</mi></msub><annotation encoding="application/x-tex">s_F</annotation></semantics></math>
+and correlation
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>s</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">h</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">g</mi><mi mathvariant="normal">e</mi></mrow><mn>2</mn></msubsup><mo>=</mo><msubsup><mi>s</mi><mi>B</mi><mn>2</mn></msubsup><mo>+</mo><msubsup><mi>s</mi><mi>F</mi><mn>2</mn></msubsup><mo>−</mo><mn>2</mn><mi>r</mi><msub><mi>s</mi><mi>B</mi></msub><msub><mi>s</mi><mi>F</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">s_{\mathrm{change}}^2=s_B^2+s_F^2-2rs_Bs_F.</annotation></semantics></math></p>
+<p>Use study-reported change SDs or properly adjusted contrasts when
+available. Imputing the within-person correlation requires transparent
+sensitivity analysis. An adjusted ANCOVA estimate and its reported SE
+may be preferable to an unadjusted arm-level calculation, but combining
+adjusted and unadjusted estimands requires care.</p>
+<p>The clinical and educational datasets in the series use distinct
+common units within each network. Their common-effect fits yield:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Network and contrast</th>
+<th style="text-align: right;">MD</th>
+<th style="text-align: right;">Approximate 95% interval</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Clinical: combination vs placebo</td>
+<td style="text-align: right;">-9.2862</td>
+<td style="text-align: right;">-11.3740 to -7.1984</td>
+</tr>
+<tr class="even">
+<td>Education: active learning vs lecture</td>
+<td style="text-align: right;">0.2450</td>
+<td style="text-align: right;">0.0868 to 0.4032</td>
+</tr>
+<tr class="odd">
+<td>Education: blended vs lecture</td>
+<td style="text-align: right;">0.4276</td>
+<td style="text-align: right;">0.2098 to 0.6454</td>
+</tr>
+</tbody>
+</table>
+<p>The first row is in synthetic mmHg and the other rows in common
+synthetic achievement units. A decrease in blood pressure and an
+increase in achievement have different outcome directions and
+substantive meanings. No clinical or instructional recommendation
+follows from these hypothetical data. The continuous common-effect
+modeling results agree with the previous network computations for the
+clinical benchmark; the education example applies the same matrix
+procedure to a separate outcome.</p>
+<figure>
+<img src="outcomes-11-continuous.png" style="width:96.0%"
+alt="Mean differences with separate axes for the two synthetic networks: clinical comparisons relative to placebo and education comparisons relative to lecture. These outcome scales are not directly comparable." />
+<figcaption aria-hidden="true">Mean differences with separate axes for
+the two synthetic networks: clinical comparisons relative to placebo and
+education comparisons relative to lecture. These outcome scales are not
+directly comparable.</figcaption>
+</figure>
+<h2 id="standardized-mean-differences">11.7 Standardized mean
+differences</h2>
+<p>Studies may measure the same underlying construct with different
+instruments. For example, educational achievement might be measured on
+different test scales. An unstandardized difference of six points on one
+test cannot be added to a difference of six points on another without a
+scale conversion. A standardized mean difference divides the
+within-study difference by a study-specific SD. For two independent
+groups, under a common within-study variance assumption,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mi>p</mi></msub><mo>=</mo><msqrt><mfrac><mrow><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>n</mi><mn>1</mn></msub><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><msubsup><mi>s</mi><mn>1</mn><mn>2</mn></msubsup><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>n</mi><mn>0</mn></msub><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><msubsup><mi>s</mi><mn>0</mn><mn>2</mn></msubsup></mrow><mrow><msub><mi>n</mi><mn>1</mn></msub><mo>+</mo><msub><mi>n</mi><mn>0</mn></msub><mo>−</mo><mn>2</mn></mrow></mfrac></msqrt><mo>,</mo><mspace width="2.0em"></mspace><mi>d</mi><mo>=</mo><mfrac><mrow><msub><mover><mi>y</mi><mo accent="true">‾</mo></mover><mn>1</mn></msub><mo>−</mo><msub><mover><mi>y</mi><mo accent="true">‾</mo></mover><mn>0</mn></msub></mrow><msub><mi>s</mi><mi>p</mi></msub></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">s_p=\sqrt{\frac{(n_1-1)s_1^2+(n_0-1)s_0^2}{n_1+n_0-2}},\qquad d=\frac{\bar y_1-\bar y_0}{s_p}.</annotation></semantics></math></p>
+<p>Hedges’ g applies a small-sample bias correction
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mo>=</mo><mi>J</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>ν</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>d</mi></mrow><annotation encoding="application/x-tex">g=J(\nu)d</annotation></semantics></math>,
+where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ν</mi><mo>=</mo><msub><mi>n</mi><mn>1</mn></msub><mo>+</mo><msub><mi>n</mi><mn>0</mn></msub><mo>−</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\nu=n_1+n_0-2</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>ν</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>≈</mo><mn>1</mn><mo>−</mo><mn>3</mn><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>4</mn><mi>ν</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">J(\nu)\approx1-3/(4\nu-1)</annotation></semantics></math>.
+The approximation is used here for illustration rather than the exact
+gamma-function expression.</p>
+<p>Imagine 40 learners in an intervention group with mean 76 and SD 12,
+and 50 in a comparator group with mean 70 and SD 10. The pooled SD is
+10.9316, Cohen’s d is 0.5489, and the correction factor is approximately
+0.99145, giving Hedges’ g = 0.5442. The numerator and denominator are
+both estimated. The approximate sampling variance of g must account for
+uncertainty in the pooled SD; it is not simply the variance of the mean
+difference divided by the estimated pooled SD squared. One commonly used
+large-sample approximation is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mo>Var</mo><mo accent="true">̂</mo></mover><mrow><mo stretchy="true" form="prefix">(</mo><mi>g</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>≈</mo><mfrac><mrow><msub><mi>n</mi><mn>1</mn></msub><mo>+</mo><msub><mi>n</mi><mn>0</mn></msub></mrow><mrow><msub><mi>n</mi><mn>1</mn></msub><msub><mi>n</mi><mn>0</mn></msub></mrow></mfrac><mo>+</mo><mfrac><msup><mi>g</mi><mn>2</mn></msup><mrow><mn>2</mn><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>n</mi><mn>1</mn></msub><mo>+</mo><msub><mi>n</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">\widehat{\operatorname{Var}}(g)\approx\frac{n_1+n_0}{n_1n_0}+\frac{g^2}{2(n_1+n_0)}.</annotation></semantics></math></p>
+<p>Different estimators use slightly different corrections; record the
+convention.</p>
+<p>There is an extra NMA issue. If each pair of arms in a three-arm
+trial is standardized by its own pair-specific pooled SD, the
+standardized differences need not satisfy the algebraic relation
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>g</mi><mrow><mi>C</mi><mi>A</mi></mrow></msub><mo>=</mo><msub><mi>g</mi><mrow><mi>C</mi><mi>B</mi></mrow></msub><mo>+</mo><msub><mi>g</mi><mrow><mi>B</mi><mi>A</mi></mrow></msub></mrow><annotation encoding="application/x-tex">g_{CA}=g_{CB}+g_{BA}</annotation></semantics></math>.
+A multi-arm SMD network must be constructed with a compatible
+standardization and covariance method; using the ordinary
+mean-difference covariance formula on these pair-specific estimates is
+not generally valid. A single prespecified common external SD per study
+(or common across studies where warranted) allows rescaling all arm
+means by the same denominator treated as known, with covariance divided
+by its square. This is a fixed-reference standardized effect, not
+necessarily Hedges’ g. When the denominator is itself estimated from
+multi-arm data, appropriate methods must account for shared denominator
+uncertainty.</p>
+<p>Standardizing different instruments also assumes meaningful construct
+comparability and direction. If one instrument measures mathematical
+achievement and another measures confidence, placing both in
+reference-SD units does not make them the same outcome. Variability may
+reflect population heterogeneity or measurement reliability rather than
+merely a scale choice. Where possible, choose a common interpretable
+unit or a validated conversion, and evaluate sensitivity to the
+standardization strategy.</p>
+<h2 id="survival-outcomes-hazard-versus-risk">11.8 Survival outcomes:
+hazard versus risk</h2>
+<p>A time-to-event outcome records how long a participant remains
+event-free. Censoring means the exact event time is not observed for
+some participants; those participants still contribute information while
+under observation. Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math>
+be time to an event,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>T</mi><mo>&gt;</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">S(t)=P(T&gt;t)</annotation></semantics></math>
+be the survival function, and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">h(t)</annotation></semantics></math>
+be the hazard, an instantaneous event rate conditional on remaining
+event-free at time
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>.
+For continuous event times,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mo>exp</mo><mrow><mo stretchy="true" form="prefix">[</mo><mi>−</mi><msubsup><mo>∫</mo><mn>0</mn><mi>t</mi></msubsup><mi>h</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>u</mi><mo stretchy="true" form="postfix">)</mo></mrow><mspace width="0.167em"></mspace><mi>d</mi><mi>u</mi><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">S(t)=\exp\left[-\int_0^t h(u)\,du\right].</annotation></semantics></math></p>
+<p>The hazard ratio compares hazards rather than cumulative event
+probabilities. Under proportional hazards (PH),</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>h</mi><mn>1</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>H</mi><mi>R</mi><mspace width="0.167em"></mspace><msub><mi>h</mi><mn>0</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mo>log</mo><mi>H</mi><mi>R</mi><mo>=</mo><msub><mi>d</mi><mrow><mn>1</mn><mi>A</mi></mrow></msub><mo>−</mo><msub><mi>d</mi><mrow><mn>0</mn><mi>A</mi></mrow></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">h_1(t)=HR\,h_0(t),\qquad
+\log HR=d_{1A}-d_{0A}.</annotation></semantics></math></p>
+<p>A hazard ratio of 0.70 corresponds to a 30% lower instantaneous
+hazard under that assumption, not necessarily a 30% lower probability of
+experiencing the event by a specified time. This distinction remains
+important even when the event is favorable rather than adverse; always
+state the direction.</p>
+<p>A Cox or other appropriate survival-model analysis may provide an
+estimated log HR and its SE. If a reported two-sided 95% confidence
+interval
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>L</mi><mo>,</mo><mi>U</mi><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(L,U)</annotation></semantics></math>
+was constructed symmetrically on the log scale using the normal
+approximation, estimate</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>d</mi><mo accent="true">̂</mo></mover><mo>=</mo><mo>log</mo><mrow><mo stretchy="true" form="prefix">(</mo><mover><mrow><mi>H</mi><mi>R</mi></mrow><mo accent="true">̂</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mi>S</mi><mi>E</mi><mo>≈</mo><mfrac><mrow><mo>log</mo><mi>U</mi><mo>−</mo><mo>log</mo><mi>L</mi></mrow><mrow><mn>2</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>1.96</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">\widehat d=\log(\widehat{HR}),\qquad
+SE\approx\frac{\log U-\log L}{2(1.96)}.</annotation></semantics></math></p>
+<p>When bounds are rounded or derived using other methods (profile
+likelihood or a t quantile, for instance), the recovered SE is an
+approximation and the original reported log HR and SE should be
+preferred. Tierney et al. (2007) describe methods for carefully deriving
+summary estimates from published time-to-event information when the
+desired statistics are not directly reported. The event count alone,
+ignoring event timing, censoring and follow-up, cannot reconstruct a
+hazard ratio. Even an incidence rate ratio using total person-time is a
+distinct estimand unless a suitable model supports the equivalence.</p>
+<p>Study-level estimates must have compatible event definitions, time
+origins, analysis populations, covariate adjustments and censoring
+assumptions. A hazard ratio for time to all-cause mortality cannot be
+directly combined with one for progression-free survival simply because
+both are HRs. In a multi-arm survival trial, reported log HRs from a
+common comparator may be correlated; request the variance-covariance
+matrix or use a compatible validated approach, rather than attributing
+shared-arm variance using a formula developed for independent arm means.
+The survival network below deliberately uses only two-arm trials to
+avoid inventing such covariance.</p>
+<h2 id="a-synthetic-survival-network">11.9 A synthetic survival
+network</h2>
+<p>The new dataset consists of seven hypothetical two-arm trial
+summaries comparing Standard, A, B and C for a shared adverse
+time-to-event outcome. They were constructed on the log HR scale with
+positive known-as-given standard errors to illustrate NMA. No clinical
+trials or individual event/censoring times are represented.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Study</th>
+<th>Comparison</th>
+<th style="text-align: right;">log HR</th>
+<th style="text-align: right;">SE</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>sv01</td>
+<td>A vs Standard</td>
+<td style="text-align: right;">-0.25</td>
+<td style="text-align: right;">0.18</td>
+</tr>
+<tr class="even">
+<td>sv02</td>
+<td>B vs Standard</td>
+<td style="text-align: right;">-0.45</td>
+<td style="text-align: right;">0.20</td>
+</tr>
+<tr class="odd">
+<td>sv03</td>
+<td>B vs A</td>
+<td style="text-align: right;">-0.17</td>
+<td style="text-align: right;">0.18</td>
+</tr>
+<tr class="even">
+<td>sv04</td>
+<td>C vs B</td>
+<td style="text-align: right;">-0.16</td>
+<td style="text-align: right;">0.21</td>
+</tr>
+<tr class="odd">
+<td>sv05</td>
+<td>C vs Standard</td>
+<td style="text-align: right;">-0.48</td>
+<td style="text-align: right;">0.22</td>
+</tr>
+<tr class="even">
+<td>sv06</td>
+<td>A vs Standard</td>
+<td style="text-align: right;">-0.16</td>
+<td style="text-align: right;">0.16</td>
+</tr>
+<tr class="odd">
+<td>sv07</td>
+<td>C vs A</td>
+<td style="text-align: right;">-0.33</td>
+<td style="text-align: right;">0.18</td>
+</tr>
+</tbody>
+</table>
+<p>The design matrix contains a +1 for the treatment and -1 for the
+comparator in basic-effect coordinates, omitting Standard. The sv01 row
+is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(1,0,0)</annotation></semantics></math>
+and sv03 is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>1</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(-1,1,0)</annotation></semantics></math>.
+For a common-effect model, with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi><mo>=</mo><mo>diag</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mi>/</mi><mi>S</mi><msubsup><mi>E</mi><mi>i</mi><mn>2</mn></msubsup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">W=\operatorname{diag}(1/SE_i^2)</annotation></semantics></math>,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>β</mi><mo accent="true">̂</mo></mover><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>X</mi><mi>T</mi></msup><mi>W</mi><mi>X</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup><msup><mi>X</mi><mi>T</mi></msup><mi>W</mi><mi>y</mi><mo>,</mo><mspace width="2.0em"></mspace><mi>V</mi><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>X</mi><mi>T</mi></msup><mi>W</mi><mi>X</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">\widehat\beta=(X^TWX)^{-1}X^TWy,\qquad
+V=(X^TWX)^{-1}.</annotation></semantics></math></p>
+<p>For the sensitivity model with a fixed assumed heterogeneity SD of
+0.15 log HR units, replace the sampling variance by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><msubsup><mi>E</mi><mi>i</mi><mn>2</mn></msubsup><mo>+</mo><msup><mn>0.15</mn><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">SE_i^2+0.15^2</annotation></semantics></math>.
+This sensitivity model treats tau as known for illustration; it does not
+purport to estimate heterogeneity from this small synthetic dataset. The
+results on the reporting scale are:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Relative to Standard</th>
+<th>Common-effect HR (95% CI)</th>
+<th>Assumed tau = 0.15 HR (95% CI)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A</td>
+<td>0.8145 (0.6669–0.9947)</td>
+<td>0.8132 (0.6250–1.0579)</td>
+</tr>
+<tr class="even">
+<td>B</td>
+<td>0.6727 (0.5200–0.8703)</td>
+<td>0.6720 (0.4849–0.9315)</td>
+</tr>
+<tr class="odd">
+<td>C</td>
+<td>0.5908 (0.4529–0.7706)</td>
+<td>0.5907 (0.4232–0.8246)</td>
+</tr>
+</tbody>
+</table>
+<p>For C versus Standard the common-effect estimate on the model scale
+is -0.5263 and its SE is 0.1356. Exponentiating gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>exp</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>0.5263</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0.5908</mn></mrow><annotation encoding="application/x-tex">\exp(-0.5263)=0.5908</annotation></semantics></math>.
+The fixed tau sensitivity model yields almost the same central estimate
+with greater uncertainty. For A, the normal interval at the positive
+assumed tau includes one; the common-effect interval just excludes it.
+This illustrates sensitivity of a threshold-based conclusion to the
+heterogeneity model. Do not use the presence or absence of one in the
+interval as the sole basis for decision-making.</p>
+<figure>
+<img src="outcomes-11-survival-network.png" style="width:96.0%"
+alt="Common-effect and fixed-heterogeneity sensitivity fits for the hypothetical seven-study survival network. Both displays show mean-effect confidence intervals, not prediction intervals or observed survival probabilities." />
+<figcaption aria-hidden="true">Common-effect and fixed-heterogeneity
+sensitivity fits for the hypothetical seven-study survival network. Both
+displays show mean-effect confidence intervals, not prediction intervals
+or observed survival probabilities.</figcaption>
+</figure>
+<p>The residual Q for the common-effect analysis is 0.2947 on four
+residual df. The unusually small value reflects the intentionally
+near-consistent constructed contrasts; it is not evidence that real
+survival trials are so homogeneous. A small Q cannot establish
+transitivity, validate proportional hazards, or tell us whether the
+underlying HRs have compatible censoring and adjustment assumptions.</p>
+<h2 id="absolute-survival-and-nonproportional-hazards">11.10 Absolute
+survival and nonproportional hazards</h2>
+<p>Under proportional hazards, integrate
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>h</mi><mn>1</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>H</mi><mi>R</mi><mspace width="0.167em"></mspace><msub><mi>h</mi><mn>0</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">h_1(t)=HR\,h_0(t)</annotation></semantics></math>
+to obtain</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mn>1</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mo>exp</mo><mrow><mo stretchy="true" form="prefix">[</mo><mi>−</mi><mi>H</mi><mi>R</mi><mspace width="0.167em"></mspace><msub><mi>Λ</mi><mn>0</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><msub><mi>S</mi><mn>0</mn></msub><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>H</mi><mi>R</mi></mrow></msup><mo>,</mo></mrow><annotation encoding="application/x-tex">S_1(t)=\exp[-HR\,\Lambda_0(t)]=S_0(t)^{HR},</annotation></semantics></math></p>
+<p>where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Λ</mi><mn>0</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\Lambda_0(t)</annotation></semantics></math>
+is cumulative baseline hazard. For example, if the comparator event
+probability at a specified horizon is 0.20 and HR = 0.65, the comparator
+survival probability is 0.80 and the intervention event probability
+implied under PH is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><msup><mn>0.80</mn><mn>0.65</mn></msup><mo>=</mo><mn>0.1350</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">1-0.80^{0.65}=0.1350.</annotation></semantics></math></p>
+<p>The event risk ratio at that horizon is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.1350</mn><mi>/</mi><mn>0.20</mn><mo>=</mo><mn>0.6751</mn></mrow><annotation encoding="application/x-tex">0.1350/0.20=0.6751</annotation></semantics></math>,
+not exactly 0.65. If comparator event risk is 0.80, the same HR implies
+intervention event risk approximately 0.6487. This illustrates
+dependence on the target horizon and baseline survival curve. As with
+the binary OR, baseline uncertainty and transportability matter. With
+competing events, a cause-specific hazard ratio alone generally does not
+determine the cumulative incidence of that cause, because the other
+causes affect the risk set.</p>
+<p>Proportional hazards may not hold. An intervention could be
+associated with higher hazard early in follow-up and lower hazard
+thereafter. The ratio then varies with time. A single fitted Cox HR may
+reflect a study-specific weighted summary influenced by follow-up and
+censoring patterns, so pooling such estimates from different study
+durations may not target a coherent time-constant effect. Investigate
+time-varying contrasts and consider an alternative estimand on a
+comparable time scale rather than blindly pooling reported HRs.</p>
+<figure>
+<img src="outcomes-11-survival-curves.png" style="width:96.0%"
+alt="Illustrative survival curves with a constant standard hazard, one proportional-hazards treatment, and another with higher hazard during the first six months and lower hazard thereafter. The curves represent hypothetical models, not Kaplan–Meier estimates from trial data." />
+<figcaption aria-hidden="true">Illustrative survival curves with a
+constant standard hazard, one proportional-hazards treatment, and
+another with higher hazard during the first six months and lower hazard
+thereafter. The curves represent hypothetical models, not Kaplan–Meier
+estimates from trial data.</figcaption>
+</figure>
+<p>An alternative is restricted mean survival time (RMST) through a
+prespecified common horizon
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>t</mi><mo>*</mo></msup><annotation encoding="application/x-tex">t^*</annotation></semantics></math>.
+It is the expected time spent event-free up to that horizon,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mi>M</mi><mi>S</mi><mi>T</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>t</mi><mo>*</mo></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msubsup><mo>∫</mo><mn>0</mn><msup><mi>t</mi><mo>*</mo></msup></msubsup><mi>S</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mspace width="0.167em"></mspace><mi>d</mi><mi>t</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">RMST(t^*)=\int_0^{t^*}S(t)\,dt.</annotation></semantics></math></p>
+<p>The RMST difference compares expected event-free times within that
+restriction, in units such as months. It does not require proportional
+hazards, but it does require a well-defined common event and horizon
+supported by follow-up, adequate censoring assumptions, and comparable
+estimates with their covariance. For an exponential model
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mi>e</mi><mrow><mi>−</mi><mi>λ</mi><mi>t</mi></mrow></msup></mrow><annotation encoding="application/x-tex">S(t)=e^{-\lambda t}</annotation></semantics></math>,
+integrate to obtain</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mi>M</mi><mi>S</mi><mi>T</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>t</mi><mo>*</mo></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mrow><mn>1</mn><mo>−</mo><msup><mi>e</mi><mrow><mi>−</mi><mi>λ</mi><msup><mi>t</mi><mo>*</mo></msup></mrow></msup></mrow><mi>λ</mi></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">RMST(t^*)=\frac{1-e^{-\lambda t^*}}{\lambda}.</annotation></semantics></math></p>
+<p>With a hypothetical standard hazard
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mn>0.055</mn></mrow><annotation encoding="application/x-tex">\lambda=0.055</annotation></semantics></math>
+per month and constant HR 0.65, the 12-month RMSTs are approximately
+8.7845 and 9.7578 months. The difference is 0.9732 months of expected
+event-free time through 12 months. This is a model-based illustration,
+not an estimate obtained from the synthetic HR network; the network does
+not supply the target baseline hazard. Real RMST estimation can use
+survival-curve integration or suitable time-to-event models (Royston
+&amp; Parmar, 2013). Combining RMST differences measured at two
+different horizons without harmonizing the estimand is not
+justified.</p>
+<h2 id="reproducible-workflow-and-interactive-laboratory">11.11
+Reproducible workflow and interactive laboratory</h2>
+<p>The <a href="compute-11.py">Python script</a> uses NumPy, pandas,
+SciPy and Matplotlib to independently construct normal arm-level
+weighted regressions with study intercepts, fit binomial logistic
+likelihood by Newton updates, and synthesize the survival network from
+log HRs. The <a href="chapter-11.R">R script</a> implements the same
+common-effect normal and binomial models with base R and repeats the two
+survival fits. In JASP, individual pairwise effect-size calculations can
+provide teaching checks; they are not a substitute for a correlated
+network model. Outcome-compatible network packages may also be used
+after verifying their effect directions, likelihoods, study coding and
+handling of nonstandard designs.</p>
+<p>Download the <a href="outcomes-11-network.csv">network estimates</a>,
+<a href="outcomes-11-binary-example.csv">binary trial example</a>, <a
+href="survival-11-synthetic.csv">synthetic survival summaries</a>, <a
+href="outcomes-11-risk-translation.csv">risk translation values</a> and
+<a href="outcomes-11-survival-curves.csv">illustrative survival curve
+values</a>. Existing inputs are <a href="clinical.csv">clinical</a>, <a
+href="education.csv">education</a> and <a
+href="cessation.csv">cessation</a>.</p>
+<p>Open the <a href="outcomes-11-lab.html">outcome measures
+laboratory</a>. Choose an OR, RR or HR, vary the assumed relative effect
+and comparator event probability, and examine the implied intervention
+probability, risk difference and risk ratio. The HR conversion is
+conditional on PH and a common time horizon. The laboratory explicitly
+flags an infeasible RR rather than truncating an implied risk above one.
+A separate control expresses a continuous MD in externally specified
+reference-SD units. None of the displayed examples should be used to
+recommend interventions.</p>
+<p>A final reporting checklist: define the outcome and time horizon;
+choose the effect measure and direction before analysis; distinguish
+model and reporting scales; retain study-specific baselines and
+multi-arm covariance; document the likelihood, sparse-event or SD
+estimation strategy, censoring assumptions, heterogeneity and
+uncertainty; and justify all absolute translations using appropriate
+target baseline information. The following part addresses model
+evaluation and inconsistency using these principles.</p>
+<h2 id="exercises">Exercises</h2>
+<ol type="1">
+<li>Distinguish risk, odds and hazard. Why might an OR of 2 imply a risk
+ratio substantially smaller than 2?</li>
+<li>A trial records 20 events among 100 intervention participants and 10
+among 100 controls. Calculate RD, RR and OR; calculate SEs of the log RR
+and log OR.</li>
+<li>In ce10, compute the covariance between the log RRs for NRT versus
+usual care and counseling versus usual care. Repeat for the log
+ORs.</li>
+<li>Compare the two log OR network fits for Combined versus usual care.
+Explain why the likelihood and delta-method results need not agree
+exactly and why neither is a risk ratio.</li>
+<li>For a hypothetical trial with 0/50 events versus 3/50 events,
+calculate the OR after adding 0.5 to every cell. Explain why the
+correction should be documented.</li>
+<li>A fixed OR of 3 is applied to comparator risks 0.10 and 0.60.
+Compute implied intervention risks, RDs and RRs. Would applying a fixed
+RR of 3 to the second comparator risk be feasible?</li>
+<li>A continuous trial reports baseline SD 8, final SD 10 and
+correlation 0.50. Calculate the change-score SD. Why is using final SD
+as the change SD incorrect?</li>
+<li>Using the achievement example (40 and 50 learners, mean 76 and 70,
+SD 12 and 10), reproduce the pooled SD, Cohen’s d, approximate Hedges’ g
+and the approximate variance of g. Explain why pair-specific SMD
+denominators can be problematic in a multi-arm trial.</li>
+<li>A study reports HR 0.75 with normal log-scale 95% CI (0.55, 1.02).
+Calculate the log HR and approximate SE, and explain why the SE is only
+approximate when limits are rounded.</li>
+<li>Use the survival CSV and fit the common-effect model for A, B and C
+versus Standard. Calculate the consistent network log-scale estimate of
+C against B using the two fitted basic effects. Why do you need their
+covariance to calculate the SE?</li>
+<li>Under PH with HR = 0.65, calculate the implied intervention event
+probabilities at comparator risks 0.20 and 0.80. Explain why a
+cause-specific HR generally cannot be translated by this formula into
+cumulative incidence under competing risks.</li>
+<li>In the exponential example, reproduce the 12-month RMSTs and their
+difference. Explain what additional information is necessary for RMST
+NMA and why one should not combine RMST differences measured at
+different horizons without harmonization.</li>
+</ol>
+<h2 id="suggested-readings">Suggested readings</h2>
+<ul>
+<li>Higgins, J. P. T., Li, T., &amp; Deeks, J. J. Chapter 6: Choosing
+effect measures and computing estimates of effect. In <em>Cochrane
+Handbook for Systematic Reviews of Interventions</em>. <a
+href="https://www.cochrane.org/authors/handbooks-and-manuals/handbook/current/chapter-06">Chapter</a>.</li>
+<li>Dias, S., Sutton, A. J., Ades, A. E., &amp; Welton, N. J. (2013).
+Evidence synthesis for decision making 2: A generalized linear modeling
+framework for pairwise and network meta-analysis of randomized
+controlled trials. <em>Medical Decision Making</em>, 33(5), 607–617. <a
+href="https://doi.org/10.1177/0272989X12458724">DOI</a>.</li>
+<li>Tierney, J. F., Stewart, L. A., Ghersi, D., Burdett, S., &amp;
+Sydes, M. R. (2007). Practical methods for incorporating summary
+time-to-event data into meta-analysis. <em>Trials</em>, 8, 16. <a
+href="https://doi.org/10.1186/1745-6215-8-16">DOI</a>.</li>
+<li>Royston, P., &amp; Parmar, M. K. B. (2013). Restricted mean survival
+time: an alternative to the hazard ratio for the design and analysis of
+randomized trials with a time-to-event outcome. <em>BMC Medical Research
+Methodology</em>, 13, 152. <a
+href="https://doi.org/10.1186/1471-2288-13-152">DOI</a>.</li>
+</ul>
+<div class="page-nav"><a href="chapter-10.html">← Previous</a><a href="part-3.html">Next →</a></div><footer>Abraham Ayebo · Meta-Analysis Made Practical, Volume IV · Reader review edition</footer></main></body></html>

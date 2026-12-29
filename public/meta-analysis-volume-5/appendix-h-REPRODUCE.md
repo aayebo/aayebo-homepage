@@ -1,0 +1,11 @@
+# Appendix H: practical use and verification
+
+1. Extract the full cumulative private Volume V archive into a new folder. Keep an untouched copy. To browse the directory open source/appendix-h-lab.html. The lab also works as a standalone searchable reference, but links to other chapters and lab files need the complete source/ directory.
+2. From archive root run python tools/verify-app-h.py --self-test. It verifies 653 frozen prior source entries using standard-library SHA-256 and independently checks three example numerical claims against the primary Appendix G CSV. It detects missing/changed/unsafe entries, not additional files or changes outside its scope. It does not execute any fitting or rendering.
+3. From source/ run Rscript appendix-h.R for the catalog/size/claim checks; run native R to confirm (not executed in the authoring environment). For detailed analysis reproduction, use each chapter's own R and independent Python tools; follow setup instructions.
+4. Use the six blank CSV templates with your own project: protocol-amendments, model-card, run-log, claim-registry, discrepancy-log, release-review. Fill the checklist with evidence rather than checkmarks alone. The H lab exports checklist CSV after you set status and notes; save progress before closing the tab.
+5. The small H starter bundle has H reference content and verifier only. For the integrity scan of all 653 files, use it within the full archive, not this bundle by itself.
+6. Record version, actual command/output, software, seed, interpretation and numeric tolerances. Preserve restricted material and instructor solutions privately. Do not upload the master archive or this source tree as-is to GitHub.
+7. The prior-source manifest is exactly the frozen A–G snapshot (except project configuration and root dotfiles); generate a new release-specific manifest after final integration. A verified digest means byte identity, not accuracy, authorization or readiness.
+
+The build tool for Appendix H is retained in the private master; it uses the previous intact archive to create the catalogs. Do not regenerate on an altered source directory. All audits in this edition are local file/numeric checks and simulated UI interactions, not final R/Quarto/real browser validation.
