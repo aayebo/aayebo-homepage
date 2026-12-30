@@ -1,5 +1,7 @@
 """Assemble static books in a disposable Cloudflare build directory."""
 import json, os, pathlib, re, shutil, subprocess, tempfile
+from render import discover,local_math
+from check_assets import report, recover
 from html.parser import HTMLParser
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 PUBLIC = ROOT / 'public'
@@ -15,9 +17,9 @@ for b in books:
 if OUT.exists(): shutil.rmtree(OUT)
 shutil.copytree(PUBLIC, OUT, ignore=lambda p,n: list(slugs.intersection(n)) if pathlib.Path(p)==PUBLIC else [])
 class Rewrite(HTMLParser):
-    def __init__(self,slug,source): super().__init__(convert_charrefs=False); self.slug=slug; self.source=source; self.edits=[]; self.lines=source.splitlines(keepends=True)
+    def __init__(self,slug,source): super().__init__(convert_charrefs=False); self.slug=slug; self.source=source; self.edits=[]; self.offsets=[0]+[m.end() for m in re.finditer('\n',source)]
     def handle_starttag(self,tag,attrs):
-        raw=self.get_starttag_text(); line,col=self.getpos(); start=sum(map(len,self.lines[:line-1]))+col
+        raw=self.get_starttag_text(); line,col=self.getpos(); start=self.offsets[line-1]+col
         def fix(m):
             val=m.group(3)
             if val.startswith('//') or val.startswith('/'+self.slug+'/'): return m.group(0)
@@ -39,18 +41,24 @@ for b in books:
         if result.returncode: raise SystemExit('Cannot clone '+repo+'; retaining previous Cloudflare deployment')
         folders=[b['output_dir']] if b.get('output_dir') else ['_book','_site','docs','public','dist','site','book','html','.']
         source=next((p for x in folders if (p:=(dest/x).resolve()).is_relative_to(dest.resolve()) and (p/'index.html').is_file()),None)
+        if source is None and not b.get('output_dir'):
+            source=discover(dest,b)
         if source is None:
-            print('No rendered site:',repo,flush=True); b['status']='published' if b.get('origin') else 'development'; continue
+            b['status']='published' if b.get('origin') else 'unavailable'
+            print(repo,'using existing deployment' if b.get('origin') else 'publication unavailable',flush=True)
+            continue
         if any(p.is_symlink() for p in source.rglob('*')): raise SystemExit('Symlink in '+repo)
         target=OUT/slug
-        shutil.copytree(source,target,ignore=shutil.ignore_patterns('.git','.github','.env*','*.pem','*.key','node_modules','__pycache__','*.qmd','*.Rmd','*.ipynb','*.py','*.R','*.tex','*.yml','*.yaml','*.toml','_routes.json','_redirects','_headers','_worker.js'))
+        shutil.copytree(source,target,ignore=shutil.ignore_patterns(*([] if repo=='introduction-to-latex' else ['*.tex']),'.git','.github','.env*','*.pem','*.key','node_modules','__pycache__','.*','*.qmd','*.Rmd','*.ipynb','*.py','*.R','*.yml','*.yaml','*.toml','_routes.json','_redirects','_headers','_worker.js'))
         for p in target.rglob('*'):
             if p.is_file() and p.stat().st_size>25*1024*1024: raise SystemExit('Cloudflare file limit: '+str(p.relative_to(OUT)))
             if p.is_file() and p.suffix.lower() in ('.html','.htm'):
-                text=p.read_text(encoding='utf-8'); parser=Rewrite(slug,text); parser.feed(text); p.write_text(parser.result(),encoding='utf-8')
+                text=p.read_text(encoding='utf-8'); parser=Rewrite(slug,text); parser.feed(text); p.write_text(local_math(parser.result(),OUT),encoding='utf-8')
             elif p.is_file() and p.suffix.lower()=='.css':
                 text=p.read_text(encoding='utf-8'); p.write_text(re.sub(r'''(url\(\s*["']?)/(?!/|'''+re.escape(slug)+r'''/)([^)]+)''',r'\1/'+slug+r'/\2',text),encoding='utf-8')
+        recover(source,target)
+        report(target)
         b.update(local=True,status='published'); print('Collected',repo,flush=True)
 # Keep source catalog unchanged and avoid exposing repository configuration in generated catalog.
-(OUT/'books.json').write_text(json.dumps([{k:v for k,v in b.items() if k not in ('repository','output_dir')} for b in books],indent=2)+'\n')
+(OUT/'books.json').write_text(json.dumps([{k:v for k,v in b.items() if k not in ('repository','output_dir','render_static')} for b in books],indent=2)+'\n')
 (OUT/'404.html').write_text('<!doctype html><title>Not found</title><h1>Page not found</h1><a href="/">Return to library</a>')
