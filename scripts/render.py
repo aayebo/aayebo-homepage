@@ -1,4 +1,5 @@
 """Build trusted Quarto books without evaluating chapter code."""
+from reading import reading
 import hashlib
 import os
 import re
@@ -54,6 +55,23 @@ def discover(root,book):
         print(repo,'candidate books',len(configs),'nested outputs',len(outputs),flush=True)
         return None
     project,config = configs[0]
+    static_books = {'introduction-to-r','introduction-to-tidyverse',
+                    'transitioning-from-excel-to-r','r-package-development'}
+    if any(x.is_symlink() for x in project.rglob('*')):
+        print(repo,'symlinks require review')
+        return None
+    if repo in static_books or book.get('render_static'):
+        # Convert executable examples into ordinary, highlighted source listings
+        # in the disposable clone. Quarto otherwise probes for R even with --no-execute.
+        for item in project.rglob('*.qmd'):
+            if item.is_symlink() or any(x.startswith('.') for x in item.relative_to(project).parts):
+                continue
+            text=item.read_text(encoding='utf-8')
+            static=re.sub(r'(?im)^([ \t]*`{3,})\{(r|python|julia|sql|bash)(?:[ ,][^}\n]*)?\}[ \t]*$',r'\1\2',text)
+            static=re.sub(r'(?i)`\{r\}\s+([^`\n]+)`',r'`\1`',static)
+            if static!=text:
+                item.write_text(static,encoding='utf-8')
+        book=dict(book,render_static=True)
     if not re.search(r'(?m)^execute:\s*\n[ \t]+enabled:\s*false\b',config) and not book.get('render_static'):
         print(repo,'execution requirements unknown. Review before setting render_static.',flush=True)
         return None
@@ -70,20 +88,28 @@ def discover(root,book):
                 text=re.sub(r'Selected applications can be launched.*?(?=\| Application \| Description)', 'Download each application and follow the local R instructions below.\\n\\n',text,flags=re.S)
                 gallery.write_text(re.sub(r'\[Launch App\]\(browser-apps/[^)]+\)','Local only',text))
     binary = quarto()
-    if not binary:
-        return None
     out = project/'_library_html'
     if out.exists():
         return None
     env = {k:os.environ[k] for k in ('PATH','LANG','LC_ALL','TZ') if k in os.environ}
     env.update(HOME=str(BASE),CI='true')
+    def fallback():
+        if repo not in static_books or book.get('origin'):
+            return None
+        try:
+            return reading(project,config,binary,env)
+        except (OSError,ValueError,subprocess.SubprocessError) as error:
+            print(repo,'reading edition unavailable',error)
+            return None
+    if not binary:
+        return fallback()
     print('Rendering',repo,flush=True)
     try:
         subprocess.run([binary,'render','.','--to','html','--no-execute','--output-dir',out.name],
-                       cwd=project,env=env,check=True,timeout=300)
+                       cwd=project,env=env,check=True,timeout=135 if repo in static_books else 300)
     except (OSError,subprocess.SubprocessError) as error:
         print(repo,'render failed',error,flush=True)
-        return None
+        return fallback()
     required = ['index.html']
     if repo=='introduction-to-latex':
         required += ['resources/print-edition.pdf','assets/learning.js','resources/overleaf-project.zip']
@@ -91,7 +117,7 @@ def discover(root,book):
     missing = [name for name in required if not (out/name).is_file()]
     if missing:
         print(repo,'missing required output',missing[:5])
-        return None
+        return fallback()
     return out
 
 @lru_cache(None)
@@ -112,6 +138,11 @@ def mathjax(out):
         return False
 
 def local_math(html,out):
+    # Preserve the native MathML layout inside a horizontally scrollable wrapper.
+    if '<math display="block"' in html:
+        html=re.sub(r'(<math display="block".*?</math>)',
+                    r'<span style="display:block;overflow-x:auto;max-width:100%;padding:.4rem 0">\1</span>',html,flags=re.S)
+        html=html.replace('<math display="block"', '<math display="block" style="display:block math!important;min-width:max-content;overflow:visible"')
     pattern=r'(\bsrc=["\x27])https://cdn\.jsdelivr\.net/npm/mathjax@3/es5/(tex-chtml(?:-full)?\.js)(?=["\x27])'
     if re.search(pattern,html) and mathjax(out):
         return re.sub(pattern,r'\1/library-mathjax/es5/\2',html)
